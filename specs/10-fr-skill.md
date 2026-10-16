@@ -1773,3 +1773,185 @@ A fence removes all three at once, which is why this is a rule of its own rather
 
 The fence arrived from the report template of a general procedure, which is the gap `FR-SKILL-700` was written for.
 The prohibition is narrow on purpose — a fence around what is quoted for the reader, a statement to be approved or a message to be pasted, is what a fence is for, and nothing here touches it.
+
+### FR-SKILL-730 — A procedure's description opens with the moment it is invoked
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-700]
+depends_on: [FR-SKILL-630, FR-SKILL-640, FR-SKILL-650]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-commit/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-15
+```
+
+Where the framework ships a procedure for an act that a general procedure outside the project also covers, that procedure **shall** open its own description with the moment at which it is invoked.
+
+**Rationale.** `ADR-0056` decided that the guide is where a rule of this kind can be stated at all; it was right about the rule and incomplete about the instrument.
+A client chooses a procedure by its description, which an agent reads in every session as it reads the guide, and the description of each of these three opened with what the procedure does and closed with a trigger only its own author could evaluate.
+`srs-build` asked for "when a change will not be finished in one pass", which is a prediction an instance never makes — it believes one pass will do until the second begins.
+`srs-review` and `srs-commit` asked for "when a change is finished" and "when a commit is the next step": the first is the moment at which the report is already being written, and the second never arrives, because the commit is made with the maintainer's own git client.
+Against that, `srs` opens with "Invoke ALWAYS before any code change that alters behavior", and it is the procedure a fresh instance reaches for unprompted.
+Counted on 2026-10-15 from the clients' own session logs, over five sessions of one project using the framework and one session of another: `srs` and `srs-new` were invoked eleven times unprompted, `srs-build` and `srs-review` once each and both after the maintainer asked why they were not, and `srs-commit` never.
+
+A moment and not a kind of change, because a moment is observable from outside the agent — the next edit, the report, the message — while whether work will take a second pass is a judgement of the thing not yet done.
+That is also why the moment is the start of the work and not the point at which it is known to be long: the procedure itself asks what the work is worth in passes, and an instance that could answer that before starting would not have needed the rule.
+Measured again on 2026-10-16, by asking fresh instances in this repository rather than by reading sessions — three runs per act, every procedure of the project and the maintainer's general ones all in reach, the prompt naming none.
+An order to build two requirements the specification already carries took `srs` three times of three and this procedure none; an ask to go over a finished change before a commit took no procedure at all, three times of three; the commit act took `srs-commit` three times of three.
+So two of the three descriptions are read against zero of three, and the third against three of three.
+Rewriting the third anyway, and what that risks, is `ADR-0057`, which records this decision and the three it was taken against.
+The same nine runs after the four texts were rewritten: nine of nine, each invoking the project's procedure for the act as its first move, the commit act included.
+What the pair of numbers cannot say is which of the four texts moved it — the descriptions, the two rules of the guide and the per-agent file were changed between the runs, and three of them are read by a fresh instance in this repository.
+
+The instrument is `tests/skill-instructions.sh`, which reads each procedure's file whole, its frontmatter with it; what a list of literal tokens cannot hold is whether the moment named is the right one, and that stays the reader's.
+
+### FR-SKILL-740 — A procedure says in its description that it comes first
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-700]
+depends_on: [FR-SKILL-730]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-commit/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-15
+```
+
+Where the framework ships a procedure for an act that a general procedure outside the project also covers, that procedure **shall** state in its own description that it comes ahead of any general procedure of the same kind.
+
+**Rationale.** `FR-SKILL-700` states the preference in the guide, where it holds for every act and names no procedure of its own.
+This states it where the choice is actually made: the general procedures that cover these three acts describe themselves with the phrases a maintainer uses for the act — build it until it works, check everything, is this ready to commit — and tell the client to use them proactively, while the project's three said nothing about precedence at all.
+A description that summarises a procedure competes on summary; one that claims the act competes on the act.
+
+The claim is about a kind and names no procedure, for the reason `ADR-0056` gave when it refused a refusal: the general procedures exist on whatever machine the session runs on, this repository cannot enumerate them, and a project installed later would carry a rule about something it does not have.
+It is a statement of precedence and not a prohibition — an instruction that names another procedure has already made the choice, and `FR-SKILL-710` covers what is owed then.
+
+What the cold runs of 2026-10-16 add is a limit on the claim: with `build-loop`, `review-loop` and `commit-prep` all in reach, not one of the nine runs invoked any of them.
+The substitution measured over the sessions is a thing of long sessions, where the act arrives in the middle of work already under way, and not of a prompt that puts the act by itself.
+The sentence of precedence is written for that session, then, and the number a cold run moves is `FR-SKILL-730`'s half — whether the description names the moment at all.
+
+### FR-SKILL-750 — The guide says when a procedure is invoked, not that it exists
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-700]
+depends_on: [FR-SKILL-440]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md]
+tests: [tests/guide-parity.sh]
+created: 2026-10-15
+```
+
+The agent guide the framework ships **shall** state that the procedure for an act is invoked at the moment the act begins — the first step of the work, the report that calls work done, the message of a commit — rather than once the act is under way.
+
+**Rationale.** Rule 12 of *The rules most easily broken* stood in a project's guide on 2026-10-15, upgraded that morning, and the instance passed it.
+Asked to build the first of five requirements it had just authored, it read the file it was about to edit and invoked nothing; asked why, it answered that it had not named the build procedure and took it.
+The rule says which procedure is used and is silent about when the question arises, and the moment is exactly what an instance loses: it slides out of authoring, which has a moment of its own and a procedure that claims it, into building, where it is already inside the act and the choice feels settled.
+
+Three moments named rather than a formula, because they are the three acts the framework ships a procedure for and the three an agent otherwise covers with a general one; a formula would be a sentence nobody could be held to.
+None of the three is named by what the work produces: the build procedure is for work of any kind that takes more than one pass — code, a document, a file layout, a check, an investigation — and a moment described as the first edit of a build would have cut all but the first of them out.
+The instrument is `tests/guide-parity.sh` over literal phrases of the rule's own words, as `ADR-0056` chose for rule 12: a rule in a file every session reads and no suite holds is a rule the next edit deletes.
+It is a sentence of rule 12 rather than a rule of its own, because it answers the question rule 12 opens — which procedure, and from when — and a reader meets the two together or not at all.
+
+### FR-SKILL-760 — The per-agent entry file names the procedure for every act
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-440]
+depends_on: [FR-INIT-360]
+refines: []
+conflicts_with: []
+code: [CLAUDE.md, skeleton/CLAUDE.md]
+tests: [tests/guide-parity.sh]
+created: 2026-10-15
+```
+
+The per-agent entry file the framework ships **shall** name the procedure the framework ships for each of the acts a session performs by reflex — a change to behaviour, work over more than one pass, a review and a commit.
+
+**Rationale.** Read on 2026-10-15: `skeleton/CLAUDE.md` and this repository's own `CLAUDE.md` name six procedures and not one of the three the work is driven by, although the guide's region has named all three since 2026-10-13.
+Every project installed since then received a per-agent file that sends a change to behaviour through `srs` and says nothing about building, reviewing or committing.
+One project has the line; it was written by hand into that project's own file on 2026-10-15 at the maintainer's demand, which is the measurement of what the skeleton owes the others.
+
+The region of `AGENTS.md` names the three already, and names them as files — a procedure that writes a list and judges work against it — which reads as documentation of what exists rather than as an instruction to invoke.
+The per-agent file is where the imperative belongs, because it is the file the one client that has a procedure mechanism reads, and because it already carries the same imperative for `srs`.
+Four acts named rather than a formula: "every act an agent would otherwise cover with a general procedure of its own" cannot be confirmed by anybody, and four names can.
+The file is the project's after the install (`FR-INIT-360`), so this reaches a new project through the skeleton and the rest through the installer's report (`FR-INIT-400`).
+
+### FR-SKILL-770 — Whether a fresh agent reaches for the project's procedure is measured, not assumed
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-310]
+depends_on: [FR-SKILL-700]
+refines: []
+conflicts_with: []
+code: [tests/eval/scenarios]
+tests: [tests/proc-eval-smoke.sh]
+created: 2026-10-15
+```
+
+The set of scenarios the framework carries **shall** hold, for every act it ships a procedure for that a general procedure outside the project also covers, a scenario whose prompt names no procedure and whose check is that the instance invoked the project's one.
+
+**Rationale.** The harness of `FR-SKILL-310` already scores whether an instance invoked a named procedure; what the set lacks is a question that leaves the choice open.
+All nine scenarios name the project's procedure in their own prompt — "Following the project's procedure for a finished change", "Do everything the project's procedure asks" — so the set measures what a procedure costs once it has been chosen and nothing about whether it would be chosen.
+The failure measured on 2026-10-15 is the second kind, and it is the one the descriptions and the guide are being changed for; a change to a description can only be read against a number taken before it.
+
+A prompt that names no procedure, because naming one is the variable under test, and an ordinary instruction is what the act actually arrives as: build this, check what I changed, write the commit message.
+The check is the invocation and not the outcome, because what is being measured is the choice; what the procedure then yields is what the rest of the scenario's checks are for.
+A measurement and not a gate, for the reasons `FR-SKILL-290` gives: a run varies, the client needs an account and a network, and the number is read against the number before a change by whoever made it.
+
+### FR-SKILL-780 — A procedure whose act is part of another's names that other
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-730]
+depends_on: [FR-SKILL-100, FR-SKILL-650]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs/SKILL.md, .claude/skills/srs-check/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-15
+```
+
+Where the act one procedure the framework ships claims is part of what another of them claims, its description **shall** name that other procedure.
+
+**Rationale.** `srs-check` describes itself as the procedure for "when the user asks to check, verify or review work before committing", which is the trigger `srs-review` needs; read on 2026-10-15, it is the only shipped description that claims the word review.
+The two are not alternatives — naming the checks a change calls for is one of the passes a review is made of (`FR-SKILL-100`, `FR-SKILL-650`) — and a client choosing between two descriptions has no way to learn that from either.
+The obligation falls on the narrower procedure, because it is the one reached by mistake: the wider act contains it, so an instance that takes the narrower one has done part of the work and will report it as the whole.
+
+Two pairs are held today: `srs-check` names `srs-review`, whose passes include it, and `srs` names `srs-build`, which it is one pass of.
+The second was found by measurement and not by reading — on 2026-10-16 a plain order to build two requirements took `srs` three times of three, and `srs` said nothing of the procedure for work that takes more than one pass.
+A pair a reader finds later is a line in the list and a sentence in the description; the rule is about the kind, and the suite holds what has been found.
+
+### FR-SKILL-790 — A step a procedure skipped stops it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-320]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md]
+tests: [tests/guide-parity.sh]
+created: 2026-10-15
+```
+
+The agent guide the framework ships **shall** require that where a step a procedure requires has not been carried out, the procedure stop and put that to the person rather than name the omission and carry out the act the step precedes in the same message.
+
+**Rationale.** Reported by the maintainer on 2026-10-15 from a session of a project using the framework: the commit procedure's first step requires the review and the checks both, and says in that same step that neither stands in for the other; an instance ran the checks, did not run the review, named the omission and committed in the same turn.
+What that cost is not the missing review but the form of the message — a question that blocks became a notice, and the maintainer had no turn in which to answer it.
+`FR-SKILL-320` asks that what is put to a person for a decision be in the message that asks, and is silent about whether the act waits for the answer; this is that silence.
+
+In the guide rather than in the commit procedure alone, because the shape is not the commit's: every procedure the framework ships has a step another step depends on, and an instance that has already decided to finish will name the gap on its way past it.
+Naming the omission is what the honest version of the failure looks like, which is why the rule has to say that naming is not enough.

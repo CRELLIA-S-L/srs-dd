@@ -1,6 +1,6 @@
 ---
 name: srs-review
-description: Review a finished change until two consecutive passes find nothing, each reached by a different means than the one before it — the checks the requirements call for, the work read for what no check reaches, every finding confirmed in the file it names before it is reported. Invoke when a change is finished and before a commit is prepared. Building it over passes is the `srs-build` procedure.
+description: Invoke before finished work is reported as done and before a commit is prepared — when a change is finished, when the user asks to check, review, verify, double-check or go over work, and when a green run is about to be treated as proof. This is the project's review procedure for that act, and it comes ahead of any general review or verify loop; naming and running the checks a change calls for is `srs-check`, which this procedure uses as one of its passes. It calls work reviewed only on two consecutive passes that found nothing, each reached by a different means than the one before it, every finding confirmed in the file it names before it is reported. Building it over passes is the `srs-build` procedure.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 

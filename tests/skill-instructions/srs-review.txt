@@ -39,3 +39,10 @@ Re-reading is not a different means
 Keep one pass in reserve
 Two passes running that do not reduce what is open
 the place and what was seen there
+
+# the description claims the act and the moment it is invoked at, and says
+# what it comes ahead of (FR-SKILL-730, FR-SKILL-740): measured on
+# 2026-10-16, three runs of a fresh instance asked to go over a finished
+# change before a commit invoked no procedure at all.
+Invoke before finished work is reported as done
+ahead of any general review

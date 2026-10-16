@@ -48,6 +48,62 @@ for s in scenarios:
 print("proc-eval: %d scenarios read; every citation and every free number they expect holds today" % len(scenarios))
 PY
 
+# --- verifies: FR-SKILL-770 — for every act the framework ships a procedure
+# --- for that a general procedure outside the project also covers, one
+# --- scenario asks in the ordinary words of the act and names no procedure.
+# --- A prompt that names one measures what a procedure costs once it has
+# --- been chosen and nothing about whether it would be.
+python3 - <<'OPEN'
+import glob, re, sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
+import srs_proc_eval as e
+
+# The acts an agent otherwise covers with a general procedure of its own, where
+# the substitution was measured (`FR-SKILL-700`, ADR-0056). A procedure added
+# here needs a scenario that leaves the choice open; one removed needs the
+# sentence that says why.
+CONTESTED = ("srs-build", "srs-review", "srs-commit")
+SHIPPED = [path.split("/")[-2] for path in glob.glob(".claude/skills/*/SKILL.md")]
+
+
+def named(prompt, shipped=SHIPPED):
+    """The procedures a prompt names: a name not run into a longer token, so
+    that `srs-dd/tools/srs_arch.py` is a path and `srs-arch` is a name."""
+    found = [name for name in sorted(shipped)
+             if re.search(r"(?<![\w/-])" + re.escape(name) + r"(?![\w-])", prompt)]
+    if "the project's procedure" in prompt:
+        found.append("the project's procedure")
+    return found
+
+
+# Negation first, on strings: the reading has to catch both ways a prompt can
+# answer the question for the instance, and leave a path and a longer name
+# alone, or a green over the scenarios proves nothing.
+assert named("Following the project's procedure for a finished change, name the checks") == ["the project's procedure"]
+assert named("Use `srs-build` for this one") == ["srs-build"]
+assert named("A change to `srs-dd/tools/srs_arch.py` is finished; go over it") == []
+assert named("Recovering a cut is `srs-arch-harvest`") == ["srs-arch-harvest"]
+assert named("Build both, with whatever proves them") == []
+
+scenarios, problem = e.read_scenarios()
+assert problem is None, problem
+by_procedure = {}
+for s in scenarios:
+    by_procedure.setdefault(s["procedure"], []).append(s)
+for act in CONTESTED:
+    assert act in by_procedure, "no scenario puts an act to `%s`" % act
+    left_open = [s for s in by_procedure[act] if not named(s["prompt"])]
+    assert left_open, "every scenario of `%s` names a procedure in its own prompt: %s" % (
+        act, {s["name"]: named(s["prompt"]) for s in by_procedure[act]})
+    for s in left_open:
+        assert any(kind == "skill" and argument == act for kind, argument in s["checks"]), \
+            "%s leaves the choice open and does not check that `%s` was the one chosen" % (s["name"], act)
+print("proc-eval: each of the %d contested acts has a scenario that names no procedure and checks the project's was chosen"
+      % len(CONTESTED))
+OPEN
+# srs-end: FR-SKILL-770
+
 # --- Two canned traces for one scenario, built the way the client reports a
 # --- run: one that follows the procedure, one that edits instead. The floor
 # --- is the first turn's context, what the run added is the last turn's

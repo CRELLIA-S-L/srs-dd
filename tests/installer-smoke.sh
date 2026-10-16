@@ -251,10 +251,37 @@ said /tmp/wiring.log "- run: python3 srs-dd/tools/srs_gate.py" FR-INIT-310 "the 
 rm -rf "$W/.github" "$W/.gitlab-ci.yml"
 wired
 said /tmp/wiring.log "no pipeline for GitHub or GitLab was found" FR-INIT-310 "that no pipeline was found"
+
+# verifies: FR-INIT-400
+# The per-agent entry file is the project's from the moment it exists, so a
+# procedure the skeleton names after the install has no route into it but the
+# report. A file the installer wrote itself this run names them all, and is
+# not reported on; one the project has kept is compared with the skeleton's,
+# and what it does not name is printed with the skeleton's own line for it.
+rm -rf /tmp/srs-agentdoc
+python3 tools/srs_init.py /tmp/srs-agentdoc --defaults --ci none > /tmp/agentdoc.log
+unsaid /tmp/agentdoc.log "Per-agent guide:" FR-INIT-400 "about a file it wrote itself this run"
+wired
+said /tmp/wiring.log "CLAUDE.md names every procedure skeleton/CLAUDE.md does." FR-INIT-400 "that the file is current"
+cp "$W/CLAUDE.md" /tmp/agentdoc-kept.md
+grep -v "srs-baseline" /tmp/agentdoc-kept.md > "$W/CLAUDE.md"
+wired
+said /tmp/wiring.log "CLAUDE.md does not name srs-baseline." FR-INIT-400 "which procedure the file lost"
+said /tmp/wiring.log "- To freeze the specification at a milestone" FR-INIT-400 "the skeleton's own line for it"
+unsaid /tmp/wiring.log "does not name srs-check" FR-INIT-400 "a procedure the file still names"
+cp /tmp/agentdoc-kept.md "$W/CLAUDE.md"
+wired
+# The literal carries the file's name because the report prints the upgrade
+# notes too, and a note about this very section says what the file "does not
+# name" — the bare phrase matched that and failed against a correct report.
+unsaid /tmp/wiring.log "CLAUDE.md does not name" FR-INIT-400 "a procedure once the line is back"
+rm -rf /tmp/srs-agentdoc /tmp/agentdoc-kept.md
+echo "installer-smoke: the report names the procedures the project's own per-agent file does not"
+
 rm -rf "$W"
 echo "installer-smoke: the report says whether the hook and a pipeline run the gate, for every way of running them"
 
-# srs-end: FR-INIT-300, FR-INIT-310
+# srs-end: FR-INIT-300, FR-INIT-310, FR-INIT-400
 # Whatever a maintainer generates under skeleton/specs/ in their clone
 # must not travel into targets as skeleton content.
 printf 'stray\n' > skeleton/specs/stray.html

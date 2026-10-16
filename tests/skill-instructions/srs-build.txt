@@ -29,3 +29,10 @@ One line of log per pass
 at the version installed rather than the newest one
 two passes running do not reduce what is open
 the second time from a clean state
+
+# the description claims the act and the moment it is invoked at, and says
+# what it comes ahead of (FR-SKILL-730, FR-SKILL-740): measured on
+# 2026-10-16, three runs of a fresh instance given a plain order to build
+# reached for `srs` and never for this procedure.
+Invoke when work begins
+ahead of any general build

@@ -62,3 +62,10 @@ An open issue the change settles leaves
 
 # the report is re-read before it is sent (FR-SKILL-550)
 re-read before sending
+
+# the narrower act names the wider one (FR-SKILL-780): one pass is this
+# procedure, and the work over more than one is the build procedure, which
+# a fresh instance reached past on 2026-10-16 — three runs of three took
+# this procedure for an order to build two requirements.
+srs-build
+where the work takes more than one

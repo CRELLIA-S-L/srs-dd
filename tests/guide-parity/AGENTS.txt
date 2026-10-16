@@ -68,3 +68,11 @@ name the project's procedure for that act
 
 # a report is not sent inside a code fence (FR-SKILL-720)
 inside a code fence
+
+# the moment at which the procedure for an act is invoked (FR-SKILL-750)
+It is invoked at the moment the act begins
+not once the act is under way
+
+# a step the procedure asks for and nobody carried out stops it (FR-SKILL-790)
+stops you: say so and wait for the answer
+turns a question that blocks into a notice

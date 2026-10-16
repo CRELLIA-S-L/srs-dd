@@ -844,3 +844,27 @@ The log was the other half of it — a project received four amendments it never
 A project that wants principles of its own writes the file, and `SRS-DD-ART-130` says where it lives, how it is numbered and how it changes; `docs/install.md` shows one a project may copy.
 Nothing reads the file: the checker and the viewer pass it over as prose, and no procedure cites an article of it by number, so a project without one loses nothing.
 Met by the absence of a write, in the list adopt lays down and in the walk of the payload alike, so there is no line to stand an annotation above and the requirement is excused from `annotation-unpaired`.
+
+### FR-INIT-400 — The installer says which procedures the per-agent file does not name
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-INIT-360]
+depends_on: [FR-SKILL-760]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-10-15
+```
+
+Where the installer did not write the target's per-agent entry file, it **shall** report which of the procedures the per-agent entry file it ships names that the target's does not, with the line the shipped one carries for each.
+
+**Rationale.** The file is written only where it is absent (`FR-INIT-360`), so what the skeleton gains reaches a new project and no other; a project installed before the gain keeps a per-agent file naming six of the procedures it has, and nothing anywhere says so.
+Measured on 2026-10-15: of the two projects whose sessions were read, one had the missing line only because an agent wrote it in by hand at the maintainer's demand, and the other, installed that same morning, has no route to it at all.
+
+The report is the route the framework already uses for what it may not write: *Pre-commit gate* and *Pipeline gate* print what to add where the project's own files lack it (`FR-INIT-300`, `FR-INIT-310`), and the upgrade procedure tells its reader to read the report and finish what it names.
+Which procedures and not whether the file is current, because a list of names is what the maintainer can act on in one line, and because the file is theirs: the framework says what is missing and writes nothing.
+Measured against the shipped file rather than against the list of procedures the installer copies, because the per-agent file is not meant to name all of them — the guide's region does that — and what belongs in it is whatever the framework put in its own; the comparison then follows `FR-SKILL-760` without a second list to keep in step.
+The line is printed with the name, because a maintainer who has to compose the sentence themselves is being handed a task rather than a fix.

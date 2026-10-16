@@ -1,6 +1,6 @@
 ---
 name: srs-build
-description: Build over as many passes as it takes — the list of what has to exist written before the first pass, one requirement's worth of change per pass with its tests, the whole set of checks read rather than glanced at, every failure classified before it is touched, and the loop closed in the same set of edits. Invoke when a change will not be finished in one pass, or when a build has begun to go round in circles. One pass through the loop is the `srs` procedure.
+description: Invoke when work begins, whatever it produces — code, a document, a file layout, a set of checks, an investigation — and whenever work already under way has begun to go round in circles. This is the project's procedure for building anything over more than one pass, and it comes ahead of any general build, implementation or test loop; one pass of it is the `srs` procedure. It writes down what has to exist before the first pass and judges the work against that list, takes one requirement's worth of change per pass with its tests, reads the whole set of checks rather than glancing at it, classifies every failure before it is touched, and closes the loop in the same set of edits.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 

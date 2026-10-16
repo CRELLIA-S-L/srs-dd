@@ -8,6 +8,21 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
      `### Upgrade notes` is printed in full; `### Added` and `### Changed` are printed one line per `- ` entry, so keep every entry's first sentence self-contained.
      Keep that shape. -->
 
+## [0.26.0]
+
+### Added
+
+- A procedure claims its act where the choice is made. The description of the build, review and commit procedures opens with the moment it is invoked, says that it comes ahead of any general procedure of the same kind, and a procedure whose act is part of another's names that other — `srs` names the build procedure it is one pass of, and `srs-check` names the review whose passes include it (`FR-SKILL-730`, `FR-SKILL-740`, `FR-SKILL-780`).
+- The guide says when a procedure is invoked, not only which. Rule 12 gained the moment the act begins — the first step of the work, the report that calls work done, the message of a commit — and rule 13 was added: a step the procedure asks for and nobody carried out stops it, rather than being named on the way past it (`FR-SKILL-750`, `FR-SKILL-790`).
+- The per-agent entry file names a procedure for every act. The file the framework ships names the build, review and commit procedures beside the specification one, a project that kept its own is told what it lacks, and where the installer did not write the target's it reports which of them that file does not name, with the line the shipped one carries for each (`FR-SKILL-760`, `FR-INIT-400`).
+- Whether a fresh agent reaches for the project's procedure is measured. Three scenarios put the build, the review and the commit act in the ordinary words each arrives in, naming no procedure, and the set is held to having one such scenario per contested act — a prompt that names the procedure measures what it costs once chosen and nothing about whether it would be (`FR-SKILL-770`).
+
+### Upgrade notes
+
+- The three procedures' descriptions changed and nothing else about them did. A project upgrading gets the new wording with the rest of `.claude/skills/srs-*`; what it says is that these are the project's procedures for building, reviewing and committing, ahead of a general loop of the agent's own.
+- The agent guide gains the moment in rule 12 and rule 13 in the region the installer owns. A project's own text outside the region is untouched.
+- `CLAUDE.md` is the project's file and is never rewritten, so the line naming the three procedures arrives only in a project installed from this version on. For every other project the installer's report now has a *Per-agent guide* section naming what that file does not name, with the line to paste; read it after the upgrade as you read *Pre-commit gate*.
+
 ## [0.25.0] — 2026-10-15
 
 ### Added

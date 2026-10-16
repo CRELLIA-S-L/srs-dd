@@ -164,9 +164,25 @@ cd "$(dirname "$0")/.."
 #               this repository's at 2 330. Fourteen words, written after the
 #               maintainer read two reports of this session as raw markup —
 #               a fence renders none of what the rule above it asks for.
+#               2 440 since 2026-10-16: rule 12 gained the moment at which
+#               the procedure for an act is invoked — the first step of the
+#               work, the report that calls work done, the message of a
+#               commit (FR-SKILL-750) — and rule 13 was added, that a step
+#               the procedure asks for and nobody carried out stops the
+#               procedure rather than being named on the way past it
+#               (FR-SKILL-790). Both guides carry them (INV-SKILL-010),
+#               which leaves this repository's at 2 425. Ninety-five words
+#               against a measurement of 2026-10-16: three runs of a fresh
+#               instance given a plain order to build reached for the
+#               single-pass procedure and none for the build one, and three
+#               asked to go over a finished change invoked nothing at all —
+#               with rule 12 already in force, which says which procedure
+#               and said nothing about when the question arises. Raised
+#               rather than paid for by cutting an instruction, which is
+#               INV-SKILL-020.
 OWN=1850
 TRANSITIVE=9150
-GUIDE=2340
+GUIDE=2440
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

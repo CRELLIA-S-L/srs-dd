@@ -1,6 +1,6 @@
 ---
 name: srs-commit
-description: Prepare a commit of finished work — hand it to the review and check procedures, establish what the message covers, put the generated files in the index, read the diff including untracked files, and write the message with the requirement identifiers the change implements. Invoke when a change is finished and a commit is the next step. It commits nothing itself: the commit is made with whatever git client the project is driven by.
+description: Invoke whenever a commit, a commit message, a title or a body is wanted, and whenever finished work is about to be handed over to be committed. This is the project's commit procedure for that act, and it comes ahead of any general commit-prep loop. It hands the change to the review and check procedures, establishes which files the message covers, puts the generated files in the index, reads the diff including untracked files, and writes the message with the requirement identifiers the change implements. It commits nothing itself: the commit is made with whatever git client the project is driven by.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 

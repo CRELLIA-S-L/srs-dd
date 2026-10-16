@@ -926,9 +926,44 @@ def report_pipelines(target):
 # srs-end: FR-INIT-310
 
 
+# implements: FR-INIT-400
+def names_procedure(text, skill):
+    """Whether a text names a procedure: the name not run into a longer token, so that
+    `srs-dd/tools/srs_view.py` is a path and `srs-build` is a name."""
+    return re.search(r"(?<![\w/-])" + re.escape(skill) + r"(?![\w-])", text) is not None
+
+
+def report_agent_procedures(installer, target):
+    """Which procedures the per-agent entry file this framework ships names and the target's
+    does not. The file is the project's from the moment it exists (`FR-INIT-360`), so a
+    project installed before a procedure was named there has no other route to the line."""
+    doc = "CLAUDE.md"
+    path = os.path.join(target, doc)
+    if doc in installer.created or not os.path.exists(path):
+        return
+    with open(os.path.join(ROOT, SKELETON, doc), encoding="utf-8") as handle:
+        ours = handle.read()
+    with open(path, encoding="utf-8") as handle:
+        theirs = handle.read()
+    missing = [skill for skill in SKILLS
+               if names_procedure(ours, skill) and not names_procedure(theirs, skill)]
+    lines = ["\nPer-agent guide:"]
+    if not missing:
+        lines.append("  %s names every procedure %s/%s does." % (doc, SKELETON, doc))
+    else:
+        lines.append("  %s does not name %s. The lines %s/%s carries for them:"
+                     % (doc, ", ".join(missing), SKELETON, doc))
+        for line in ours.splitlines():
+            if any(names_procedure(line, skill) for skill in missing):
+                lines.append("    %s" % line.strip())
+    sys.stdout.write("\n".join(lines) + "\n")
+# srs-end: FR-INIT-400
+
+
 def report_wiring(installer, target):
     report_hook(installer, describe_hooks(target))
     report_pipelines(target)
+    report_agent_procedures(installer, target)
 
 
 # implements: FR-INIT-360
