@@ -57,16 +57,22 @@ for said in "specs/10-fr-core.md" "srs-dd/tools/srs_check.py" "srs-dd/tools/srs_
 done
 # srs-end: FR-INIT-150
 # verifies: FR-SKILL-080, FR-SKILL-100, FR-SKILL-110, FR-SKILL-070, FR-SKILL-630
-# verifies: FR-SKILL-640, FR-SKILL-650, FR-SKILL-660
+# verifies: FR-SKILL-640, FR-SKILL-650, FR-SKILL-660, FR-SKILL-820
 # Every skill that ships is named, and none that does not. The last of
 # those is named by its absence: srs-release stays here.
 # Read from the installer rather than written here: a list in the suite is
 # one more copy that falls behind the tuple it copies.
 shipped_skills=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); import srs_init; print(' '.join(srs_init.SKILLS))")
+# Named in the summary and arrived in the target, both: the summary is
+# printed from the same tuple the file list is built from, so a procedure
+# offered to the maintainer and never copied reads as a complete install.
 for skill in $shipped_skills; do
     grep -qE "^       $skill +" /tmp/fresh.log \
         || { echo "FAIL FR-SKILL-080, FR-SKILL-100, FR-SKILL-110 — the installer ships $skill and its summary does not name it"
              cat /tmp/fresh.log; exit 1; }
+    test -f "/tmp/srs-target/.claude/skills/$skill/SKILL.md" \
+        || { echo "FAIL FR-SKILL-080, FR-SKILL-630, FR-SKILL-820 — the installer offers $skill and no procedure of that name arrived"
+             ls /tmp/srs-target/.claude/skills; exit 1; }
 done
 for framework_only in srs-init srs-release; do
     if grep -qE "^       $framework_only +" /tmp/fresh.log; then

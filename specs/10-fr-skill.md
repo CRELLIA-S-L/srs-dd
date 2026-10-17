@@ -32,7 +32,7 @@ derives_from: []
 depends_on: [FR-SKILL-010]
 refines: []
 conflicts_with: []
-code: [.claude/skills/srs/SKILL.md, .claude/skills/srs-new/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs-init/SKILL.md, .claude/skills/srs-baseline/SKILL.md, .claude/skills/srs-audit/SKILL.md, .claude/skills/srs-bet/SKILL.md, .claude/skills/srs-check/SKILL.md, .claude/skills/srs-page/SKILL.md, .claude/skills/srs-commit/SKILL.md, .claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-release/SKILL.md, .claude/skills/srs-upgrade/SKILL.md, .claude/skills/srs-arch/SKILL.md, .claude/skills/srs-arch-harvest/SKILL.md, .claude/skills/srs-arch-audit/SKILL.md, srs-dd/standard.md, srs-dd/grounds.md, srs-dd/arch.md]
+code: [.claude/skills/srs/SKILL.md, .claude/skills/srs-new/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs-init/SKILL.md, .claude/skills/srs-baseline/SKILL.md, .claude/skills/srs-audit/SKILL.md, .claude/skills/srs-bet/SKILL.md, .claude/skills/srs-check/SKILL.md, .claude/skills/srs-page/SKILL.md, .claude/skills/srs-commit/SKILL.md, .claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-drive/SKILL.md, .claude/skills/srs-release/SKILL.md, .claude/skills/srs-upgrade/SKILL.md, .claude/skills/srs-arch/SKILL.md, .claude/skills/srs-arch-harvest/SKILL.md, .claude/skills/srs-arch-audit/SKILL.md, srs-dd/standard.md, srs-dd/grounds.md, srs-dd/arch.md]
 tests: []
 created: 2026-08-07
 ```
@@ -478,7 +478,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [AGENTS.md, skeleton/AGENTS.md, CLAUDE.md, skeleton/CLAUDE.md, srs-dd/standard.md, .claude/skills/srs/SKILL.md, .claude/skills/srs-audit/SKILL.md, .claude/skills/srs-check/SKILL.md, .claude/skills/srs-new/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs-baseline/SKILL.md, .claude/skills/srs-bet/SKILL.md, .claude/skills/srs-arch/SKILL.md, .claude/skills/srs-arch-harvest/SKILL.md, .claude/skills/srs-arch-audit/SKILL.md, .claude/skills/srs-release/SKILL.md, .claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md]
+code: [AGENTS.md, skeleton/AGENTS.md, CLAUDE.md, skeleton/CLAUDE.md, srs-dd/standard.md, .claude/skills/srs/SKILL.md, .claude/skills/srs-audit/SKILL.md, .claude/skills/srs-check/SKILL.md, .claude/skills/srs-new/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs-baseline/SKILL.md, .claude/skills/srs-bet/SKILL.md, .claude/skills/srs-arch/SKILL.md, .claude/skills/srs-arch-harvest/SKILL.md, .claude/skills/srs-arch-audit/SKILL.md, .claude/skills/srs-release/SKILL.md, .claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-drive/SKILL.md]
 tests: []
 created: 2026-08-27
 ```
@@ -1783,7 +1783,7 @@ derives_from: [FR-SKILL-700]
 depends_on: [FR-SKILL-630, FR-SKILL-640, FR-SKILL-650]
 refines: []
 conflicts_with: []
-code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-commit/SKILL.md]
+code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-drive/SKILL.md, .claude/skills/srs-commit/SKILL.md]
 tests: [tests/skill-instructions.sh]
 created: 2026-10-15
 ```
@@ -1817,7 +1817,7 @@ derives_from: [FR-SKILL-700]
 depends_on: [FR-SKILL-730]
 refines: []
 conflicts_with: []
-code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-commit/SKILL.md]
+code: [.claude/skills/srs-build/SKILL.md, .claude/skills/srs-review/SKILL.md, .claude/skills/srs-drive/SKILL.md, .claude/skills/srs-commit/SKILL.md]
 tests: [tests/skill-instructions.sh]
 created: 2026-10-15
 ```
@@ -2002,3 +2002,106 @@ Where the agent guide the framework ships requires that a requirement be offered
 **Rationale.** Read on 2026-10-17: the region never names `srs-new`, in any of its rules or lists, while rule 12 requires that the procedure the project names for an act be the one used and named before the instruction is followed.
 Rule 9 is the one rule that describes an act and leaves the procedure for it unnamed: it asks that a rule the conversation settled be offered as a requirement (`FR-SKILL-330`) and says nothing about what to offer it with.
 The moment it describes is the moment rule 12 warns about — the instance is inside the task it just settled something in, where the choice of procedure feels already made.
+
+### FR-SKILL-820 — The unattended procedure states the authorisation it runs on
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-640]
+depends_on: [FR-SKILL-630, FR-SKILL-650]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md, tools/srs_init.py]
+tests: [tests/skill-instructions.sh, tests/installer-smoke.sh]
+created: 2026-10-17
+```
+
+Where the framework ships a procedure for working while the maintainer is away, that procedure **shall** require that the standing authorisation it runs on be stated in the maintainer's own words, that what those words do not cover be named, and that nothing outside them be run.
+
+**Rationale.** `SRS-DD-ART-030` reserves builds, tests and every other such run for the maintainer's explicit confirmation, each time.
+A run with nobody to ask either has that confirmation once, for the whole run, or it has none and proceeds anyway; the second is what an unattended mode becomes when nothing says otherwise.
+Stating it in the maintainer's own words rather than as a summary, because the summary is written by the party it benefits, and a generous reading is the ordinary way this fails: "build what you can" is not permission to install into another repository, to spend money on a measurement or to delete what somebody else wrote.
+Naming what the words do not cover is the half that makes the first half checkable: an authorisation with no stated edge has no edge.
+
+### FR-SKILL-830 — What the method reserves is not decided unattended
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-030]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-17
+```
+
+The unattended procedure **shall** require that a decision the method reserves for the maintainer — approving a requirement, withdrawing or superseding one, the version of a release or a baseline, and any irreversible or outward-facing act — be treated as a block to be reported rather than as a judgement call to be taken.
+
+**Rationale.** `SRS-DD-ART-010` leaves the decisions to the maintainer and `SRS-DD-ART-020` makes a status the record of their approval; an unattended run is the one mode in which both are easy to take by accident, because the instance that wants to finish is the only party in the room.
+The list is enumerated rather than left to judgement: a rule that says "nothing important" is applied by whoever is already inclined to continue.
+The loud version of the failure is the one worth naming in the procedure — *the obvious thing to do here is* — because it reads like a judgement call and is a decision.
+
+### FR-SKILL-840 — A decision taken alone is recorded with the alternative it beat
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-350]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-17
+```
+
+The unattended procedure **shall** require that every decision it took without the maintainer be recorded with the alternative it beat — in the project's decision record where the decision has consequences, and in the run's report where it has none.
+
+**Rationale.** The maintainer reads an unattended run once, at the end, and what they have to be able to do in that read is reverse a decision.
+A decision with no alternative recorded cannot be judged: there is nothing to compare it with, and the next run takes it again for the same unstated reason.
+`FR-SKILL-350` already asks a change to record the decisions its requirement left open; this says the same for the decisions the maintainer's absence left open, which is a larger set and the one nobody asked for.
+
+### FR-SKILL-850 — A blocked item is put down with its loop closed
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-400, FR-SKILL-790]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-17
+```
+
+The unattended procedure **shall** require that an item it cannot finish without the maintainer be put down with its status, `code` and `tests` saying what is built, and with what blocks it and the options recorded where the project keeps its open questions, before the next item is taken.
+
+**Rationale.** The instruction that creates this mode asks the run to switch rather than stop, and a switch is where the half-built item is left: the status still says what the work intended, the fields name files that do not do it yet, and the next reader finds a requirement that lies.
+`partial` is a status for exactly this, and `specs/91-open-issues.md` is where a question the project cannot answer today already goes (`FR-SKILL-400` takes it out again when a change settles it).
+One item open at a time, because two half-built items are not twice the mess; they are a state nobody can reconstruct, including the run that made it.
+
+### FR-SKILL-860 — The run makes the commit unless the maintainer withheld it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-630, FR-SKILL-650]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-17
+```
+
+The unattended procedure **shall** require that the run make the commit of each item it finished, through the project's commit procedure, unless the maintainer's words withheld the commit.
+
+**Rationale.** The mode exists so that work lands while the maintainer is away, and a run that stops at every prepared message lands none of it: what the maintainer comes back to is one working tree holding every item at once, with no history to say which edit belonged to which item and nothing to revert but all of it.
+That is the same state this procedure's rule against two open items was written to prevent, arrived at from the other end.
+`FR-SKILL-630` keeps the commit procedure itself stopping at the message, and that does not change: the procedure prepares, and whoever called it commits — a maintainer at their client, or, here, the run holding their word for it.
+The default is to commit, not to commit only where the authorisation mentions a commit: an instruction to carry on without them is read as covering the step every change ends at, and the maintainer who wants the work left uncommitted says so, which is one sentence against the pile of unattributed edits the other default produces.
+A push and a tag are not read in with it — `FR-SKILL-820` has the procedure name what the words do not cover, and these two stay named there, because a commit on a branch is reversible by whoever reads the run afterwards and a push is not.

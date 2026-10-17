@@ -63,7 +63,7 @@ import srs_proc_eval as e
 # the substitution was measured (`FR-SKILL-700`, ADR-0056). A procedure added
 # here needs a scenario that leaves the choice open; one removed needs the
 # sentence that says why.
-CONTESTED = ("srs-build", "srs-review", "srs-commit")
+CONTESTED = ("srs-build", "srs-review", "srs-commit", "srs-drive")
 SHIPPED = [path.split("/")[-2] for path in glob.glob(".claude/skills/*/SKILL.md")]
 
 

@@ -180,9 +180,16 @@ cd "$(dirname "$0")/.."
 #               and said nothing about when the question arises. Raised
 #               rather than paid for by cutting an instruction, which is
 #               INV-SKILL-020.
+#               2 500 since 2026-10-17, when the region gained the line for
+#               the unattended procedure (FR-SKILL-820) and rule 9 gained the
+#               name of the authoring one (FR-SKILL-810), which leaves this
+#               repository's guide at 2 490. A procedure the guide does not
+#               name is a procedure nobody invokes, which is what the whole
+#               of 0.26.0 measured; raised rather than paid for by cutting an
+#               instruction, which is INV-SKILL-020.
 OWN=1850
 TRANSITIVE=9150
-GUIDE=2440
+GUIDE=2500
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

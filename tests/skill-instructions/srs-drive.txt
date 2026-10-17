@@ -1,0 +1,56 @@
+# What the `srs-drive` procedure must name — written off the original on
+# 2026-10-17, as the procedure was first written. One literal token per line;
+# the suite fails when one is missing from the procedure's text. Add a line
+# when the procedure gains an instruction; remove one only with the sentence
+# that says why.
+
+# articles
+SRS-DD-ART-010
+SRS-DD-ART-020
+SRS-DD-ART-030
+
+# procedures — the three it is the loop around, and what it is not
+.claude/skills/srs-build/SKILL.md
+.claude/skills/srs-review/SKILL.md
+.claude/skills/srs-commit/SKILL.md
+.claude/skills/srs-new/SKILL.md
+
+# commands — the queue comes from the project's own backlog
+srs-dd/tools/srs_view.py --coverage
+srs-dd/tools/srs_arch.py --plan
+srs-dd/tools/srs_grounds.py
+specs/91-open-issues.md
+
+# files
+srs-dd/method.md
+srs-dd/standard.md
+AGENTS.md
+
+# the authorisation it runs on (FR-SKILL-820)
+in the maintainer's own words
+name what those words do not cover
+No authorisation
+
+# what the method reserves is a block (FR-SKILL-830)
+is a block and not a judgement call
+withdrawing or superseding a requirement
+irreversible or outward-facing
+
+# a decision taken alone (FR-SKILL-840)
+the alternative it beat
+Re-check the decision before anything is built on it
+
+# a blocked item (FR-SKILL-850)
+`partial` is a status
+Never two items open at once
+A block met twice
+
+# the description claims the act and the moment it is invoked at
+# (FR-SKILL-730, FR-SKILL-740)
+Invoke when the maintainer leaves the work running without them
+comes ahead of any general autonomous
+
+# the commit is the run's unless it was withheld (FR-SKILL-860)
+unless the maintainer's words withheld it
+One commit per item
+A push and a tag are never read in with it

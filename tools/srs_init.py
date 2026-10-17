@@ -142,10 +142,10 @@ TOOLS = ("srs_check.py", "srs_parse.py", "srs_view.py", "srs_view_model.py",
 # tuple is where that is kept.
 # implements: FR-SKILL-060, FR-SKILL-070, FR-SKILL-080, FR-SKILL-100
 # implements: FR-SKILL-110, FR-SKILL-630, FR-SKILL-640, FR-SKILL-650
-# implements: FR-SKILL-660
+# implements: FR-SKILL-660, FR-SKILL-820
 SKILLS = ("srs", "srs-new", "srs-audit", "srs-harvest", "srs-upgrade",
           "srs-baseline", "srs-check", "srs-page", "srs-commit",
-          "srs-build", "srs-review")
+          "srs-build", "srs-review", "srs-drive")
 # srs-end: FR-SKILL-060
 # One marker for the whole block: a block ends at the first `srs-end:` naming
 # any one of its requirements (Annotations, srs-dd/standard.md), and the nine
@@ -1492,6 +1492,8 @@ def run_fresh(args, target, batch):
             "list\n"
             "       srs-review   review finished work to two clean "
             "passes\n"
+            "       srs-drive    work the backlog while the "
+            "maintainer is away\n"
             "  2. Replace the placeholder requirement in "
             "specs/10-fr-%s.md; the\n"
             "     rules are in srs-dd/standard.md.\n"

@@ -20,6 +20,7 @@ An agent without a skill system reads them directly as workflow guides:
 | `srs-page` | Rendering the specification as a page, and opening it |
 | `srs-commit` | Preparing a commit of finished work: reviewed and checked, covering what is actually staged, naming the requirements it implements |
 | `srs-build` | Building over several passes: the list the work is judged against, one requirement per pass, every failure classified, the loop closed as it goes |
+| `srs-drive` | Working the backlog while the maintainer is away: the authorisation stated and nothing run outside it, one item at a time, every decision taken alone recorded with the alternative it beat, a blocked item put down with its loop closed, each finished item committed unless the maintainer withheld that |
 | `srs-review` | Reviewing finished work to two consecutive passes that found nothing, each by a different means, with every finding confirmed where it was seen |
 | `srs-baseline` | Freezing the specification at a milestone |
 | `srs-upgrade` | Picking up a new framework version |
