@@ -25,3 +25,12 @@ specs/srs-config.json
 # procedures
 srs
 srs-bet
+
+# the moments another procedure hands this one its work, which arrive mid-task
+# and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped
+# texts, the call sites in the guide's region and in the other procedures'
+# bodies.
+behaviour no requirement covers
+no longer says what is about to be built
+reworded as the loop closes
+settles a rule which will bind the work

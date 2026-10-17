@@ -1,6 +1,6 @@
 ---
 name: srs-arch-harvest
-description: Recover an architecture from a project that already has one — for a codebase adopting the layer with an empty arch/, or one whose records describe a cut it has outgrown. Reads the code, and an architecture document where the project keeps one, and proposes element records, and the forms inside a part, in approved batches. Invoke when the user wants to recover, reconstruct, import or backfill the architecture of an existing project. For maintaining a cut that is already written down use srs-arch; for mining requirements out of code use srs-harvest.
+description: Recover an architecture from a project that already has one — for a codebase adopting the layer with an empty arch/, or one whose records describe a cut it has outgrown. Reads the code, and an architecture document where the project keeps one, and proposes element records, and the forms inside a part, in approved batches. Invoke when the user wants to recover, reconstruct, import or backfill the architecture of an existing project, and where the forms inside a part have to be recovered from code that has none, which the architecture procedure hands to this one. For maintaining a cut that is already written down use srs-arch; for mining requirements out of code use srs-harvest.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 

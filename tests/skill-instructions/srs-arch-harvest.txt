@@ -26,3 +26,9 @@ specs/adr/
 # the forms inside a part, recovered one part at a time (FR-SKILL-680)
 one part at a time
 arch/20-shapes.md
+
+# the moments another procedure hands this one its work, which arrive mid-task
+# and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped
+# texts, the call sites in the guide's region and in the other procedures'
+# bodies.
+recovered from code that has none

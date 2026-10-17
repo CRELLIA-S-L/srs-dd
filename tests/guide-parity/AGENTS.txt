@@ -76,3 +76,8 @@ not once the act is under way
 # a step the procedure asks for and nobody carried out stops it (FR-SKILL-790)
 stops you: say so and wait for the answer
 turns a question that blocks into a notice
+
+# the guide names the authoring procedure where it asks for a requirement
+# (FR-SKILL-810)
+the project's authoring procedure
+srs-new

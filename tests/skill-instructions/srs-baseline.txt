@@ -17,3 +17,9 @@ srs-dd/standard.md
 
 # procedures
 srs-audit
+
+# the moments another procedure hands this one its work, which arrive mid-task
+# and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped
+# texts, the call sites in the guide's region and in the other procedures'
+# bodies.
+while a release is being cut

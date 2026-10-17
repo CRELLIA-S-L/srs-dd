@@ -13,7 +13,7 @@ cd "$(dirname "$0")/.."
 
 # file verifies: INV-SKILL-010, FR-SKILL-380, FR-SKILL-390, FR-SKILL-430, FR-SKILL-440
 # file verifies: FR-SKILL-540, FR-SKILL-550, FR-SKILL-570, FR-SKILL-590, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720
-# file verifies: FR-SKILL-750, FR-SKILL-760, FR-SKILL-790
+# file verifies: FR-SKILL-750, FR-SKILL-760, FR-SKILL-790, FR-SKILL-810
 python3 - <<'PY'
 import glob, os, re, sys
 

@@ -1,6 +1,6 @@
 ---
 name: srs-new
-description: Guided interactive authoring of a single new requirement in specs/ — choosing type, area, number, phrasing, and metadata step by step in a dialog with the user. Invoke when the user wants to add a requirement. For the general specification workflow (finding affected requirements, closing the loop after code) use the srs skill; for mining a spec from existing code use srs-harvest.
+description: Invoke when the user wants to add a requirement, and at the moments another procedure hands this one its work rather than the user asking for it: work that finds behaviour no requirement covers, a requirement that no longer says what is about to be built, a statement that has to be reworded as the loop closes, and a conversation that settles a rule which will bind the work after this task. Guided interactive authoring of a single new requirement in specs/ — choosing type, area, number, phrasing, and metadata step by step in a dialog with the user, ending at the written requirement and not at the code. For the general specification workflow (finding affected requirements, closing the loop after code) use the srs skill; for mining a spec from existing code use srs-harvest.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 

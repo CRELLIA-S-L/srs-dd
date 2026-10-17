@@ -1955,3 +1955,50 @@ What that cost is not the missing review but the form of the message — a quest
 
 In the guide rather than in the commit procedure alone, because the shape is not the commit's: every procedure the framework ships has a step another step depends on, and an instance that has already decided to finish will name the gap on its way past it.
 Naming the omission is what the honest version of the failure looks like, which is why the rule has to say that naming is not enough.
+
+### FR-SKILL-800 — A description names the moments that are not requests
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-730]
+depends_on: [FR-SKILL-090, FR-SKILL-130, FR-SKILL-180, FR-SKILL-330]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-new/SKILL.md, .claude/skills/srs-bet/SKILL.md, .claude/skills/srs-audit/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs-baseline/SKILL.md, .claude/skills/srs-arch-harvest/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-17
+```
+
+Where the agent guide or another procedure the framework ships calls for a procedure at a moment that is not a request from the user, that procedure **shall** name that moment in its own description.
+
+**Rationale.** Counted on 2026-10-17 over the shipped texts — the guide's region, the per-agent entry file and the bodies of all seventeen procedures: eleven lines send work to `srs-new`, more than to any other procedure, and its description names one moment, "when the user wants to add a requirement".
+The other ten arrive inside another act and not as a request: `srs` sends the behaviour no requirement covers, the requirement that no longer says what is about to be built, the statement that has to be reworded as the loop closes, and the plan step that finds uncovered behaviour; `srs-build` sends the build that needs a requirement; `srs-review` sends the statement found wrong; the guide's rule 9 sends the rule a conversation settled (`FR-SKILL-330`).
+Two more of the same shape: `srs-bet` is called at the moment a requirement has just been authored (`FR-SKILL-180`) and where a ground is refuted or expired, and its description names neither; `srs-audit` is offered before a baseline is frozen (`FR-SKILL-130`), and its description does not name that either.
+
+The moments that are not requests are the ones worth stating, because the ones that are requests are already in every trigger list and because a client that reads descriptions rather than bodies sees nothing else.
+This is the same failure `FR-SKILL-730` measured, in the other direction: there a description asked for a prediction nobody makes, here it waits for a request that never comes, and both leave the instance inside an act it did not choose a procedure for.
+
+The instrument is `tests/skill-instructions.sh` over literal phrases of each description, as `ADR-0057` chose for `FR-SKILL-730`.
+What a list of tokens cannot hold is whether the moments named are all of them; that stays the reader's, and the count above is how it was done this time.
+Not measured as `FR-SKILL-770` measures a contested act: a scenario for a moment that arrives mid-work would have to put the instance inside another act first, which measures that act as much as this one.
+
+### FR-SKILL-810 — The guide names the authoring procedure where it asks for a requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-750]
+depends_on: [FR-SKILL-330, FR-SKILL-700]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md]
+tests: [tests/guide-parity.sh]
+created: 2026-10-17
+```
+
+Where the agent guide the framework ships requires that a requirement be offered or authored, it **shall** name the procedure the framework ships for authoring one.
+
+**Rationale.** Read on 2026-10-17: the region never names `srs-new`, in any of its rules or lists, while rule 12 requires that the procedure the project names for an act be the one used and named before the instruction is followed.
+Rule 9 is the one rule that describes an act and leaves the procedure for it unnamed: it asks that a rule the conversation settled be offered as a requirement (`FR-SKILL-330`) and says nothing about what to offer it with.
+The moment it describes is the moment rule 12 warns about — the instance is inside the task it just settled something in, where the choice of procedure feels already made.
