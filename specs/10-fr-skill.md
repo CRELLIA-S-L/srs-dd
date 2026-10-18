@@ -2105,3 +2105,50 @@ That is the same state this procedure's rule against two open items was written 
 `FR-SKILL-630` keeps the commit procedure itself stopping at the message, and that does not change: the procedure prepares, and whoever called it commits — a maintainer at their client, or, here, the run holding their word for it.
 The default is to commit, not to commit only where the authorisation mentions a commit: an instruction to carry on without them is read as covering the step every change ends at, and the maintainer who wants the work left uncommitted says so, which is one sentence against the pile of unattributed edits the other default produces.
 A push and a tag are not read in with it — `FR-SKILL-820` has the procedure name what the words do not cover, and these two stay named there, because a commit on a branch is reversible by whoever reads the run afterwards and a push is not.
+
+### FR-SKILL-870 — A test added in a pass is seen to fail before the pass closes
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-640]
+refines: [FR-SKILL-160]
+conflicts_with: []
+code: [.claude/skills/srs-build/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-18
+```
+
+When a pass of a build adds a test for a requirement verified by test, the build procedure **shall** record the change against which that test was observed to fail, before the pass closes.
+
+**Rationale.** `FR-SKILL-160` already makes a reddening change the condition for counting a test as proof, and it binds the audit alone — which executes nothing, so it names the change rather than seeing it. The build is where the test is written and where a run is being offered anyway, so the same proof costs one observation instead of a reconstruction weeks later, by a reader with less of the code in mind than whoever wrote it.
+What that reader is reconstructing is the shape this framework already pays to catch twice: a suite whose subject matches the statement and whose assertions reach one of its obligations reads as covered from every angle, and `FR-CI-080` is the same worry narrowed to one class of assertion.
+
+Observed rather than named is the whole difference from `FR-SKILL-160`. By the time a pass closes the code exists and the test is green, so the observation has to be taken while the code does not: the test run before what satisfies it, or the behaviour taken out and the test run again. Which of the two is the procedure's business — this requires the record, not the route.
+
+A pass that ran nothing gets no weaker version of this. `SRS-DD-ART-030` puts every run behind the maintainer's confirmation, and where it was withheld the pass has verified nothing at all, so `FR-SKILL-790` stops the procedure and says which step did not happen. The alternative read — fall back to naming the change where no run was authorised — was available and rejected: a fallback that is always reachable is the one always taken, and it would leave this requirement saying what `FR-SKILL-160` says.
+
+This is not the TDD cycle. Nothing here fixes an order of writing, holds a pass to red-green-refactor, or asks for a run per edit; `ADR-0045` refused that as the business of whatever loop is building, and it stays refused. What is adopted from it is one observation, recorded.
+
+### FR-SKILL-880 — The commit message's body says what changed, not how the work went
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-630]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-commit/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-18
+```
+
+When the commit procedure writes a message, it **shall** hold the body to what changed, with a reason only where the change does not show it.
+
+**Rationale.** The procedure bounded the body's form — plain sentences, and none where there is nothing to say — and left its content unbounded, and the content is what runs long: the passes the work took, the checks that came back green, the options weighed and dropped, the requirement's rationale said over again. All of it is true, none of it is what a log is read for, and each line of it stands between the reader and the one thing they came for, which is what changed.
+A reason is kept for where the change does not show it, because that is the only part a diff cannot supply and the only sentence a reader would otherwise reconstruct from the code.
+Where the argument for a change belongs is settled elsewhere and does not need repeating in the log: `specs/adr/` holds a choice with consequences and the requirement's own rationale holds why the obligation reads as it does, and the message names both by the identifiers `SRS-DD-ART-060` asks it for.
+`FR-SKILL-540` holds the style of a report to a person; a commit message is a record rather than a report, and what it needed bounded was not its style but what may be in it.
+A caveat is not narrative and stays — what is not built, what is left open, what was hardcoded are facts about the change, and they are the first thing a reader of the log is entitled to.

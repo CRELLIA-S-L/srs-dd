@@ -42,3 +42,9 @@ bare, in a trailing parenthesis
 # of three; the words are held so that it stays that way.
 Invoke whenever a commit
 ahead of any general commit-prep loop
+
+# the body says what changed, not how the work went (FR-SKILL-880): the
+# bound, the one exception, and the body left out altogether
+says what changed and nothing about how the work went
+a reason only where the change does not show it
+left out entirely where the title says all of it

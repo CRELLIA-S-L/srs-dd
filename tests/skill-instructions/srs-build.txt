@@ -36,3 +36,9 @@ the second time from a clean state
 # reached for `srs` and never for this procedure.
 Invoke when work begins
 ahead of any general build
+
+# a test added in a pass is seen to fail before the pass closes
+# (FR-SKILL-870): the observation, where it is recorded, and the boundary
+only once it has been seen red
+The change it failed against goes in the pass's line of log
+the pass does not close without it

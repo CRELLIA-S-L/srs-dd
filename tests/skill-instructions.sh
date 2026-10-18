@@ -17,6 +17,7 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-670, FR-SKILL-680, FR-SKILL-690
 # file verifies: FR-SKILL-730, FR-SKILL-740, FR-SKILL-780, FR-SKILL-800
 # file verifies: FR-SKILL-820, FR-SKILL-830, FR-SKILL-840, FR-SKILL-850, FR-SKILL-860
+# file verifies: FR-SKILL-870, FR-SKILL-880
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
 # token per line, `#` for a comment. A command token is `tools/x.py` or
 # `tools/x.py --flag`; the second holds when some invocation of the tool
