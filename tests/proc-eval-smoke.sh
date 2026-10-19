@@ -228,3 +228,25 @@ set -e
 [ "$status" -eq 2 ] && grep -q 'no `claude` on the path' /tmp/srs-proc-eval-noclient.out \
     || { echo "proc-eval: without a client the command did not stop with exit 2 (got $status)"; cat /tmp/srs-proc-eval-noclient.out; exit 1; }
 echo "proc-eval: without an agent client the command stops and says so"
+
+# verifies: INV-SPEC-140
+# --- The traces go where nobody has to ignore them: the default directory
+# --- carries its own ignore file, and a path somebody named is left alone.
+python3 - <<'PY_IGNORE'
+import os, sys, tempfile
+sys.dont_write_bytecode = True
+sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
+import srs_proc_eval as e
+
+e.ensure_save_dir(os.path.join(e.SAVE_DIR, "unused.jsonl"))
+guard = os.path.join(e.SAVE_DIR, ".gitignore")
+assert os.path.isfile(guard), "the default trace directory does not ignore itself"
+assert open(guard, encoding="utf-8").read() == "*\n", \
+    "the trace directory's ignore file does not ignore the directory"
+with tempfile.TemporaryDirectory() as named:
+    e.ensure_save_dir(os.path.join(named, "trace.jsonl"))
+    assert not os.path.exists(os.path.join(named, ".gitignore")), \
+        "a directory the caller named was given an ignore file it did not ask for"
+PY_IGNORE
+
+# srs-end: INV-SPEC-140

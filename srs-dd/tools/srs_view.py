@@ -664,12 +664,14 @@ def write_site(model, target, diff=None, named=()):
     baselines = baseline_snapshots()
     with open(target, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(page.render_site(model, out_dir, diff, baselines, named))
+    # implements: INV-SPEC-140
     # Only the default directory ignores itself: writing a .gitignore
     # into a path the user named would be presumptuous.
     if os.path.realpath(out_dir) == os.path.realpath(DEFAULT_SITE):
         with open(os.path.join(out_dir, ".gitignore"), "w",
                   encoding="utf-8", newline="\n") as handle:
             handle.write("*\n")
+    # srs-end: INV-SPEC-140
     return os.path.abspath(target)
 # srs-end: FR-VIEW-070, FR-VIEW-080
 

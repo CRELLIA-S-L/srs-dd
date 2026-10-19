@@ -2152,3 +2152,125 @@ A reason is kept for where the change does not show it, because that is the only
 Where the argument for a change belongs is settled elsewhere and does not need repeating in the log: `specs/adr/` holds a choice with consequences and the requirement's own rationale holds why the obligation reads as it does, and the message names both by the identifiers `SRS-DD-ART-060` asks it for.
 `FR-SKILL-540` holds the style of a report to a person; a commit message is a record rather than a report, and what it needed bounded was not its style but what may be in it.
 A caveat is not narrative and stays — what is not built, what is left open, what was hardcoded are facts about the change, and they are the first thing a reader of the log is entitled to.
+
+### FR-SKILL-890 — The queue is computed again after every item
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-850, FR-SKILL-910]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-18
+```
+
+The unattended procedure **shall** require that the queue be computed again from the project's own backlog after every item, whether the item was finished or put down.
+
+**Rationale.** A queue written before the first item is a snapshot, and the run changes what it is a snapshot of: an item parked because its dependency was unbuilt is takeable once the run builds that dependency, a question the run wrote where the project keeps its open questions is an item nobody has taken, and a requirement authored during the run is approved and unbuilt. All three are sources the queue is computed from, and a run that works the written list reaches the end of the list and reports that no work is left — which is what the maintainer observed, a run that stopped after a few items and found more on being started again.
+After every item rather than once before the run concludes: the parked item is the common case, and a dependency built in the second item leaves its dependant unavailable for the rest of a run that counts only at the end. A recount is four read-only commands and the same four the first count used.
+`FR-SKILL-850` has the block of a put-down item written where the project keeps its open questions, which is one of those sources; this is what makes the run read it.
+The other three stop conditions do not change, so the recount cannot run on indefinitely: the budget, a block met twice, and an item needing a run the authorisation does not cover all still stop it.
+
+### FR-SKILL-900 — An item put down is taken up again only on a named change
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-830, FR-SKILL-850, FR-SKILL-890]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-18
+```
+
+The unattended procedure **shall** require that every item it put down be read again against what has changed since, and taken up only where the change that makes it takeable can be named.
+
+**Rationale.** The recount brings a put-down item back into view, and what to do with it has two readings. The run may judge the block again, or it may look for what changed. The first was rejected: a block is a block because the decision in the way is of a kind `FR-SKILL-830` reserves, and a kind does not change by being read a second time — what a free second reading buys is an unattended run that re-opens reserved decisions until it finds a reading under which it may continue, which is the failure the mode was admitted with a bounded list to prevent.
+Naming the change is what separates the two: a dependency now built, a decision now recorded in `specs/adr/`, a question the project has since answered. Where no change can be named the item stays down, and the run says so rather than attempting it again.
+One thing is worth reconsidering, and it is not the decision: whether the item was blocked at all. A decision of a kind `FR-SKILL-830` does not reserve was the run's to take when the item was put down, and taking it now is an ordinary decision recorded with the alternative it beat (`FR-SKILL-840`). A block put down out of caution is the one kind a second reading can resolve.
+The review procedure's rule is what the second reading borrows — a second look reaches what the first did not only by coming at it another way — and not the procedure itself: `.claude/skills/srs-review/SKILL.md` judges a finished change, and a block is a question rather than a change.
+
+### FR-SKILL-910 — The queue is written from the project's own backlog
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-10-18
+```
+
+The unattended procedure **shall** require that the queue be written from the project's own backlog, as its tooling and its open questions report it, rather than from a search over the repository.
+
+**Rationale.** The procedure has asked for this since it was written and no statement obliged it, which an audit of the area found on 2026-10-17: the four commands were in the procedure's list of what it must name, under a comment that named no requirement. `FR-SKILL-890` and `FR-SKILL-900` then put two obligations on top of a queue nothing in the specification established.
+Where the queue comes from is the difference between an unattended run and an agent choosing its own work. A search over the repository returns what matches a word somebody guessed, and what looks takeable returns what is easy; the project's own backlog is the one list the maintainer can predict before the run and read after it, because the same four commands answer for them as for the run.
+Written as what the tooling and the open questions report rather than as a list of tools, because which tool answers depends on the layers a project keeps — a project with no architecture layer and no register has two of the four sources, and the requirement holds for it unchanged.
+
+### FR-SKILL-920 — A resumed run reads from the repository what it already did
+
+```yaml
+status: deferred
+verification: T
+derives_from: [FR-SKILL-820]
+depends_on: [FR-SKILL-840, FR-SKILL-850, FR-SKILL-860, FR-SKILL-910]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-10-19
+```
+
+Where the unattended procedure resumes after the conversation that carried it was lost or summarised, it **shall** require that what the run has already done be read from the repository — the commits it made, the decisions it recorded and the open questions it wrote — and the queue computed again from the project's own backlog, before any item is taken.
+
+**Rationale.** Read on 2026-10-19 over three unattended runs of this procedure in other projects: four of the five reports that announced a stop stand fourteen records before a boundary whose first line says the session ran out of context, with no instruction from the maintainer in between, and the segment after one of those boundaries rebuilt the queue from one source of the four and reported no work left while seventy-seven approved and unbuilt requirements stood in that project's specification. No limit of the client appears in any of the three runs: no response ended for want of output tokens, no usage or rate limit was reported, and no request failed.
+What the run has to carry is therefore not lost but unread. The commits are the items it finished (`FR-SKILL-860`), the decisions are in the project's decision record (`FR-SKILL-840`), what blocks an item and the options are where the project keeps its open questions (`FR-SKILL-850`), and the queue was never state at all — it is computed (`FR-SKILL-910`). A file of the run's own was weighed and refused in `ADR-0062`: it would hold what four requirements already make durable, and it would need a name in every project the framework is installed into.
+The one thing deliberately not carried across is the authorisation. `SRS-DD-ART-030` gives a run one confirmation for one run, and a run that resumes on an authorisation nobody repeated is worse than a run that stops and asks for it, which `FR-SKILL-820` already makes it do. The budget goes the same way at no cost: the procedure states what the run is worth before the first item, and a resumed run states it again.
+
+### FR-SKILL-940 — A run that stops for want of work shows what it counted
+
+```yaml
+status: deferred
+verification: T
+derives_from: [FR-SKILL-890]
+depends_on: [FR-SKILL-910]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-10-19
+```
+
+Where the unattended procedure stops because computing the queue again yielded no item it may take, it **shall** require that the report give, for every source the queue is computed from, what that source returned at the last recount.
+
+**Rationale.** "The recount adds nothing" is the condition `FR-SKILL-890` lets a run end on, and as a sentence in a report it cannot be falsified: a run that queried one source and a run that queried all of them write the same line. On 2026-10-19 the difference between those two runs was seventy-seven requirements nobody had built.
+What each source returned, rather than the queue itself: they are four counts, they cost the report nothing, and a zero against a source the maintainer knows is not empty is the one reading that catches this from outside the run.
+Verified as every statement in this area is — the procedure is held to saying it, and whether a given run obeyed it is read in that run's report, which is what the obligation exists to make readable.
+
+### FR-SKILL-950 — A block names the kind that reserves it
+
+```yaml
+status: deferred
+verification: T
+derives_from: [FR-SKILL-830]
+depends_on: [FR-SKILL-850, FR-SKILL-900]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-10-19
+```
+
+The unattended procedure **shall** require that an item put down name which reserved kind its block belongs to, and that an item whose block names none of them be taken rather than put down.
+
+**Rationale.** `FR-SKILL-830` names the kinds a run may not decide and makes a decision of one of those kinds a block. Nothing asked the run to say which kind it was, and a block with no kind named is the cheapest exit that still looks honest: read on 2026-10-19, one run stopped over a single number in a configuration file, which is a decision of no kind the article reserves, and another put an item down as not described by any requirement, where the procedure says such an item starts at `srs-new`.
+Naming the kind is the whole mechanism: a sentence that has to end in one of the listed kinds either ends there or shows that the decision was the run's to take.
+And the other half — taken rather than put down — because a block naming no kind is a judgement call, and leaving it a block would let the naming be skipped at no cost. `FR-SKILL-900` undoes such a block on a second reading; this keeps it from being made.

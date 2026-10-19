@@ -567,9 +567,20 @@ loads = [(name, rx) for name, rx in (
 ) if re.search(rx, page)]
 assert not loads, 'FR-VIEW-060 — the page requests something over the network: %s' % [n for n, _ in loads]
 PY_NET
-test -f .srs-site/.gitignore
 
 # srs-end: FR-VIEW-060
+# verifies: INV-SPEC-140
+# --- The directory the tool chose for the page ignores itself, so nothing
+# --- has to be added to the project's own ignore list; a path the caller
+# --- named is left exactly as they named it.
+test -f .srs-site/.gitignore
+test "$(cat .srs-site/.gitignore)" = '*'
+python3 srs-dd/tools/srs_view.py --html named-page/index.html >/dev/null
+test -f named-page/index.html
+test ! -e named-page/.gitignore
+rm -rf named-page
+
+# srs-end: INV-SPEC-140
 # verifies: FR-VIEW-310
 # With no URL the page links relatively; told where the repository is, it
 # links there — files by path, requirements by path and line — and the

@@ -45,6 +45,21 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENARIOS = os.path.join(ROOT, "tests", "eval", "scenarios")
 SAVE_DIR = os.path.join(ROOT, ".srs-eval")
+
+
+# implements: INV-SPEC-140
+def ensure_save_dir(save):
+    """Make the directory the traces go to, and let the default one ignore
+    itself so that nothing has to be added to the project's own list; a
+    path the caller named is left exactly as they named it."""
+    directory = os.path.dirname(os.path.abspath(save))
+    os.makedirs(directory, exist_ok=True)
+    if os.path.realpath(directory) == os.path.realpath(SAVE_DIR):
+        with open(os.path.join(directory, ".gitignore"), "w",
+                  encoding="utf-8", newline="\n") as handle:
+            handle.write("*\n")
+    return directory
+# srs-end: INV-SPEC-140
 # Reading and the project's own tools, in both spellings the client documents: a
 # declined tool is an instance working by hand, which is the failure this measures.
 DEFAULT_TOOLS = ("Read,Grep,Glob,Skill,Bash(python3 tools/*),"
@@ -292,7 +307,7 @@ def main(argv=None):
             return 2
         save = args.save or os.path.join(
             SAVE_DIR, datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + ".jsonl")
-        os.makedirs(os.path.dirname(os.path.abspath(save)), exist_ok=True)
+        ensure_save_dir(save)
         with open(save, "a", encoding="utf-8") as saver:
             halves = (False, True) if args.baseline else (False,)
             for scenario in scenarios:

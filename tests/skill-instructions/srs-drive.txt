@@ -15,11 +15,14 @@ SRS-DD-ART-030
 .claude/skills/srs-commit/SKILL.md
 .claude/skills/srs-new/SKILL.md
 
-# commands — the queue comes from the project's own backlog
+# commands — the queue comes from the project's own backlog, and from
+# nowhere else (FR-SKILL-910)
 srs-dd/tools/srs_view.py --coverage
 srs-dd/tools/srs_arch.py --plan
 srs-dd/tools/srs_grounds.py
 specs/91-open-issues.md
+Write the queue from the project's own backlog
+not from a search over the repository
 
 # files
 srs-dd/method.md
@@ -54,3 +57,12 @@ comes ahead of any general autonomous
 unless the maintainer's words withheld it
 One commit per item
 A push and a tag are never read in with it
+
+# the queue is computed again after every item (FR-SKILL-890) and a
+# put-down item returns only on a named change (FR-SKILL-900)
+Compute the queue again, whatever the item's outcome
+The recount adds nothing
+Read every item you put down against what has changed since
+only where you can name the change that makes it takeable
+does not become yours by being read a second time
+whether the item was blocked at all

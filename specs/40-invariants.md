@@ -796,3 +796,23 @@ The architecture layer **shall** record which requirements a shape answers for i
 
 **Rationale.** The rule `INV-ARCH-010` states for a part, at the grain below it and for the same reason: a link written at both ends eventually disagrees with itself, and only one of the two copies is ever updated.
 It is also what keeps the grain optional — nothing in `specs/` mentions a shape, so a project that writes none is described exactly as it was.
+
+### INV-SPEC-140 — A directory a tool chose for its output ignores itself
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-070, FR-SKILL-310]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_view.py, tools/srs_proc_eval.py]
+tests: [tests/view-smoke.sh, tests/proc-eval-smoke.sh]
+created: 2026-10-19
+```
+
+Where a tool of the framework writes its output into a directory it chose rather than one its caller named, that directory **shall** carry a `.gitignore` that ignores itself, so that nothing need be added to the project's own.
+
+**Rationale.** The page tool has done this since the page existed — `.srs-site/` carries a `.gitignore` of one line — and nothing in the specification obliged it, so it was one refactor away from being dropped without a test or a reader noticing. The same question arrived on 2026-10-19 from the other end, with the unattended procedure looking for somewhere to keep a file of its own: the cheapest place to put local output is a line in the project's own ignore list, and a framework that asks for one line per artifact asks every project it is installed into to carry a list that grows with its versions.
+A directory the tool chose, not a path the caller named: writing an ignore file into a directory somebody asked for by name takes a decision that was theirs, and `srs-dd/tools/srs_view.py` has refused to do it since the default was introduced.
+The rule is an invariant rather than a requirement of either tool because it binds whatever writes local output next, and the next such tool is the one that would otherwise ask for the second line.

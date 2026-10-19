@@ -1,6 +1,6 @@
 ---
 name: srs-drive
-description: Invoke when the maintainer leaves the work running without them — "build everything you can without me", "decide what you can and keep going", an unattended run, a run told to switch rather than stop at a question — and whenever an instruction says to carry on past the point where you would normally ask. This is the project's procedure for working its backlog unattended, and it comes ahead of any general autonomous, agent-loop or background mode; each item goes through `srs-build`, `srs-review` and `srs-commit` as usual. It states the standing authorisation it runs on and runs nothing outside it, takes one item at a time, decides alone only what the maintainer has not reserved and records each such decision with the alternative it beat, puts a blocked item down with its loop closed, and commits what it finished unless the maintainer withheld that.
+description: Invoke when the maintainer leaves the work running without them — "build everything you can without me", "decide what you can and keep going", an unattended run, a run told to switch rather than stop at a question — and whenever an instruction says to carry on past the point where you would normally ask. This is the project's procedure for working its backlog unattended, and it comes ahead of any general autonomous, agent-loop or background mode; each item goes through `srs-build`, `srs-review` and `srs-commit` as usual. It states the standing authorisation it runs on and runs nothing outside it, takes one item at a time and computes the queue again after every one of them, decides alone only what the maintainer has not reserved and records each such decision with the alternative it beat, puts a blocked item down with its loop closed, and commits what it finished unless the maintainer withheld that.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
@@ -42,6 +42,9 @@ An item no requirement describes starts at `.claude/skills/srs-new/SKILL.md`, an
    One commit per item, with the message `srs-commit` wrote and nothing in the index the item did not touch; where the maintainer withheld the commit, the message is handed over instead and the item is still finished.
    A push and a tag are never read in with it. The report names every commit the run made, in order, so that one of them can be reversed without the others.
 6. **One line of log per item**: what was built, what was decided alone, what ran, what is left open.
+7. **Compute the queue again, whatever the item's outcome.** The four commands above, after every item, finished or put down: an item parked for a dependency you have since built is takeable now, a question you wrote into the open issues is an item nobody has taken, and a requirement authored during the run is approved and unbuilt. A run that works the list it wrote before the first item stops where that list ended rather than where the work does.
+   **Read every item you put down against what has changed since**, and take it up only where you can name the change that makes it takeable: a dependency now built, a decision now recorded in `specs/adr/`, a question the project has since answered. Nothing else moves it — a decision SRS-DD-ART-010 reserves does not become yours by being read a second time, and that is the whole of what a second reading may not do.
+   What it may do is ask whether the item was blocked at all: a decision of a kind step 2 does not reserve was yours when you put the item down, and taking it now is an ordinary decision, recorded like any other. A block put down out of caution is the one kind a second reading resolves.
 
 ## When an item blocks
 
@@ -55,8 +58,8 @@ A block met twice from different items is a stop rather than a third attempt: th
 
 ## When to stop
 
-No item left that is yours to take, the budget spent, the same block twice, or the next item needing a run the authorisation does not cover.
-Then stop and report. An unattended run that invents a way past its own stop condition is the failure this procedure exists to prevent.
+The recount adds nothing, the budget is spent, the same block came up twice, or the next item needs a run the authorisation does not cover.
+Then stop and report, and say which of the four it was: a list that ran out and work that ran out read the same in a report and are not the same thing. An unattended run that invents a way past its own stop condition is the failure this procedure exists to prevent.
 
 ## Report
 
