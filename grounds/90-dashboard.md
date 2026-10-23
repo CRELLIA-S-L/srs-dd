@@ -225,6 +225,7 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-080 | 2 | 2 | 4 |
 | IF-ARCH-090 | 2 | 2 | 4 |
 | IF-ARCH-110 | 2 | 2 | 4 |
+| IF-SPEC-030 | 1 | 3 | 4 |
 | IF-VIEW-010 | 2 | 2 | 4 |
 | INV-GND-010 | 2 | 2 | 4 |
 | INV-SPEC-060 | 3 | 1 | 4 |
@@ -297,7 +298,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-310 | 1 | 2 | 3 |
 | IF-ARCH-050 | 1 | 2 | 3 |
 | IF-CI-010 | 2 | 1 | 3 |
-| IF-SPEC-030 | 1 | 2 | 3 |
 | INV-ARCH-010 | 2 | 1 | 3 |
 | CON-ARCH-010 | 0 | 2 | 2 |
 | CON-GND-010 | 1 | 1 | 2 |

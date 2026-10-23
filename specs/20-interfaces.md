@@ -324,12 +324,12 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/standard.md]
-tests: [tests/view-smoke.sh]
+code: [srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
+tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```
 
-A decision **shall** be a markdown file under `adr/` whose first heading is `# ADR-NNNN — <title>`, preceded by nothing but an optional front matter between two `---` lines and blank lines, and whose status is the front matter's `status` key or a `- **Status:**` line among the first lines after the heading.
+A decision **shall** be a markdown file under `adr/` whose first heading is `# ADR-NNNN — <title>`, preceded by nothing but an optional front matter between two `---` lines and blank lines, whose status is the front matter's `status` key or a `- **Status:**` line among the first lines after the heading, and whose related requirements, where it carries them, are the identifiers in the front matter's `related_requirements` key or on a `- **Related requirements:**` line among those same lines, whichever the file carries.
 
 **Rationale.** The viewer cites a decision from its head (`FR-VIEW-330`) and read the head in the one shape the shipped template has — heading on the first line, status as a bullet.
 The first project to write its decisions in its own language opened each with a front matter, `status: принято` above the heading, and `--cite ADR-0019` answered "no decision" for a file that was one.
@@ -337,6 +337,16 @@ Nothing said which shapes a decision may take, so the reader's shape was the rul
 A front matter is the commonest way a markdown file carries its own keys, and a status is what such a file puts there, so both are read; the bullet keeps working because the template ships it.
 The status is cited as written, because it is the project's word for its own decision and the citation quotes, never translates.
 A file under `adr/` without the heading is not a decision, which is what an index and a template under `adr/` need to be.
+
+**The field that names the requirements, defined and not demanded.** Measured on 2026-10-23 over this repository and the six projects installed from it: 381 records, of which 352 carry a `- **Related requirements:**` line — one each, no more than four lines below the heading — and not one identifier on any of them fails to resolve.
+Read from the front matter as well as from the bullet, for the reason the status is: a project whose records open with a front matter writes its keys there and no bullet at all, and 23 of those 381 records are that project's.
+Reading only the bullet would have left the field unusable by exactly the practice that made this requirement necessary.
+So the field was a convention of the shipped template that nothing declared, and it was already being read as authoritative: `FR-ARCH-210`'s rationale weighs requirements by it as the stricter of two readings.
+Declared as what the field is rather than as a line a record must carry, because the standard is replaced whole by every upgrade: an obligation to carry the line would take conformance away from every installed project whose decisions have none, on the day it upgrades, and a decision that names no requirement is an ordinary decision.
+A record carrying neither names no requirement to a tool, whatever its prose says, and that is also what keeps an identifier a record uses as an example out of every reading — `ADR-0016` and `ADR-0019` each carry one in their prose.
+The link is stored at this end alone (`INV-SPEC-020`): no requirement's block gains a field, and what names a requirement is computed from the records, the way the architecture layer computes what answers for one (`INV-ARCH-030`).
+What the clause is for is what reads it next — a checker rule resolving the identifiers, a viewer printing the decisions behind a requirement — and neither exists yet: this is what they may rely on instead of inferring it, which is the whole reason this requirement was written.
+`tests/view-smoke.sh` asserts what the viewer reads, the heading and the status, so the new clause is held where it is stated: `tests/standard-sections.sh` keeps the standard's own words, as it does for a section the standard is the only home of a rule in.
 
 ### IF-SPEC-040 — An area's name joins its words with an underscore
 

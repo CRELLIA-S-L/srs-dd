@@ -458,7 +458,7 @@ Total requirements: 475.
 | **IF-SKILL-010** The published entry point for an agent | `implemented` | I | `.claude/skills/srs-init/SKILL.md`<br>`README.md` | — |
 | **IF-SPEC-010** The requirement block is a stable format | `implemented` | I | `srs-dd/standard.md`<br>`srs-dd/tools/srs_check.py` | — |
 | **IF-SPEC-020** A published rule name keeps its meaning | `implemented` | T | `srs-dd/tools/srs_check.py` | `tests/checker-rules.sh` |
-| **IF-SPEC-030** A decision's head is a stable format | `implemented` | T | `srs-dd/tools/srs_view_model.py`<br>`srs-dd/standard.md` | `tests/view-smoke.sh` |
+| **IF-SPEC-030** A decision's head is a stable format | `implemented` | T | `srs-dd/tools/srs_view_model.py`<br>`srs-dd/standard.md`<br>`specs/adr/template.md` | `tests/view-smoke.sh`<br>`tests/standard-sections.sh` |
 | **IF-SPEC-040** An area's name joins its words with an underscore | `implemented` | T | `srs-dd/standard.md`<br>`srs-dd/tools/srs_parse.py`<br>`srs-dd/tools/srs_check.py`<br>`tools/srs_init.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_dates.py` | `tests/checker-rules.sh`<br>`tests/installer-smoke.sh`<br>`tests/view-smoke.sh`<br>`tests/dates-smoke.sh` |
 | **IF-SPEC-050** The published pages are one set of names | `implemented` | T | `srs-dd/standard.md`<br>`srs-dd/tools/srs_view_page.py`<br>`srs-dd/tools/srs_arch_doc.py`<br>`srs-dd/tools/srs_grounds.py` | `tests/standard-vocabulary.sh` |
 | **IF-VIEW-010** The model is published, not merely dumped | `implemented` | T | `srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py` | `tests/view-smoke.sh` |

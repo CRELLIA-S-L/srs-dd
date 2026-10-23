@@ -16,6 +16,7 @@ cd "$(dirname "$0")/.."
 
 # file verifies: FR-ARCH-770
 # file verifies: INV-SPEC-150, INV-SPEC-160
+# file verifies: IF-SPEC-030
 python3 - <<'PY'
 import sys
 
@@ -28,7 +29,9 @@ SECTIONS = (
       "only inside a quotation of somebody else's words")),
     ("srs-dd/standard.md", "Workflow",
      ("as short as judging it later allows",
-      "reached from here by its identifier rather than said again")),
+      "reached from here by its identifier rather than said again",
+      "The requirements a decision names are the identifiers",
+      "a record with neither names none to a tool, whatever its prose says")),
 )
 
 

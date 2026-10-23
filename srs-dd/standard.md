@@ -247,6 +247,7 @@ The bound is on what may be in the record and not on its length: what the list a
 
 A decision is a markdown file directly in `adr/` whose first heading is `# ADR-NNNN — <title>`; nothing but a front matter — a block between two `---` lines of `key: value` pairs — and blank lines may stand before it.
 Its status is the front matter's `status` key or a `- **Status:** <status>` line among the first lines after the heading, whichever the file carries, and is cited as written, in whatever language the project writes.
+The requirements a decision names are the identifiers in the front matter's `related_requirements` key or on a `- **Related requirements:** <ID>, …` line among those same lines, whichever the file carries; a record with neither names none to a tool, whatever its prose says.
 A file under `adr/` with no such heading — an index, a template — is not a decision.
 The number in the heading is the decision's name; the file name is a convention, and renaming the file changes nothing.
 
