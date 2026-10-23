@@ -1880,6 +1880,36 @@ grep -q "no decision ADR-0008" /tmp/srs-cite-adr-bad.err \
 echo "view-smoke: --cite prints a decision by the number in its heading"
 
 # srs-end: IF-SPEC-030
+# --- verifies: FR-VIEW-420 — the card of a requirement names every decision
+# --- whose field names it, from either place the field may stand, in the form
+# --- a decision is cited in and ordered by identifier. A requirement no
+# --- decision names gets no such line, and a decision that names nothing is
+# --- not printed under every requirement.
+{ printf '# ADR-0031 — The bullet names it\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-030, FR-CORE-010\n'
+} > "$CITE/specs/adr/0031-bullet-names-it.md"
+printf -- '---\nstatus: принято\nrelated_requirements: FR-CORE-010\n---\n\n# ADR-0032 — Поле во фронт-материи\n' \
+    > "$CITE/specs/adr/0032-front-matter-names-it.md"
+
+( cd "$CITE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 ) > /tmp/srs-card-adr.log
+grep -qE "decision +ADR-0031 — The bullet names it \(specs/adr/0031-bullet-names-it.md, accepted\)" \
+    /tmp/srs-card-adr.log \
+    || { echo "the card does not name the decision whose bullet names the requirement"; cat /tmp/srs-card-adr.log; exit 1; }
+grep -qE "decision +ADR-0032 — Поле во фронт-материи \(specs/adr/0032-front-matter-names-it.md, принято\)" \
+    /tmp/srs-card-adr.log \
+    || { echo "the card does not name the decision whose front matter names the requirement"; cat /tmp/srs-card-adr.log; exit 1; }
+[ "$(grep -cE '^  decision ' /tmp/srs-card-adr.log)" = 2 ] \
+    || { echo "the card named something other than the two decisions that name FR-CORE-010"; cat /tmp/srs-card-adr.log; exit 1; }
+# Ordered by identifier, not by the order the field lists them in.
+[ "$(grep -nE '^  decision ' /tmp/srs-card-adr.log | head -1 | grep -c ADR-0031)" = 1 ] \
+    || { echo "the decisions are not ordered by identifier"; cat /tmp/srs-card-adr.log; exit 1; }
+( cd "$CITE" && python3 srs-dd/tools/srs_view.py FR-CORE-020 ) > /tmp/srs-card-none.log
+absent "^  decision " /tmp/srs-card-none.log
+rm -f "$CITE/specs/adr/0031-bullet-names-it.md" "$CITE/specs/adr/0032-front-matter-names-it.md"
+echo "view-smoke: the card names the decisions that name the requirement, and no others"
+
+# srs-end: FR-VIEW-420
 # --- verifies: FR-VIEW-340 — the graph of a selection is written as an image
 # --- of its own: one SVG file, well-formed, carrying its styles with no
 # --- variable left unresolved, drawing the selected requirements and their

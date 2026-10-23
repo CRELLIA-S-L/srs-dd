@@ -64,14 +64,15 @@ The documents in `specs/` that state no requirement: which of them a reader is o
 ```yaml
 status: built
 inside: E-110
-requirements: [FR-VIEW-330, IF-SPEC-030]
-names: [decisions, RE_ADR_ID]
+requirements: [FR-VIEW-330, FR-VIEW-420, IF-SPEC-030]
+names: [decisions, decisions_for, RE_ADR_ID]
 ```
 
-A decision as the head its file carries, so it can be cited by its identifier like a requirement.
+A decision as the head its file carries, so it can be cited by its identifier like a requirement, and which decisions name a given requirement.
 
 **Rationale.** The head of a decision is a format `IF-SPEC-030` publishes, and this form reads it rather than matching it: the shape moved to `S-090` when the checker became its second reader (`ADR-0064`), and what is left here is the index the citation answers from.
 The architecture layer resolves a decision by the name of the file and reads nothing inside.
+Which decisions name a requirement is computed here rather than stored anywhere, because the link is written at the decision's end alone (`INV-SPEC-020`), and the form that reads the head is where that computation has its data.
 
 ### S-060 — A revision of the specification and its baselines
 

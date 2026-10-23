@@ -24,7 +24,7 @@ The parser is here rather than beside it because both layers read the same recor
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_view.py]
-requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-010, FR-VIEW-030, FR-VIEW-040, FR-VIEW-050, FR-VIEW-070, FR-VIEW-080, FR-VIEW-120, FR-VIEW-140, FR-VIEW-240, FR-VIEW-250, FR-VIEW-270, FR-VIEW-280, FR-VIEW-290, FR-VIEW-300, FR-VIEW-320, FR-VIEW-330, FR-VIEW-340, FR-VIEW-350, FR-VIEW-360, FR-VIEW-370, FR-VIEW-380, FR-VIEW-400, IF-SPEC-040, IF-VIEW-010, INV-SPEC-080, INV-SPEC-090, INV-SPEC-130, INV-SPEC-140, NFR-SPEC-010]
+requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-010, FR-VIEW-030, FR-VIEW-040, FR-VIEW-050, FR-VIEW-070, FR-VIEW-080, FR-VIEW-120, FR-VIEW-140, FR-VIEW-240, FR-VIEW-250, FR-VIEW-270, FR-VIEW-280, FR-VIEW-290, FR-VIEW-300, FR-VIEW-320, FR-VIEW-330, FR-VIEW-340, FR-VIEW-350, FR-VIEW-360, FR-VIEW-370, FR-VIEW-380, FR-VIEW-400, FR-VIEW-420, IF-SPEC-040, IF-VIEW-010, INV-SPEC-080, INV-SPEC-090, INV-SPEC-130, INV-SPEC-140, NFR-SPEC-010]
 protects: [IF-VIEW-010]
 depends_on: [E-010, E-110, E-120]
 interface: a command for a person — one requirement, a list, a search, a page — and `--json`, the model `IF-VIEW-010` publishes, which both layers read by running it rather than importing it
@@ -131,7 +131,7 @@ What a person reads before they clone: the landing page, the contribution rules,
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_view_model.py]
-requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, IF-SPEC-030, IF-VIEW-010, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010]
+requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, FR-VIEW-420, IF-SPEC-030, IF-VIEW-010, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010]
 protects: [IF-VIEW-010]
 depends_on: [E-010]
 interface: the module `srs_view_model` — the model the viewer projects, what a query selects from it, the difference against a revision, the baseline row and the label an incoming link reads by — imported by the two parts that project it and by the baseline command

@@ -928,3 +928,27 @@ The page's filter by file **shall** offer every file that holds requirements as 
 **Rationale.** The filter named a file by its name alone, and the names repeat: an area past its thousandth requirement is a directory of `000-999.md`, `1000-1999.md` and on, so two such areas gave one button, `000-999.md`, that selected both, and neither file could be chosen alone.
 A piece of a file cut by subject repeats the same way, `storage.md` in two areas' directories.
 The path under `specs/` is unique where the name is not, and the card already shows it after `specs/`, so the button and the card name the file alike; for a file directly under `specs/` it is the name, and nothing a reader knew changes.
+
+### FR-VIEW-420 — The card names the decisions that name the requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-010, FR-VIEW-330, IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-23
+```
+
+When the viewer prints one requirement, it **shall** print every decision whose related-requirements field names it, in the form a decision is cited in, ordered by identifier.
+
+**Rationale.** The link is stored in the decision alone (`INV-SPEC-020`), so what bears on a requirement can only be computed, and nothing computed it: 260 of this repository's 475 requirements are named by a decision, and 52 blocks mention one in their prose, which no tool reads and no checker holds.
+The reader this is for is the one about to change the code behind a requirement, and the card is what the everyday procedure sends them to.
+
+The card, and not the page or the published model. The page is a document for a person and the model is an interface a gate binds to (`IF-VIEW-010`), each with requirements of its own; widening either here would have put the same computation in three places before anybody asked for it in two.
+
+The citation form rather than the bare number, because the line is relayed as `AGENTS.md` asks a record to be named and the title is what tells the reader whether to open the record at all.
+Ordered by identifier, as every tool orders them (`INV-SPEC-090`).

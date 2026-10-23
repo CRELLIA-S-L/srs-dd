@@ -302,10 +302,11 @@ RE_ADR_ID = re.compile(r"^ADR-\d{4}$")
 
 # implements: FR-VIEW-330, IF-SPEC-030
 def decisions():
-    """Every decision in specs/adr/ as {id: entry} — id, title, path, status — read from the
-    heading and not the file name, since a plan cites the number in the heading. A file
-    without that heading is no decision here, and the head's shape is `srs_parse`'s, as
-    every record shape is."""
+    """Every decision in specs/adr/ as {id: entry} — id, title, path, status, requirements —
+    read from the heading and not the file name, since a plan cites the number in the heading.
+    A file without that heading is no decision here, and the head's shape is `srs_parse`'s, as
+    every record shape is; the requirements are the identifiers of its field, which is the one
+    end this link is stored at."""
     found = {}
     root = os.path.join(SPECS, "adr")
     if not os.path.isdir(root):
@@ -325,9 +326,20 @@ def decisions():
         found[head["id"]] = {"id": head["id"],
                              "title": head["title"],
                              "path": _repo_relative(path),
-                             "status": head["status"] or "?"}
+                             "status": head["status"] or "?",
+                             "requirements": srs_check.RE_ID_IN_TEXT.findall(head["related"] or "")}
     return found
 # srs-end: FR-VIEW-330, IF-SPEC-030
+
+
+# implements: FR-VIEW-420
+def decisions_for(rid, index=None):
+    """The decisions whose field names this requirement, ordered by identifier. Computed,
+    because the link is written in the decision and nowhere else."""
+    index = decisions() if index is None else index
+    return [entry for entry in sorted(index.values(), key=lambda e: e["id"])
+            if rid in entry["requirements"]]
+# srs-end: FR-VIEW-420
 # --------------------------------------------------------------------
 # Selection
 # --------------------------------------------------------------------

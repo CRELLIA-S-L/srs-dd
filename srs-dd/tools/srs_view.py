@@ -61,7 +61,7 @@ try:
     from srs_view_model import (                            # noqa: E402
         INCOMING_LABEL, RE_ADR_ID, ViewError, _format_value, _repo_relative, baseline_revision,
         baseline_row, baseline_snapshots, by_id, collect_prose, compute_diff, decisions,
-        grep_prose, line_path, load_current, load_revision, logged_baselines,
+        decisions_for, grep_prose, line_path, load_current, load_revision, logged_baselines,
         requirements_for_line, requirements_for_path, select, split_line_spec,
     )
 except ImportError:
@@ -518,6 +518,12 @@ def print_card(entry, model, style):
     for field in ("code", "tests"):
         for path in entry[field]:
             out("  %-14s    %s" % (field, path))
+    # implements: FR-VIEW-420
+    # Last, under the links and the files: what was decided about this requirement is read
+    # after what it obliges, and the citation is the line itself so it can be relayed.
+    for decision in decisions_for(entry["id"]):
+        out("  %-14s    %s" % ("decision", citation(decision)))
+    # srs-end: FR-VIEW-420
 # srs-end: FR-VIEW-010
 
 
