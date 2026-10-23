@@ -8,9 +8,9 @@ Total requirements: 475.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 6 |
+| `deferred` | 5 |
 | `partial` | 0 |
-| `implemented` | 465 |
+| `implemented` | 466 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -486,7 +486,7 @@ Total requirements: 475.
 | **INV-SPEC-130** A page links the pages its caller named | `implemented` | T | `srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_page.py`<br>`srs-dd/tools/srs_arch_doc.py`<br>`srs-dd/tools/srs_grounds.py` | `tests/view-smoke.sh`<br>`tests/arch-doc.sh`<br>`tests/grounds-rules.sh` |
 | **INV-SPEC-140** A directory a tool chose for its output ignores itself | `implemented` | T | `srs-dd/tools/srs_view.py`<br>`tools/srs_proc_eval.py` | `tests/view-smoke.sh`<br>`tests/proc-eval-smoke.sh` |
 | **INV-SPEC-150** A project writes every record in one language | `implemented` | I | `srs-dd/standard.md`<br>`.claude/skills/srs/SKILL.md` | `tests/standard-sections.sh` |
-| **INV-SPEC-160** A decision record is as short as judging it later allows | `deferred` | I | — | — |
+| **INV-SPEC-160** A decision record is as short as judging it later allows | `implemented` | I | `srs-dd/standard.md`<br>`specs/adr/template.md`<br>`.claude/skills/srs/SKILL.md`<br>`.claude/skills/srs-drive/SKILL.md` | `tests/standard-sections.sh` |
 | **NFR-CHK-010** Validation stays under a second at 500 requirements | `implemented` | A | `srs-dd/tools/srs_check.py` | — |
 | **NFR-SKILL-010** A procedure needs no skill system | `implemented` | I | `.claude/skills`<br>`AGENTS.md`<br>`skeleton/AGENTS.md` | — |
 | **NFR-SKILL-020** A procedure fits a budget | `implemented` | T | `.claude/skills`<br>`AGENTS.md`<br>`skeleton/AGENTS.md` | `tests/skill-budget.sh` |

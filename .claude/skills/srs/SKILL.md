@@ -8,7 +8,7 @@ description: Working with the project specification (SRS in specs/). Invoke ALWA
 
 The rules of the format are in `srs-dd/standard.md`, by section, and are not restated here.
 `python3 srs-dd/tools/srs_view.py --vocabulary` prints the words a block may use — statuses, fields, areas, modal verbs; open the standard for a rule, not for a word.
-Everything the project writes — a statement, a title, a rationale, a decision, an open question, a baseline note — is in the one language the lexicon of `specs/srs-config.json` defines, whatever language this file is in; *Configuration* in the standard names what is excepted — a quotation, and the words the format fixes.
+Everything the project writes in `specs/`, and in `grounds/` and `arch/` where it keeps those layers, is in the one language the lexicon of `specs/srs-config.json` defines, whatever language this file is in; a quotation of somebody else's words is the exception, and *Configuration* in the standard states the rule whole.
 
 ## A question about the system
 
@@ -37,7 +37,7 @@ In from a file (above), or from an approved requirement nobody built: `python3 s
 1. The requirement still says what you are about to build. If not, you are authoring — stop, `srs-new`.
 2. The plan names requirements, not work — "fix the storage layer" is not a step — each cited at first mention from `--cite`; constitution articles `ART-*` by number. The plan may not conflict with the method's articles or, where the project keeps one, `specs/constitution.md`.
 3. Code.
-4. Name what you chose: where the requirement could have been met another way, the way taken goes to `specs/adr/` (*Workflow*, `srs-dd/standard.md`), or the report says none.
+4. Name what you chose: where the requirement could have been met another way, the way taken goes to `specs/adr/` (*Workflow*, `srs-dd/standard.md`), or the report says none. The record is as short as judging it later allows, and what a requirement or another decision already holds is named there by its identifier rather than said again.
 5. Close the loop, in the same set of edits: re-read every named statement against what was built; what it does not describe is written in or taken out. A reworded statement passes the judgement `srs-new` gives a new one, against the qualities `srs-dd/standard.md` requires of a statement, and the same lookup — what else speaks to it, what points at it, the `FR-DOC-*` sections and the files in its `code` that restate it — and the finding is said before the edit. Then status per Lifecycle, `code` and `tests` with real paths, and every file named there says so back with `implements:` / `verifies:` above what carries it out, ended by `srs-end:` (Annotations, `srs-dd/standard.md`): the field is the specification's claim, the annotation is the file's. An open issue the change settles leaves `specs/91-open-issues.md`.
 6. `python3 srs-dd/tools/srs_check.py`, then the `srs-check` procedure: suites offered, inspections named.
 

@@ -39,8 +39,10 @@ is a block and not a judgement call
 withdrawing or superseding a requirement
 irreversible or outward-facing
 
-# a decision taken alone (FR-SKILL-840)
+# a decision taken alone (FR-SKILL-840), and the bound the record it is
+# written into is held to (INV-SPEC-160)
 the alternative it beat
+short as judging it later allows
 Re-check the decision before anything is built on it
 
 # a blocked item (FR-SKILL-850)

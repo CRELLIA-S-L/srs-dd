@@ -15,7 +15,7 @@ Replace those three lists and the whole standard — statements, statuses, the t
 Nothing else in the tooling changes, because nothing else ever looked at the words.
 
 **One of them, not several.** The tooling accepts any language; a project writes in one.
-Everything it writes — statements, titles, rationales, decisions, open questions, baseline notes — is in the language of its lexicon, and another language stands in it only inside a quotation of somebody else's words.
+Everything it writes in `specs/`, and in the optional `grounds/` and `arch/` — statements, titles, rationales, decisions, open questions and baseline notes among them — is in the language of its lexicon, and another language stands in it only inside a quotation of somebody else's words.
 What the format fixes stays as it is: a field name, a status, an identifier, a path.
 The rule is stated under *Configuration* in `srs-dd/standard.md`, where the lexicon is defined.
 

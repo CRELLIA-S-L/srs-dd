@@ -852,14 +852,14 @@ Whether a passage is in the project's language is a judgement over prose, and th
 ### INV-SPEC-160 — A decision record is as short as judging it later allows
 
 ```yaml
-status: deferred
+status: implemented
 verification: I
 derives_from: []
 depends_on: [FR-SPEC-030]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/standard.md, specs/adr/template.md, .claude/skills/srs/SKILL.md, .claude/skills/srs-drive/SKILL.md]
+tests: [tests/standard-sections.sh]
 created: 2026-10-23
 ```
 

@@ -241,6 +241,10 @@ When the loop is closed, each decision the change made is written into `adr/`, o
 A requirement says “what”; a decision names the path taken and says why it and not the neighboring one.
 The two divide by what they explain: a rationale, why the requirement says what it says; a decision, why the system meets it the way it does. A choice between ways of meeting a requirement goes to `adr/` even where a rationale mentions it.
 Where the path is an algorithm or a mechanism, the decision describes it in words — its steps, the invariants it keeps, the inputs where it stops working — because the code shows what it does, not what a rewrite must keep doing.
+A record is as short as judging it later allows: the problem, the options, the path taken and why it beat its neighbor, the mechanism where the path was one, and the consequences — each said once.
+What a requirement, the code or another decision already holds is reached from here by its identifier rather than said again.
+The bound is on what may be in the record and not on its length: what the list above does not name is what goes, and what it does name is written at the length it needs.
+
 A decision is a markdown file directly in `adr/` whose first heading is `# ADR-NNNN — <title>`; nothing but a front matter — a block between two `---` lines of `key: value` pairs — and blank lines may stand before it.
 Its status is the front matter's `status` key or a `- **Status:** <status>` line among the first lines after the heading, whichever the file carries, and is cited as written, in whatever language the project writes.
 A file under `adr/` with no such heading — an index, a template — is not a decision.
@@ -360,7 +364,7 @@ A Russian project, for illustration, would set:
 Which of your words carries which binding force (mandatory / recommended / allowed) is your project's convention — record it in `00-glossary.md`.
 
 **Any language, and one of them.**
-Everything the project itself writes — a statement, a title, a rationale, a decision under `adr/`, an open question, a baseline note, a record of either layer — is written in the one natural language its lexicon defines, and a word of another language stands in it only inside a quotation of somebody else's words.
+Everything the project itself writes in `specs/`, and in `grounds/` and `arch/` where it keeps those layers — a statement, a title, a rationale, a decision under `adr/`, an open question, a baseline note, a record of either layer — is written in the one natural language its lexicon defines, and a word of another language stands in it only inside a quotation of somebody else's words.
 What the format fixes is not that prose and stays as it is: a field name, a status, an identifier, a path, a symbol the code declares.
 The framework's own text is not the project's writing either — `srs-dd/`, the procedures and the region of the agent guide ship in English and stay English in a project of any language.
 
