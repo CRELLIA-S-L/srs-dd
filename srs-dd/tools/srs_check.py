@@ -82,7 +82,8 @@ RULES = ("unknown-key", "draft-with-code", "rests-on-draft",
          "annotation-unknown-area", "annotation-superseded",
          "annotation-unlisted", "annotation-unpaired", "annotation-absent",
          "baseline-without-row", "file-range", "annotation-end-unmatched",
-         "annotation-unended", "annotation-empty")
+         "annotation-unended", "annotation-empty",
+         "decision-unknown-requirement")
 # srs-end: IF-SPEC-020
 
 # What a rule costs unpriced: `warn`, except these. A rule added at `warn` fails `--strict`
@@ -212,6 +213,15 @@ RE_HEADING = re.compile(
 # implements: INV-SPEC-080
 RE_ID = re.compile(r"^(%s)-(%s)-(%s)$" % ("|".join(TYPES), "|".join(AREAS), srs_parse.NUMBER))
 # srs-end: INV-SPEC-080
+
+# implements: FR-CHK-310
+# The same grammar found inside a line, for a field whose text is prose around
+# identifiers: the type is one of this format's five, so an element's `E-010` or
+# a hypothesis's `H-010` is not a requirement gone missing, and the area is the
+# grammar rather than the declared list, so a stale area is found and not skipped.
+RE_ID_IN_TEXT = re.compile(r"\b(?:%s)-%s-%s(?!\d)"
+                           % ("|".join(TYPES), srs_parse.AREA, srs_parse.NUMBER))
+# srs-end: FR-CHK-310
 
 
 # Language-neutral: one bolded modal verb per statement, the negation word either
@@ -980,6 +990,36 @@ def check_baselines(warnings, reports):
 # srs-end: FR-CHK-130
 
 
+# implements: FR-CHK-310
+def check_decisions(by_id, warnings, reports):
+    """An identifier a decision names that the specification does not carry: a reader sent to
+    a number nobody holds. The field alone — the front matter's `related_requirements` key or
+    the bullet under the heading, as *Workflow* in the standard describes the head — because a
+    record's prose quotes identifiers as examples, and a record naming none names none."""
+    root = os.path.join(SPECS, "adr")
+    if not os.path.isdir(root):
+        return
+    for name in sorted(os.listdir(root)):
+        if not name.endswith(".md"):
+            continue
+        rel = "specs/adr/%s" % name
+        try:
+            with open(os.path.join(root, name), "r", encoding="utf-8") as handle:
+                lines = handle.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            # Said by the reader of the specification, not by a rule about decisions.
+            continue
+        head = srs_parse.decision_head(lines)
+        if head is None or not head["related"]:
+            continue
+        for rid in RE_ID_IN_TEXT.findall(head["related"]):
+            if rid not in by_id:
+                rule_finding(warnings, reports, "decision-unknown-requirement",
+                             "%s — %s names %s, which the specification does not carry"
+                             % (rel, head["id"], rid))
+# srs-end: FR-CHK-310
+
+
 def collect_code_files():
     result = set()
     extensions = tuple(CODE_EXTENSIONS)
@@ -1141,6 +1181,7 @@ def main():
     check_pairing(requirements, claims, warnings, reports)
     check_unclaimed(requirements, claims, warnings, reports)
     check_baselines(warnings, reports)
+    check_decisions(by_id, warnings, reports)
     errors = parse_errors + errors
 
     for text in warnings:

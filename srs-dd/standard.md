@@ -390,6 +390,7 @@ The framework's own text is not the project's writing either — `srs-dd/`, the 
 | `annotation-unended` | A block of annotations on lines of their own that no `srs-end:` ends — `report` unless the project sets it otherwise |
 | `baseline-without-row` | A `spec/v*` tag the baseline log has no row for |
 | `file-range` | A requirement whose number lies outside the range its file's name states |
+| `decision-unknown-requirement` | An identifier in a decision's related-requirements field that the specification does not carry |
 
 ## Checking
 

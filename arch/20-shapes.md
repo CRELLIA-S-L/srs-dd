@@ -65,13 +65,13 @@ The documents in `specs/` that state no requirement: which of them a reader is o
 status: built
 inside: E-110
 requirements: [FR-VIEW-330, IF-SPEC-030]
-names: [decisions, RE_ADR_ID, RE_ADR_HEADING, RE_ADR_STATUS]
-owns: [RE_ADR_HEADING, RE_ADR_STATUS]
+names: [decisions, RE_ADR_ID]
 ```
 
-A decision as the heading and the status its file carries, so it can be cited by its identifier like a requirement.
+A decision as the head its file carries, so it can be cited by its identifier like a requirement.
 
-**Rationale.** The head of a decision is a format `IF-SPEC-030` publishes, and this form is the only reader of it; the architecture layer resolves a decision by the name of the file and reads nothing inside.
+**Rationale.** The head of a decision is a format `IF-SPEC-030` publishes, and this form reads it rather than matching it: the shape moved to `S-090` when the checker became its second reader (`ADR-0064`), and what is left here is the index the citation answers from.
+The architecture layer resolves a decision by the name of the file and reads nothing inside.
 
 ### S-060 — A revision of the specification and its baselines
 
@@ -120,14 +120,15 @@ No `names`: what carries them is the header and the import list, which are not s
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-110, IF-SPEC-010, IF-SPEC-040, INV-SPEC-080]
-names: [Entry, parse_entries, split_fields, fence_len, closer_len, skip_fence, NUMBER, AREA, RE_NUMBER_TAIL, RE_ANY_HEADING, RE_FENCE, RE_FENCE_OPEN, RE_FENCE_CLOSE, RE_FENCE_BARE]
-owns: [NUMBER, AREA]
+requirements: [FR-CHK-110, IF-SPEC-010, IF-SPEC-030, IF-SPEC-040, INV-SPEC-080]
+names: [Entry, parse_entries, split_fields, fence_len, closer_len, skip_fence, NUMBER, AREA, RE_NUMBER_TAIL, RE_ANY_HEADING, RE_FENCE, RE_FENCE_OPEN, RE_FENCE_CLOSE, RE_FENCE_BARE, decision_head, RE_DECISION_HEADING, RE_DECISION_STATUS, RE_DECISION_RELATED, DECISION_HEAD_LINES]
+owns: [NUMBER, AREA, RE_DECISION_HEADING, RE_DECISION_STATUS, RE_DECISION_RELATED, DECISION_HEAD_LINES]
 ```
 
-A heading, a fenced block of fields and the prose after it, read off the text of a file and nothing more.
+A heading, a fenced block of fields and the prose after it, read off the text of a file and nothing more — and the head of a decision, which is a record shape of its own.
 
 **Rationale.** The one form of this part that both layers and four other commands go through, which is why it is a file of its own rather than a function inside the checker; the grammar of a number and of an area name live here because every record of every layer is matched against them.
+The head of a decision joined it when a second tool had to read it (`ADR-0064`): the viewer's model matched it and the checker could not import that model without reversing the order of the parts.
 
 ### S-100 — The order identifiers are read in
 
@@ -250,3 +251,18 @@ requirements: [NFR-CHK-010, NFR-SPEC-010]
 What both files must hold whatever they do: the standard library alone, and a run that stays under a second at five hundred requirements.
 
 **Rationale.** These two obligations are about no symbol in the part; a form holding nothing but them is where they are read, as `S-080` is for the model.
+
+### S-190 — The decisions the specification does not parse
+
+```yaml
+status: built
+inside: E-010
+requirements: [FR-CHK-310]
+names: [check_decisions, RE_ID_IN_TEXT]
+owns: [RE_ID_IN_TEXT]
+```
+
+Which requirements the decisions beside the specification name, and whether those identifiers are ones it carries.
+
+**Rationale.** A form of its own for the same reason `S-150` is one: it reads files the part was not given — `adr/` is a directory the walk skips by name, and a rule over what is in it goes looking rather than judging what was parsed.
+It owns the one grammar that finds an identifier inside prose, which the anchored one cannot, and which no other form may use to decide what a line means.

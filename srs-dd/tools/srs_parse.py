@@ -197,3 +197,52 @@ def parse_entries(text, path, errors, heading):
         entries.append(entry)
 
     return entries
+
+
+# implements: IF-SPEC-030
+# The head of a decision, which three tools read and none of them owns: the
+# number names the record, the status and the related requirements stand
+# either in a front matter or as a bullet under the heading. The shape is
+# here, as every record shape is (ADR-0019); what the field's text means —
+# which identifiers are well-formed, which of them exist — is the caller's.
+RE_DECISION_HEADING = re.compile(r"^# (ADR-\d{4}) — (.+?)\s*$")
+RE_DECISION_STATUS = re.compile(r"^- \*\*Status:\*\* (.+?)\s*$")
+RE_DECISION_RELATED = re.compile(r"^- \*\*Related requirements:\*\* (.+?)\s*$")
+DECISION_HEAD_LINES = 11
+
+
+def decision_head(lines):
+    """The head of one decision as {id, title, status, related}, or None where the lines are
+    no decision — no `# ADR-NNNN — <title>` heading, which is what an index and a template
+    under `adr/` are. A front matter may stand before the heading and carry the two fields as
+    its `status` and `related_requirements` keys; a bullet among the lines after the heading
+    carries them otherwise, and wins where a file has both. `status` and `related` are None
+    where the record states neither, and are returned as written."""
+    front = {}
+    body = lines
+    if lines and lines[0].strip() == "---":
+        for index, line in enumerate(lines[1:], 1):
+            if line.strip() == "---":
+                body = lines[index + 1:]
+                break
+            key, colon, value = line.partition(":")
+            if colon and key.strip():
+                front[key.strip().lower()] = value.strip()
+    first = next((index for index, line in enumerate(body) if line.strip()), None)
+    if first is None:
+        return None
+    heading = RE_DECISION_HEADING.match(body[first])
+    if not heading:
+        return None
+    head = {"id": heading.group(1), "title": heading.group(2),
+            "status": front.get("status") or None,
+            "related": front.get("related_requirements") or None}
+    for line in body[first + 1:first + 1 + DECISION_HEAD_LINES]:
+        status = RE_DECISION_STATUS.match(line)
+        if status:
+            head["status"] = status.group(1)
+        related = RE_DECISION_RELATED.match(line)
+        if related:
+            head["related"] = related.group(1)
+    return head
+# srs-end: IF-SPEC-030

@@ -324,7 +324,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
+code: [srs-dd/tools/srs_parse.py, srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
 tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```

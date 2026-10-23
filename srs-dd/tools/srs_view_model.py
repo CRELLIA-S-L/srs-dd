@@ -298,15 +298,14 @@ def by_id(model):
 
 
 RE_ADR_ID = re.compile(r"^ADR-\d{4}$")
-RE_ADR_HEADING = re.compile(r"^# (ADR-\d{4}) — (.+?)\s*$")
-RE_ADR_STATUS = re.compile(r"^- \*\*Status:\*\* (.+?)\s*$")
 
 
 # implements: FR-VIEW-330, IF-SPEC-030
 def decisions():
     """Every decision in specs/adr/ as {id: entry} — id, title, path, status — read from the
     heading and not the file name, since a plan cites the number in the heading. A file
-    without that heading is no decision here."""
+    without that heading is no decision here, and the head's shape is `srs_parse`'s, as
+    every record shape is."""
     found = {}
     root = os.path.join(SPECS, "adr")
     if not os.path.isdir(root):
@@ -320,34 +319,13 @@ def decisions():
                 lines = handle.read().splitlines()
         except (OSError, UnicodeDecodeError):
             continue
-        # A file may open with a front matter before its heading, the status then being one of
-        # its keys: skipped to find the heading, read for the status.
-        front = {}
-        body = lines
-        if lines and lines[0].strip() == "---":
-            for index, line in enumerate(lines[1:], 1):
-                if line.strip() == "---":
-                    body = lines[index + 1:]
-                    break
-                key, _, value = line.partition(":")
-                if _ and key.strip():
-                    front[key.strip().lower()] = value.strip()
-        # The first line that says anything: a file may open with a blank
-        # line, and the heading is what makes it a decision, not its row.
-        first = next((line for line in body if line.strip()), "")
-        heading = RE_ADR_HEADING.match(first)
-        if not heading:
+        head = srs_parse.decision_head(lines)
+        if head is None:
             continue
-        status = front.get("status", "?")
-        for line in body[1:12]:
-            matched = RE_ADR_STATUS.match(line)
-            if matched:
-                status = matched.group(1)
-                break
-        found[heading.group(1)] = {"id": heading.group(1),
-                                   "title": heading.group(2),
-                                   "path": _repo_relative(path),
-                                   "status": status}
+        found[head["id"]] = {"id": head["id"],
+                             "title": head["title"],
+                             "path": _repo_relative(path),
+                             "status": head["status"] or "?"}
     return found
 # srs-end: FR-VIEW-330, IF-SPEC-030
 # --------------------------------------------------------------------

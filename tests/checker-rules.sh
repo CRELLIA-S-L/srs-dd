@@ -1435,6 +1435,54 @@ done
 config "{$BASE}"
 
 # srs-end: IF-SPEC-040
+# --- verifies: FR-CHK-310 — a requirement a decision names exists.
+# The field is read where `IF-SPEC-030` says it stands, in either of the two
+# places, and the prose of a record is not the field: both halves are asserted
+# here, since a net over the whole record passes this suite's first fixture and
+# would report every identifier a record quotes as an example.
+mkdir -p "$LAB/specs/adr"
+spec < <(block FR-CORE-010 "First" "$META" 'The system **shall** act.')
+
+cat > "$LAB/specs/adr/0001-the-bullet.md" <<'ADR'
+# ADR-0001 — A decision whose head is a bullet
+
+- **Status:** accepted
+- **Related requirements:** FR-CORE-010, FR-CORE-990
+
+Weighed against the shape `FR-CORE-980` describes, which is prose and not the field.
+ADR
+rule "FR-CHK-310 bullet" 0 "ADR-0001 names FR-CORE-990, which the specification does not carry"
+as_warning "FR-CHK-310 is a warning" "names FR-CORE-990"
+silent "FR-CHK-310 prose is not the field" 0 "FR-CORE-980"
+
+cat > "$LAB/specs/adr/0002-the-front-matter.md" <<'ADR'
+---
+status: accepted
+related_requirements: FR-CORE-010, FR-CORE-970
+---
+
+# ADR-0002 — A decision whose head is a front matter
+ADR
+rule "FR-CHK-310 front matter" 0 "ADR-0002 names FR-CORE-970, which the specification does not carry"
+
+# A file under adr/ with no such heading is no decision, so the template's own
+# placeholder is read as nothing; and a decision naming none names none.
+rm -f "$LAB/specs/adr/0001-the-bullet.md" "$LAB/specs/adr/0002-the-front-matter.md"
+cat > "$LAB/specs/adr/template.md" <<'ADR'
+# ADR-NNNN — <Title>
+
+- **Related requirements:** FR-CORE-960, …
+ADR
+cat > "$LAB/specs/adr/0003-names-none.md" <<'ADR'
+# ADR-0003 — A decision that names no requirement
+
+- **Status:** accepted
+ADR
+silent "FR-CHK-310 a template is no decision" 0 "FR-CORE-960"
+silent "FR-CHK-310 naming none is silent" 0 "ADR-0003"
+rm -rf "$LAB/specs/adr"
+
+# srs-end: FR-CHK-310
 # verifies: IF-CI-020
 # The fourth way the checker cannot run: its parser is not beside it, as a
 # copy by hand leaves it. Exit 2 and the file named, not a traceback.

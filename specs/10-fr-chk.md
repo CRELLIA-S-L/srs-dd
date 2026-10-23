@@ -740,3 +740,29 @@ created: 2026-10-01
 The checker **shall** report as an error an area whose name, in lowercase, is a directory it skips under `specs/` — `adr`, `archive`.
 
 **Rationale.** The checker skips `adr/` and `archive/` by name, and an area may be grouped into a folder of its lowercase name (`IF-SPEC-040` and the folder rule). An area named `ADR` grouped that way is skipped whole, and nothing says so: on 2026-09-30 such a lab reported `Requirements: 0. No errors.` The error names the area and the folder it would vanish into.
+
+### FR-CHK-310 — A requirement a decision names exists
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+tests: [tests/checker-rules.sh]
+created: 2026-10-23
+```
+
+The checker **shall** report an identifier the specification does not carry in the related-requirements field of a decision — that field alone, not the record's prose — naming the decision and the identifier.
+
+**Rationale.** `IF-SPEC-030` made the field readable, and a declared field nobody checks is a convention with a promise on it: 260 of this repository's 475 requirements are named by a decision, and nothing told anyone whether those numbers still resolve.
+The direction is the one the link is stored in (`INV-SPEC-020`), so this is the only end at which it can be checked at all.
+
+The cost is `warn`, and the measurement is why it can be. A rule that arrives at `warn` fails `--strict` in every project on the upgrade that brings it, which is the test the rule names themselves state; measured on 2026-10-23 over this repository and the six projects installed from it — 381 records, 352 carrying the field — not one identifier on any of them fails to resolve, so the rule reddens nobody's gate on arrival and whoever it does redden later has a typo to fix in one record.
+
+The field alone, because the prose of a record quotes identifiers as examples: `ADR-0016` and `ADR-0019` each carry one, and a net thrown over the whole record would report both.
+A status is not read either. A decision names what it named when it was decided, so a `superseded` or a `withdrawn` requirement still resolves and is not reported — the same reason the first entry of `specs/91-open-issues.md` has stayed open rather than adding a section to the records written before `FR-SPEC-030`.
+
+The head's shape is read through `srs_parse`, where every record shape lives, and not through the viewer's model, which also reads it: the model's part depends on the checker's and a dependency the other way would run against the declared order of parts (`FR-ARCH-590`). That move is `ADR-0064`.
