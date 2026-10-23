@@ -359,6 +359,11 @@ A Russian project, for illustration, would set:
 
 Which of your words carries which binding force (mandatory / recommended / allowed) is your project's convention — record it in `00-glossary.md`.
 
+**Any language, and one of them.**
+Everything the project itself writes — a statement, a title, a rationale, a decision under `adr/`, an open question, a baseline note, a record of either layer — is written in the one natural language its lexicon defines, and a word of another language stands in it only inside a quotation of somebody else's words.
+What the format fixes is not that prose and stays as it is: a field name, a status, an identifier, a path, a symbol the code declares.
+The framework's own text is not the project's writing either — `srs-dd/`, the procedures and the region of the agent guide ship in English and stay English in a project of any language.
+
 **Rules.** Each warning the checker gives carries a name.
 `rules` sets what a rule costs across the project; a requirement's `exempt` field excuses that one requirement from it, under the same names, and the reason is written in its rationale, where review and the rendered page show it.
 

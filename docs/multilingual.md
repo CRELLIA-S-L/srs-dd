@@ -14,6 +14,11 @@ The checker enforces exactly one bolded modal verb per statement — but *which*
 Replace those three lists and the whole standard — statements, statuses, the traceability matrix, the rendered page — works in your language.
 Nothing else in the tooling changes, because nothing else ever looked at the words.
 
+**One of them, not several.** The tooling accepts any language; a project writes in one.
+Everything it writes — statements, titles, rationales, decisions, open questions, baseline notes — is in the language of its lexicon, and another language stands in it only inside a quotation of somebody else's words.
+What the format fixes stays as it is: a field name, a status, an identifier, a path.
+The rule is stated under *Configuration* in `srs-dd/standard.md`, where the lexicon is defined.
+
 > The framework's own documentation is English-only by policy; this page is
 > a deliberate exception, since a demonstration is the point.
 

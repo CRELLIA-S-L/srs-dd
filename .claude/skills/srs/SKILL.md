@@ -8,7 +8,7 @@ description: Working with the project specification (SRS in specs/). Invoke ALWA
 
 The rules of the format are in `srs-dd/standard.md`, by section, and are not restated here.
 `python3 srs-dd/tools/srs_view.py --vocabulary` prints the words a block may use — statuses, fields, areas, modal verbs; open the standard for a rule, not for a word.
-Statements, titles and rationales are written in the lexicon of `specs/srs-config.json`, whatever language this file is in.
+Everything the project writes — a statement, a title, a rationale, a decision, an open question, a baseline note — is in the one language the lexicon of `specs/srs-config.json` defines, whatever language this file is in; *Configuration* in the standard names what is excepted — a quotation, and the words the format fixes.
 
 ## A question about the system
 

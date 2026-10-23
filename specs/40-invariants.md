@@ -816,3 +816,62 @@ Where a tool of the framework writes its output into a directory it chose rather
 **Rationale.** The page tool has done this since the page existed — `.srs-site/` carries a `.gitignore` of one line — and nothing in the specification obliged it, so it was one refactor away from being dropped without a test or a reader noticing. The same question arrived on 2026-10-19 from the other end, with the unattended procedure looking for somewhere to keep a file of its own: the cheapest place to put local output is a line in the project's own ignore list, and a framework that asks for one line per artifact asks every project it is installed into to carry a list that grows with its versions.
 A directory the tool chose, not a path the caller named: writing an ignore file into a directory somebody asked for by name takes a decision that was theirs, and `srs-dd/tools/srs_view.py` has refused to do it since the default was introduced.
 The rule is an invariant rather than a requirement of either tool because it binds whatever writes local output next, and the next such tool is the one that would otherwise ask for the second line.
+
+### INV-SPEC-150 — A project writes every record in one language
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [FR-CHK-090]
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, .claude/skills/srs/SKILL.md]
+tests: [tests/standard-sections.sh]
+created: 2026-10-23
+```
+
+Every word a project writes in `specs/`, and in `grounds/` and `arch/` where it keeps those layers — a statement, a title, a rationale, a decision, an open question, a baseline note, a register record, an element — **shall** be in the one natural language its lexicon defines, except where it quotes somebody else's words or names what the format or the code fixes: a field name, a status, an identifier, a path, a symbol.
+
+**Rationale.** Nothing obliged it until now, and what looked like the obligation was two requirements that bind the tooling instead: `FR-CHK-090` makes the checker read the words carrying binding force from configuration, `FR-INIT-090` makes the installer ask for them rather than infer a language, and `ADR-0001` keeps the framework's own text English while leaving a specification free of it.
+Free of the tooling is not free of the project. The decision that a specification may be written in any language was read as a decision that any one record may be, and a specification half in each language is one no audience can read whole: the maintainer who writes a decision in their own language and the statement it answers for in English has two documents, and a search over the prose finds whichever half the searcher guessed.
+The nearest thing to this rule stood outside the specification, in a procedure — `.claude/skills/srs/SKILL.md` says statements, titles and rationales are written in the lexicon of `specs/srs-config.json`, whatever language that file is in.
+Three parts of a requirement, and silent about a decision, an open question, a baseline note and the records of either layer; no line of `tests/skill-instructions/srs.txt` holds that sentence, so `FR-SKILL-300` does not keep it either, and it could be shortened away without a check or a reader noticing.
+
+The language is the lexicon's and not a new configuration key. `specs/00-glossary.md` already calls the lexicon the only place a natural language is defined, and a `language` key beside it would be a second source of truth that nothing reconciles — a project could declare one language and bind its requirements with the modal verbs of another.
+
+Both exceptions are in the statement because without them the rule is wrong rather than hard.
+A quotation translated stops being a quotation and loses the only thing it was carried for, which is that somebody else said exactly that; and a field name, a status, an identifier and a path are fixed by the format (`IF-SPEC-010`), so a project that translated them would not pass the checker at all.
+The framework's own shipped text is outside the subject rather than an exception to it: `srs-dd/`, the procedures and the region of `AGENTS.md` are not records the project writes, and they stay English in a project of any language.
+
+**Inspection, and deliberately not a suite.** Measured on 2026-10-23 over this repository and six projects installed from it: of 379 decision records, one project's 23 are written throughout in a language other than English and the rest are English, with four records elsewhere carrying a phrase of another alphabet — each of them a quotation.
+The first pass of that measurement classified those four as foreign records, because it asked whether any letter of the other alphabet was present.
+Counting letters the other way round — a share of the whole — gets the rare quotation right and would still convict a record that quotes a paragraph, while missing a sentence of the wrong language in a long English record entirely.
+Whether a passage is in the project's language is a judgement over prose, and the instrument that looked mechanical was the one that produced a wrong report.
+
+### INV-SPEC-160 — A decision record is as short as judging it later allows
+
+```yaml
+status: deferred
+verification: I
+derives_from: []
+depends_on: [FR-SPEC-030]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-10-23
+```
+
+A decision **shall** be held to what judging it later needs — the problem it answers, the options, the path taken and why it beat its neighbour, the mechanism where one was chosen, and the consequences — with whatever the requirement, the code or another decision already holds named by its identifier rather than said again.
+
+**Rationale.** Measured on 2026-10-23 over this repository's own 61 records: 743 words on average, 713 at the median, twelve of them over a thousand words and the longest 1 439.
+The shortest is 245 words and carries all four of the template's parts — the problem, the options, the outcome and the consequences — so the average is not what the form costs.
+What it costs is that the cheapest words available to whoever writes a record at the end of a pass are the ones already written somewhere: the requirement's statement said again, its rationale said again, what the code shows, and the narrative of the attempts the pass made. All of it is true, none of it is what the record is read for, and every line of it stands between the reader and the choice.
+
+Bounded by what may be in it rather than by a number, which is the fork `ADR-0060` settled for the commit message's body: a number is arbitrary, nothing can check it where the record is written, and a record cut to fit a count drops the caveat rather than the narrative, because the caveat is the shortest line in it.
+Here a second reason stands behind the first — `FR-SPEC-030` obliges a record whose path was a mechanism to describe its steps, the invariants it keeps and the inputs where it stops working, which is the longest honest passage such a record has, and a word cap would be paid for out of exactly that.
+What the bound permits is what `specs/adr/template.md` already asks for, so nothing new is learned to obey it; what it adds is that each of those things is said once, and that whatever has a home elsewhere is reached by its identifier from here.
+
+`ADR-0060` also records what makes a rule like this fail: a rule that asks for brevity is read as asking for the same content in fewer words, and the narrative comes back as a summary.
+So the obligation names what the record is held to rather than how long it may be, and the parts it does not name are the ones that go — which is also the whole of the inspection. Read a record paragraph by paragraph and name which of the listed parts each one serves: a paragraph that serves none of them, or that says what the requirement, the code or another decision already holds, is the finding. A word count cannot make that judgement, and a reader makes it in one pass.
