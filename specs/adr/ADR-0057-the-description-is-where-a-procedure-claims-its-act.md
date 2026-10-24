@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-16
-- **Related requirements:** FR-SKILL-730, FR-SKILL-740, FR-SKILL-750, FR-SKILL-760, FR-SKILL-770, FR-SKILL-780, FR-SKILL-790, FR-INIT-400
+- **Related requirements:** FR-SKILL-730, FR-SKILL-740, FR-SKILL-750, FR-SKILL-760, FR-SKILL-770, FR-SKILL-780, FR-SKILL-790, FR-INIT-400, FR-SKILL-800
 
 ## Context and problem statement
 

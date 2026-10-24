@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-23
-- **Related requirements:** FR-CHK-310, IF-SPEC-030
+- **Related requirements:** FR-CHK-310, IF-SPEC-030, IF-VIEW-020
 
 ## Context and problem statement
 

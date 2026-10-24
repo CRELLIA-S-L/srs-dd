@@ -28,7 +28,8 @@ import srs_check                                            # noqa: E402
 import srs_parse                                            # noqa: E402
 
 from srs_view_model import (                                # noqa: E402
-    INCOMING_LABEL, LINK_FIELDS, ROOT, STATUSES, _format_value, by_id, logged_baselines,
+    INCOMING_LABEL, LINK_FIELDS, ROOT, STATUSES, _format_value, by_id, decisions_for,
+    logged_baselines,
 )
 
 
@@ -872,6 +873,16 @@ def render_card(entry, model, known, links, diff_state):
                 '<span class="rel">%s</span><span></span>'
                 '<span><a href="%s"><code>%s</code></a></span>'
                 % (field, esc(links.href(path)), esc(path)))
+    # implements: FR-VIEW-425
+    # The decisions that name this requirement, from the model's index rather than resolved
+    # here, each a link to the record: on a page a number is not something a reader can follow.
+    for decision in decisions_for(entry["id"], model.get("decisions") or {}):
+        link_html.append(
+            '<span class="rel">decision</span><span></span>'
+            '<span><a href="%s">%s — %s</a> <span class="rel">(%s)</span></span>'
+            % (esc(links.href(decision["path"])), esc(decision["id"]),
+               esc(decision["title"]), esc(decision["status"])))
+    # srs-end: FR-VIEW-425
     # implements: FR-CHK-160
     # An exemption is a claim about this requirement, so it is shown beside
     # it: an excuse nobody can see is an excuse nobody revisits (ADR-0008).

@@ -501,6 +501,34 @@ assert ['refines', 'FR-CORE-030'] in model['incoming']['FR-CORE-020'], \
 PY2
 
 # srs-end: IF-VIEW-010
+# verifies: IF-VIEW-020
+# The decisions in the published model, which is where the page and the
+# architecture layer read them from. Keyed by the identifier its heading
+# carries and not by the name of its file, which resolves nothing: a record
+# named without its identifier is the commoner shape in the field. The
+# field alone, never the prose, and a file under adr/ carrying no decision
+# heading — the template every target is installed with — is no decision.
+{ printf '# ADR-0007 — Named without its identifier\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-010\n\n'
+  printf 'FR-CORE-020 stands in the prose and is not the field.\n'
+} > specs/adr/0007-named-without-its-identifier.md
+python3 srs-dd/tools/srs_view.py --json /tmp/model-adr.json >/dev/null
+python3 - <<'PY3'
+import json
+found = json.load(open('/tmp/model-adr.json'))['decisions']
+entry = found['ADR-0007']
+assert entry['title'] == 'Named without its identifier', entry
+assert entry['path'] == 'specs/adr/0007-named-without-its-identifier.md', entry
+assert entry['status'] == 'accepted', entry
+assert entry['requirements'] == ['FR-CORE-010'], entry
+assert not [path for path in (e['path'] for e in found.values())
+            if path.endswith('template.md')], found
+PY3
+rm -f specs/adr/0007-named-without-its-identifier.md
+echo "view-smoke: the published model carries every decision by the identifier in its heading"
+
+# srs-end: IF-VIEW-020
 # verifies: FR-VIEW-220
 # Narrowing, which is the answer to almost every question asked of a
 # specification of any size. Every filter, not any: two of them together
@@ -1085,6 +1113,35 @@ assert bowed, 'no intra-lane edge bows past what is between its ends'
 assert 'Math.min(BOW_MAX' in page, 'the script lost its copy of the bow'
 PY3
 # srs-end: FR-VIEW-130
+# verifies: FR-VIEW-425
+# The link the terminal card prints, printed on the page as a link that can
+# be followed: the record is reachable from the requirement it names, and
+# that requirement is the only end the link is not written at.
+{ printf '# ADR-0003 — The page names it\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-010\n'
+} > specs/adr/0003-the-page-names-it.md
+python3 srs-dd/tools/srs_view.py --html >/dev/null
+python3 - <<'PY4'
+page = open('.srs-site/index.html', encoding='utf-8').read()
+
+
+def card(rid):
+    part = page[page.index('<article id="%s"' % rid):]
+    return part[:part.index('</article>')]
+
+
+named = card('FR-CORE-010')
+assert 'ADR-0003 — The page names it' in named, named
+assert '(accepted)' in named, named
+assert 'specs/adr/0003-the-page-names-it.md"' in named, named
+assert 'ADR-0003' not in card('FR-CORE-020'), card('FR-CORE-020')
+PY4
+rm -f specs/adr/0003-the-page-names-it.md
+python3 srs-dd/tools/srs_view.py --html >/dev/null
+echo "view-smoke: the page's card names the decisions that name the requirement, linked"
+
+# srs-end: FR-VIEW-425
 # verifies: FR-VIEW-150
 # And the reader can narrow the drawing to one requirement's surroundings
 # (FR-VIEW-150): the controls and the walk that hides the rest are there.

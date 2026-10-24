@@ -12,6 +12,7 @@ requirements: [CON-SPEC-010, CON-SPEC-030, FR-CHK-010, FR-CHK-020, FR-CHK-030, F
 protects: [CON-SPEC-010, NFR-CHK-010]
 depends_on: []
 interface: the command `srs_check.py [--no-write|--strict]` with the exit codes `IF-CI-020` publishes, writing `specs/90-traceability.md`; `srs_parse`, imported from beside it by every other tool that reads a record — both layers, the dating command, the installer, the viewer and the citation measurement; and the module `srs_check` — its grammar, its vocabulary, its configuration and its readers of a file — imported by the viewer, which projects what it parses, by the dating command, which edits the blocks it finds, and by the installer, for the identifier grammar alone
+decisions: [ADR-0019, ADR-0064]
 ```
 
 Reads the specification, validates every rule the standard states, and generates the traceability matrix.
@@ -28,6 +29,7 @@ requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-010, FR-VIEW-030, FR-VIEW-040,
 protects: [IF-VIEW-010]
 depends_on: [E-010, E-110, E-120]
 interface: a command for a person — one requirement, a list, a search, a page — and `--json`, the model `IF-VIEW-010` publishes, which both layers read by running it rather than importing it
+decisions: [ADR-0047]
 ```
 
 Projects the same specification for reading: one requirement with its links, what describes a file, what the whole is divided into, the coverage gaps, a citation, and a self-contained page.
@@ -75,6 +77,7 @@ requirements: [CON-GND-010, CON-GND-020, CON-GND-030, CON-SPEC-030, FR-GND-010, 
 protects: [CON-GND-010, CON-GND-030]
 depends_on: [E-010, E-020]
 interface: the command `srs_grounds.py [--no-write|--strict|--cite|--blast|--html|--link]` with the exit codes `IF-GND-020` publishes; `srs_grounds`, imported by the architecture layer where a project keeps both, for the bets and the hypotheses they name; the record format `IF-GND-010` promises to a project writing one; and the rule names `IF-GND-030` keeps
+decisions: [ADR-0015]
 ```
 
 The optional register of what the requirements rest on: hypotheses, bets, measurements and the dashboard computed from them.
@@ -90,6 +93,7 @@ requirements: [CON-ARCH-010, CON-ARCH-020, CON-SPEC-030, FR-ARCH-010, FR-ARCH-02
 protects: [CON-ARCH-010, INV-ARCH-010]
 depends_on: [E-010, E-020, E-050]
 interface: the command `srs_arch.py [--no-write|--strict|--cite|--drivers|--plan|--draft|--price]` with the exit codes `IF-ARCH-020` publishes; the record formats `IF-ARCH-010`, `IF-ARCH-050` and `IF-ARCH-110`, the edges file `IF-ARCH-040`, the facts about units `IF-ARCH-100`, the configuration's `layers`, `forbidden_imports` and `only` (`IF-ARCH-070`, `IF-ARCH-080`, `IF-ARCH-090`), and the rule names `IF-ARCH-030` keeps; and the module `srs_arch` itself, imported by the document beside it for the records it reads, the resolution of a path to a part and the order the project declared
+decisions: [ADR-0023, ADR-0052]
 ```
 
 This layer: which parts the system is made of, what each carries, and the disagreements between that description and the specification.
@@ -131,10 +135,11 @@ What a person reads before they clone: the landing page, the contribution rules,
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_view_model.py]
-requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, FR-VIEW-420, IF-SPEC-030, IF-VIEW-010, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010]
-protects: [IF-VIEW-010]
+requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, FR-VIEW-420, IF-SPEC-030, IF-VIEW-010, IF-VIEW-020, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010]
+protects: [IF-VIEW-010, IF-VIEW-020]
 depends_on: [E-010]
 interface: the module `srs_view_model` — the model the viewer projects, what a query selects from it, the difference against a revision, the baseline row and the label an incoming link reads by — imported by the two parts that project it and by the baseline command
+decisions: [ADR-0047, ADR-0064]
 ```
 
 Reads the specification through the checker's parser and answers what it holds: the model, the difference against a revision, the baseline row.
@@ -146,10 +151,11 @@ Reads the specification through the checker's parser and answers what it holds: 
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_view_page.py]
-requirements: [CON-SPEC-030, FR-CHK-160, FR-INIT-280, FR-VIEW-060, FR-VIEW-080, FR-VIEW-090, FR-VIEW-100, FR-VIEW-110, FR-VIEW-130, FR-VIEW-150, FR-VIEW-160, FR-VIEW-180, FR-VIEW-190, FR-VIEW-200, FR-VIEW-210, FR-VIEW-230, FR-VIEW-260, FR-VIEW-310, FR-VIEW-340, FR-VIEW-390, FR-VIEW-410, INV-SPEC-050, INV-SPEC-090, NFR-SPEC-010, NFR-VIEW-010, IF-SPEC-050, INV-SPEC-130]
+requirements: [CON-SPEC-030, FR-CHK-160, FR-INIT-280, FR-VIEW-060, FR-VIEW-080, FR-VIEW-090, FR-VIEW-100, FR-VIEW-110, FR-VIEW-130, FR-VIEW-150, FR-VIEW-160, FR-VIEW-180, FR-VIEW-190, FR-VIEW-200, FR-VIEW-210, FR-VIEW-230, FR-VIEW-260, FR-VIEW-310, FR-VIEW-340, FR-VIEW-390, FR-VIEW-410, FR-VIEW-425, INV-SPEC-050, INV-SPEC-090, NFR-SPEC-010, NFR-VIEW-010, IF-SPEC-050, INV-SPEC-130]
 protects: [NFR-VIEW-010, FR-VIEW-060]
 depends_on: [E-010, E-110]
 interface: the module `srs_view_page` — `render_site` for the whole page from the model, `graph_image` for the graph of a selection as an SVG and `neighbourhood` for the one step a drawing may be asked to include — imported by the command that writes them out
+decisions: [ADR-0047, ADR-0048]
 ```
 
 Renders the specification as one self-contained page with its graph, and nothing else.
@@ -182,6 +188,7 @@ requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-05
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: one command the hook and the pipelines call — `srs_gate.py [--staged|--strict]` — whose exit code is the commit's verdict
+decisions: [ADR-0037]
 ```
 
 What makes the rules binding: the suites, the local pre-commit gate, this repository's pipeline and the templates a target installs.
@@ -198,6 +205,7 @@ requirements: [FR-ARCH-410, FR-ARCH-420, FR-ARCH-430, FR-ARCH-440, FR-ARCH-450, 
 protects: [CON-ARCH-010]
 depends_on: [E-060]
 interface: the command `srs_arch_doc.py [--html|--link]`, which prints the layer and writes nothing
+decisions: [ADR-0052]
 ```
 
 Projects the layer as a document a person reads, and as a page beside the specification's own.

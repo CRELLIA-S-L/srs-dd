@@ -165,6 +165,11 @@ def build_model(requirements, problems, with_code_scan=True):
         "orphan_code": sorted(all_code - covered),
         "code_total": len(all_code),
         "documents": collect_documents(entries),
+        # implements: IF-VIEW-020
+        # The one index of decisions, published rather than recomputed: the page and the
+        # architecture checker both read the model and neither reads specs/adr/ itself.
+        "decisions": decisions(),
+        # srs-end: IF-VIEW-020
         "problems": problems,
     }
 

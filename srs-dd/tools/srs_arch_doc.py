@@ -58,20 +58,12 @@ def responsibility(record):
 
 # implements: FR-ARCH-420
 def decision_title(adr, model):
-    """The title of a decision, from the heading of its own document. The number alone where the
-    document cannot be read — the checker has already refused one that does not exist."""
-    for path in (model.get("documents") or ()):
-        name = os.path.basename(path)
-        if name == "%s.md" % adr or name.startswith("%s-" % adr):
-            try:
-                with open(os.path.join(srs_arch.ROOT, path), encoding="utf-8") as handle:
-                    for line in handle:
-                        if line.startswith("# "):
-                            head = line[2:].strip()
-                            return head.split("—", 1)[1].strip() if "—" in head else head
-            except (OSError, UnicodeDecodeError):
-                return "_unreadable_"
-    return "_no document_"
+    """The title of a decision, read from the head of its own record by the viewer and taken
+    from there. Said as such where the specification holds no such decision — the checker has
+    already refused one, and this document is printed over records it has passed."""
+    known = model.get("decisions") or {}
+    entry = known.get(adr)
+    return entry["title"] if entry else "_no decision_"
 
 
 def first_paragraph(path):

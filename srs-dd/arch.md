@@ -77,12 +77,13 @@ A key that is neither required nor optional here is not an error — that tolera
 | `interface` | optional | how the part is reached from outside — a name stated here is what another part may enter by, and one it enters by and this does not state is reported |
 | `protects` | optional | the requirements the part was cut to keep, a subset of what it carries |
 | `units` | optional | the units this part ships in, by the names the project uses for them |
-| `decisions` | optional | the decisions this part rests on, by the numbers `specs/adr/` spells — one the specification holds no document named after is an error |
+| `decisions` | optional | the decisions this part rests on, by the identifier each record's own head carries — one the specification holds no decision for is an error |
 | `superseded_by` | by status | the successor, where the status is `superseded`; read by a person, not checked |
 
 **Why the cut runs where it does belongs to a decision, and `decisions` is where the part points at it.**
 The layer records the cut; `specs/adr/` records why this cut and not the neighbouring one, and a part that names none sends every later reader to read the directory from one end.
-A number the specification holds no document named after is an error rather than a warning: a reader who follows it concludes the reason was recorded.
+A decision the specification does not hold is an error rather than a warning: a reader who follows the identifier concludes the reason was recorded.
+The identifier is the one in the record's own head, never the name of its file: a project spells that name as it likes, and most spell it without the identifier.
 
 `carries` is not limited to source files.
 A requirement's `code` field names whatever realizes it — a standard, a procedure, a CI template, a template shipped to somebody else — and the part that owns those files is a part like any other.
@@ -277,7 +278,7 @@ adr: ADR-NNNN
 Hands the shared reader to a part of its own, so that neither checker owns the other's parser.
 ````
 
-`adr` holds the number of the decision itself — written out, as `specs/adr/` spells it.
+`adr` holds the identifier of the decision itself — the one its own head carries, written out as `ADR-NNNN`.
 The shape is the element's, down to the promise that keys are added and never renamed.
 The kind is told by the identifier's prefix — `M-<NNN>`, numbered and immutable exactly as `E-<NNN>` is — so the records live wherever the project puts them; `arch/10-moves.md` is the obvious place and no rule requires it.
 
@@ -292,7 +293,7 @@ The kind is told by the identifier's prefix — `M-<NNN>`, numbered and immutabl
 A move is **in force** while its status is `planned` or `moving`; `done` and `abandoned` have left the model the way a cancelled element has, and nothing is reported about them again.
 
 An identifier used twice, a required key absent and a status outside the four are errors, as they are for an element.
-So is a name that leads nowhere: an element no record defines in `from` or `to`, or an `adr` the specification holds no document named after — a move between parts one of which does not exist can be neither planned against nor completed.
+So is a name that leads nowhere: an element no record defines in `from` or `to`, or an `adr` the specification holds no decision for — a move between parts one of which does not exist can be neither planned against nor completed.
 Whether the decision says what the move does is a reading a person makes, and nothing here tries.
 
 Two findings are about where a move has got to, read off what the elements at its ends claim rather than off who owns what, because a redraw is carried out by editing the records:

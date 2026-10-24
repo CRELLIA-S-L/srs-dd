@@ -8,16 +8,16 @@ The format is `srs-dd/arch.md`; the map is generated into `90-map.md`.
 ```yaml
 status: built
 inside: E-110
-requirements: [FR-VIEW-040, FR-VIEW-210, FR-VIEW-310, FR-VIEW-390, IF-VIEW-010, INV-SPEC-090]
+requirements: [FR-VIEW-040, FR-VIEW-210, FR-VIEW-310, FR-VIEW-390, IF-VIEW-010, IF-VIEW-020, INV-SPEC-090]
 names: [build_model, _requirement_dict, outlived, by_id, load_current, read_repo_url, INCOMING_LABEL]
 owns: [INCOMING_LABEL]
-holds: [S-040]
+holds: [S-040, S-050]
 ```
 
-One reading of the specification as data: every requirement with its fields, the links computed backwards, what outlived a cancellation, and what no requirement names.
+One reading of the specification as data: every requirement with its fields, the links computed backwards, what outlived a cancellation, what no requirement names, and the decisions.
 
 **Rationale.** The three readers — the command, the page and both layers through `--json` — cross this form and nothing else, which is the boundary `IF-VIEW-010` publishes.
-It holds `S-040` because the documents that state no requirement are a key of the model rather than a second reading beside it.
+It holds `S-040` because the documents that state no requirement are a key of the model rather than a second reading beside it, and `S-050` for the same reason since `IF-VIEW-020`: a reader that resolved decisions for itself would be the second reader of a format with one.
 
 ### S-020 — A query over the model
 
@@ -64,14 +64,14 @@ The documents in `specs/` that state no requirement: which of them a reader is o
 ```yaml
 status: built
 inside: E-110
-requirements: [FR-VIEW-330, FR-VIEW-420, IF-SPEC-030]
+requirements: [FR-VIEW-330, FR-VIEW-420, IF-SPEC-030, IF-VIEW-020]
 names: [decisions, decisions_for, RE_ADR_ID]
 ```
 
 A decision as the head its file carries, so it can be cited by its identifier like a requirement, and which decisions name a given requirement.
 
 **Rationale.** The head of a decision is a format `IF-SPEC-030` publishes, and this form reads it rather than matching it: the shape moved to `S-090` when the checker became its second reader (`ADR-0064`), and what is left here is the index the citation answers from.
-The architecture layer resolves a decision by the name of the file and reads nothing inside.
+The architecture layer reads this index too, through `--json` (`IF-VIEW-020`), and resolves nothing of its own.
 Which decisions name a requirement is computed here rather than stored anywhere, because the link is written at the decision's end alone (`INV-SPEC-020`), and the form that reads the head is where that computation has its data.
 
 ### S-060 — A revision of the specification and its baselines

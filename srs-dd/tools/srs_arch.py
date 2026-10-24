@@ -1216,23 +1216,23 @@ def check_shape_parts_read(elements, shapes, facts, reports):
 
 # implements: FR-ARCH-870
 def check_decisions(elements, model, errors):
-    """A decision an element names and the specification holds no document named after.
+    """A decision an element names and the specification does not hold.
 
     The layer records the cut; the decision records why this cut and not the neighbouring one,
     which the procedure has asked for since it was written and no key could point at. Resolved
-    against the documents the viewer publishes, so the layer never learns where a project keeps
-    them — that one is named after the record's value is the whole question (ADR-0053).
+    against the decisions the viewer publishes, by the identifier each record's own head
+    carries, so the layer never learns where a project keeps them and the name of the file
+    settles nothing — most projects name theirs without the identifier (ADR-0065).
 
     An error for the reason a move's `adr` is one: a name that leads nowhere is worse than no
     name, because a reader who follows it concludes the reason was recorded.
     """
-    documents = [os.path.basename(path) for path in (model.get("documents") or ())]
+    known = model.get("decisions") or {}
     for record in elements:
         for adr in as_list(record.fields.get("decisions")):
-            if not any(name == "%s.md" % adr or name.startswith("%s-" % adr)
-                       for name in documents):
-                errors.append("%s — %s names %s, and the specification holds no document named "
-                              "after it" % (record.where, record.id, adr))
+            if adr not in known:
+                errors.append("%s — %s names %s, and the specification holds no decision with "
+                              "that identifier" % (record.where, record.id, adr))
 # srs-end: FR-ARCH-870
 
 
@@ -1259,11 +1259,11 @@ def check_grounded(records, model, warnings, reports, cfg, rests):
 def check_moves_resolve(moves, elements, model, errors):
     """A move names parts and a decision that exist.
 
-    The decision is resolved against the documents the viewer publishes, so the layer never learns
-    where a project keeps them; that one is named after the record's value is the whole question.
+    The decision is resolved against the decisions the viewer publishes, by the identifier its
+    own head carries, so the layer never learns where a project keeps them (ADR-0065).
     """
     present = set(record.id for record in elements)
-    documents = [os.path.basename(path) for path in (model.get("documents") or ())]
+    known = model.get("decisions") or {}
     for record in moves:
         if not RE_MOVE.match(record.id):
             continue
@@ -1273,10 +1273,9 @@ def check_moves_resolve(moves, elements, model, errors):
                     errors.append("%s — %s names %s in `%s`, which no element carries"
                                   % (record.where, record.id, target, key))
         adr = record.fields.get("adr")
-        if adr and not any(name == "%s.md" % adr or name.startswith("%s-" % adr)
-                           for name in documents):
-            errors.append("%s — %s names %s, and the specification holds no document named "
-                          "after it" % (record.where, record.id, adr))
+        if adr and adr not in known:
+            errors.append("%s — %s names %s, and the specification holds no decision with "
+                          "that identifier" % (record.where, record.id, adr))
 # srs-end: FR-ARCH-370
 
 

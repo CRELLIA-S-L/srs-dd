@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-23
-- **Related requirements:** FR-GND-510, FR-GND-520
+- **Related requirements:** FR-GND-510, FR-GND-520, FR-ARCH-560
 
 ## Context and problem statement
 

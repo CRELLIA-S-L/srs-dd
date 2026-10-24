@@ -98,6 +98,11 @@ cd "$(dirname "$0")/.."
 #               paid for by cutting an instruction, which is INV-SKILL-020:
 #               the rule it states is the one a reader meets as silence, and
 #               a silence nobody explained is what the paragraph is for.
+#               9 200 since 2026-10-24, when the same standard said that a
+#               decision is named by the identifier its own head carries and
+#               not by the name of its file (FR-ARCH-870, ADR-0065), which
+#               is the sentence that had misled an installed project into
+#               writing bare numbers. `srs-arch` stands at 9 174 with it.
 #   GUIDE       OWN for the two agent guides, which carry more than a
 #               procedure does: every session reads them, whatever it was
 #               asked. 1 500 is where this repository's guide stands on
@@ -188,7 +193,7 @@ cd "$(dirname "$0")/.."
 #               of 0.26.0 measured; raised rather than paid for by cutting an
 #               instruction, which is INV-SKILL-020.
 OWN=1850
-TRANSITIVE=9150
+TRANSITIVE=9200
 GUIDE=2500
 
 # What is measured: every shipped procedure, and the two agent guides —

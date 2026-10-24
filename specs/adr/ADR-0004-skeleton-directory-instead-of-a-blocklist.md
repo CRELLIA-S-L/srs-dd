@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-06
-- **Related requirements:** CON-SPEC-020, FR-INIT-020
+- **Related requirements:** CON-SPEC-020, FR-INIT-020, INV-SKILL-010
 
 ## Context and problem statement
 

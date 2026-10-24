@@ -949,6 +949,30 @@ When the viewer prints one requirement, it **shall** print every decision whose 
 The reader this is for is the one about to change the code behind a requirement, and the card is what the everyday procedure sends them to.
 
 The card, and not the page or the published model. The page is a document for a person and the model is an interface a gate binds to (`IF-VIEW-010`), each with requirements of its own; widening either here would have put the same computation in three places before anybody asked for it in two.
+Both were asked for the next day — `FR-VIEW-425` for the page, `IF-VIEW-020` for the model — and both read the index this card reads, which is what kept the computation in one place.
 
 The citation form rather than the bare number, because the line is relayed as `AGENTS.md` asks a record to be named and the title is what tells the reader whether to open the record at all.
 Ordered by identifier, as every tool orders them (`INV-SPEC-090`).
+
+### FR-VIEW-425 — The page's card names them too, as links
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-060, IF-VIEW-020]
+refines: [FR-VIEW-420]
+conflicts_with: []
+code: [srs-dd/tools/srs_view_page.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-24
+```
+
+On the page, a requirement's card **shall** name every decision whose related-requirements field names it — its identifier, its title and its status, each a link to the file the decision is written in — ordered by identifier.
+
+**Rationale.** `FR-VIEW-420` put the line in the terminal alone and said why: the page and the published model are interfaces of their own, and nobody had asked for the same computation in three places.
+Asked for on 2026-10-24, and for the reason `FR-VIEW-200` was: the reader the page is for does not run a command, and a link stored at one end only (`INV-SPEC-020`) that no view of the other end follows is a link that exists for the tooling and not for a reader.
+
+A refinement of `FR-VIEW-420` for the branch that renders, with the cost that one names: reword the parent and this is reworded in silence.
+Linked rather than named, because every other reference on the page is a link and a number a reader cannot follow is worse here than in a terminal, where there is at least a path to paste.
+Read from the model (`IF-VIEW-020`), so the page resolves nothing itself.

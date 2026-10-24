@@ -1818,14 +1818,16 @@ tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
 
-Where an element names a decision in `decisions` and the specification holds no document named after it, the architecture checker **shall** report it as an error naming the element and the decision.
+Where an element names a decision in `decisions` and the specification holds no decision with that identifier, the architecture checker **shall** report it as an error naming the element and the decision.
 
 **Rationale.** The layer records the cut and the decision records why this cut and not the neighbouring one, which the architecture procedure has asked for since it was written — and until this there was no key to point at it: only a move could name a decision, so a part's own reason had to be found by reading `specs/adr/` from one end.
 
 Measured in the field on 2026-10-13: an answer about the form inside a part had to recover the two decisions behind it through the requirements, because the record of that part named neither.
 
 An error rather than a warning, for the reason `FR-ARCH-370` gives about a move: a name that leads nowhere is worse than no name, because a reader who follows it concludes the reason was recorded.
-Resolved against the documents the viewer publishes, so the layer never learns where a project keeps them — that one is named after the record's value is the whole question.
+Resolved against the decisions the viewer publishes (`IF-VIEW-020`), so the layer never learns where a project keeps them, and by the identifier each record's own head carries.
+
+Until 2026-10-24 it was resolved by the name of the file, which `IF-SPEC-030` says is not a decision's identity, and this rule found nothing in three of the six projects installed from this framework: 252 of their 378 records are named without their identifier, and one project had bent the values in its own layer to bare numbers to make the names match (`ADR-0065`).
 
 ### FR-ARCH-880 — The document states what each part is made of inside
 

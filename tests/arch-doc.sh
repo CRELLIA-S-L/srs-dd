@@ -932,6 +932,14 @@ cat > "$LAB/specs/adr/ADR-0007-the-engine-leaves-the-store.md" <<'MD'
 
 - **Status:** accepted
 MD
+# A second decision whose file is named without its identifier, which is how
+# most installed projects name theirs: the title comes from the head of the
+# record, so the name of the file is nothing this document reads.
+cat > "$LAB/specs/adr/0008-the-store-answers-nothing.md" <<'MD'
+# ADR-0008 — The store answers nothing
+
+- **Status:** accepted
+MD
 cat > "$LAB/specs/01-introduction.md" <<'MD'
 # Introduction
 
@@ -955,7 +963,7 @@ status: built
 carries: [src/engine.py]
 requirements: [FR-CORE-010]
 depends_on: []
-decisions: [ADR-0007]
+decisions: [ADR-0007, ADR-0008]
 ```
 
 Answers a question by reading the store.
@@ -1002,6 +1010,7 @@ says "FR-ARCH-880 what it owns" "    - owns \`Query.cursor\`"
 says "FR-ARCH-880 what it holds" "    - holds S-020"
 says "FR-ARCH-890 the heading" "- **Decided by:**"
 says "FR-ARCH-890 the decision by number and title" "  - ADR-0007 — The engine leaves the store"
+says "FR-ARCH-890 the title of a decision whose file is named without it" "  - ADR-0008 — The store answers nothing"
 says "FR-ARCH-910 the second drawing" "## How the forms are composed"
 says "FR-ARCH-910 the edge between the forms" "    S_010 --> S_020"
 says "FR-ARCH-910 what it counted" "2 form(s), 1 composition(s)."

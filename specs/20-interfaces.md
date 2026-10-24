@@ -544,3 +544,26 @@ Facts about a project's symbols **shall** be written in `arch/symbols.json` as a
 `kind` is the layer's own three words rather than a language's, because a shape record names types, operations and state, and a file speaking Swift, Kotlin or Go has its own word for each of them — a format that said `class` would be readable by one language's producer and a translation for everybody else.
 `taken` and `source` are required and `life` optional for the reason `IF-ARCH-100` gives: facts whose age and origin are unknown cannot be weighed against a model, and a producer may have no idea how long they hold.
 `entries` is separate from `symbols` because a declaration and a crossing are different facts about the same name, and a project can produce the first long before it can produce the second.
+
+### IF-VIEW-020 — The model carries the decisions as well
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-VIEW-010, IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_view_model.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-24
+```
+
+Where the model is asked for as JSON, the viewer **shall** emit every decision the specification holds — its identifier, its title, the file it is written in, its status, and the requirements its related-requirements field names.
+
+**Rationale.** `IF-VIEW-010` promises the requirements and deliberately promises nothing else, and the architecture checker — which reads the model through this very command (`FR-ARCH-010`) — was resolving a decision against the model's list of documents, by the name of its file.
+A rule bound to a part of a rendering that was promised to nobody, and bound to it by the one thing `IF-SPEC-030` says is not a decision's identity.
+Measured on 2026-10-23 over six projects installed from this framework: 378 decision records, of which 252 in three projects are named without their identifier at all, so that resolution found none of them, and one project had bent the values in its layer to bare numbers to make the names match.
+
+So the identity is published where the identity is read: the head and the field, which `IF-SPEC-030` already defines — never the record's prose, which is a document for a person and not an interface.
+Computed once, by the reader that already computes it (`ADR-0064`), and read from here by the page (`FR-VIEW-425`), by the architecture layer (`FR-ARCH-870`) and by anybody's script.

@@ -1830,6 +1830,14 @@ cat > "$LAB/specs/adr/ADR-0001-the-cut-changes.md" <<'MD'
 
 - **Status:** accepted
 MD
+# A decision whose file is named without its identifier, which is how the
+# majority of installed projects name theirs: what resolves it is the
+# identifier in its heading, never the name of the file (IF-SPEC-030).
+cat > "$LAB/specs/adr/0005-named-without-its-identifier.md" <<'MD'
+# ADR-0005 — Named without its identifier
+
+- **Status:** accepted
+MD
 
 # moves <<'MD' — the redraws under test, replaced by every fixture.
 moves() { cat > "$LAB/arch/10-moves.md"; }
@@ -1976,7 +1984,27 @@ adr: ADR-0099
 Hands the file over for reasons recorded nowhere.
 MD
 rule "FR-ARCH-370 a decision the specification does not hold" 1 \
-    "M-010 names ADR-0099, and the specification holds no document named after it"
+    "M-010 names ADR-0099, and the specification holds no decision with that identifier"
+
+# And the same resolution as an element's: the identifier in the heading, whatever the
+# file is called.
+moves <<'MD'
+# Moves
+
+### M-010 — Behind a decision whose file is named without it
+
+```yaml
+status: planned
+from: [E-010]
+to: [E-020]
+moves: [src/a.py]
+adr: ADR-0005
+```
+
+Hands the file over for a reason recorded in a file named without its identifier.
+MD
+silent "FR-ARCH-370 a decision whose file is named without it" 0 \
+    "the specification holds no decision with that identifier"
 
 # srs-end: FR-ARCH-370
 # --- verifies: FR-ARCH-380 — a move in force whose paths are all at the
@@ -3731,7 +3759,7 @@ depends_on: []
 
 Holds the second file.
 MD
-silent "FR-ARCH-870 a decision that exists is not reported" 0 "the specification holds no document named"
+silent "FR-ARCH-870 a decision that exists is not reported" 0 "the specification holds no decision with that identifier"
 
 elements <<'MD'
 # Elements
@@ -3759,7 +3787,65 @@ depends_on: []
 
 Holds the second file.
 MD
-rule "FR-ARCH-870 a decision nobody wrote" 1 "E-010 names ADR-0099, and the specification holds no document named after it"
+rule "FR-ARCH-870 a decision nobody wrote" 1 "E-010 names ADR-0099, and the specification holds no decision with that identifier"
+
+# The identifier in the heading resolves it whatever the file is called, and the number
+# alone resolves nothing: a decision is named here as it is named everywhere else.
+elements <<'MD'
+# Elements
+
+### E-010 — The first part
+
+```yaml
+status: built
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-030]
+depends_on: []
+decisions: [ADR-0005]
+```
+
+Holds the first file.
+
+### E-020 — The second part
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the second file.
+MD
+silent "FR-ARCH-870 a decision whose file is named without it" 0 "the specification holds no decision with that identifier"
+
+elements <<'MD'
+# Elements
+
+### E-010 — The first part
+
+```yaml
+status: built
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-030]
+depends_on: []
+decisions: [0005]
+```
+
+Holds the first file.
+
+### E-020 — The second part
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the second file.
+MD
+rule "FR-ARCH-870 the number alone is not an identifier" 1 "E-010 names 0005, and the specification holds no decision with that identifier"
 # srs-end: FR-ARCH-870
 
 

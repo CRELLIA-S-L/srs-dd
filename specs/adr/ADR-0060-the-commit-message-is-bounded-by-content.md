@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-18
-- **Related requirements:** FR-SKILL-880
+- **Related requirements:** FR-SKILL-880, INV-SPEC-160
 
 ## Context and problem statement
 

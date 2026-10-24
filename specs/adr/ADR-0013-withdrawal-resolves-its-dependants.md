@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-12
-- **Related requirements:** INV-SPEC-050
+- **Related requirements:** INV-SPEC-050, FR-CHK-190, FR-SKILL-150, FR-VIEW-210
 
 ## Context and problem statement
 
