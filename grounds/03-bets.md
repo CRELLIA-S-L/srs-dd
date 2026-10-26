@@ -316,3 +316,33 @@ all_of: [H-040]
 ```
 
 A pass over the shipped procedures and their budgets before a release is what keeps B-290 from being a ratchet; the same hypothesis, and the rows of two successive releases are where a pass that was declined every time would show.
+
+### B-310 — One entry point rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-010
+all_of: [H-050]
+```
+
+One command is worth building only if the calls it saves exist to be saved; H-050 is where that share is measured.
+
+### B-320 — The coverage rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-020
+all_of: [H-050]
+```
+
+Reaching every operation through one command is worth the work only if the calls it collapses exist to be collapsed; the same hypothesis as B-310, and one bet names one requirement.
+
+### B-330 — Naming the operations rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-030
+all_of: [H-050]
+```
+
+A printed list of operations is worth the lines only if the calls it redirects exist to be redirected; H-050 is where that share is measured.

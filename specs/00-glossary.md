@@ -19,6 +19,7 @@ Where a word is also an SRS term of art, the meaning here is the one that binds.
 | Precious file | A file that may already be the project's own — agent guides, `.gitattributes`, the standards of the specification and of each optional layer — refreshed only with `--force` and only when it carries the SRS-DD marker |
 | Marker | A line reading `SRS-DD-<version>` in a file the installer wrote; how it tells its own files from a project's. Versioned because the bare name occurs in ordinary prose |
 | Gate | A check that fails the build: each checker's exit code, and the freshness of what each generates — the matrix, and where a project keeps them the register's dashboard and the architecture map |
+| Operation | One answer the tooling can give, reached by naming it as the command's first argument; a flag is not one, and two flags may be one operation with an option |
 | Grounds register | `grounds/`, optional and a sibling of `specs/`: what the requirements rest on. Declining it costs nothing and leaves no trace |
 | Record | An entry in the grounds register — an ideology, a frame, a hypothesis, a bet, or a requirement declared unclaimed. Authored by a person; generated output that lives in the register, the dashboard among it, is not a record |
 | Hypothesis | A record in that register claiming something about the world that could turn out to be false, with a population, a threshold declared in advance, a term and an owner |

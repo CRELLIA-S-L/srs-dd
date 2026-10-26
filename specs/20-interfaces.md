@@ -567,3 +567,60 @@ Measured on 2026-10-23 over six projects installed from this framework: 378 deci
 
 So the identity is published where the identity is read: the head and the field, which `IF-SPEC-030` already defines — never the record's prose, which is a document for a person and not an interface.
 Computed once, by the reader that already computes it (`ADR-0064`), and read from here by the page (`FR-VIEW-425`), by the architecture layer (`FR-ARCH-870`) and by anybody's script.
+
+### IF-DB-010 — Exit codes of the command
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** exit 0 where the operation it ran found nothing to report, 1 where it reported an error or, under `--strict`, a warning, and 2 where it could not run at all.
+
+**Rationale.** A gate branches on the number and not on the prose, so this is an interface and not a detail.
+The three numbers are one statement because what a caller relies on is that these are all of them.
+They are deliberately the same three `IF-CI-020`, `IF-GND-020` and `IF-ARCH-020` already publish, so nothing bound to those has to change when the operations move behind one command, and an unknown operation falls under the third, as an unknown flag does today.
+The installer's four codes stay the installer's: it lives under `tools/`, which `FR-DB-020` leaves outside the set.
+
+### IF-DB-020 — Every operation answers machine-readably
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** offer the answer of every operation it performs as JSON.
+
+**Rationale.** Today one operation has a machine-readable form by accident of history and the rest are terminal text, so anything built on the tooling parses printed output or does without.
+This promises availability and not shape: what the model's JSON contains stays `IF-VIEW-010`'s and `IF-VIEW-020`'s, and this statement does not restate either.
+
+### IF-DB-030 — An operation is an object of the published type
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+An operation **shall** be an object of the abstract type the command publishes.
+
+**Rationale.** A contract written as text a module fills in is one every module fills in slightly differently, and the first wrong spelling is found at run time by whoever was running something else.
+An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — so that a module omitting one is refused where it is declared rather than where it is called.
+It is also the one name a module enters the command by, which is what the part's interface states and what the architecture layer compares with the code.

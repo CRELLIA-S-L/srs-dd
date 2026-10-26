@@ -131,3 +131,21 @@ The budget is written in the test beside the reason for each number, so that rai
 A guide counts as a procedure here because it is loaded the same way and more often; the `description` a procedure carries in its header is part of the file and is counted with it, since it sits in the prompt of every session.
 A guide is measured the same way against a number of its own: once this repository's guide carried every rule the shipped one states (`INV-SKILL-010`), it stood past the procedures' number, and raising that number for a guide would have loosened it for every procedure too.
 
+
+### NFR-DB-010 — The command needs no installation
+
+```yaml
+status: deferred
+verification: T
+derives_from: [NFR-SPEC-010]
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** run from the files as they were copied, with no installation step.
+
+**Rationale.** A single entry point is the shape that invites a console script or a packaged binary, and either would put a package manager into repositories that have no Python of their own — which is what `NFR-SPEC-010` refuses for the tools and what nothing yet refuses for the way they are invoked.
+So the command is a file at a path, and a name on `PATH` is a convenience somebody may add, never the way it is reached.

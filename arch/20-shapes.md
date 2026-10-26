@@ -267,3 +267,74 @@ Which requirements the decisions beside the specification name, and whether thos
 
 **Rationale.** A form of its own for the same reason `S-150` is one: it reads files the part was not given — `adr/` is a directory the walk skips by name, and a rule over what is in it goes looking rather than judging what was parsed.
 It owns the one grammar that finds an identifier inside prose, which the anchored one cannot, and which no other form may use to decide what a line means.
+
+### S-200 — The operation
+
+```yaml
+status: proposed
+inside: E-140
+requirements: [FR-DB-020, IF-DB-030]
+names: [Operation, operation]
+shape: [name, arguments, run]
+```
+
+One thing the tooling can be asked for: its name, what it accepts, and the call that produces its answer.
+
+**Rationale.** Abstract, so that the three members are refused where a module is written rather than where somebody runs it; the decorator is named here beside the type because a module reaches the command through it and through nothing else.
+
+### S-210 — The answer
+
+```yaml
+status: proposed
+inside: E-140
+requirements: [IF-DB-010, IF-DB-020]
+names: [Answer]
+shape: [to_text, to_json, severity]
+owns: [Answer.severity]
+```
+
+What an operation produced, in either of the two forms a caller may ask for, and how bad it was.
+
+**Rationale.** The boundary somebody crosses without noticing is printing straight to the terminal: an operation that writes its own text has no machine-readable form and no severity, and the exit code is then computed in as many places as there are operations.
+
+### S-220 — The register of operations
+
+```yaml
+status: proposed
+inside: E-140
+requirements: [FR-DB-030, FR-DB-080]
+names: [Registry]
+shape: [register, lookup, listing]
+owns: [Registry.operations]
+```
+
+The set of operations the command performs, and the only place that set is written down.
+
+**Rationale.** An operation added past the register is invisible to the listing and to the test of coverage, which is the one failure discovery makes easy; the listing is sorted here, because the register is filled in the order the modules happened to be imported.
+
+### S-230 — The operations directory
+
+```yaml
+status: proposed
+inside: E-140
+requirements: [FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070]
+names: [Loader]
+shape: [discover]
+```
+
+Where operations are found: the directory read, the modules imported in a fixed order, and what is done about one that fails.
+
+**Rationale.** Its own form because every failure discovery introduces is here — a module that does not import, one that contributes nothing, an import that would write bytecode into somebody's repository — and none of them belongs to the operation that somebody is actually running.
+
+### S-240 — The call as it arrives
+
+```yaml
+status: proposed
+inside: E-140
+requirements: [FR-DB-010, NFR-DB-010]
+names: [main]
+```
+
+What becomes of a call before any operation runs: the first argument resolved to an operation, the rest handed to it, and the file reached by its path.
+
+**Rationale.** Kept apart from the register and the operation because this is the only part of the command that is a file somebody executes, and what it promises — that it runs from a copy with nothing installed — is a property of the file and not of any operation.

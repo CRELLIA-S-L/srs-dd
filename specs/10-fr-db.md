@@ -1,0 +1,154 @@
+# Functional requirements — engine
+
+The specification engine: one entry point and the operations behind it — reading, writing and checking — with the markdown files as its storage.
+
+### FR-DB-010 — One command, and the first argument names the operation
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The framework **shall** provide one command that performs the operation its first argument names.
+
+**Rationale.** The right entry has to be the cheapest one.
+Over five weeks of measured sessions the entry to a lookup chain was a guess — a file read, a bare identifier or a search — in 60% of the long chains, while the funnel the procedures prescribe was the entry to 3.2% of them, because answering "which of eight scripts answers this" costs more than guessing a window in a file.
+One command with the operation as its first argument makes the set of operations enumerable at the point of use.
+It is also the surface the tooling is replaced behind: the callers name one command, so the interior can be redesigned a module at a time without touching them.
+
+### FR-DB-020 — The command reaches every operation
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** perform every operation the shipped tooling offers.
+
+**Rationale.** An entry point that reaches half the operations leaves the other half to be found by guessing, which is the cost it exists to remove.
+An operation here is an answer obtainable, not a flag: the flags of the tooling as it stands are the shape of the interface being replaced, and holding the command to them would forbid merging two of them into one verb with an option and would make the removal of a bad mode turn this requirement red.
+What the statement forbids is loss — a question the tooling answers today and the command cannot.
+What it does not claim is that the answer comes back in the same bytes: the terminal output is reformatted on purpose, and byte-for-byte sameness stays where it already lives, in the gate's comparison of a generated file with what git holds.
+The statement quantifies over a set, so the set is named in the `code` field file by file, as NFR-SPEC-010 was corrected to do: a coverage claim whose field names half the files is green forever and reports nothing while the other half drifts.
+The questions themselves are recorded in the fixtures of the suite rather than in this prose, where they would be a copy of a list the tools define — INV-SPEC-110 governs such a copy, and names the flags a tool accepts in its usage as one.
+The framework's own tools under `tools/` stay outside the set: the installer, the release cutter and the evaluations are not present in a target at all.
+
+### FR-DB-030 — The command names its operations
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+Where no operation is named, or the name given is not one of its own, the command **shall** print the operations it performs.
+
+**Rationale.** The entry has to be discoverable at the point of use, or the guess stays cheaper than the right call: over five weeks of measured sessions 60% of the long lookup chains began with a file read, a bare identifier or a search, and the funnel the procedures prescribe began 3.2% of them.
+A list printed where the caller already is replaces a procedure they have to have read.
+
+### FR-DB-040 — An operation arrives as a module in the operations directory
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** perform every operation declared by a module in its operations directory.
+
+**Rationale.** The set of operations is written in one place or in two, and in two it drifts: a central list edited by hand beside the modules that implement them is the shape `INV-SPEC-110` exists to catch, and the way not to need that rule is not to keep the copy.
+A module placed in the directory is also what makes the operations still to be written cost nothing in the command itself.
+The directory is the payload's own and nothing outside it is scanned: a project's own operations would mean that cloning somebody's repository and running the command executes its code, and `FR-INIT-270` would delete such a directory on the next upgrade anyway.
+
+### FR-DB-050 — A module that yields no operation is reported
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+Where a module in the operations directory yields no operation the command can perform, the command **shall** report it by name with the reason.
+
+**Rationale.** One condition covers both ways a module fails — it did not import, or it imported and contributed nothing of the published type — because the two are the same event for whoever was running something else.
+Reported and survived are separate obligations, which is why `FR-DB-060` is a requirement of its own: a command that dies quietly and one that dies loudly are both failures, and only the pair is the behaviour wanted.
+
+### FR-DB-060 — A module that failed takes no other operation with it
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+Where a module in the operations directory yields no operation the command can perform, the command **shall** still perform the operations of the modules that did.
+
+**Rationale.** Discovery by directory buys a cost: any module can break the import of the whole set, and the operation somebody is running has nothing to do with the one that broke.
+
+### FR-DB-070 — The command leaves no bytecode behind
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+The command **shall** leave no bytecode in the repository it was run in.
+
+**Rationale.** Discovery imports every module in the operations directory, and an import writes `__pycache__` beside the file unless it is told not to, which is a write into somebody's repository by a command they ran to read something.
+The rule is already twice worth a requirement here — `FR-VIEW-080` for the viewer and `FR-CI-160` for the suites — and the command will run in other people's repositories more often than either.
+
+### FR-DB-080 — A name two modules claim is refused
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+Where two modules in the operations directory declare an operation of the same name, the command **shall** refuse the second and name both modules.
+
+**Rationale.** Discovery by directory makes the name the only thing that identifies an operation, and nothing else notices a collision: the registry is filled as a side effect of import, so the loser would be whichever module was read second and the caller would get an operation they did not write.
+Refusing rather than taking the first keeps the failure where it can be fixed, and naming both modules is the whole content of the report — which of the two is wrong is not the command's to decide.

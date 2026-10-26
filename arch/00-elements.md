@@ -211,3 +211,20 @@ decisions: [ADR-0052]
 Projects the layer as a document a person reads, and as a page beside the specification's own.
 
 **Rationale.** Split from the layer on 2026-10-07 (ADR-0052): the checker and this projection already had a one-way boundary — this imports `srs_arch` and nothing imports this — and while they were one part no rule could hold them to it. Proven on a fixture: the checker made to import the document drew no finding at all inside one part, and four the moment they were two.
+
+### E-140 — The command
+
+```yaml
+status: proposed
+carries: [srs-dd/srs-dd, srs-dd/tools/srs_cli.py, srs-dd/tools/ops]
+requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010]
+protects: [IF-DB-010, IF-DB-020, IF-DB-030]
+depends_on: [E-010, E-110, E-020]
+interface: one executable, `srs-dd/srs-dd <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through the published type `Operation` and the decorator `operation`, and reached by a path rather than by a name on `PATH`
+decisions: [ADR-0066, ADR-0067]
+```
+
+Turns a call into one operation and one exit code.
+
+**Rationale.** Cut as its own part rather than added to the viewer because what it answers for is the surface and not the reading: the operations it performs are served today by four parts, and a part leaning on all four has no business also being one of them.
+It is `proposed` while the operations are moved behind it one at a time; what each one answers for stays with the part that answers for it today until it moves.
