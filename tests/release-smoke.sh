@@ -274,4 +274,5 @@ for path in sorted(glob.glob(os.path.join(sys.argv[1], "tools", "*.py"))
 assert not found, ("a command writes git history, which CON-SPEC-030 "
                    "forbids: %s" % found)
 PY2
+echo "release-smoke: the release command runs in a throwaway clone, and no command of this repository writes git history"
 # srs-end: CON-SPEC-030

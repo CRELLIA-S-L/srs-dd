@@ -20,3 +20,4 @@ git diff --exit-code -- specs/90-traceability.md || {
     echo "specs/90-traceability.md is stale — run python3 srs-dd/tools/srs_check.py and commit the result"
     exit 1
 }
+echo "spec-check: the checker passes strictly and the committed matrix is what it generates now"

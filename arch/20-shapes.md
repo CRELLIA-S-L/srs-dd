@@ -271,7 +271,7 @@ It owns the one grammar that finds an identifier inside prose, which the anchore
 ### S-200 — The operation
 
 ```yaml
-status: proposed
+status: built
 inside: E-140
 requirements: [FR-DB-020, IF-DB-030]
 names: [Operation, operation]
@@ -285,7 +285,7 @@ One thing the tooling can be asked for: its name, what it accepts, and the call 
 ### S-210 — The answer
 
 ```yaml
-status: proposed
+status: built
 inside: E-140
 requirements: [IF-DB-010, IF-DB-020]
 names: [Answer]
@@ -300,7 +300,7 @@ What an operation produced, in either of the two forms a caller may ask for, and
 ### S-220 — The register of operations
 
 ```yaml
-status: proposed
+status: built
 inside: E-140
 requirements: [FR-DB-030, FR-DB-080]
 names: [Registry]
@@ -315,7 +315,7 @@ The set of operations the command performs, and the only place that set is writt
 ### S-230 — The operations directory
 
 ```yaml
-status: proposed
+status: built
 inside: E-140
 requirements: [FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070]
 names: [Loader]
@@ -325,16 +325,35 @@ shape: [discover]
 Where operations are found: the directory read, the modules imported in a fixed order, and what is done about one that fails.
 
 **Rationale.** Its own form because every failure discovery introduces is here — a module that does not import, one that contributes nothing, an import that would write bytecode into somebody's repository — and none of them belongs to the operation that somebody is actually running.
+The modules are imported as part of the `ops` package rather than by their file, because a module written inside a package reaches for a relative import first and loading it by file leaves it with no package to be relative to.
 
 ### S-240 — The call as it arrives
 
 ```yaml
-status: proposed
+status: built
 inside: E-140
 requirements: [FR-DB-010, NFR-DB-010]
-names: [main]
+names: [Command]
+shape: [perform, run, parser]
 ```
 
 What becomes of a call before any operation runs: the first argument resolved to an operation, the rest handed to it, and the file reached by its path.
+The answer and the writing of it are two operations of this form: `perform` answers a caller inside the repository, `run` writes what it answered to the streams a shell gave.
 
-**Rationale.** Kept apart from the register and the operation because this is the only part of the command that is a file somebody executes, and what it promises — that it runs from a copy with nothing installed — is a property of the file and not of any operation.
+**Rationale.** Kept apart from the register and the operation because this is the only part of the command that is a call rather than a thing, and what the file it lives behind promises — that it runs from a copy with nothing installed — is a property of that file and of no operation.
+No `main` beside it: the executable builds the command and asks it for the number, and a function standing between the two would be a name to keep in step with nothing to decide.
+
+### S-250 — The writing
+
+```yaml
+status: built
+inside: E-140
+requirements: [FR-DB-050]
+names: [Output]
+shape: [problem, answer]
+```
+
+Where the answer and the problems of a run are written, and the only form here that writes anything.
+
+**Rationale.** Everything else in this part answers with a value, which is what lets a caller inside the repository ask the command for an answer and a test read it without capturing a stream.
+Writing is a separate act with a separate reason — which stream a kind of text belongs on — and keeping it in one form is also what makes the lint rule against printing enforceable: it is lifted for this one file, so a `print` anywhere else in the part is an error rather than a matter of taste.

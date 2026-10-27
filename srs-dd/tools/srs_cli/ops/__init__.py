@@ -1,0 +1,16 @@
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+"""Where operations live: one module per operation, found by being here.
+
+A module in this package may reach the surface it writes against either way
+— `from srs_cli.surface import Answer, operation` or
+`from ..surface import Answer, operation` — because this is a package and
+its modules are imported as part of it. Nothing imports them by name: the
+loader reads the directory, and a file placed here is an operation the
+command performs.
+"""
+
+# implements: FR-DB-040
+# The file that makes this a package rather than a directory of scripts, and
+# with it the relative import above: a module loaded by its file has no
+# package to be relative to.
+# srs-end: FR-DB-040

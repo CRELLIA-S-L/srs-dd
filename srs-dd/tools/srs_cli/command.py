@@ -1,0 +1,111 @@
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+"""What a call becomes: one operation, and the number its caller branches on.
+
+The form here is `S-240` the call; the operation and its answer are
+`srs_cli.surface`, the register and the directory `srs_cli.registry`.
+"""
+
+from __future__ import annotations
+
+import argparse
+
+from srs_cli.output import PROGRAM, REFUSED, Output
+from srs_cli.registry import Loader, Registry
+from srs_cli.surface import Answer
+
+
+class RefusalError(Exception):
+    """What the parser says when it will not take a call.
+
+    The text is composed here rather than at the raise, so that a refusal
+    reads the same wherever one is made: the usage of whatever was being
+    parsed, then the program and the parser's own complaint.
+    """
+
+    def __init__(self, parser: argparse.ArgumentParser, complaint: str) -> None:
+        """Compose the refusal of this parser over this complaint."""
+        super().__init__(f"{parser.format_usage()}{parser.prog}: error: {complaint}")
+
+
+class Parser(argparse.ArgumentParser):
+    """An argument parser that refuses a call instead of ending the process.
+
+    `argparse` answers a bad call by writing to the error stream and raising
+    `SystemExit`, which would decide where the text goes and what the exit
+    code is — both of which belong to the answer here.
+    """
+
+    def error(self, message: str) -> None:
+        """Refuse the call rather than write and exit, as `argparse` would."""
+        raise RefusalError(self, message)
+
+
+# implements: FR-DB-010
+# The only part of this engine that is a call rather than a thing: the first
+# argument names an operation, which is a subparser of the standard
+# library's argument parser, so that what a call may contain is declared by
+# each operation and refused by that parser rather than by anything here.
+class Command:
+    """One call: the operation its first argument names, and its exit code."""
+
+    def __init__(self) -> None:
+        """Build the register by reading the operations directory once."""
+        self.registry = Registry()
+        Loader().discover(self.registry)
+
+    # implements: FR-DB-030, IF-DB-020
+    # The operations are the parser's own choices, so an empty call and an
+    # unknown name are answered with the list by the parser itself, in the
+    # order the register gives them. `--json` is added to every operation
+    # rather than ahead of the name, because the first argument names the
+    # operation and a switch cannot lead the call.
+    def parser(self) -> Parser:
+        """The parser of one call: an operation, and what that operation accepts."""
+        parser = Parser(
+            prog=PROGRAM,
+            description="The specification engine: one command, one operation per call.",
+        )
+        operations = parser.add_subparsers(dest="operation", required=True)
+        for op in self.registry.listing():
+            summary = (op.__doc__ or "").strip().splitlines()[0] if op.__doc__ else None
+            sub = operations.add_parser(op.name, help=summary, description=summary)
+            sub.add_argument("--json", action="store_true", help="answer as JSON rather than as text")
+            op.arguments(sub)
+            sub.set_defaults(operation_object=op)
+        return parser
+
+    # srs-end: FR-DB-030, IF-DB-020
+
+    def perform(self, argv: list[str]) -> Answer:
+        """The answer to one call, with nothing written anywhere.
+
+        This is what a caller inside this repository asks for; `run` is the
+        same thing for a caller that is a shell. An operation's answer is
+        returned as it came, and a call the parser refuses is an answer of
+        its own, carrying what the parser would have printed.
+        """
+        try:
+            args = self.parser().parse_args(argv)
+        except RefusalError as refusal:
+            return Answer(text=str(refusal).rstrip("\n"), severity=REFUSED)
+        answer = args.operation_object.run(args)
+        return Answer(text=answer.to_json(), severity=answer.severity) if args.json else answer
+
+    def run(self, argv: list[str], output: Output | None = None) -> int:
+        """Write the answer through the output given and return its exit code."""
+        writing = output if output is not None else Output()
+        # implements: FR-DB-050
+        for problem in self.registry.problems:
+            writing.problem(problem)
+        # srs-end: FR-DB-050
+        answer = self.perform(argv)
+        writing.answer(answer)
+        # implements: IF-DB-010
+        # Read once, from the answer, so that the contract cannot differ
+        # between operations: 0 where nothing was reported, 1 where the
+        # operation reported, and 2 where the call could not run at all.
+        return answer.severity
+        # srs-end: IF-DB-010
+
+
+# srs-end: FR-DB-010

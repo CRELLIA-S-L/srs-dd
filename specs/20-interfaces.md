@@ -571,14 +571,14 @@ Computed once, by the reader that already computes it (`ADR-0064`), and read fro
 ### IF-DB-010 — Exit codes of the command
 
 ```yaml
-status: deferred
+status: partial
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/command.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
 ```
 
 The command **shall** exit 0 where the operation it ran found nothing to report, 1 where it reported an error or, under `--strict`, a warning, and 2 where it could not run at all.
@@ -591,14 +591,14 @@ The installer's four codes stay the installer's: it lives under `tools/`, which 
 ### IF-DB-020 — Every operation answers machine-readably
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/command.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_operation.py]
 ```
 
 The command **shall** offer the answer of every operation it performs as JSON.
@@ -609,18 +609,19 @@ This promises availability and not shape: what the model's JSON contains stays `
 ### IF-DB-030 — An operation is an object of the published type
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/surface.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_operation.py]
 ```
 
 An operation **shall** be an object of the abstract type the command publishes.
 
 **Rationale.** A contract written as text a module fills in is one every module fills in slightly differently, and the first wrong spelling is found at run time by whoever was running something else.
-An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — so that a module omitting one is refused where it is declared rather than where it is called.
+An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — so that a module omitting what it must declare is refused where it is written rather than where it is called.
+The arguments are declared by filling the operation's own parser, which is the argument parser of the standard library, so that what a call may contain, the usage it prints and the refusal of a bad call are that parser's and not this engine's; an operation that accepts nothing declares nothing, and the published type's own is put on it.
 It is also the one name a module enters the command by, which is what the part's interface states and what the architecture layer compares with the code.

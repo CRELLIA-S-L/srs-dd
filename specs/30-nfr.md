@@ -135,14 +135,14 @@ A guide is measured the same way against a number of its own: once this reposito
 ### NFR-DB-010 — The command needs no installation
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [NFR-SPEC-010]
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/spec]
+tests: [tests/cli-smoke.sh]
 ```
 
 The command **shall** run from the files as they were copied, with no installation step.

@@ -227,4 +227,5 @@ python3 srs-dd/tools/srs_baseline.py 9.9.12 --date 2026-01-04 > /tmp/base-warn.l
 grep -q '`spec/v9.9.12`' specs/92-baselines.md
 git checkout -- specs/92-baselines.md specs/10-fr-chk.md \
     specs/90-traceability.md
+echo "baseline-smoke: a baseline is frozen in an adopted project and in one carrying warnings, and the row is all the command writes"
 # srs-end: FR-SPEC-060

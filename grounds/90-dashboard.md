@@ -78,11 +78,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
 | 2026-Q4 | 154 | ARCH 82, CHK 2, CI 1, GND 1, INIT 9, SKILL 50, SPEC 6, VIEW 3 |
 
-11 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
+15 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
 
 ## Requirements resting on no hypothesis
 
-456 of 489 requirements. Weight is what stands on them: how many
+460 of 493 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -92,8 +92,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-090 | 24 | 1 | 25 |
 | FR-VIEW-060 | 23 | 1 | 24 |
 | FR-SKILL-020 | 1 | 21 | 22 |
+| NFR-SPEC-010 | 4 | 17 | 21 |
 | FR-INIT-280 | 1 | 19 | 20 |
-| NFR-SPEC-010 | 3 | 17 | 20 |
 | CON-SPEC-030 | 2 | 17 | 19 |
 | FR-ARCH-780 | 17 | 2 | 19 |
 | IF-SPEC-010 | 17 | 2 | 19 |
@@ -110,6 +110,7 @@ requirements link to them, plus how many files their `code` field names.
 | IF-SPEC-040 | 4 | 6 | 10 |
 | INV-SPEC-090 | 0 | 10 | 10 |
 | FR-CHK-080 | 7 | 2 | 9 |
+| FR-DB-040 | 5 | 4 | 9 |
 | FR-SKILL-650 | 7 | 2 | 9 |
 | IF-ARCH-120 | 7 | 2 | 9 |
 | CON-GND-020 | 6 | 2 | 8 |
@@ -130,6 +131,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-700 | 5 | 2 | 7 |
 | FR-CHK-030 | 6 | 1 | 7 |
 | FR-CHK-090 | 6 | 1 | 7 |
+| FR-CI-030 | 6 | 1 | 7 |
 | FR-GND-140 | 6 | 1 | 7 |
 | FR-INIT-270 | 6 | 1 | 7 |
 | FR-SKILL-630 | 5 | 2 | 7 |
@@ -168,7 +170,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-150 | 3 | 2 | 5 |
 | FR-ARCH-240 | 2 | 3 | 5 |
 | FR-ARCH-980 | 3 | 2 | 5 |
-| FR-DB-040 | 5 | 0 | 5 |
 | FR-GND-280 | 4 | 1 | 5 |
 | FR-INIT-030 | 4 | 1 | 5 |
 | FR-SKILL-050 | 3 | 2 | 5 |
@@ -206,7 +207,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-070 | 3 | 1 | 4 |
 | FR-CHK-120 | 3 | 1 | 4 |
 | FR-CHK-200 | 2 | 2 | 4 |
-| FR-CI-030 | 3 | 1 | 4 |
 | FR-CI-050 | 1 | 3 | 4 |
 | FR-CI-190 | 1 | 3 | 4 |
 | FR-GND-110 | 3 | 1 | 4 |
@@ -261,6 +261,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-210 | 0 | 3 | 3 |
 | FR-CHK-240 | 2 | 1 | 3 |
 | FR-CI-070 | 2 | 1 | 3 |
+| FR-DB-050 | 0 | 3 | 3 |
+| FR-DB-070 | 0 | 3 | 3 |
 | FR-GND-060 | 2 | 1 | 3 |
 | FR-GND-160 | 2 | 1 | 3 |
 | FR-GND-180 | 2 | 1 | 3 |
@@ -357,6 +359,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-060 | 1 | 1 | 2 |
 | FR-CI-110 | 1 | 1 | 2 |
 | FR-CI-120 | 1 | 1 | 2 |
+| FR-CI-200 | 0 | 2 | 2 |
+| FR-CI-220 | 0 | 2 | 2 |
 | FR-GND-030 | 1 | 1 | 2 |
 | FR-GND-040 | 1 | 1 | 2 |
 | FR-GND-070 | 1 | 1 | 2 |
@@ -407,6 +411,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-390 | 0 | 2 | 2 |
 | FR-VIEW-400 | 1 | 1 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
+| IF-DB-020 | 0 | 2 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
 | IF-SPEC-020 | 1 | 1 | 2 |
 | IF-VIEW-020 | 1 | 1 | 2 |
@@ -453,6 +458,9 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-150 | 0 | 1 | 1 |
 | FR-CI-160 | 0 | 1 | 1 |
 | FR-CI-170 | 0 | 1 | 1 |
+| FR-CI-210 | 0 | 1 | 1 |
+| FR-DB-060 | 0 | 1 | 1 |
+| FR-DB-080 | 0 | 1 | 1 |
 | FR-GND-020 | 0 | 1 | 1 |
 | FR-GND-050 | 0 | 1 | 1 |
 | FR-GND-080 | 0 | 1 | 1 |
@@ -526,20 +534,16 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-020 | 0 | 1 | 1 |
 | IF-ARCH-040 | 0 | 1 | 1 |
 | IF-CI-020 | 0 | 1 | 1 |
+| IF-DB-010 | 0 | 1 | 1 |
+| IF-DB-030 | 0 | 1 | 1 |
 | IF-GND-020 | 0 | 1 | 1 |
 | INV-ARCH-030 | 0 | 1 | 1 |
 | INV-GND-040 | 0 | 1 | 1 |
 | INV-SPEC-110 | 0 | 1 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
+| NFR-DB-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
-| FR-DB-050 | 0 | 0 | 0 |
-| FR-DB-060 | 0 | 0 | 0 |
-| FR-DB-070 | 0 | 0 | 0 |
-| FR-DB-080 | 0 | 0 | 0 |
+| FR-CI-230 | 0 | 0 | 0 |
 | FR-SKILL-920 | 0 | 0 | 0 |
 | FR-SKILL-940 | 0 | 0 | 0 |
 | FR-SKILL-950 | 0 | 0 | 0 |
-| IF-DB-010 | 0 | 0 | 0 |
-| IF-DB-020 | 0 | 0 | 0 |
-| IF-DB-030 | 0 | 0 | 0 |
-| NFR-DB-010 | 0 | 0 | 0 |

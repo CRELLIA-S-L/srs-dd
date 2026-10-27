@@ -183,8 +183,8 @@ The normative document on the specification format, and the starter files copied
 
 ```yaml
 status: built
-carries: [ci, .github/workflows/srs.yml, .githooks, tools/ci_selftest.sh, tools/test_lib.sh, srs-dd/tools/srs_gate.py, tests, specs/50-verification.md]
-requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190]
+carries: [ci, .github/workflows/srs.yml, .githooks, tools/ci_selftest.sh, tools/test_lib.sh, srs-dd/tools/srs_gate.py, tests, specs/50-verification.md, ruff.toml]
+requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220]
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: one command the hook and the pipelines call — `srs_gate.py [--staged|--strict]` — whose exit code is the commit's verdict
@@ -215,13 +215,13 @@ Projects the layer as a document a person reads, and as a page beside the specif
 ### E-140 — The command
 
 ```yaml
-status: proposed
-carries: [srs-dd/srs-dd, srs-dd/tools/srs_cli.py, srs-dd/tools/ops]
+status: partial
+carries: [srs-dd/spec, srs-dd/tools/srs_cli]
 requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010]
 protects: [IF-DB-010, IF-DB-020, IF-DB-030]
 depends_on: [E-010, E-110, E-020]
-interface: one executable, `srs-dd/srs-dd <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through the published type `Operation` and the decorator `operation`, and reached by a path rather than by a name on `PATH`
-decisions: [ADR-0066, ADR-0067]
+interface: one executable, `srs-dd/spec <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through `srs_cli.surface` alone — the published type `Operation`, the decorator `operation`, the `Answer` and `delegate` — and reached by a path rather than by a name on `PATH`
+decisions: [ADR-0066, ADR-0067, ADR-0071]
 ```
 
 Turns a call into one operation and one exit code.

@@ -259,7 +259,7 @@ YAML qualifies: `ci/*.yml` and the workflow are written by hand, and what makes 
 JSON does not, and the reason is worth recording because the rule does fire over it.
 Structure in JSON is splittable and thirty areas on one line would be refused; content is not, since JSON has neither continuation nor concatenation, so a long string value is the literal exemption by another name.
 What settles it is neither: both JSON files here are written by `tools/srs_init.py`, so a limit over them is a limit on the installer's output, which the paragraph below rules out.
-Where JSON does get a width elsewhere it comes from a formatter, and this project runs none — there is no `.editorconfig` here and no formatter or linter configuration of any kind.
+Where JSON does get a width elsewhere it comes from a formatter, and no formatter of this project touches it: `ruff.toml` governs Python under `FR-CI-200` and nothing else, and there is no `.editorconfig` here.
 
 Markdown is not looked at, in this repository or in any target.
 A line break inside a paragraph renders as a space — `srs-dd/tools/srs_view.py` joins them with `p.replace("\n", " ")` — so where a line ends is invisible to every reader and matters only to `git diff`.
@@ -463,3 +463,84 @@ Where the pipeline publishes the specification as a page, it **shall** publish b
 **Rationale.** The same revision for the reason `FR-CI-110` gives of the graph image: two pages rendered from different commits disagree about the system they describe, and nothing on either says so.
 Every layer the project keeps rather than a fixed pair, because both layers are optional (`FR-ARCH-120` and `FR-GND-280` say so of theirs) and a step that rendered a page for a layer nobody installed would fail the run it was added to help.
 Verified by inspection for the reason `FR-CI-040` gives: no suite here runs a pipeline.
+
+### FR-CI-200 — The gate refuses Python the project's lint rules reject
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-CI-030]
+refines: []
+conflicts_with: []
+code: [ruff.toml, tests/lint.sh]
+tests: [tests/lint.sh]
+```
+
+The local gate **shall** refuse Python that fails the lint rules the project declares.
+
+**Rationale.** Four of the five corrections the maintainer had to make while the engine was being written — a base class no version of Python has needed since 2, `os.path` where `pathlib` exists, `%` formatting, an annotation that was not a type — are what a linter decides without being asked, and the fifth was a design the tests now hold.
+A rule read only by whoever already follows it is `FR-CI-100`'s lesson, charged again.
+The rules are declared in `ruff.toml` and the suite names the paths they govern, which is two decisions rather than one: measured on 2026-10-26, the whole set over the seventeen tools written before the rules gives about 1 300 findings, 787 of them `%` formatting that is the house idiom of every one of them, so the scope is the engine's own package and the executable, by directory, and a module added to the engine is covered without the suite being edited. Widening it over the older tools is a price somebody has to choose to pay.
+Which rules, and the four it leaves out, are in `ruff.toml` beside each other: width belongs to `FR-CI-100`, whose exemption for string literals no linter expresses; printing is what the command does; and the docstrings of this project are written in the indicative, as everything else here is.
+The linter is optional, as the self-test's YAML parser is: a contributor without it loses this check and nothing else, and the pipeline installs it pinned, because a rule set selected as a whole grows with the tool and a release of it would otherwise fail a commit that changed nothing.
+
+### FR-CI-210 — The gate runs the tooling on the lowest Python the project supports
+
+```yaml
+status: implemented
+verification: T
+derives_from: [NFR-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [tests/floor.sh]
+tests: [tests/floor.sh]
+```
+
+The local gate **shall** run every Python tool of this repository on the lowest version of Python the project supports.
+
+**Rationale.** `NFR-SPEC-010` has claimed Python 3.9 since the first release and its method is inspection, so nothing ever ran a tool on 3.9: the pipeline installed 3.12 in all three of its jobs, and a construction that arrived in 3.10 would ship and fail in somebody's repository rather than here.
+The engine made that concrete — `dict | None` in an annotation is a runtime error on 3.9 unless the module opens with `from __future__ import annotations`, which is one line nobody would miss in review.
+Two readings, because they fail differently: the sources are parsed, which catches syntax newer than the floor in a tool no run imports, and the engine is imported and asked for an answer, which catches what only shows when the code runs.
+The interpreter is optional as the self-test's YAML parser is: a contributor is not made to install one, `uv` is used where it is there because it fetches an interpreter without touching the system's, and the pipeline installs the floor beside the version it runs on.
+
+### FR-CI-220 — The gate exercises the engine through its own objects
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-CI-030]
+refines: []
+conflicts_with: []
+code: [tests/engine.sh, tests/engine]
+tests: [tests/engine.sh, tests/engine/conftest.py]
+```
+
+The local gate **shall** exercise the engine through its own objects and not only through its command line.
+
+**Rationale.** The engine answers with values — a command performs a call and returns an answer, a register returns its problems, an operation returns what it produced — and asserting any of that through a command line means grepping printed text for it.
+Measured while the first pass was being built: three failures of the shell suite reported nothing but a status of 1, and each one took a run under `bash -x` to place; the first case written at the level of the objects named the argument, the line and the reason in one screen.
+The shell suite stays and is the other half: it starts the executable, copies the payload, places broken modules in the directory and asks what a shell sees. What is tested here is what has no shell in it.
+The thirty-three suites written before this are not moved. They install the framework into real repositories and compare files byte for byte, which is shell-shaped work that already holds, and sixteen thousand lines of it buy nothing by being rewritten.
+
+### FR-CI-230 — The gate refuses a suite that passes without saying so
+
+```yaml
+status: deferred
+verification: I
+derives_from: [FR-CI-030]
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+
+After each suite, the local gate **shall** fail where a suite that exited 0 did not end its output with a line beginning with that suite's own name.
+
+**Rationale.** A suite that prints nothing on success looks exactly like a suite whose filter matched nothing, and the reader of a green run has no way to tell the two apart — the same illusion `FR-CI-080` found in an assertion that could not fail.
+On 2026-10-26 three suites were silent — `baseline-smoke`, `cli-smoke`, `release-smoke` — and three more spoke only in the words of the tool they call, so a reader of `lint`, `engine` and `spec-check` learned that ruff, pytest and the checker had run and not what the suite had established.
+The other twenty-eight already ended with such a line, which is why this is written as a rule rather than as a convention somebody remembers.
+Checked around each suite rather than once, as `FR-CI-160` is, so the message names the one that said nothing; and the line's name is compared, not its content, because what a suite proved is not something a gate can read.

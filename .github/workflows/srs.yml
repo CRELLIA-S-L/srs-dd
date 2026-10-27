@@ -23,9 +23,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Two versions and both of them mean something: the floor
+      # `NFR-SPEC-010` claims, which `tests/floor.sh` exercises, and the
+      # newest release, where anything removed from the standard library
+      # shows first. The last is the default, so the suites run on the new
+      # one. Nothing between the two is tested, because nothing between the
+      # two is promised.
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: |
+            3.9
+            3.14
 
       # The templates end up in other people's repositories, so their
       # syntax is checked where a YAML parser is guaranteed to exist:
@@ -51,6 +59,27 @@ jobs:
 
       - name: Adopt smoke
         run: tests/adopt-smoke.sh
+
+      # Pinned in its own step: the rule set is selected as a whole, so a
+      # release of the linter would otherwise fail a commit that changed
+      # nothing, and a suite run inside another command is not a step.
+      - name: Install the linter
+        run: pip install ruff==0.16.8
+
+      - name: Lint rules
+        run: tests/lint.sh
+
+      - name: Floor version
+        run: tests/floor.sh
+
+      - name: Install the test runner
+        run: pip install pytest==8.4.1
+
+      - name: Engine cases
+        run: tests/engine.sh
+
+      - name: Command smoke
+        run: tests/cli-smoke.sh
 
       - name: Viewer smoke
         run: tests/view-smoke.sh
@@ -152,7 +181,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # Its own tests are its own CI's business; what this job asks is
       # whether our tooling still accepts a specification that was valid.
@@ -211,7 +240,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # implements: FR-CI-190
       # The pages of the layers this project keeps, beside the specification and

@@ -282,6 +282,7 @@ The architecture layer answers four more questions with its own commands.
 | `.claude/skills/` | `srs`, `srs-new`, `srs-audit`, `srs-harvest`, `srs-upgrade`, `srs-baseline`, `srs-check`, `srs-page`, `srs-commit`, `srs-build`, `srs-review`, `srs-drive`, `srs-bet` (with the register), `srs-arch`, `srs-arch-harvest` and `srs-arch-audit` (with the layer), and `srs-init`, `srs-release` (framework-only) |
 | `tests/` | The suites this repository runs on itself; its requirements cite them by path |
 | `ci/` | CI templates and a pre-commit hook for target projects |
+| `ruff.toml` | The lint rules the engine is written against; `tests/lint.sh` names the paths they govern |
 | `.github/`, `.githooks/` | This repository's own pipeline and the hook that runs the same suites before a commit; targets get the templates in `ci/` instead |
 | `docs/` | [install](docs/install.md) · [upgrade](docs/upgrade.md) · [agents](docs/agents.md) · [any human language](docs/multilingual.md) |
 | `AGENTS.md`, `CLAUDE.md` | This repository's own agent guides — the framework is itself an SRS-DD project, and these are what an agent working on it reads first |

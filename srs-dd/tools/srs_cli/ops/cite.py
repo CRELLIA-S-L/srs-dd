@@ -1,0 +1,30 @@
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+"""The citation of one record or several, as the guides ask for it."""
+
+from __future__ import annotations
+
+import argparse
+
+from srs_cli.surface import Answer, delegate, operation
+
+
+# implements: FR-DB-040
+# One of the two modules the directory is read for: nothing else makes an
+# operation exist to be performed. No base class anywhere — the decorator is
+# what makes a plain class an operation of the published type.
+@operation
+class Cite:
+    """Print the citation of one record or several."""
+
+    name = "cite"
+
+    def arguments(self, parser: argparse.ArgumentParser) -> None:
+        """One identifier or more, as the citation rule asks for them."""
+        parser.add_argument("ids", nargs="+", metavar="ID", help="a requirement, decision or record")
+
+    def run(self, args: argparse.Namespace) -> Answer:
+        """Hand the identifiers to the viewer and keep what it printed."""
+        return delegate("srs_view", ["--cite", *args.ids])
+
+
+# srs-end: FR-DB-040

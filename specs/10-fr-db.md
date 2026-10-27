@@ -5,14 +5,14 @@ The specification engine: one entry point and the operations behind it — readi
 ### FR-DB-010 — One command, and the first argument names the operation
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/tools.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
 ```
 
 The framework **shall** provide one command that performs the operation its first argument names.
@@ -48,14 +48,14 @@ The framework's own tools under `tools/` stay outside the set: the installer, th
 ### FR-DB-030 — The command names its operations
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/registry.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_registry.py]
 ```
 
 Where no operation is named, or the name given is not one of its own, the command **shall** print the operations it performs.
@@ -66,14 +66,14 @@ A list printed where the caller already is replaces a procedure they have to hav
 ### FR-DB-040 — An operation arrives as a module in the operations directory
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
 ```
 
 The command **shall** perform every operation declared by a module in its operations directory.
@@ -85,14 +85,14 @@ The directory is the payload's own and nothing outside it is scanned: a project'
 ### FR-DB-050 — A module that yields no operation is reported
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
 ```
 
 Where a module in the operations directory yields no operation the command can perform, the command **shall** report it by name with the reason.
@@ -103,14 +103,14 @@ Reported and survived are separate obligations, which is why `FR-DB-060` is a re
 ### FR-DB-060 — A module that failed takes no other operation with it
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/registry.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
 ```
 
 Where a module in the operations directory yields no operation the command can perform, the command **shall** still perform the operations of the modules that did.
@@ -120,32 +120,33 @@ Where a module in the operations directory yields no operation the command can p
 ### FR-DB-070 — The command leaves no bytecode behind
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py]
+tests: [tests/cli-smoke.sh]
 ```
 
 The command **shall** leave no bytecode in the repository it was run in.
 
 **Rationale.** Discovery imports every module in the operations directory, and an import writes `__pycache__` beside the file unless it is told not to, which is a write into somebody's repository by a command they ran to read something.
 The rule is already twice worth a requirement here — `FR-VIEW-080` for the viewer and `FR-CI-160` for the suites — and the command will run in other people's repositories more often than either.
+The executable switches bytecode off before it imports anything, which covers a run through it; a caller that imports the package instead has already written the package's own by the time any of this executes, so what the engine keeps is everything it imports afterwards — the operations and the older tools — and it keeps it by switching for the window of each import rather than for the process, which is not a library's to decide.
 
 ### FR-DB-080 — A name two modules claim is refused
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/registry.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_registry.py]
 ```
 
 Where two modules in the operations directory declare an operation of the same name, the command **shall** refuse the second and name both modules.
