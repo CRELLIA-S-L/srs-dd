@@ -227,3 +227,19 @@ What would be measured, if this were ever taken up, is drafted and not recorded,
 **What stays open:** a scanner is a dependency of every target's pipeline, which ART-040 asks an ADR for, and its false positives on fixtures and examples need a way to be excused that does not become the habit.
 
 **Decision needed:** whether the pipeline starters run a scanner at all and which one, recorded as the dependency ART-040 asks a decision for, with the way a false positive on a fixture is excused; or that SRS-DD-ART-100 stays a rule of text and the starters carry none.
+
+## The specification's own status vocabulary is enforced and nowhere stated
+
+**Found:** 2026-10-27, while FR-ARCH-035 was being written for the same gap one layer over.
+
+**What diverged:** `srs-dd/tools/srs_check.py:478` refuses a requirement whose `status` is not one of the six, and `:483` one whose `verification` is not one of the four.
+Neither check carries an `implements:` annotation and no requirement states either reading: the CHK area says nothing of the two vocabularies, and a search of every statement for the words of the message returns FR-CHK-170 — the missing key — and nothing else.
+
+The second half is the lists themselves.
+FR-SPEC-070 names, among the values a standard must name, the requirement types, the verification methods and the layer's statuses, and not the specification's own statuses; `tests/standard-vocabulary.sh` accordingly compares the standard's *Types* line and the table of methods in `specs/50-verification.md` with the tool's tuples, and the status row of the required-keys table (`srs-dd/standard.md:118`) with nothing.
+One thing is held about those six: the page must have a colour for each.
+For the architecture layer both halves are held — FR-ARCH-035 states the reading and FR-SPEC-070 ties the standard's status row to the checker's tuple — and that asymmetry is how this was noticed.
+
+**Why it is recorded rather than fixed:** an identifier written and then not wanted stays dead for good, so the numbers are not spent before the maintainer wants the requirements, and the behaviour has been right since the checker's first version, so nothing ships broken while this waits.
+
+**Decision needed:** whether the two readings get a requirement each in the CHK area, the mirror of FR-ARCH-035 and written through the authoring procedure; whether FR-SPEC-070 is widened to name the specification's own statuses, which costs one clause there and one comparison in the suite; or whether both stay as they are, on the ground that a list this old has not drifted yet.
