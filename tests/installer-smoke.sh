@@ -1070,18 +1070,44 @@ grep -qF "it has nothing to set" /tmp/srs-noperiod.log \
 absent "grounds" /tmp/srs-noperiod/specs/srs-config.json
 
 # srs-end: FR-GND-280, FR-GND-290, FR-GND-300, FR-GND-310, FR-GND-320
-# --- verifies: FR-INIT-170 — an undated specification is told it can be
-# --- dated, and nothing is written on its behalf. Nobody looks for a tool
-# --- they have not heard of, and an install is when the framework has a
-# --- project's attention.
-grep -qF "carry no \`created\` date" /tmp/grounds-fresh.log \
+# --- verifies: FR-INIT-170, FR-INIT-410 — a specification whose requirements carry no
+# --- date is told one command can date them, and nothing is written on its
+# --- behalf. Nobody looks for a tool they have not heard of, and an install
+# --- is when the framework has a project's attention.
+# --- Adopted rather than fresh: the placeholder a fresh install writes has
+# --- been dated since the key became required, so a fresh install is the one
+# --- case that has nothing to offer, and the assertion below says so.
+grep -q "^created: " "$GT/specs/10-fr-app.md" \
+    || { echo "FAIL FR-INIT-020 — the placeholder a fresh install wrote carries"
+         echo "no date, which its own checker now refuses"; exit 1; }
+absent "carry no \`created\` date" /tmp/grounds-fresh.log
+
+DT=/tmp/srs-undated
+rm -rf "$DT"; mkdir -p "$DT/specs"
+printf '### FR-APP-010 — A greeting\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe app **shall** greet.\n' \
+    > "$DT/specs/10-fr-app.md"
+rc=0
+python3 tools/srs_init.py "$DT" --defaults --ci none > /tmp/und-dates.log 2>&1 || rc=$?
+# Exit 1 and not 3: the install stands and the target's own checker reports the
+# dates it is still missing, which is the one command left to run.
+[ "$rc" = 1 ] \
+    || { echo "FAIL FR-INIT-410 — adopting an undated specification left exit $rc"
+         cat /tmp/und-dates.log; exit 1; }
+grep -qF "carry no \`created\` date" /tmp/und-dates.log \
     || { echo "FAIL FR-INIT-170 — an undated specification was not offered"
-         echo "the dating command"; tail -8 /tmp/grounds-fresh.log; exit 1; }
-absent "created:" "$GT/specs/10-fr-app.md"
+         echo "the dating command"; tail -8 /tmp/und-dates.log; exit 1; }
+grep -qF "made a required key" /tmp/und-dates.log \
+    || { echo "FAIL FR-INIT-410 — the install went through without saying why"
+         echo "the errors were not refusals"; tail -8 /tmp/und-dates.log; exit 1; }
+absent "created:" "$DT/specs/10-fr-app.md"
+test -f "$DT/srs-dd/tools/srs_dates.py" \
+    || { echo "FAIL FR-INIT-410 — the install was refused for want of the"
+         echo "dates it had just offered to write"; exit 1; }
+rm -rf "$DT"
 
 echo "installer-smoke: the grounds register is offered, complete and quiet"
 
-# srs-end: FR-INIT-170
+# srs-end: FR-INIT-170, FR-INIT-410
 # --- verifies: FR-ARCH-120, FR-ARCH-140, FR-ARCH-150 — the architecture
 # --- layer is offered, arrives whole, and what arrives passes its own gate.
 AT=/tmp/srs-arch-target
@@ -1244,7 +1270,7 @@ hook_in "$HT"; refused grounds/90-dashboard.md FR-GND-570 "a dashboard never sta
 # the map, and one refusal names all three: a hook that stopped at the first
 # would leave the next stale, and the commit after staging what it named
 # would be refused again.
-printf '\n### FR-APP-020 — Another\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe app **shall** do another thing.\n' \
+printf '\n### FR-APP-020 — Another\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe app **shall** do another thing.\n' \
     >> "$HT/specs/10-fr-app.md"
 ( cd "$HT" && git add specs/10-fr-app.md )
 hook_in "$HT"; refused specs/90-traceability.md FR-CI-020 "a requirement added"
@@ -1295,7 +1321,7 @@ for bad in MAP_ MAP__ILAND map_iland; do
     [ ! -e "$UT/specs" ] || { echo "FAIL IF-SPEC-040 — a refused area left files behind"; exit 1; }
 done
 mkdir -p "$UT/specs/MAPS"
-printf '### FR-MAP_ILAND-010 — An island\n\n```yaml\nstatus: deferred\nverification: T\ndepends_on: [FR-MAP_ILAND-020]\n```\n\nThe map **shall** hold an island.\n\n### FR-MAP_ILAND-020 — A shore\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe map **shall** draw a shore.\n' \
+printf '### FR-MAP_ILAND-010 — An island\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\ndepends_on: [FR-MAP_ILAND-020]\n```\n\nThe map **shall** hold an island.\n\n### FR-MAP_ILAND-020 — A shore\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe map **shall** draw a shore.\n' \
     > "$UT/specs/MAPS/10-fr-map_iland.md"
 python3 tools/srs_init.py "$UT" --defaults --ci none > /tmp/und-adopt.log 2>&1 \
     || { echo "FAIL IF-SPEC-040 — adopting a specification with an area of two words failed"; cat /tmp/und-adopt.log; exit 1; }

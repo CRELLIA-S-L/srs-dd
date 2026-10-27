@@ -57,6 +57,8 @@ Three things outside this repository depend on what is inside it, and all three 
   Changing hosts also touches the other clone commands in `README.md` and `docs/install.md` and the default address in `tools/srs_init.py` and `srs-dd/tools/srs_upgrade.py` — `grep -rn CRELLIA-S-L` finds them all; make it in one commit.
 - The keys of the requirement metadata block (IF-SPEC-010).
   Adding one is compatible; **renaming or withdrawing one is not**, and the projects that break are not yours to fix (ADR-0009).
+  **Making an optional key required is not compatible either**, and the format does not say so anywhere: every requirement written before the change is suddenly missing a required key, and every one of those projects is red on the first run after the upgrade.
+  ADR-0073 did it to `created`, and what the upgrade note owes the reader there is the one command that fills the key.
   When you do it, add the old name to `RETIRED_FIELDS` in `srs-dd/tools/srs_check.py` — `{old: (replacement or None, version)}` — so the checker says what to change instead of "unknown field", and put the instruction in that release's upgrade notes.
   A merge or a split of keys cannot be expressed as a replacement name, so there the note is all the reader gets.
 

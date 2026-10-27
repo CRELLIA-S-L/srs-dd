@@ -50,6 +50,7 @@ derives_from: []
 depends_on: []
 code: [src/App.swift]
 tests: [tests/AppTests.swift]
+created: 2026-02-10
 ```
 
 Когда приложение запускается впервые, система **должна** показать

@@ -875,3 +875,28 @@ What the bound permits is what `specs/adr/template.md` already asks for, so noth
 
 `ADR-0060` also records what makes a rule like this fail: a rule that asks for brevity is read as asking for the same content in fewer words, and the narrative comes back as a summary.
 So the obligation names what the record is held to rather than how long it may be, and the parts it does not name are the ones that go — which is also the whole of the inspection. Read a record paragraph by paragraph and name which of the listed parts each one serves: a paragraph that serves none of them, or that says what the requirement, the code or another decision already holds, is the finding. A word count cannot make that judgement, and a reader makes it in one pass.
+
+### INV-SPEC-170 — A requirement carries the date it was written
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-10-27
+```
+
+Every requirement **shall** carry a `created` date.
+
+**Rationale.** The field was optional from the day the format was written, and the only obligation anywhere about it was the recovery: `FR-SPEC-020` dates a whole specification from its own history, run by a person on purpose.
+Between an optional field and a command nothing calls, a requirement could be authored and never dated at all — nineteen of this project's own were, and the register set sixteen of those aside as falling in no period, which is how it was noticed.
+
+The date a recovery can write is the one the identifier first carries in the history, which is the day the commit landed rather than the day the requirement was written; the two differ by however long the branch lived, and afterwards nothing tells them apart.
+So the date is the author's to write — `FR-SKILL-960` asks that of the authoring procedure — and the field being required is what makes a missing one a refusal instead of something somebody notices a release later.
+
+Required rather than reported as a rule a project can price down: a rule turned off is an optional field under another name, and this field has just been measured at nineteen (`ADR-0073`).
+The recovery keeps the job it was written for and gains the migration: a specification written before this rule has undated requirements, each of them now an error, and one command dates the whole of it.

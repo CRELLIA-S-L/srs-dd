@@ -34,6 +34,7 @@ import sys
 sys.dont_write_bytecode = True
 
 import argparse                                            # noqa: E402
+import datetime                                            # noqa: E402
 import json                                                # noqa: E402
 import os                                                  # noqa: E402
 import re                                                  # noqa: E402
@@ -61,6 +62,10 @@ RE_STRICT_ID = re.compile(r"^(?:%s)-%s-%s$"   # implements: INV-SPEC-080
 RE_VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 
 TEMP_CHECKER = ".srs_check_adopt.py"
+# The checker's wording for the one key a specification written before 0.26.0
+# cannot carry. Defined in srs-dd/tools/srs_check.py; what holds this copy to it
+# is the adopt in tests/installer-smoke.sh, which has nothing else wrong.
+MISSING_DATE = "required key 'created' is missing"
 
 # Starter files a target edits into its own specification. Deliberately not specs/,
 # which holds this framework's own requirements.
@@ -212,6 +217,7 @@ conflicts_with: []
 code: []
 tests: []
 exempt: [unlinked]
+created: %(today)s
 ```
 
 When the application is launched for the first time, the system
@@ -1436,6 +1442,9 @@ def run_fresh(args, target, batch):
         "area_low": area.lower(),
         "verb": settings["modal_verbs"][0],
         "marker": settings["rationale_markers"][0],
+        # The date the key requires, and the day the requirement is written is
+        # the day it is installed.
+        "today": datetime.date.today().isoformat(),
     }
     installer.put(os.path.join("specs", "10-fr-%s.md" % area.lower()),
                   placeholder, tooling=False)
@@ -1461,8 +1470,9 @@ def run_fresh(args, target, batch):
     sys.stdout.write("\nInstalled with srs_init (framework %s).\n"
                      % __version__)
     result = run_target_checker(target)
-    if result == 0:
-        undated_hint(target)
+    # Said whatever the checker made of it: the dates are the thing missing,
+    # so the run that needs the offer is never a clean one.
+    undated_hint(target)
     if result == 0 and settings["grounds"]:
         result = run_target_grounds(target)
     if result == 0 and settings["arch"]:
@@ -1608,8 +1618,28 @@ def run_adopt(args, target, batch, found_areas):
         env["PYTHONPATH"] = os.pathsep.join(
             [os.path.join(ROOT, SRS_TOOLS)]
             + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
-        rc = subprocess.call([sys.executable, temp_path, "--no-write"],
-                             env=env)
+        # implements: FR-INIT-410
+        # Captured rather than streamed, because the one error a specification
+        # written before 0.26.0 cannot help has to be told from the rest: the
+        # date became a required key then (ADR-0073), and the command that
+        # writes it is installed by the run being validated.
+        report = subprocess.run([sys.executable, temp_path, "--no-write"],
+                                env=env, stdout=subprocess.PIPE,
+                                stderr=subprocess.STDOUT)
+        output = report.stdout.decode("utf-8", "replace")
+        sys.stdout.write(output)
+        sys.stdout.flush()
+        rc = report.returncode
+        errors = [line for line in output.splitlines()
+                  if line.startswith("error: ")]
+        if rc != 0 and errors and all(line.endswith(MISSING_DATE)
+                                      for line in errors):
+            sys.stdout.write(
+                "\nEvery error above is a missing `created` date, which this "
+                "version\nmade a required key. The install goes on; the "
+                "command below writes them.\n")
+            rc = 0
+        # srs-end: FR-INIT-410
         if rc != 0:
             sys.stdout.write(
                 "\nValidation failed — nothing was installed. Fix the "
@@ -1668,8 +1698,9 @@ def run_adopt(args, target, batch, found_areas):
         return 1
 
     result = run_target_checker(target)
-    if result == 0:
-        undated_hint(target)
+    # Said whatever the checker made of it: the dates are the thing missing,
+    # so the run that needs the offer is never a clean one.
+    undated_hint(target)
     if result == 0 and settings["grounds"]:
         result = run_target_grounds(target)
     if result == 0 and settings["arch"]:
@@ -1829,8 +1860,9 @@ def run_upgrade(args, target):
         return 0
     installer.gitattributes_hint()
     result = run_target_checker(target)
-    if result == 0:
-        undated_hint(target)
+    # Said whatever the checker made of it: the dates are the thing missing,
+    # so the run that needs the offer is never a clean one.
+    undated_hint(target)
     if result == 0 and has_grounds(target):
         result = run_target_grounds(target)
     if result == 0 and has_arch(target):

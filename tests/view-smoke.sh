@@ -36,6 +36,7 @@ cat >> /tmp/srs-view/specs/10-fr-core.md <<'MD'
 ```yaml
 status: implemented
 verification: T
+created: 2026-01-05
 derives_from: [FR-CORE-010]
 depends_on: [FR-CORE-030]
 code: [src/app.py]
@@ -51,6 +52,7 @@ The system **shall** carry a link.
 ```yaml
 status: draft
 verification: T
+created: 2026-01-05
 refines: [FR-CORE-020]
 depends_on: [FR-CORE-010]
 ```
@@ -62,6 +64,7 @@ The system **shall** refine the second one.
 ```yaml
 status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 ```
 
@@ -120,6 +123,7 @@ text = text[:text.index('### FR-CORE-070')] + '''### FR-CORE-080 — Arrived aft
 ```yaml
 status: deferred
 verification: T
+created: 2026-01-05
 derives_from: [FR-CORE-010]
 tests: [tests/probe.sh]
 ```
@@ -337,6 +341,7 @@ cat >> specs/10-fr-core.md <<'MD'
 ```yaml
 status: withdrawn
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/dropped.py]
 ```
@@ -391,6 +396,7 @@ cat >> specs/10-fr-core.md <<'MD'
 ```yaml
 status: draft
 verification: T
+created: 2026-01-05
 code: [src/app.py]
 ```
 
@@ -401,6 +407,7 @@ The system **shall** have been written before anyone said it should.
 ```yaml
 status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-091]
 code: [src/app.py]
 ```
@@ -706,8 +713,8 @@ PY2
 # --- directories are two buttons, each card carries the key of its own, and a
 # --- file directly under specs/ keeps its plain name.
 mkdir -p specs/one specs/two
-printf '### FR-CORE-910 — In one\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe system **shall** be in one.\n' > specs/one/storage.md
-printf '### FR-CORE-920 — In two\n\n```yaml\nstatus: deferred\nverification: T\ndepends_on: [FR-CORE-910]\n```\n\nThe system **shall** be in two.\n' > specs/two/storage.md
+printf '### FR-CORE-910 — In one\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe system **shall** be in one.\n' > specs/one/storage.md
+printf '### FR-CORE-920 — In two\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\ndepends_on: [FR-CORE-910]\n```\n\nThe system **shall** be in two.\n' > specs/two/storage.md
 python3 srs-dd/tools/srs_view.py --html >/dev/null
 python3 - <<'PY2'
 import re
@@ -1226,6 +1233,7 @@ cat >> /tmp/srs-view-resting/specs/10-fr-core.md <<'MD'
 ```yaml
 status: implemented
 verification: I
+created: 2026-01-05
 derives_from: [FR-CORE-050]
 depends_on: [FR-CORE-060]
 code: [src/app.py]
@@ -1238,6 +1246,7 @@ The system **shall** rest on two drafts at once.
 ```yaml
 status: draft
 verification: I
+created: 2026-01-05
 ```
 
 The system **shall** stand in for an unapproved parent.
@@ -1247,6 +1256,7 @@ The system **shall** stand in for an unapproved parent.
 ```yaml
 status: draft
 verification: I
+created: 2026-01-05
 code: [src/ahead.py]
 ```
 
@@ -1298,6 +1308,7 @@ cat >> /tmp/srs-view-outlived/specs/10-fr-core.md <<'MD'
 ```yaml
 status: withdrawn
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/dropped.py]
 ```
@@ -1309,6 +1320,7 @@ The system **shall** have done something dropped.
 ```yaml
 status: implemented
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-070]
 code: [src/live.py]
 ```
@@ -1550,7 +1562,7 @@ rm -rf "$STMT"; cp -R "$CITE" "$STMT"; rm -rf "$STMT/specs/adr"
   printf 'When asked, the system **shall** answer with one sentence that is long enough to be wrapped by the viewer onto a second line.\n\n'
   printf '**Rationale.** Never printed in a list.\n\n'
   printf '### FR-CORE-040 — One with no statement\n\n'
-  printf '```yaml\nstatus: draft\nverification: I\n```\n'
+  printf '```yaml\nstatus: draft\nverification: I\ncreated: 2026-01-05\n```\n'
 } >> "$STMT/specs/10-fr-core.md"
 mkdir -p "$STMT/src"
 # srs-ignore: a fixture written into the lab, not a claim about this repository.
@@ -1611,7 +1623,7 @@ types         FR NFR IF INV CON
 statuses      draft deferred partial implemented superseded withdrawn
 verification  T D I A
 fields        status verification superseded_by created derives_from refines depends_on conflicts_with code tests exempt
-required      status verification
+required      status verification created
 areas         CORE
 modal verbs   shall must should may
 WANT
@@ -1679,7 +1691,7 @@ printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["tests"], "cod
   printf 'tests: [tests/app.sh]\ncreated: 2026-09-01\n```\n\n'
   printf 'The system **shall** act.\n\n'
   printf '### FR-CORE-020 — Realized nowhere\n\n'
-  printf '```yaml\nstatus: deferred\nverification: T\n```\n\n'
+  printf '```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\n'
   printf 'The system **shall** wait.\n'
 } > "$WHERE/specs/10-fr-core.md"
 # The fixtures are assembled in Python from parts, so that no line of this
@@ -1726,7 +1738,7 @@ echo "view-smoke: --where prints where a requirement is realized, by line, and w
 ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-020 --where ) > /tmp/srs-where-none.out
 grep -q "^src/app.py:18  implements$" /tmp/srs-where-none.out && grep -q "^tests/app.sh:5  verifies$" /tmp/srs-where-none.out \
     || { echo "--where missed an annotation for a requirement whose fields name nothing"; cat /tmp/srs-where-none.out; exit 1; }
-printf '### FR-CORE-030 — Nothing at all\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe system **shall** idle.\n' >> "$WHERE/specs/10-fr-core.md"
+printf '### FR-CORE-030 — Nothing at all\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe system **shall** idle.\n' >> "$WHERE/specs/10-fr-core.md"
 ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-030 --where ) > /tmp/srs-where-nil.out
 grep -q "^FR-CORE-030 names no file and no annotation names it$" /tmp/srs-where-nil.out \
     || { echo "--where over a requirement realized nowhere did not say so"; cat /tmp/srs-where-nil.out; exit 1; }
@@ -1777,7 +1789,7 @@ import os, sys
 lab = sys.argv[1]
 spec = ["# c", ""]
 for n in range(10, 110, 10):
-    spec += ["### FR-CORE-%03d — Region %d" % (n, n), "", "```yaml", "status: deferred", "verification: T", "```", "",
+    spec += ["### FR-CORE-%03d — Region %d" % (n, n), "", "```yaml", "status: deferred", "verification: T", "created: 2026-01-05", "```", "",
              "The system **shall** do %d." % n, ""]
 open(os.path.join(lab, "specs/10-fr-core.md"), "w").write("\n".join(spec))
 def ann(keyword, n, lead="// "):

@@ -868,3 +868,28 @@ The report is the route the framework already uses for what it may not write: *P
 Which procedures and not whether the file is current, because a list of names is what the maintainer can act on in one line, and because the file is theirs: the framework says what is missing and writes nothing.
 Measured against the shipped file rather than against the list of procedures the installer copies, because the per-agent file is not meant to name all of them — the guide's region does that — and what belongs in it is whatever the framework put in its own; the comparison then follows `FR-SKILL-760` without a second list to keep in step.
 The line is printed with the name, because a maintainer who has to compose the sentence themselves is being handed a task rather than a fix.
+
+### FR-INIT-410 — A specification written before the date was required is adopted anyway
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-INIT-170, INV-SPEC-170]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-10-27
+```
+
+Where the only thing the checker holds against a target's existing specification is that its requirements carry no `created` date, the installer **shall not** refuse the install.
+
+**Rationale.** `INV-SPEC-170` made the date a required key, and every specification written before it has none: adoption validates what a project already has, so without this the installer refuses every one of them — and the command that writes the dates is installed by the run it just refused.
+The circle is the whole reason this exists, and it closes in the direction the framework already chose: the install goes through, `FR-INIT-170` names the command in the same report, and nothing of the project's is written on its behalf.
+
+Only where that is the whole of it. Any other error still refuses the install, because a specification the checker cannot read is not one the framework can be installed over — this is one key the project could not have known about, not a general leniency.
+
+What the install does not do is pretend the specification is valid: the target's own checker runs at the end of the install as it always has, reports the missing dates, and the installer leaves with its exit code. The install stands, and the exit says there is one command still to run — which is also why `FR-INIT-170` names it on every run and not only on a clean one.
+
+The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.

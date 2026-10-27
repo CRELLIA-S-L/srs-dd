@@ -181,6 +181,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_check.py]
 tests: []
+created: 2026-01-05
 ```
 
 The checker **shall** be pointed at by a requirement nobody has approved.

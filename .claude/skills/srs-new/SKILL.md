@@ -38,7 +38,7 @@ Every step puts what it proposes — the statement, the number, the method, the 
 8. **Initial status.** Per the *Lifecycle* section of `srs-dd/standard.md`.
 9. **Rationale.** Ask why this way, if the answer is not obvious; write it down.
 
-Then write the requirement into the file and run `python3 srs-dd/tools/srs_check.py`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
+Then write the requirement into the file, `created` carrying the date you write it on — nothing recovers that date afterwards, since the history holds the day the commit landed — and run `python3 srs-dd/tools/srs_check.py`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
 
 ## What it stands on
 

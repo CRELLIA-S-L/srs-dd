@@ -65,6 +65,7 @@ verification: T
 derives_from: [FR-CORE-010]
 code: [src/editor.py]
 tests: [tests/test_editor.py]
+created: 2026-02-10
 ```
 
 When the editor window loses focus, the system **shall** persist the open

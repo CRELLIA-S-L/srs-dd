@@ -2274,3 +2274,24 @@ The unattended procedure **shall** require that an item put down name which rese
 **Rationale.** `FR-SKILL-830` names the kinds a run may not decide and makes a decision of one of those kinds a block. Nothing asked the run to say which kind it was, and a block with no kind named is the cheapest exit that still looks honest: read on 2026-10-19, one run stopped over a single number in a configuration file, which is a decision of no kind the article reserves, and another put an item down as not described by any requirement, where the procedure says such an item starts at `srs-new`.
 Naming the kind is the whole mechanism: a sentence that has to end in one of the listed kinds either ends there or shows that the decision was the run's to take.
 And the other half — taken rather than put down — because a block naming no kind is a judgement call, and leaving it a block would let the naming be skipped at no cost. `FR-SKILL-900` undoes such a block on a second reading; this keeps it from being made.
+
+### FR-SKILL-960 — Authoring dates the requirement it writes
+
+```yaml
+status: implemented
+verification: I
+derives_from: [INV-SPEC-170]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-new/SKILL.md]
+tests: []
+created: 2026-10-27
+```
+
+The authoring procedure **shall** have the agent write the date of writing into the new requirement's `created` field.
+
+**Rationale.** `INV-SPEC-170` makes the field required, so a block written without it is refused where it is written, and the procedure that writes blocks is what has to write it.
+It is the one field whose value nothing can recover later: a status is read off the lifecycle, a link off the requirement at the other end, and the day a requirement was written leaves no trace at all once the commit's date is the only one left (`FR-SPEC-020`).
+
+Written rather than asked about. The value is today's date, the dialog has nine steps already, and a question whose only answer is something the agent can read for itself is the step that teaches its reader to skip steps.

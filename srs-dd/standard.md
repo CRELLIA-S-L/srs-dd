@@ -101,6 +101,7 @@ refines: []
 conflicts_with: []
 code: [src/core/autosave.ts]
 tests: [tests/core/autosave.test.ts]
+created: 2026-02-10
 ```
 
 When the application window loses focus, the system **shall** persist all
@@ -125,7 +126,7 @@ undo history noisy.
 | `code` | no | list of paths | Where it is realized. Mandatory for `implemented` and `partial` |
 | `tests` | no | list of paths | What verifies it |
 | `exempt` | no | list of rule names | Rules this requirement is excused from — see *Configuration* |
-| `created` | no | `YYYY-MM-DD` | When the requirement first appeared. Written by hand when authoring, or once for a whole specification by `srs-dd/tools/srs_dates.py` |
+| `created` | **yes** | `YYYY-MM-DD` | The date the requirement was written, written when it is written. `srs-dd/tools/srs_dates.py` dates a specification that predates the key being required, from its own history |
 
 A required key that is absent is an error naming the key.
 An optional one may be left out entirely; the checker reads it as empty. **A key that is neither is not an error** — it is reported as unknown, and only a project running `--strict` fails on it.

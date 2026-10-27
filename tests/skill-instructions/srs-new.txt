@@ -22,6 +22,9 @@ srs-dd/standard.md
 specs/adr/
 specs/srs-config.json
 
+# the field the dialog fills rather than asks about
+created
+
 # procedures
 srs
 srs-bet

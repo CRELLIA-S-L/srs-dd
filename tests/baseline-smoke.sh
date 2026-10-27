@@ -171,6 +171,7 @@ cat >> specs/10-fr-chk.md <<'REQ'
 ```yaml
 status: deferred
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -209,6 +210,7 @@ cat >> specs/10-fr-chk.md <<'REQ'
 ```yaml
 status: draft
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []

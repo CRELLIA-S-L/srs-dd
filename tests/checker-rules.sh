@@ -54,6 +54,7 @@ block() {
 
 META='status: deferred
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -437,17 +438,15 @@ spec < <(block FR-CORE-010 "An info string opens and never closes" "$META" \
 ```')
 rule "FR-CHK-110 info-string closer" 0 "Requirements: 1"
 
-# --- The optional `created` date the standard declares. Declaring a key in
-# --- the standard is not enough on its own: the checker keeps its own set,
-# --- and a key missing from it is reported as unknown on every requirement
-# --- that carries one — which is every requirement, once a specification
-# --- has been dated.
-spec < <(block FR-CORE-010 "Dated" "$META
-created: 2026-01-15" 'The system **shall** act.')
+# --- The `created` date the standard declares. Declaring a key in the
+# --- standard is not enough on its own: the checker keeps its own set, and a
+# --- key missing from it is reported as unknown on every requirement that
+# --- carries one — which is every requirement, the key being required.
+# --- A second fixture here asserted the opposite until 2026-10-27: that a
+# --- block carrying no date passes. The key became required that day, and
+# --- what holds the refusal is the INV-SPEC-170 region below.
+spec < <(block FR-CORE-010 "Dated" "$META" 'The system **shall** act.')
 silent "created is a known key" 0 "unknown field"
-
-spec < <(block FR-CORE-010 "Undated" "$META" 'The system **shall** act.')
-silent "created is not demanded" 0 "created"
 
 # srs-end: FR-CHK-110
 # --- verifies: FR-CHK-100 — a broken configuration is refused by name, exit 2.
@@ -503,6 +502,15 @@ rule "FR-CHK-170 names the other required key" 1 \
      "required key 'status' is missing"
 
 # srs-end: FR-CHK-170
+# --- verifies: INV-SPEC-170 — the date is the third key the format requires,
+# --- so a block written without one is refused where it is written rather
+# --- than dated from the history a release later.
+spec < <(block FR-CORE-010 "No date at all" \
+               "${META/created: 2026-01-05/}" 'The system **shall** act.')
+rule "INV-SPEC-170 names the date as a required key" 1 \
+     "required key 'created' is missing"
+
+# srs-end: INV-SPEC-170
 # --- verifies: FR-CHK-180 — a key a later version of the format retired is an error
 # --- naming what replaced it and when. The table is empty until the format
 # --- first moves, so the fixture supplies an entry and runs the real path.
@@ -562,6 +570,7 @@ passes=$((passes + 1))
 printf 'x\n' > "$LAB/src/app.py"
 PARTIAL='status: partial
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -652,6 +661,7 @@ silent "FR-CHK-190 ignores conflicts_with" 0 "FR-CORE-030 is deferred"
 # --- throughout is `unknown-key`, because it needs nothing but a key.
 UNKNOWN='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-020]
 bogus: [x]'
 
@@ -659,7 +669,8 @@ bogus: [x]'
 # `unlinked` rule would otherwise add a warning of its own and the strict
 # runs below would be judging the wrong thing.
 PARTNER='status: deferred
-verification: I'
+verification: I
+created: 2026-01-05'
 
 config() { printf '%s\n' "$1" > "$LAB/specs/srs-config.json"; }
 BASE='"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]'
@@ -764,6 +775,7 @@ passes=$((passes + 3))
 # --- file agrees, which is the half that decays.
 REALIZED='status: implemented
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -1270,6 +1282,7 @@ passes=$((passes + 2))
 config "{$BASE}"
 WIDE='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-020]'
 spec < <(block FR-CORE-1000 "The thousandth" "$WIDE" 'The system **shall** go on.'
          block FR-CORE-020 "The partner" "$PARTNER" 'The system **shall** respond.')
@@ -1302,10 +1315,12 @@ printf 'x = 1\n' > "$LAB/src/a.py"
 spec < <(block FR-CORE-100 "Hundred" "$PARTNER" 'The system **shall** a.'
          block FR-CORE-1000 "Thousand" 'status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** b.'
          block FR-CORE-990 "Nine ninety" 'status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** c.')
 ( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
@@ -1334,10 +1349,12 @@ mkdir -p "$LAB/specs/10-fr-core/deeper"
 { printf '# Core — the second thousand\n\n'
   block FR-CORE-1000 "In the second file" 'status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** b.'; } > "$LAB/specs/10-fr-core/1000-1999.md"
 { printf '# Core — deeper\n\n'
   block FR-CORE-020 "Deeper still" 'status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** c.'; } > "$LAB/specs/10-fr-core/deeper/notes.md"
 { printf '# About this directory\n\n'
   block FR-CORE-030 "Must not be read" "$PARTNER" 'The system **shall** hide.'; } > "$LAB/specs/10-fr-core/README.md"
@@ -1392,6 +1409,7 @@ config "{$AREAS2}"
 spec < <(block FR-CORE-010 "The partner" "$PARTNER" 'The system **shall** respond.')
 MAPWIDE='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]'
 mkdir -p "$LAB/specs/MAPS"
 { printf '# Map — iland\n\n'; block FR-MAP_ILAND-1000 "Past the thousand" "$MAPWIDE" 'The map **shall** go on.'; } \
@@ -1414,6 +1432,7 @@ spec < <(block FR-CORE-010 "The partner" "$PARTNER" 'The system **shall** respon
 mkdir -p "$LAB/specs/MAPS"
 { printf '# Map — iland\n\n'; block FR-MAP_ILAND-010 "An area of two words" 'status: implemented
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/map.py]' 'The map **shall** hold an island.'; } > "$LAB/specs/MAPS/10-fr-map_iland.md"
 printf '# implements: FR-MAP_ILAND-010\nISLAND = 1\n# srs-end: FR-MAP_ILAND-010\n' > "$LAB/src/map.py"  # srs-ignore: a fixture

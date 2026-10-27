@@ -191,7 +191,12 @@ KNOWN_FIELDS = set(LIST_FIELDS) | set(SCALAR_FIELDS)
 
 # The keys a requirement must carry; one that is neither required nor optional is
 # not an error, which is how a later version adds a key.
-REQUIRED_FIELDS = ("status", "verification")
+# implements: INV-SPEC-170
+# The date is here rather than optional because nothing recovers it afterwards:
+# the history holds the day the commit landed, which is a different day
+# (ADR-0073).
+REQUIRED_FIELDS = ("status", "verification", "created")
+# srs-end: INV-SPEC-170
 
 
 # Keys a later format renamed or withdrew, as {old: (replacement or None, version)}.
