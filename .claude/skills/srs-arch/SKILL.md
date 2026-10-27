@@ -40,6 +40,7 @@ A part designed and not yet built is `proposed`, and the layer reads that status
 4. **Close the holes.** The checker lists every approved requirement no part answers for; while that list is not empty the design is unfinished, and each entry is a conversation, not a line to add. A `draft` requirement is not in it and is not designed against.
 5. **Read what the move would cost** before touching anything: `python3 srs-dd/tools/srs_arch.py --plan` prints the files that change hands with both ends, the obligations that change part, the dependencies the design adds, and the parts it empties.
 6. **Flip the status when it is built.** The checker says which designed part has all its files and all its obligations in place; changing `proposed` to `built` is a person's act, and the layer never does it.
+   A part whose files are all written while an obligation it carries is still open is recorded `partial` rather than `built`, and the same rule names it again on the day that obligation closes.
 
 ## Designing the form inside a part
 
@@ -52,6 +53,7 @@ The record is `S-<NNN>`, in `arch/20-shapes.md` by convention, and its rules are
 4. **Name the symbols, the operations and the state where they are real.** `names`, `shape` and `owns` are compared with what that part's own files declare, and only where every code file of it was read: a part half in a language the checker does not read is named as such and compared with nothing until `arch/symbols.json` covers that half. `shape` is what another part may enter by — a form stating none is entered by anything.
 5. **Read what the move would cost** before any code is written: `python3 srs-dd/tools/srs_arch.py --plan` prints, for every form still `proposed`, the symbols its own part does not declare yet, the operations its types do not answer to, and the state another form owns today.
 6. **Flip the status when it is built.** The checker says when every symbol a design names exists; turning `proposed` into `built` is a person's act, and the layer never does it.
+   A form whose symbols are declared in part is `partial`, and is not held to the rest of them.
 
 ## Recording a move
 

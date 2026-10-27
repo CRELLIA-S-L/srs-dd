@@ -46,6 +46,14 @@ cd "$(dirname "$0")/.."
 #               default, so the procedure is where it is stated; raised
 #               rather than paid for out of the cut's own steps, which is
 #               INV-SKILL-020.
+#               1 900 since 2026-10-27: both flip steps of `srs-arch` gained
+#               the fifth status — a part whose files are written while an
+#               obligation is open, and a form whose symbols are declared in
+#               part, are `partial` rather than `built` (FR-ARCH-315,
+#               FR-ARCH-935, ADR-0072) — which is the moment a person
+#               decides what to write, and the procedure stands at 1 895
+#               with them. Raised rather than paid for by cutting an
+#               instruction, which is INV-SKILL-020.
 #   TRANSITIVE  OWN plus the words of every file the preamble — the text
 #               before the first `## ` heading — tells the reader to open:
 #               a line beginning `Read` that names a file in backticks, or
@@ -103,6 +111,14 @@ cd "$(dirname "$0")/.."
 #               not by the name of its file (FR-ARCH-870, ADR-0065), which
 #               is the sentence that had misled an installed project into
 #               writing bare numbers. `srs-arch` stands at 9 174 with it.
+#               9 400 since 2026-10-27, when the same standard gained the
+#               fifth status a part and a form may carry — `partial`, every
+#               file of the part written and an obligation it carries still
+#               open (FR-ARCH-315, FR-ARCH-935, ADR-0072) — which is the
+#               state the standard had already named in so many words and
+#               left without a status to record it in. `srs-arch` stands at
+#               9 392 with it, the procedure's own two sentences included. Raised rather than paid for by cutting an
+#               instruction, which is INV-SKILL-020.
 #   GUIDE       OWN for the two agent guides, which carry more than a
 #               procedure does: every session reads them, whatever it was
 #               asked. 1 500 is where this repository's guide stands on
@@ -192,8 +208,8 @@ cd "$(dirname "$0")/.."
 #               name is a procedure nobody invokes, which is what the whole
 #               of 0.26.0 measured; raised rather than paid for by cutting an
 #               instruction, which is INV-SKILL-020.
-OWN=1850
-TRANSITIVE=9200
+OWN=1900
+TRANSITIVE=9400
 GUIDE=2500
 
 # What is measured: every shipped procedure, and the two agent guides —

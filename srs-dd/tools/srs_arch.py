@@ -89,7 +89,7 @@ RE_SHAPE = re.compile(r"^S-%s$" % srs_parse.NUMBER)
 # srs-end: IF-ARCH-110
 
 REQUIRED_KEYS = ("status", "carries", "requirements")
-STATUSES = ("proposed", "built", "superseded", "withdrawn")
+STATUSES = ("proposed", "partial", "built", "superseded", "withdrawn")
 CANCELLED = ("superseded", "withdrawn")
 REALIZED = ("implemented", "partial")
 
@@ -98,6 +98,18 @@ REALIZED = ("implemented", "partial")
 DESIGNED = ("proposed",)
 NOT_OWNING = CANCELLED + DESIGNED
 # srs-end: FR-ARCH-310, FR-ARCH-340
+
+# implements: FR-ARCH-315
+# Partly built: every file of the part written and an obligation it carries
+# still open. Outside `NOT_OWNING` deliberately, which is the whole of what
+# the status buys — the part owns what it carries and is held to it, where a
+# design owns nothing and is exempt from `carrier-missing` (ADR-0072).
+PARTLY = ("partial",)
+# A record that is not built by its own account: what `element-built` and
+# `shape-built` read, since each says the record is the last thing still
+# calling the part unfinished.
+UNBUILT = DESIGNED + PARTLY
+# srs-end: FR-ARCH-315
 
 # implements: FR-ARCH-320
 # Approved and unbuilt: what a cut is designed against.
@@ -648,8 +660,9 @@ def check_moves(moves, errors):
 
 # implements: FR-ARCH-780, IF-ARCH-110
 def check_shapes(shapes, errors):
-    """An identifier used twice, a required key absent, a status outside the four — the readings
-    an element's record gets, and errors for the same reason: every rule below reads them."""
+    """An identifier used twice, a required key absent, a status the standard does not name —
+    the readings an element's record gets, and errors for the same reason: every rule below reads
+    them."""
     seen = {}
     for record in shapes:
         if record.id in seen:
@@ -1038,14 +1051,15 @@ def symbols_named(record):
     return as_list(record.fields.get("names")) + as_list(record.fields.get("owns"))
 
 
-# implements: FR-ARCH-930
+# implements: FR-ARCH-930, FR-ARCH-935
 def check_symbols_declared(elements, shapes, symbols, facts, warnings, reports, cfg):
     """A built form naming a symbol its own part does not declare: renamed, or the facts are
     stale, and which of the two it is the checker cannot tell — so a warning.
 
     The reading `check_units` makes of a unit the model declares and the facts do not, at the
     grain of a symbol. Only a `built` form: a design naming what nobody has written yet is what
-    `proposed` is for, and `check_shape_built` is the rule for that half.
+    `proposed` is for, a form recorded as partly built is in that position for the half of itself
+    still being written, and `check_shape_built` is the rule for both.
 
     Compared with the part's own files, and drawn only where every code file of that part was
     read. The second is what makes this an absence at all: reading a
@@ -1067,7 +1081,7 @@ def check_symbols_declared(elements, shapes, symbols, facts, warnings, reports, 
                              "%s — %s names %s and no file %s carries declares it"
                              % (record.where, record.id, name,
                                 " or ".join(inside) or "its part"))
-# srs-end: FR-ARCH-930
+# srs-end: FR-ARCH-930, FR-ARCH-935
 
 
 # implements: FR-ARCH-940
@@ -1152,14 +1166,14 @@ def check_shape_built(elements, shapes, symbols, warnings, reports, cfg):
     """
     by_part = symbols_by_part(elements, symbols)
     for record in shapes:
-        if record.fields.get("status") not in DESIGNED:
+        if record.fields.get("status") not in UNBUILT:
             continue
         held = shape_scope(record, by_part)
         named = symbols_named(record)
         if named and all(name in held for name in named):
             rule_finding(warnings, reports, cfg, "shape-built",
-                         "%s — %s is still proposed and every symbol it names is declared"
-                         % (record.where, record.id))
+                         "%s — %s is %s and every symbol it names is declared"
+                         % (record.where, record.id, record.fields.get("status")))
 # srs-end: FR-ARCH-960
 
 
@@ -1371,7 +1385,7 @@ def check_records(records, model, errors, warnings, reports, cfg):
 # srs-end: FR-ARCH-030, FR-ARCH-040, FR-ARCH-050, FR-ARCH-080
 
 
-# implements: FR-ARCH-060, FR-ARCH-070, FR-ARCH-320, FR-ARCH-340
+# implements: FR-ARCH-060, FR-ARCH-070, FR-ARCH-315, FR-ARCH-320, FR-ARCH-340
 def check_ownership(records, model, warnings, reports, cfg):
     """Three directions of the same decay: a file no part owns, a realized requirement no part
     carries, and an approved one no part has been designed for.
@@ -1412,17 +1426,22 @@ def check_ownership(records, model, warnings, reports, cfg):
                 rule_finding(warnings, reports, cfg, "carrier-unclaimed",
                              "%s — named by %s and carried by no element"
                              % (path, requirement["id"]))
-# srs-end: FR-ARCH-060, FR-ARCH-070, FR-ARCH-320, FR-ARCH-340
+# srs-end: FR-ARCH-060, FR-ARCH-070, FR-ARCH-315, FR-ARCH-320, FR-ARCH-340
 
 
 # implements: FR-ARCH-330
 def check_designed_built(records, model, warnings, reports, cfg):
-    """A designed part whose files all exist and whose obligations are all realized: built, with
-    only its status still saying otherwise (ADR-0042)."""
+    """A part whose files all exist and whose obligations are all realized while its status still
+    says otherwise: built, and only the record saying it is not (ADR-0042).
+
+    Both statuses that say a part is unfinished, because both reach built through this day: a
+    design whose code was written, and a part recorded as partly built whose last obligation has
+    just closed (ADR-0072).
+    """
     by_id = {r["id"]: r for r in model["requirements"]}
     written, computed = carried_by(records, model, cfg)
     for record in records:
-        if not RE_ID.match(record.id) or record.fields.get("status") not in DESIGNED:
+        if not RE_ID.match(record.id) or record.fields.get("status") not in UNBUILT:
             continue
         carries = written[record.id] | computed[record.id]
         # A record carrying nothing is the empty-element finding, not this one.
@@ -1492,7 +1511,7 @@ def check_carriers_exist(records, warnings, reports, cfg):
 # srs-end: FR-ARCH-280, FR-ARCH-310
 
 
-# implements: FR-ARCH-240, FR-ARCH-260, FR-ARCH-340
+# implements: FR-ARCH-240, FR-ARCH-260, FR-ARCH-315, FR-ARCH-340
 def live_carriers(records):
     """Every carrier an element owns, as carrier -> [elements], for owner_of to resolve against.
 
@@ -1505,7 +1524,7 @@ def live_carriers(records):
         for path in as_list(record.fields.get("carries")):
             owners.setdefault(path.rstrip("/"), []).append(record.id)
     return owners
-# srs-end: FR-ARCH-240, FR-ARCH-260, FR-ARCH-340
+# srs-end: FR-ARCH-240, FR-ARCH-260, FR-ARCH-315, FR-ARCH-340
 
 
 # implements: FR-ARCH-240

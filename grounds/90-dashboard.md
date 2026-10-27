@@ -78,11 +78,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
 | 2026-Q4 | 154 | ARCH 82, CHK 2, CI 1, GND 1, INIT 9, SKILL 50, SPEC 6, VIEW 3 |
 
-9 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
+11 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
 
 ## Requirements resting on no hypothesis
 
-454 of 487 requirements. Weight is what stands on them: how many
+456 of 489 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -102,7 +102,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-090 | 0 | 13 | 13 |
 | FR-GND-010 | 12 | 1 | 13 |
 | FR-SKILL-010 | 12 | 1 | 13 |
-| IF-ARCH-010 | 11 | 1 | 12 |
+| IF-ARCH-010 | 12 | 1 | 13 |
 | IF-GND-010 | 10 | 2 | 12 |
 | FR-INIT-010 | 10 | 1 | 11 |
 | FR-SKILL-100 | 8 | 2 | 10 |
@@ -124,6 +124,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SKILL-010 | 3 | 5 | 8 |
 | INV-SPEC-080 | 1 | 7 | 8 |
 | CON-ARCH-030 | 5 | 2 | 7 |
+| FR-ARCH-060 | 6 | 1 | 7 |
 | FR-ARCH-200 | 6 | 1 | 7 |
 | FR-ARCH-520 | 6 | 1 | 7 |
 | FR-ARCH-700 | 5 | 2 | 7 |
@@ -141,7 +142,6 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-010 | 5 | 2 | 7 |
 | INV-SPEC-020 | 5 | 2 | 7 |
 | CON-SPEC-010 | 4 | 2 | 6 |
-| FR-ARCH-060 | 5 | 1 | 6 |
 | FR-ARCH-110 | 5 | 1 | 6 |
 | FR-ARCH-170 | 2 | 4 | 6 |
 | FR-ARCH-360 | 4 | 2 | 6 |
@@ -184,6 +184,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-220 | 4 | 1 | 5 |
 | FR-VIEW-330 | 3 | 2 | 5 |
 | FR-VIEW-340 | 3 | 2 | 5 |
+| IF-ARCH-110 | 3 | 2 | 5 |
 | IF-SKILL-010 | 3 | 2 | 5 |
 | IF-VIEW-010 | 3 | 2 | 5 |
 | INV-GND-030 | 4 | 1 | 5 |
@@ -201,6 +202,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-590 | 2 | 2 | 4 |
 | FR-ARCH-630 | 2 | 2 | 4 |
 | FR-ARCH-680 | 2 | 2 | 4 |
+| FR-ARCH-930 | 2 | 2 | 4 |
 | FR-CHK-070 | 3 | 1 | 4 |
 | FR-CHK-120 | 3 | 1 | 4 |
 | FR-CHK-200 | 2 | 2 | 4 |
@@ -232,7 +234,6 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-060 | 2 | 2 | 4 |
 | IF-ARCH-080 | 2 | 2 | 4 |
 | IF-ARCH-090 | 2 | 2 | 4 |
-| IF-ARCH-110 | 2 | 2 | 4 |
 | INV-GND-010 | 2 | 2 | 4 |
 | INV-SPEC-060 | 3 | 1 | 4 |
 | INV-SPEC-160 | 0 | 4 | 4 |
@@ -255,7 +256,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-800 | 1 | 2 | 3 |
 | FR-ARCH-860 | 1 | 2 | 3 |
 | FR-ARCH-870 | 1 | 2 | 3 |
-| FR-ARCH-930 | 1 | 2 | 3 |
 | FR-ARCH-990 | 1 | 2 | 3 |
 | FR-CHK-055 | 2 | 1 | 3 |
 | FR-CHK-210 | 0 | 3 | 3 |
@@ -315,6 +315,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-140 | 0 | 2 | 2 |
 | FR-ARCH-220 | 1 | 1 | 2 |
 | FR-ARCH-280 | 1 | 1 | 2 |
+| FR-ARCH-315 | 0 | 2 | 2 |
 | FR-ARCH-380 | 0 | 2 | 2 |
 | FR-ARCH-390 | 0 | 2 | 2 |
 | FR-ARCH-400 | 0 | 2 | 2 |
@@ -335,6 +336,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-850 | 0 | 2 | 2 |
 | FR-ARCH-880 | 1 | 1 | 2 |
 | FR-ARCH-910 | 1 | 1 | 2 |
+| FR-ARCH-935 | 0 | 2 | 2 |
 | FR-ARCH-940 | 0 | 2 | 2 |
 | FR-ARCH-950 | 0 | 2 | 2 |
 | FR-ARCH-960 | 0 | 2 | 2 |

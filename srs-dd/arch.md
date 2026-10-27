@@ -70,7 +70,7 @@ A key that is neither required nor optional here is not an error — that tolera
 
 | Key | | |
 |---|---|---|
-| `status` | required | `proposed`, `built`, `superseded`, `withdrawn` |
+| `status` | required | `proposed`, `partial`, `built`, `superseded`, `withdrawn` |
 | `carries` | required | the files and directories that are this part |
 | `requirements` | required, unless derived | the requirements this part realizes — see *Derived requirements* |
 | `depends_on` | optional | other elements this part leans on — the declared model |
@@ -249,6 +249,10 @@ A designed part whose files are all in the repository and whose every obligation
 Both halves are required: a part whose files exist while its obligations are unbuilt is being built rather than built.
 The status is changed by a person — nothing here edits a record.
 
+`partial` is that state written down: every file the part carries exists, and at least one obligation it carries is not realized yet.
+The layer reads such a part as it reads a built one — it owns the paths it carries, each of them has to exist, and it answers for what it names — so a project that never writes the word sees no rule read differently.
+Two things follow it: `element-built` fires on the day its last obligation closes, exactly as it does for a design, and one grain down a `partial` form is the single place where the status is not read as `built`, which *What a part is made of inside* states.
+
 What moving to a designed cut requires is computed on request:
 
 ```
@@ -337,7 +341,7 @@ One query over the index: how it is read, how it is planned and how far it has g
 
 | Key | | |
 |---|---|---|
-| `status` | required | `proposed`, `built`, `superseded`, `withdrawn` — the same four an element takes |
+| `status` | required | `proposed`, `partial`, `built`, `superseded`, `withdrawn` — the same five an element takes |
 | `inside` | required | the one element this form belongs to |
 | `requirements` | required | the obligations this form answers for, from what its part carries |
 | `names` | optional | the symbols this form is, by the names the code uses |
@@ -352,8 +356,9 @@ Recovering forms from code that has none is adoption, and it belongs to the harv
 **What closes the design.** Where a part holds at least one form, every obligation that part carries is answered by one of them: a built obligation no form answers for is reported, and an approved one no form is designed for is a note, which is the backlog of the design.
 A part that holds no form at all is silent, because the grain is adopted a part at a time.
 `proposed` is what the grain exists for: a form can be designed, closed against the obligations and read by everybody before a line of its code is written, and only a person turns that status into `built`.
+`partial` is the form half-written: the symbols it names are declared in part, so the comparison that holds a `built` form to every name it states is not made for it, and `shape-built` says when the last one has landed.
 
-**What is checked without reading anything.** An identifier that is malformed or repeated, a missing required key and a status outside the four, reported as an element's are; an `inside` that does not name exactly one element the layer defines, or a `holds` naming a form it does not define, which are errors because every rule below reads those two keys; a form answering for no obligation; one piece of state owned by two forms; and forms holding each other in a circle.
+**What is checked without reading anything.** An identifier that is malformed or repeated, a missing required key and a status the standard does not name, reported as an element's are; an `inside` that does not name exactly one element the layer defines, or a `holds` naming a form it does not define, which are errors because every rule below reads those two keys; a form answering for no obligation; one piece of state owned by two forms; and forms holding each other in a circle.
 `names`, `shape` and `owns` are compared with the code separately, in *The facts about symbols* below, which is also where the reading that makes those comparisons possible is described.
 
 **Write a form where there is a boundary somebody could cross without noticing, not where there is a class.**
@@ -455,7 +460,7 @@ A project that wants its cut closed before any code is written prices it up.
 | `element-cycle` | Elements that depend on each other in a circle |
 | `carrier-missing` | A path an element carries that does not exist |
 | `requirement-unassigned` | A `deferred` requirement no element answers for — a note unless the project prices it up |
-| `element-built` | A `proposed` element whose files all exist and whose requirements are all realized |
+| `element-built` | A `proposed` or `partial` element whose files all exist and whose requirements are all realized |
 | `move-complete` | A move in force whose every path is at the receiving end and none at the leaving one |
 | `move-orphan` | A path a move names that no element at either end carries |
 | `dependency-forbidden` | A dependency the project forbade, declared by an element or had by the code |
@@ -477,7 +482,7 @@ A project that wants its cut closed before any code is written prices it up.
 | `symbol-missing` | A symbol a `built` form names in `names` or `owns` that no declaration holds |
 | `symbol-unclaimed` | A type the declarations hold that no form inside the part carrying it names — a note, the backlog of the grain |
 | `shape-bypassed` | A form reached from another part by a name its own `shape` does not state |
-| `shape-built` | A `proposed` form whose every named symbol is already declared |
+| `shape-built` | A `proposed` or `partial` form whose every named symbol is already declared |
 A rule name the checker has published keeps its meaning: names are never renamed and never given to a different rule, because this file is written against them.
 
 ## What not to do

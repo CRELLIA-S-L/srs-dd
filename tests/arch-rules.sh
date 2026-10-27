@@ -7,7 +7,7 @@
 # verifies: FR-ARCH-060, FR-ARCH-070, FR-ARCH-080, FR-ARCH-090, FR-ARCH-100
 # verifies: IF-ARCH-020, IF-ARCH-030, CON-ARCH-010, FR-ARCH-200, FR-ARCH-210
 # verifies: FR-ARCH-220, FR-ARCH-230, FR-ARCH-240, FR-ARCH-250, FR-ARCH-260, IF-ARCH-040
-# verifies: FR-ARCH-310, FR-ARCH-320, FR-ARCH-330, FR-ARCH-340, FR-ARCH-350
+# verifies: FR-ARCH-310, FR-ARCH-315, FR-ARCH-320, FR-ARCH-330, FR-ARCH-340, FR-ARCH-350
 # verifies: FR-ARCH-360, FR-ARCH-370, FR-ARCH-380, FR-ARCH-390, FR-ARCH-400, IF-ARCH-050
 # verifies: FR-ARCH-470, FR-ARCH-480, IF-ARCH-060, FR-ARCH-490, FR-ARCH-500
 # verifies: FR-ARCH-560, FR-ARCH-540, FR-ARCH-570, FR-ARCH-580
@@ -1644,6 +1644,106 @@ Answers to nothing yet.
 MD
 rule "FR-ARCH-330 an empty design is reported as empty" 0 "carries no requirement"
 silent "FR-ARCH-330 and not as built" 0 "every requirement it carries is realized"
+
+# srs-end: FR-ARCH-330
+
+# --- verifies: FR-ARCH-315 — a part partly built: every file written, one
+# --- obligation still open. It owns what it carries, which is what tells it
+# --- from a design, and it is held to the files it names, which is what the
+# --- design's exemption does not extend to.
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020, FR-CORE-070]
+depends_on: []
+```
+
+Every file of it is written and one obligation is still open.
+MD
+silent "FR-ARCH-315 the status is one the checker takes" 0 \
+    "is not one of"
+silent "FR-ARCH-315 a part partly built owns the files it carries" 0 \
+    "src/a.py — named by FR-CORE-010 and carried by no element"
+silent "FR-ARCH-330 and with an obligation open it is not called built" 0 \
+    "every requirement it carries is realized"
+
+# The one reading it does not take from a design: a path nobody has.
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built, naming a path nobody has
+
+```yaml
+status: partial
+carries: [src, src/later]
+requirements: [FR-CORE-010, FR-CORE-020, FR-CORE-070]
+depends_on: []
+```
+
+Partly built, and one of its paths is not in the repository.
+MD
+rule "FR-ARCH-315 a part partly built is held to the files it names" 0 \
+    "src/later, which does not exist"
+
+# Ownership is read in two places and each has its own: the file a realized
+# requirement names is carried by the part, and the code of a part that owns
+# its files is attributed to it, which is what a dependency between two parts
+# is computed from. The import is written here and put back after: at this
+# point in the file the first source holds no import at all.
+printf 'import b\n' > "$LAB/src/a.py"
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built, leaning on another
+
+```yaml
+status: partial
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-070]
+depends_on: []
+```
+
+Partly built, and its code imports another part's.
+
+### E-020 — The part it leans on
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the module the first one imports.
+MD
+rule "FR-ARCH-315 the code of a part partly built is attributed to it" 0 \
+    "src/a.py — imports b, carried by E-020, and E-010 does not declare it"
+printf 'x = 1\n' > "$LAB/src/a.py"
+
+# srs-end: FR-ARCH-315
+# --- verifies: FR-ARCH-330 — and the day the last obligation closes, the
+# --- record is the only thing still saying the part is unfinished.
+elements <<'MD'
+# Elements
+
+### E-010 — The part that finished
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Nothing it carries is open any more.
+MD
+rule "FR-ARCH-330 a part partly built whose every obligation closed" 0 \
+    "E-010 is partial, and every file it carries exists and every requirement it carries is realized"
 
 # srs-end: FR-ARCH-330
 
@@ -3472,7 +3572,7 @@ requirements: [FR-CORE-010]
 
 Answers for the first.
 MD
-rule "FR-ARCH-780 a status outside the four" 1 "status 'designed' is not one of"
+rule "FR-ARCH-780 a status the standard does not name" 1 "status 'designed' is not one of"
 
 shapes <<'MD'
 # Shapes
@@ -3850,7 +3950,7 @@ rule "FR-ARCH-870 the number alone is not an identifier" 1 "E-010 names 0005, an
 
 
 # --- The facts about symbols: what the checker reads itself and what a project supplies.
-# verifies: FR-ARCH-930, FR-ARCH-940, FR-ARCH-950, FR-ARCH-960, FR-ARCH-970
+# verifies: FR-ARCH-930, FR-ARCH-935, FR-ARCH-940, FR-ARCH-950, FR-ARCH-960, FR-ARCH-970
 # verifies: FR-ARCH-980, FR-ARCH-990, IF-ARCH-120
 # verifies: CON-ARCH-030, CON-ARCH-040, FR-ARCH-995
 elements <<'MD'
@@ -4025,7 +4125,68 @@ requirements: [FR-CORE-020]
 Answers for the second.
 MD
 rule "FR-ARCH-960 a design the code has caught up with" 0 \
-     "S-010 is still proposed and every symbol it names is declared"
+     "S-010 is proposed and every symbol it names is declared"
+
+
+# --- verifies: FR-ARCH-935 — a form partly built: part of what it names is
+# --- written and part is not, so the comparison that holds a built form to
+# --- every name it states is not made for it, and the day the last name
+# --- lands is what `shape-built` says.
+shapes <<'MD'
+# Shapes
+
+### S-010 — A form partly built, naming what is not written yet
+
+```yaml
+status: partial
+inside: E-010
+requirements: [FR-CORE-010, FR-CORE-030]
+names: [First, Missing]
+```
+
+One of the two names is in the code and the other is still coming.
+
+### S-020 — The second form
+
+```yaml
+status: built
+inside: E-020
+requirements: [FR-CORE-020]
+```
+
+Answers for the second.
+MD
+silent "FR-ARCH-935 the status is one the checker takes" 0 "is not one of"
+silent "FR-ARCH-935 a form partly built is not held to every name" 0 \
+     "no file E-010 carries declares it"
+
+# srs-end: FR-ARCH-935
+shapes <<'MD'
+# Shapes
+
+### S-010 — A form partly built the code has caught up with
+
+```yaml
+status: partial
+inside: E-010
+requirements: [FR-CORE-010, FR-CORE-030]
+names: [First]
+```
+
+Every name it states is declared now.
+
+### S-020 — The second form
+
+```yaml
+status: built
+inside: E-020
+requirements: [FR-CORE-020]
+```
+
+Answers for the second.
+MD
+rule "FR-ARCH-960 a form partly built the code has caught up with" 0 \
+     "S-010 is partial and every symbol it names is declared"
 
 shapes <<'MD'
 # Shapes

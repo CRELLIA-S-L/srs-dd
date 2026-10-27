@@ -658,9 +658,28 @@ created: 2026-10-03
 While an element's status is `proposed`, the architecture checker **shall not** report the paths its `carries` names as missing from the repository.
 
 **Rationale.** A part designed before it is built names where its files will be, so every one of them is missing by construction, and `carrier-missing` — written for a record that went stale (`FR-ARCH-280`) — would fire on the whole design at once, which is how a report teaches its reader to skim it.
-The status is what tells the two cases apart: `proposed` says the files are not there yet, `built` says they are.
+The status is what tells the cases apart: `proposed` says the files are not there yet, and `built` and `partial` both say they are.
 The exception keys on a value the format already carried, so no key is added and a layer written against an earlier version keeps parsing, which is the whole of what `IF-ARCH-010` promises.
 What the exception costs is a design that shipped and never had its status flipped, and that is the finding `FR-ARCH-330` makes.
+
+### FR-ARCH-315 — A part partly built owns what it carries
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-ARCH-010]
+refines: [FR-ARCH-060]
+conflicts_with: []
+code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+tests: [tests/arch-rules.sh]
+```
+
+While an element's status is `partial`, the architecture checker **shall** read it as owning the paths it carries.
+
+**Rationale.** A part is partly built when its files are all written and an obligation it carries is not realized yet, and that state had no status to be recorded in: `proposed` says the files are not there and owns none of them, `built` says every obligation is closed.
+Recorded as a design, every file such a part holds reads as carried by nobody — twenty-three of those warnings on the day this was written, one per file of a part whose code was finished and whose last obligation was not; recorded as built, it claims obligations that nothing has met.
+Ownership is what the status buys and the whole of what this requirement obliges: that its files have to exist follows from `FR-ARCH-310` exempting `proposed` alone, and that it answers for what it carries is what `FR-ARCH-330` reads on the day the last obligation lands.
 
 ### FR-ARCH-320 — An approved requirement no part answers for is reported
 
@@ -700,10 +719,11 @@ tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
 
-Where an element is `proposed`, carries at least one requirement, every requirement it carries is `implemented` or `partial` and every path its `carries` names exists, the architecture checker **shall** report it as a warning named `element-built`, naming the element.
+Where an element is `proposed` or `partial`, carries at least one requirement, every requirement it carries is realized and every path its `carries` names exists, the architecture checker **shall** report it as a warning named `element-built`, naming the element.
 
 **Rationale.** This is the price of `FR-ARCH-310`: an exception that lets a design name files nobody has also lets a design that shipped keep reading as a plan, and the layer's claim is that it says what the system is made of today.
 Both conditions and not either, because a part whose files exist while its obligations are still unbuilt is being built rather than built, and a warning firing then would be noise during exactly the work it watches.
+`partial` is that state recorded rather than a second exception to this rule: it is read as `built` is, so this reading is the one that fires on the day the last obligation closes and the record still says the part is unfinished.
 At least one requirement, because a record naming none carries none, and that part is already reported by `FR-ARCH-080` — a second voice from here would say the same thing about the same record.
 Reported and not corrected: the layer writes the map and nothing else (`CON-ARCH-010`), so the status is flipped by whoever knows the part is done.
 
@@ -1637,7 +1657,7 @@ tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
 
-Where a project's architecture layer holds shape records, the architecture checker **shall** read every one of them, reporting a malformed or repeated identifier, a missing required key and a status outside the four the standard names as it reports an element's.
+Where a project's architecture layer holds shape records, the architecture checker **shall** read every one of them, reporting a malformed or repeated identifier, a missing required key and a status the standard does not name as it reports an element's.
 
 **Rationale.** The entry the grain hangs from, and the same sentence `FR-ARCH-360` makes for the move record: a second kind of record is read by the checker that reads the first, with the readings that make the rest meaningless reported the same way, so that a project has one tool and one set of exit codes rather than two.
 A layer that holds no shape is described exactly as it was: the reading is conditional, as the move record's is.
@@ -1947,6 +1967,24 @@ Where a `built` shape names a symbol in `names` or `owns` that the facts about s
 A warning and not an error: the symbol may have been renamed, the facts may be stale, and which of the two it is the checker cannot tell.
 Narrowed on 2026-10-14 to the files the part itself carries (`CON-ARCH-030`) and to a part whose code was read whole (`CON-ARCH-040`): as first written it compared a form with every name the run read, which left it unfalsifiable wherever a neighbour declared the same name, and wrong about a part carrying a language the checker does not read.
 
+### FR-ARCH-935 — A form partly built is not held to every symbol it names
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-ARCH-110]
+refines: [FR-ARCH-930]
+conflicts_with: []
+code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+tests: [tests/arch-rules.sh]
+```
+
+While a shape's status is `partial`, the architecture checker **shall not** report a symbol in its `names` or `owns` that the facts about symbols hold for no file the element it is inside carries.
+
+**Rationale.** The grain's half of `FR-ARCH-315`, and the one reading in which `partial` is not `built`: a form is partly built exactly when some of what it names is written and some is not, so holding it to every name would report the half that is still being written — the shape of `FR-ARCH-310`'s exemption, one grain down.
+The other direction stays as it was: `FR-ARCH-960` says when every name has landed and only the status still says otherwise.
+
 ### FR-ARCH-940 — A type the facts hold that no shape claims is reported
 
 ```yaml
@@ -2001,7 +2039,7 @@ tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
 
-Where a shape still `proposed` names symbols and the facts about symbols hold every one of them for a file the element that shape is inside carries, the architecture checker **shall** report it as a warning named `shape-built`, naming the shape.
+Where a shape that is `proposed` or `partial` names symbols and the facts about symbols hold every one of them for a file the element that shape is inside carries, the architecture checker **shall** report it as a warning named `shape-built`, naming the shape.
 
 **Rationale.** The reading `FR-ARCH-330` makes of a designed part whose files all exist, at the grain of a form: the code is written and only the status still says it is a design.
 Turning the status is a person's act and the layer never does it, which is why this says what it found rather than editing the record (`ADR-0042`).
