@@ -579,6 +579,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/command.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
+created: 2026-10-26
 ```
 
 The command **shall** exit 0 where the operation it ran found nothing to report, 1 where it reported an error or, under `--strict`, a warning, and 2 where it could not run at all.
@@ -599,6 +600,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/command.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_operation.py]
+created: 2026-10-26
 ```
 
 The command **shall** offer the answer of every operation it performs as JSON.
@@ -617,6 +619,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/surface.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_operation.py]
+created: 2026-10-26
 ```
 
 An operation **shall** be an object of the abstract type the command publishes.

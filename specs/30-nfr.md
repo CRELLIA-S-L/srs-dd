@@ -143,6 +143,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/spec]
 tests: [tests/cli-smoke.sh]
+created: 2026-10-26
 ```
 
 The command **shall** run from the files as they were copied, with no installation step.

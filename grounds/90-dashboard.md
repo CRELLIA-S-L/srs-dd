@@ -76,9 +76,7 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 154 | ARCH 82, CHK 2, CI 1, GND 1, INIT 9, SKILL 50, SPEC 6, VIEW 3 |
-
-16 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
+| 2026-Q4 | 170 | ARCH 85, CHK 2, CI 5, DB 9, GND 1, INIT 9, SKILL 50, SPEC 6, VIEW 3 |
 
 ## Requirements resting on no hypothesis
 

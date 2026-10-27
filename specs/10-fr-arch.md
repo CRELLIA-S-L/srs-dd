@@ -71,6 +71,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_arch.py]
 tests: [tests/arch-rules.sh]
+created: 2026-10-27
 ```
 
 Where an element's status is not one the standard names, the architecture checker **shall** report it as an error naming the status and the ones the standard names.
@@ -694,6 +695,7 @@ refines: [FR-ARCH-060]
 conflicts_with: []
 code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
+created: 2026-10-27
 ```
 
 While an element's status is `partial`, the architecture checker **shall** read it as owning the paths it carries.
@@ -1999,6 +2001,7 @@ refines: [FR-ARCH-930]
 conflicts_with: []
 code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
+created: 2026-10-27
 ```
 
 While a shape's status is `partial`, the architecture checker **shall not** report a symbol in its `names` or `owns` that the facts about symbols hold for no file the element it is inside carries.

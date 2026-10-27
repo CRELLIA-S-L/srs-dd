@@ -13,6 +13,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/tools.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
+created: 2026-10-26
 ```
 
 The framework **shall** provide one command that performs the operation its first argument names.
@@ -33,6 +34,7 @@ refines: []
 conflicts_with: []
 code: []
 tests: []
+created: 2026-10-26
 ```
 
 The command **shall** perform every operation the shipped tooling offers.
@@ -56,6 +58,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/registry.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_registry.py]
+created: 2026-10-26
 ```
 
 Where no operation is named, or the name given is not one of its own, the command **shall** print the operations it performs.
@@ -74,6 +77,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
+created: 2026-10-26
 ```
 
 The command **shall** perform every operation declared by a module in its operations directory.
@@ -93,6 +97,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
+created: 2026-10-26
 ```
 
 Where a module in the operations directory yields no operation the command can perform, the command **shall** report it by name with the reason.
@@ -111,6 +116,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/registry.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
+created: 2026-10-26
 ```
 
 Where a module in the operations directory yields no operation the command can perform, the command **shall** still perform the operations of the modules that did.
@@ -128,6 +134,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py]
 tests: [tests/cli-smoke.sh]
+created: 2026-10-26
 ```
 
 The command **shall** leave no bytecode in the repository it was run in.
@@ -147,6 +154,7 @@ refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/registry.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_registry.py]
+created: 2026-10-26
 ```
 
 Where two modules in the operations directory declare an operation of the same name, the command **shall** refuse the second and name both modules.

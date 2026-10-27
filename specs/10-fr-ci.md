@@ -475,6 +475,7 @@ refines: []
 conflicts_with: []
 code: [ruff.toml, tests/lint.sh]
 tests: [tests/lint.sh]
+created: 2026-10-27
 ```
 
 The local gate **shall** refuse Python that fails the lint rules the project declares.
@@ -496,6 +497,7 @@ refines: []
 conflicts_with: []
 code: [tests/floor.sh]
 tests: [tests/floor.sh]
+created: 2026-10-27
 ```
 
 The local gate **shall** run every Python tool of this repository on the lowest version of Python the project supports.
@@ -516,6 +518,7 @@ refines: []
 conflicts_with: []
 code: [tests/engine.sh, tests/engine]
 tests: [tests/engine.sh, tests/engine/conftest.py]
+created: 2026-10-27
 ```
 
 The local gate **shall** exercise the engine through its own objects and not only through its command line.
@@ -536,6 +539,7 @@ refines: []
 conflicts_with: []
 code: []
 tests: []
+created: 2026-10-27
 ```
 
 After each suite, the local gate **shall** fail where a suite that exited 0 did not end its output with a line beginning with that suite's own name.
