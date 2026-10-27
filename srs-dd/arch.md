@@ -393,9 +393,9 @@ A file the checker reads itself is never also taken from this file: a symbol hel
 **Where a form is looked for, and when an absence is one.** A symbol is a name in a file and a file belongs to one part, so a form is compared with what was read from the files its own part carries and with nothing else: matched over a whole project, a name is satisfied by a neighbour's copy of it.
 An absence is concluded only where there is nothing left to look in — every code file of that part read by the checker itself, or facts supplied, which is a project's claim that they are complete, as `arch/units.json` is.
 Until then that part's forms are compared with nothing, and the run names the part and how many of its files it could not read: a part gone quiet is the one thing this layer will not let a `Warnings: 0` mean.
-What counts as a code file is what the project declared in `code_extensions`; a form still `proposed` whose symbols all exist is asked anyway, since it concludes from what is there and waiting would lose the finding on the day the code is written.
+What counts as a code file is what the project declared in `code_extensions`; a form that is `proposed` or `partial` whose symbols all exist is asked anyway, since it concludes from what is there and waiting would lose the finding on the day the code is written.
 
-**What the four rules say.** A `built` form naming a symbol its own part does not declare, which is a rename or a stale fact; a type declared in a part that holds forms and named by none of them, a note and the backlog of adopting the grain; a form reached from another part by a name its `shape` does not state, which is what gives that key teeth; and a form still `proposed` whose every symbol already exists, which says the code is written and only the status still says otherwise.
+**What the four rules say.** A `built` form naming a symbol its own part does not declare, which is a rename or a stale fact; a type declared in a part that holds forms and named by none of them, a note and the backlog of adopting the grain; a form reached from another part by a name its `shape` does not state, which is what gives that key teeth; and a `proposed` or `partial` form whose every symbol already exists, which says the code is written and only the status still says otherwise.
 A run with no readable file of the parts holding forms says so, for the reason a run that compared the model with nothing says so: with nothing read, all four are silent, and silence reads as conformance.
 A file read that declares nothing was read: the rules speak about it, and `names` claiming a symbol it does not hold is an absence like any other.
 
@@ -435,7 +435,7 @@ python3 srs-dd/tools/srs_arch.py --drivers    the ten requirements that drive th
 python3 srs-dd/tools/srs_arch.py --plan       what moving to the designed parts requires
 ```
 
-Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status outside the four, a requirement that does not exist, and a dependency on an element no record defines.
+Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status the standard does not name, a requirement that does not exist, and a dependency on an element no record defines.
 Everything else is a warning, because the honest resolution differs case by case and the checker cannot choose it.
 A path an element carries that is not in the repository is one of those warnings, under `carrier-missing`: the record still reads, and it went stale the commonest way — a file renamed or deleted with the element left behind.
 Where git can tell, the warning says where the file went — renamed to what, in which commit, or deleted in which — so the record is fixed with one edit; the layer never edits it, because the record is the project's and a file that moved may have moved between parts.

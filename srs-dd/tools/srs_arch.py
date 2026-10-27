@@ -1358,10 +1358,15 @@ def check_records(records, model, errors, warnings, reports, cfg):
                 continue
             if key not in record.fields:
                 errors.append("%s — required key %r is missing" % (record.where, key))
+        # implements: FR-ARCH-035
+        # An error because every rule below reads the status, and the set is
+        # named in the message, where its reader is being told the vocabulary
+        # at the moment they got it wrong.
         status = record.fields.get("status")
         if status is not None and status not in STATUSES:
             errors.append("%s — status %r is not one of %s"
                           % (record.where, status, ", ".join(STATUSES)))
+        # srs-end: FR-ARCH-035
 
         cancelled = status in CANCELLED
         named = as_list(record.fields.get("requirements"))

@@ -3,7 +3,7 @@
 # One fixture per rule of the architecture checker, each breaking exactly one
 # thing, so a failure names the rule that stopped working.
 #
-# verifies: FR-ARCH-010, FR-ARCH-020, FR-ARCH-030, FR-ARCH-040, FR-ARCH-050
+# verifies: FR-ARCH-010, FR-ARCH-020, FR-ARCH-030, FR-ARCH-035, FR-ARCH-040, FR-ARCH-050
 # verifies: FR-ARCH-060, FR-ARCH-070, FR-ARCH-080, FR-ARCH-090, FR-ARCH-100
 # verifies: IF-ARCH-020, IF-ARCH-030, CON-ARCH-010, FR-ARCH-200, FR-ARCH-210
 # verifies: FR-ARCH-220, FR-ARCH-230, FR-ARCH-240, FR-ARCH-250, FR-ARCH-260, IF-ARCH-040
@@ -211,6 +211,25 @@ MD
 rule "FR-ARCH-030 missing key" 1 "required key 'carries' is missing"
 
 # srs-end: FR-ARCH-030
+# --- verifies: FR-ARCH-035 — an element's status is one the standard names.
+elements <<'MD'
+# Elements
+
+### E-010 — A status nobody named
+
+```yaml
+status: designed
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Carries it.
+MD
+rule "FR-ARCH-035 a status the standard does not name" 1 \
+     "status 'designed' is not one of proposed, partial, built, superseded, withdrawn"
+
+# srs-end: FR-ARCH-035
 # --- verifies: FR-ARCH-040 — an element names a requirement that exists.
 elements <<'MD'
 # Elements

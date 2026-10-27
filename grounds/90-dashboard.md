@@ -78,11 +78,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
 | 2026-Q4 | 154 | ARCH 82, CHK 2, CI 1, GND 1, INIT 9, SKILL 50, SPEC 6, VIEW 3 |
 
-15 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
+16 of them carry no `created` date and fall in no period. `srs-dd/tools/srs_dates.py` writes one from the history.
 
 ## Requirements resting on no hypothesis
 
-460 of 493 requirements. Weight is what stands on them: how many
+461 of 494 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -97,12 +97,12 @@ requirements link to them, plus how many files their `code` field names.
 | CON-SPEC-030 | 2 | 17 | 19 |
 | FR-ARCH-780 | 17 | 2 | 19 |
 | IF-SPEC-010 | 17 | 2 | 19 |
+| IF-ARCH-010 | 13 | 1 | 14 |
 | FR-ARCH-410 | 12 | 1 | 13 |
 | FR-CI-020 | 9 | 4 | 13 |
 | FR-CI-090 | 0 | 13 | 13 |
 | FR-GND-010 | 12 | 1 | 13 |
 | FR-SKILL-010 | 12 | 1 | 13 |
-| IF-ARCH-010 | 12 | 1 | 13 |
 | IF-GND-010 | 10 | 2 | 12 |
 | FR-INIT-010 | 10 | 1 | 11 |
 | FR-SKILL-100 | 8 | 2 | 10 |
@@ -421,6 +421,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-150 | 0 | 2 | 2 |
 | FR-ARCH-020 | 0 | 1 | 1 |
 | FR-ARCH-030 | 0 | 1 | 1 |
+| FR-ARCH-035 | 0 | 1 | 1 |
 | FR-ARCH-050 | 0 | 1 | 1 |
 | FR-ARCH-070 | 0 | 1 | 1 |
 | FR-ARCH-100 | 0 | 1 | 1 |

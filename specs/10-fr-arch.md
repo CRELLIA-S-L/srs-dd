@@ -60,6 +60,27 @@ Where an element omits a key the format requires, the architecture checker **sha
 **Rationale.** The distinction `FR-CHK-170` and `FR-GND-030` both draw.
 "`carries` is missing" sends the author to the record; "`carries` is empty" sends them to what the record says, and only one of those is where the mistake is.
 
+### FR-ARCH-035 — An element's status is one the standard names
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-ARCH-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_arch.py]
+tests: [tests/arch-rules.sh]
+```
+
+Where an element's status is not one the standard names, the architecture checker **shall** report it as an error naming the status and the ones the standard names.
+
+**Rationale.** The one of the three readings of a record that nothing stated: `FR-ARCH-020` is the identifier, `FR-ARCH-030` the missing key, and the status was enforced by the same loop and specified nowhere.
+Both records that hang off that behaviour promise to report their own status "as it reports an element's" — `FR-ARCH-360` for a move and `FR-ARCH-780` for a form — so each deferred to a reading no requirement held.
+It was found when the vocabulary gained a fifth word (`FR-ARCH-315`): the form's requirement had to be reworded for it and the element's could not be, there being none.
+An error rather than a warning, for the reason the standard gives of all three readings: every rule below reads the status, so a record whose status means nothing makes every finding computed from it meaningless.
+The message names the statuses rather than leaving them to the standard, because its reader is being told the vocabulary at the moment they got it wrong.
+
 ### FR-ARCH-040 — An element names a requirement that exists
 
 ```yaml
