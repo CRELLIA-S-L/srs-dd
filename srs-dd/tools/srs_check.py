@@ -1165,7 +1165,7 @@ def report(write=True, strict=False):
     outcomes has always gone to.
     """
     if not os.path.isdir(SPECS):
-        return "specs/ directory not found: %s" % SPECS, 2
+        return "", "specs/ directory not found: %s" % SPECS, 2
 
     parse_errors = []
     requirements = []
@@ -1199,13 +1199,13 @@ def report(write=True, strict=False):
                      "(srs_check %s)"
                      % (len(files), len(requirements), len(errors),
                         __version__))
-        return "\n".join(lines), 1
+        return "\n".join(lines), "", 1
 
     if strict and warnings:
         lines.append("")
         lines.append("strict mode: %d warning(s) treated as errors. "
                      "(srs_check %s)" % (len(warnings), __version__))
-        return "\n".join(lines), 1
+        return "\n".join(lines), "", 1
 
     lines.append("Files scanned: %d. Requirements: %d. No errors. "
                  "(srs_check %s)" % (len(files), len(requirements), __version__))
@@ -1216,7 +1216,7 @@ def report(write=True, strict=False):
         lines.append("Traceability matrix rewritten: %s"
                      % os.path.relpath(TRACE, ROOT))
 
-    return "\n".join(lines), 0
+    return "\n".join(lines), "", 0
 
 
 def main():
@@ -1226,10 +1226,13 @@ def main():
         sys.stderr.write("unknown flag(s): %s\nusage: srs_check.py "
                          "[--no-write] [--strict]\n" % ", ".join(unknown))
         return 2
-    text, code = report(write="--no-write" not in args, strict="--strict" in args)
+    text, aside, code = report(write="--no-write" not in args, strict="--strict" in args)
     # The findings have always gone to the stream a reader reads, errors
     # included: only a run that could not start at all goes to the other.
-    (sys.stderr if code == 2 else sys.stdout).write(text + "\n")
+    if aside:
+        sys.stderr.write(aside + "\n")
+    if text:
+        sys.stdout.write(text + "\n")
     return code
 # srs-end: IF-CI-020, FR-CHK-120
 

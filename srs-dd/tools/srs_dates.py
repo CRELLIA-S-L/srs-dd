@@ -130,22 +130,22 @@ def date_file(path, born, dry_run):
 
 
 def report(dry_run=False):
-    """What was dated, or would be, as the text of the report and an exit code.
+    """What was dated, or would be: the report, what belongs beside it, and an exit code.
 
-    Returned rather than written: the command's operation answers with a
-    value, so nothing has to hold a stream to read what this did, and a
-    caller inside the repository gets the same text `main` writes.
+    Returned rather than written, in the two parts the two streams take, so
+    that nothing has to hold a stream to read what this did and a caller
+    inside the repository gets exactly what `main` writes.
     """
     files = srs_check.collect_spec_files()
     if not files:
-        return "no specification files under specs/.", 2
+        return "", "no specification files under specs/.", 2
 
     paths = [rel for _full, rel in files]
     born, problem = first_seen(paths)
     if problem:
-        return ("the history could not be read (%s), and a date invented from "
-                "today would be wrong in the direction that makes every "
-                "requirement look new. Nothing was written." % problem), 2
+        return "", ("the history could not be read (%s), and a date invented from "
+                    "today would be wrong in the direction that makes every "
+                    "requirement look new. Nothing was written." % problem), 2
 
     lines, dated = [], []
     for full, rel in files:
@@ -169,7 +169,7 @@ def report(dry_run=False):
     lines.append("")
     lines.append("%d requirement(s) %s. (srs_dates %s)"
                  % (len(dated), verb, srs_check.__version__))
-    return "\n".join(lines), 0
+    return "\n".join(lines), "", 0
 
 
 def main():
@@ -179,11 +179,13 @@ def main():
         sys.stderr.write("unknown flag(s): %s\nusage: srs_dates.py "
                          "[--dry-run]\n" % " ".join(unknown))
         return 2
-    text, code = report("--dry-run" in flags)
-    # The report on the stream it has always been written to, and a run that
-    # could not start on the other: one call, two streams, decided by the
-    # number, which is what the operation decides from too.
-    (sys.stderr if code else sys.stdout).write(text + "\n")
+    text, aside, code = report("--dry-run" in flags)
+    # Each part to the stream it has always been written to; the call keeps
+    # them apart so that neither this nor the operation has to decide.
+    if aside:
+        sys.stderr.write(aside + "\n")
+    if text:
+        sys.stdout.write(text + "\n")
     return code
 
 

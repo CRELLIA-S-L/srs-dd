@@ -76,3 +76,14 @@ def test_the_drawing_is_narrowed_by_the_same_filters_as_a_listing(tmp_path: Path
     # derive from: NFR-DB-010 rests on NFR-SPEC-010, which is not of the area.
     assert "NFR-SPEC-010" not in narrow.read_text(encoding="utf-8")
     assert "NFR-SPEC-010" in widened.read_text(encoding="utf-8")
+
+
+def test_a_page_an_operation_prints_is_a_page_alone() -> None:
+    answer = Command().perform(["grounds", "--html"])
+
+    # Redirected to a file this is the file; what the tool said beside it
+    # travels in the answer and is written to the other stream, where the
+    # tool itself writes it (`FR-GND-580`).
+    assert answer.severity == 0
+    assert answer.text.rstrip().endswith("</html>")
+    assert "Page printed" in answer.aside

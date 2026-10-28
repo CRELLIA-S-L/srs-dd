@@ -44,8 +44,9 @@ EMPTY_NOTE = "*No baselines yet.*\n"
 
 
 def refused(message):
-    """A refusal, in the form every caller of `report` gets it."""
-    return "srs-baseline: %s" % message, 2
+    """A refusal, in the form every caller of `report` gets it: nothing on the
+    stream the row would have gone to, and the reason on the other."""
+    return "", "srs-baseline: %s" % message, 2
 
 
 def read(path):
@@ -111,7 +112,7 @@ def report(version, date=None, dry_run=False):
     if dry_run:
         lines.append("")
         lines.append("Dry run: nothing was written.")
-        return "\n".join(lines), 0
+        return "\n".join(lines), "", 0
     # srs-end: FR-SPEC-060
     write(BASELINES, logged)
 
@@ -123,7 +124,7 @@ def report(version, date=None, dry_run=False):
                  % " and ".join(files))
     lines.append("A tag is optional; where you want one it is `spec/v%s`, on that "
                  "same commit." % version)
-    return "\n".join(lines), 0
+    return "\n".join(lines), "", 0
 
 
 def main():
@@ -137,8 +138,11 @@ def main():
                         help="print the row and write nothing")
     args = parser.parse_args()
 
-    text, code = report(args.version, args.date, args.dry_run)
-    (sys.stderr if code else sys.stdout).write(text + "\n")
+    text, aside, code = report(args.version, args.date, args.dry_run)
+    if aside:
+        sys.stderr.write(aside + "\n")
+    if text:
+        sys.stdout.write(text + "\n")
     return code
 
 

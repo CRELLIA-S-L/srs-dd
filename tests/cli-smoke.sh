@@ -299,9 +299,9 @@ rm -rf "$COPY"
 
 # verifies: IF-DB-010, IF-DB-020
 # An operation that delegates to a tool of this repository must not let that
-# tool's own exit path past the answer: what it printed is the answer's text,
-# including what it wrote to the error stream, and the exit code is the
-# answer's severity like any other.
+# tool's own exit path past the answer: what it printed is the answer, each
+# stream of it where the tool put it, and the exit code is the answer's
+# severity like any other.
 DELEGATED=$(python3 srs-dd/spec cite 2>&1) || true
 test -n "$DELEGATED"
 CODE=0; python3 srs-dd/spec cite >/dev/null 2>&1 || CODE=$?
@@ -311,7 +311,7 @@ printf '%s' "$REPORTED" | python3 -c '
 import json, sys
 
 answer = json.load(sys.stdin)
-assert any("FR-NOPE-999" in line for line in answer["lines"]), answer
+assert any("FR-NOPE-999" in line for line in answer["aside"]), answer
 '
 # srs-end: IF-DB-010, IF-DB-020
 

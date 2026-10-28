@@ -27,7 +27,7 @@ def test_a_requirement_nobody_wrote_is_reported() -> None:
     answer = Command().perform(["show", "FR-NOPE-999"])
 
     assert answer.severity == 1
-    assert "FR-NOPE-999" in answer.text
+    assert "FR-NOPE-999" in answer.aside
 
 
 def test_where_a_requirement_is_realized() -> None:
@@ -144,7 +144,7 @@ def test_a_revision_nobody_can_read_could_not_run_at_all() -> None:
     answer = Command().perform(["diff", "nosuchrev"])
 
     assert answer.severity == REFUSED
-    assert "cannot read revision nosuchrev" in answer.text
+    assert "cannot read revision nosuchrev" in answer.aside
 
 
 def test_a_comparison_against_nothing_is_refused_by_its_own_usage() -> None:

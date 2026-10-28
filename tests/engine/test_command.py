@@ -49,7 +49,10 @@ def test_what_a_delegated_tool_reports_is_the_answer_and_the_code() -> None:
     answer = Command().perform(["cite", "FR-NOPE-999"])
 
     assert answer.severity == 1
-    assert "FR-NOPE-999" in answer.text
+    # On the stream the tool wrote it to, which the answer keeps apart from
+    # the answer proper: a citation nobody can print is not a citation.
+    assert "FR-NOPE-999" in answer.aside
+    assert answer.text == ""
 
 
 def test_the_machine_readable_form_is_asked_for_after_the_operation() -> None:

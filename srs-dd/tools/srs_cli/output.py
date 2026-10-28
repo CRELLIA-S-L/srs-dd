@@ -46,7 +46,13 @@ class Output:
         A refusal is about the call and goes where a shell looks for that;
         an answer, however bad the news in it, is the answer. An empty one
         is written nowhere, which is how an operation says nothing.
+
+        What belongs beside the answer goes to the other stream, and first:
+        a redirected answer is a file, and a word said after it is a word
+        the person reads only once the file has gone past them.
         """
+        if answer.aside:
+            print(answer.aside, file=self.err)
         text = answer.to_text()
         if not text:
             return

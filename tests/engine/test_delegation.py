@@ -50,7 +50,7 @@ def test_a_child_that_could_not_run_at_all_is_the_severity_it_exited_with() -> N
     answer = spawn("srs_check", ["--nosuchflag"])
 
     assert answer.severity == REFUSED
-    assert "unknown flag" in answer.text
+    assert "unknown flag" in answer.aside
 
 
 def test_a_tool_that_converses_keeps_the_terminal_and_answers_with_its_code() -> None:
@@ -82,10 +82,10 @@ def test_a_computing_tool_this_project_does_not_have_is_refused() -> None:
 def test_a_tools_own_call_and_the_operation_answer_the_same() -> None:
     invented = "99.9.9"
 
-    text, code = tool("srs_baseline").report(invented, dry_run=True)
+    text, aside, code = tool("srs_baseline").report(invented, dry_run=True)
     answer = computed("srs_baseline", "report", version=invented, dry_run=True)
 
     # The equivalence the port rests on: what the tool computes is what the
-    # command answers, so the suite that holds the tool to its own output
-    # holds the operation to it too.
-    assert (answer.text, answer.severity) == (text, code)
+    # command answers, stream for stream, so the suite that holds the tool
+    # to its own output holds the operation to it too.
+    assert (answer.text, answer.aside, answer.severity) == (text, aside, code)

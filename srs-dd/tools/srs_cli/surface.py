@@ -47,21 +47,24 @@ REFUSED = 2
 # operation printing straight to the terminal would have neither.
 @dataclass
 class Answer:
-    """What an operation produced, and how bad it was."""
+    """What an operation produced, what belongs beside it, and how bad it was."""
 
     text: str = ""
     data: dict | None = None
     severity: int = 0
+    aside: str = ""
 
     def to_text(self) -> str:
         """The answer as a person reads it."""
         return self.text
 
     def to_json(self) -> str:
-        """The answer as a caller parses it."""
+        """The answer as a caller parses it, with the aside where there is one."""
         data = self.data
         if data is None:
             data = {"lines": self.text.split("\n") if self.text else []}
+        if self.aside:
+            data = {**data, "aside": self.aside.split("\n")}
         return json.dumps(data, indent=2, sort_keys=True, ensure_ascii=False)
 
 
@@ -122,7 +125,10 @@ def operation(cls: type) -> type:
 
 
 # implements: FR-DB-020, IF-DB-010, FR-DB-070
-# The two manners a shipped tool answers in, and nothing else stands between
+# Whatever the manner, the two streams stay two: a tool that writes a page on
+# one and what it made of the register on the other is kept apart by its own
+# requirement, and merging them here put a report inside somebody's page.
+# The three manners a shipped tool answers in, and nothing else stands between
 # an operation and one of them. Most of the tools write their text through the
 # streams this process holds, and `delegate` keeps it. Two do not: the gate's
 # own text is written by the checkers it runs, which inherit the terminal
@@ -173,8 +179,8 @@ def computed(name: str, function: str, **arguments: object) -> Answer:
     if absent is not None:
         return absent
     with quietly():
-        text, code = getattr(tool(name), function)(**arguments)
-    return Answer(text=text, severity=_severity(code))
+        text, aside, code = getattr(tool(name), function)(**arguments)
+    return Answer(text=text, aside=aside, severity=_severity(code))
 
 
 def switches(args: argparse.Namespace, *names: str) -> list[str]:
@@ -232,8 +238,7 @@ def delegate(name: str, argv: list[str]) -> Answer:
             code = (main_of(argv) if inspect.signature(main_of).parameters else main_of()) or 0
         except SystemExit as exit_:
             code = exit_.code if isinstance(exit_.code, int) else 2
-    text = "\n".join(part for part in (out.getvalue().rstrip("\n"), err.getvalue().rstrip("\n")) if part)
-    return Answer(text=text, severity=_severity(code))
+    return Answer(text=out.getvalue().rstrip("\n"), aside=err.getvalue().rstrip("\n"), severity=_severity(code))
 
 
 def spawn(name: str, argv: list[str], *, converses: bool = False) -> Answer:
@@ -260,8 +265,7 @@ def spawn(name: str, argv: list[str], *, converses: bool = False) -> Answer:
         severity = _severity(done.returncode)
         return Answer(data={"tool": name, "severity": severity, "written": "terminal"}, severity=severity)
     done = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
-    text = "\n".join(part for part in (done.stdout.rstrip("\n"), done.stderr.rstrip("\n")) if part)
-    return Answer(text=text, severity=_severity(done.returncode))
+    return Answer(text=done.stdout.rstrip("\n"), aside=done.stderr.rstrip("\n"), severity=_severity(done.returncode))
 
 
 # srs-end: FR-DB-020, IF-DB-010, FR-DB-070
