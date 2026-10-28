@@ -92,6 +92,16 @@ def test_a_reading_is_what_that_readings_own_command_line_printed() -> None:
     assert (called.text, called.aside, called.severity) == (spelled.text, spelled.aside, spelled.severity)
 
 
+def test_the_layers_check_is_what_its_own_command_line_printed() -> None:
+    called = computed("srs_arch", "report", write=False)
+    spelled = delegate("srs_arch", ["--no-write"])
+
+    # The same equivalence for the layer, whose readings were split instead
+    # of filled (ADR-0080): the findings, their order and the closing line
+    # are what the flags produced.
+    assert (called.text, called.aside, called.severity) == (spelled.text, spelled.aside, spelled.severity)
+
+
 def test_a_tools_own_call_and_the_operation_answer_the_same() -> None:
     invented = "99.9.9"
 

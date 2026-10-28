@@ -179,9 +179,44 @@ MODES = ("written", "derived")
 # srs-end: FR-ARCH-240
 
 
+# Every line of an answer leaves through one of these. While `_SINK` is None
+# — which is every run of `main` — they write where this tool has always
+# written; collecting instead is what lets a caller inside the repository ask
+# for a reading and be handed it, rather than hold a stream while this writes.
+_SINK = None
+
+
+def emit(text):
+    """Part of the answer, exactly as given."""
+    if _SINK is None:
+        sys.stdout.write(text)
+    else:
+        _SINK[0].append(text)
+
+
+def warn(text):
+    """A line that belongs beside the answer rather than in it."""
+    if _SINK is None:
+        sys.stderr.write(text)
+    else:
+        _SINK[1].append(text)
+
+
+class Sink(object):
+    """The answer wearing a stream's face, for the one reading written against one."""
+
+    @staticmethod
+    def write(text):
+        """Part of the answer, exactly as given."""
+        emit(text)
+
+
+STREAM = Sink()
+
+
 def fail_setup(message):
     """Something the layer could not be read through at all — exit 2, never 1."""
-    sys.stderr.write("%s\n" % message)
+    warn("%s\n" % message)
     return 2
 
 
@@ -2157,7 +2192,7 @@ def print_draft(records, model, cfg, unread=()):
                 group["files"].append(path)
             if requirement["id"] not in group["requirements"]:
                 group["requirements"].append(requirement["id"])
-    out = sys.stdout.write
+    out = emit
     if unread:
         out("%d record(s) could not be read and are not accounted for here; the checker names "
             "them.\n\n" % len(unread))
@@ -2195,7 +2230,7 @@ def print_plan(records, model, cfg, unread=(), shapes=(), symbols=(), facts=None
     designed = [r for r in records
                 if RE_ID.match(r.id) and r.fields.get("status") in DESIGNED]
     designed_shapes = [r for r in shapes if r.fields.get("status") in DESIGNED]
-    out = sys.stdout
+    out = STREAM
     if unread:
         out.write("%d record(s) could not be read and are not in this plan; the checker names "
                   "them.\n" % len(unread))
@@ -2359,7 +2394,7 @@ def print_price(groups, model, title, titles=None):
     """The price of one cut, widest group first: the reading is comparative, so the order is the
     one that puts the parts worth arguing about at the top."""
     rows, uncovered = price_cut(groups, model)
-    out = sys.stdout.write
+    out = emit
     # Distinct, not the sum: a requirement two parts both answer for is covered once, and the
     # sum would say the cut covers more than the specification holds.
     covered = len(set().union(*groups.values()) if groups else set())
@@ -2458,14 +2493,14 @@ def print_drivers(model, limit=10, element=None, elements=(), cfg=None):
                     key=lambda r: (-len(incoming.get(r["id"], [])),
                                    weight.get(r["id"].split("-")[0], 9), r["id"]))
     if element is not None:
-        sys.stdout.write("What most constrains the form inside %s — %s, of the %d obligation(s) "
+        emit("What most constrains the form inside %s — %s, of the %d obligation(s) "
                          "it carries.\nA form is designed against a few of these, not all of "
                          "them.\n\n" % (element, record.title, len(pool)))
     else:
-        sys.stdout.write("Architectural drivers, most constrained first. "
+        emit("Architectural drivers, most constrained first. "
                          "A design is worked against a few of these, not all of them.\n\n")
     for entry in ranked[:limit]:
-        sys.stdout.write("%s — %s (%s, %s)\n    %d incoming, type %s\n"
+        emit("%s — %s (%s, %s)\n    %d incoming, type %s\n"
                          % (entry["id"], entry["title"], entry["path"], entry["status"],
                             len(incoming.get(entry["id"], [])), entry["id"].split("-")[0]))
     return 0
@@ -2580,118 +2615,113 @@ def cite(wanted):
     missing = [eid for eid in wanted if eid not in known]
     for eid in wanted:
         if eid in known:
-            sys.stdout.write("%s\n" % citation(known[eid]))
+            emit("%s\n" % citation(known[eid]))
     for eid in missing:
-        sys.stderr.write("no element %s\n" % eid)
+        warn("no element %s\n" % eid)
     return 1 if missing else 0
 # srs-end: FR-ARCH-270
 
 
-# implements: FR-ARCH-100, IF-ARCH-020
-def main(argv=None):
-    args = list(sys.argv[1:] if argv is None else argv)
-    wanted = None
-    if "--cite" in args:
-        cut = args.index("--cite")
-        wanted, args = args[cut + 1:], args[:cut]
-        if not wanted:
-            return fail_setup("--cite needs at least one element identifier\n"
-                              "usage: srs_arch.py --cite E-NNN…")
-    priced = None
-    if "--price" in args:
-        cut = args.index("--price")
-        rest = args[cut + 1:]
-        if not rest or rest[0] not in ("parts", "areas", "proposed"):
-            return fail_setup("--price needs one of: parts, areas, proposed\n"
-                              "usage: srs_arch.py --price parts|areas|proposed")
-        priced = rest[0]
-        args = args[:cut] + rest[1:]
-    # implements: FR-ARCH-860
-    # --drivers takes one element, or none and speaks about the whole cut.
-    inside = None
-    if "--drivers" in args:
-        cut = args.index("--drivers")
-        rest = args[cut + 1:]
-        if rest and RE_ID.match(rest[0]):
-            inside = rest[0]
-            args = args[:cut + 1] + rest[1:]
-    # srs-end: FR-ARCH-860
-    unknown = sorted(set(args) - {"--no-write", "--strict", "--drivers", "--plan", "--draft"})
-    if unknown:
-        return fail_setup("unknown flag(s): %s\n"
-                          "usage: srs_arch.py [--no-write] [--strict] [--drivers [E-NNN]] "
-                          "[--plan] [--draft] [--price parts|areas|proposed] [--cite E-NNN…]"
-                          % " ".join(unknown))
-    strict = "--strict" in args
-    write = "--no-write" not in args
+def missing_layer():
+    """The layer is optional, and a project without it is told so rather than shown a traceback."""
+    return fail_setup("arch/ directory not found: %s\nThe architecture layer is optional; "
+                      "install it with tools/srs_init.py --arch yes." % ARCH)
 
+
+def read_layer():
+    """Everything a reading of this layer is computed from, or the code a refusal exited with."""
     if not os.path.isdir(ARCH):
-        return fail_setup("arch/ directory not found: %s\nThe architecture layer is optional; "
-                          "install it with tools/srs_init.py --arch yes." % ARCH)
-    if wanted is not None:
-        return cite(wanted)
-
-    cfg, problem = load_config()
-    if problem:
-        return fail_setup(problem)
-    model, problem = read_model()
-    if problem:
-        return fail_setup(problem)
-    edges, problem = load_edges()
-    if problem:
-        return fail_setup(problem)
+        return None, missing_layer()
+    read = {}
+    for name, call in (("cfg", load_config), ("model", read_model), ("edges", load_edges)):
+        value, problem = call()
+        if problem:
+            return None, fail_setup(problem)
+        read[name] = value
     # implements: FR-ARCH-740, FR-ARCH-750
-    facts, problem, stale = load_units_file()
+    read["facts"], problem, read["stale"] = load_units_file()
     if problem:
-        return fail_setup(problem)
+        return None, fail_setup(problem)
     # srs-end: FR-ARCH-740, FR-ARCH-750
     # implements: IF-ARCH-120
-    declarations, problem, stale_symbols = load_symbols_file()
+    read["declarations"], problem, read["stale_symbols"] = load_symbols_file()
     if problem:
-        return fail_setup(problem)
+        return None, fail_setup(problem)
     # srs-end: IF-ARCH-120
+    return read, None
 
-    if "--drivers" in args:
-        if inside is None:
-            return print_drivers(model)
-        unread = []
-        elements = partition(read_records(unread), unread)[0]
-        return print_drivers(model, element=inside, elements=elements, cfg=cfg)
 
-    # A reading and not a check: nothing about the layer is held to anything here.
-    if "--plan" in args:
-        unread = []
-        elements, _moves, shapes = partition(read_records(unread), unread)
-        symbols, _entries = symbols_model(elements, declarations)
-        return print_plan(elements, model, cfg, unread, shapes, symbols, declarations)
+def _drivers(element=None):
+    """The requirements that most constrain the cut, or the ones inside one part."""
+    read, refused = read_layer()
+    if refused is not None:
+        return refused
+    if element is None:
+        return print_drivers(read["model"])
+    unread = []
+    elements = partition(read_records(unread), unread)[0]
+    return print_drivers(read["model"], element=element, elements=elements, cfg=read["cfg"])
 
-    # implements: FR-ARCH-570, FR-ARCH-580
-    if priced is not None:
-        if priced == "areas":
-            return print_price(groups_of_areas(model), model, "The areas the specification declares")
-        if priced == "proposed":
-            incoming = model.get("incoming", {})
-            weight = {"IF": 0, "INV": 1, "CON": 2, "NFR": 3, "FR": 4}
-            ranked = sorted(model["requirements"],
-                            key=lambda r: (-len(incoming.get(r["id"], [])),
-                                           weight.get(r["id"].split("-")[0], 9), r["id"]))
-            seeds = [r["id"] for r in ranked[:10]]
-            sys.stdout.write("A cut proposed from the links, seeded by the drivers: %s.\n"
-                             "Printed, never written — a part has a responsibility and a name, "
-                             "and neither is computable.\n\n" % ", ".join(seeds))
-            return print_price(propose_cut(model, seeds), model, "The cut the links suggest")
-        unread = []
-        elements = partition(read_records(unread), unread)[0]
-        groups, titles = groups_of_parts(elements, model, cfg)
-        return print_price(groups, model, "The parts the layer holds", titles)
-    # srs-end: FR-ARCH-570, FR-ARCH-580
 
-    # implements: FR-ARCH-540
-    if "--draft" in args:
-        unread = []
-        elements = partition(read_records(unread), unread)[0]
-        return print_draft(elements, model, cfg, unread)
-    # srs-end: FR-ARCH-540
+def _plan():
+    """What moving to the designed parts and forms requires. A reading: nothing is held to anything."""
+    read, refused = read_layer()
+    if refused is not None:
+        return refused
+    unread = []
+    elements, _moves, shapes = partition(read_records(unread), unread)
+    symbols, _entries = symbols_model(elements, read["declarations"])
+    return print_plan(elements, read["model"], read["cfg"], unread, shapes, symbols, read["declarations"])
+
+
+# implements: FR-ARCH-570, FR-ARCH-580
+def _price(kind):
+    """What a cut costs: the parts the layer holds, the areas the specification declares, or one proposed."""
+    read, refused = read_layer()
+    if refused is not None:
+        return refused
+    model = read["model"]
+    if kind == "areas":
+        return print_price(groups_of_areas(model), model, "The areas the specification declares")
+    if kind == "proposed":
+        incoming = model.get("incoming", {})
+        weight = {"IF": 0, "INV": 1, "CON": 2, "NFR": 3, "FR": 4}
+        ranked = sorted(model["requirements"],
+                        key=lambda r: (-len(incoming.get(r["id"], [])),
+                                       weight.get(r["id"].split("-")[0], 9), r["id"]))
+        seeds = [r["id"] for r in ranked[:10]]
+        emit("A cut proposed from the links, seeded by the drivers: %s.\n"
+             "Printed, never written — a part has a responsibility and a name, "
+             "and neither is computable.\n\n" % ", ".join(seeds))
+        return print_price(propose_cut(model, seeds), model, "The cut the links suggest")
+    unread = []
+    elements = partition(read_records(unread), unread)[0]
+    groups, titles = groups_of_parts(elements, model, read["cfg"])
+    return print_price(groups, model, "The parts the layer holds", titles)
+# srs-end: FR-ARCH-570, FR-ARCH-580
+
+
+# implements: FR-ARCH-540
+def _draft():
+    """A cut to argue with, proposed from the files no part carries."""
+    read, refused = read_layer()
+    if refused is not None:
+        return refused
+    unread = []
+    elements = partition(read_records(unread), unread)[0]
+    return print_draft(elements, read["model"], read["cfg"], unread)
+# srs-end: FR-ARCH-540
+
+
+# implements: FR-ARCH-100, IF-ARCH-020
+def _check(write=True, strict=False):
+    """The check of the layer, rule by rule, and the map rewritten unless it was asked not to be."""
+    read, refused = read_layer()
+    if refused is not None:
+        return refused
+    cfg, model, edges = read["cfg"], read["model"], read["edges"]
+    facts, stale, declarations, stale_symbols = (
+        read["facts"], read["stale"], read["declarations"], read["stale_symbols"])
 
     errors, warnings, reports = [], [], []
     records = read_records(errors)
@@ -2742,31 +2772,136 @@ def main(argv=None):
     check_decisions(elements, model, errors)
 
     for text in warnings:
-        sys.stdout.write("warning: %s\n" % text)
+        emit("warning: %s\n" % text)
     for text in reports:
-        sys.stdout.write("note: %s\n" % text)
+        emit("note: %s\n" % text)
     for text in errors:
-        sys.stdout.write("error: %s\n" % text)
+        emit("error: %s\n" % text)
 
     moved = (" Moves: %d." % len(moves) if moves else "") + \
             (" Shapes: %d." % len(shapes) if shapes else "")
     if errors:
-        sys.stdout.write("\nElements: %d.%s Errors: %d. (srs_arch %s)\n"
-                         % (len(elements), moved, len(errors), __version__))
+        emit("\nElements: %d.%s Errors: %d. (srs_arch %s)\n"
+             % (len(elements), moved, len(errors), __version__))
         return 1
 
     if write:
         with open(MAP, "w", encoding="utf-8") as handle:
             handle.write(render_map(elements, model, cfg, moves, shapes))
 
-    sys.stdout.write("Elements: %d.%s Errors: 0. Warnings: %d.%s (srs_arch %s)\n"
-                     % (len(elements), moved, len(warnings),
-                        " Map rewritten: %s." % MAP_REL if write else "", __version__))
+    emit("Elements: %d.%s Errors: 0. Warnings: %d.%s (srs_arch %s)\n"
+         % (len(elements), moved, len(warnings),
+            " Map rewritten: %s." % MAP_REL if write else "", __version__))
     if strict and warnings:
-        sys.stdout.write("strict mode: %d warning(s) treated as errors.\n" % len(warnings))
+        emit("strict mode: %d warning(s) treated as errors.\n" % len(warnings))
         return 1
     return 0
 # srs-end: FR-ARCH-100, IF-ARCH-020
+
+
+def _citations(wanted):
+    """Name these parts as a person is told them, one line each."""
+    if not os.path.isdir(ARCH):
+        return missing_layer()
+    return cite(wanted)
+
+
+def _called(reading, **arguments):
+    """A reading of this layer as a value: the answer, what belongs beside it, and an exit code.
+
+    The window is the whole call and not an import inside it: a reading
+    reaches the register and the specification's own model while it works,
+    and a line written after the window closed would land on a stream the
+    caller is not reading.
+    """
+    global _SINK
+    _SINK = ([], [])
+    try:
+        code = reading(**arguments)
+    except SystemExit as stop:
+        code = stop.code if isinstance(stop.code, int) else 2
+    finally:
+        text, aside = "".join(_SINK[0]), "".join(_SINK[1])
+        _SINK = None
+    return text.rstrip("\n"), aside.rstrip("\n"), code
+
+
+def report(write=True, strict=False):
+    """The check of the layer: its findings, what belongs beside them, and an exit code."""
+    return _called(_check, write=write, strict=strict)
+
+
+def plan():
+    """What moving to the designed parts and forms requires."""
+    return _called(_plan)
+
+
+def draft():
+    """The cut proposed from the files no part carries."""
+    return _called(_draft)
+
+
+def price(kind):
+    """What a cut costs: the parts, the areas the specification declares, or one proposed."""
+    return _called(_price, kind=kind)
+
+
+def drivers(element=None):
+    """The requirements that drive the cut, or the ones inside one part."""
+    return _called(_drivers, element=element)
+
+
+def citations(wanted):
+    """The citation of each part asked for, in the order asked."""
+    return _called(_citations, wanted=wanted)
+
+
+def main(argv=None):
+    """The flags this tool is called with, and the reading each of them asks for."""
+    args = list(sys.argv[1:] if argv is None else argv)
+    wanted = None
+    if "--cite" in args:
+        cut = args.index("--cite")
+        wanted, args = args[cut + 1:], args[:cut]
+        if not wanted:
+            return fail_setup("--cite needs at least one element identifier\n"
+                              "usage: srs_arch.py --cite E-NNN…")
+    priced = None
+    if "--price" in args:
+        cut = args.index("--price")
+        rest = args[cut + 1:]
+        if not rest or rest[0] not in ("parts", "areas", "proposed"):
+            return fail_setup("--price needs one of: parts, areas, proposed\n"
+                              "usage: srs_arch.py --price parts|areas|proposed")
+        priced = rest[0]
+        args = args[:cut] + rest[1:]
+    # implements: FR-ARCH-860
+    # --drivers takes one element, or none and speaks about the whole cut.
+    inside = None
+    if "--drivers" in args:
+        cut = args.index("--drivers")
+        rest = args[cut + 1:]
+        if rest and RE_ID.match(rest[0]):
+            inside = rest[0]
+            args = args[:cut + 1] + rest[1:]
+    # srs-end: FR-ARCH-860
+    unknown = sorted(set(args) - {"--no-write", "--strict", "--drivers", "--plan", "--draft"})
+    if unknown:
+        return fail_setup("unknown flag(s): %s\n"
+                          "usage: srs_arch.py [--no-write] [--strict] [--drivers [E-NNN]] "
+                          "[--plan] [--draft] [--price parts|areas|proposed] [--cite E-NNN…]"
+                          % " ".join(unknown))
+    if wanted is not None:
+        return _citations(wanted)
+    if "--drivers" in args:
+        return _drivers(inside)
+    if "--plan" in args:
+        return _plan()
+    if priced is not None:
+        return _price(priced)
+    if "--draft" in args:
+        return _draft()
+    return _check(write="--no-write" not in args, strict="--strict" in args)
 
 
 if __name__ == "__main__":

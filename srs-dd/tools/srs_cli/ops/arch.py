@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -40,16 +40,20 @@ class Arch:
         parser.add_argument("--cite", nargs="+", metavar="E-NNN", help="name these parts as a person is told them")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the layer's checker the reading the call asked for."""
-        call = switches(args, "no-write", "strict", "plan", "draft")
-        if args.price:
-            call += ["--price", args.price]
-        if args.drivers is not None:
-            call += ["--drivers", *([args.drivers] if args.drivers else [])]
-        # Last: the tool reads every word after it as an identifier.
+        """Ask the layer's checker for the reading the call asked for."""
+        # In the order the tool itself read the flags in, so that a call
+        # naming two readings answers with the same one it always did.
         if args.cite:
-            call += ["--cite", *args.cite]
-        return delegate("srs_arch", call)
+            return computed("srs_arch", "citations", wanted=args.cite)
+        if args.drivers is not None:
+            return computed("srs_arch", "drivers", element=args.drivers or None)
+        if args.plan:
+            return computed("srs_arch", "plan")
+        if args.price:
+            return computed("srs_arch", "price", kind=args.price)
+        if args.draft:
+            return computed("srs_arch", "draft")
+        return computed("srs_arch", "report", write=not args.no_write, strict=args.strict)
 
 
 # srs-end: FR-DB-020, FR-DB-040
