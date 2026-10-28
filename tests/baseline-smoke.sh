@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
-# srs-dd/tools/srs_baseline.py — the command that freezes a specification. It
+# srs-dd/spec baseline — the operation that freezes a specification. It
 # writes a row and nothing else: the history belongs to whatever git client
 # the project is driven by (CON-SPEC-030). It ships, so the first thing
 # checked is that it works in a project that adopted the framework.
@@ -29,7 +29,7 @@ FRAMEWORK=$(pwd)
 rm -rf /tmp/srs-base-target
 python3 tools/srs_init.py /tmp/srs-base-target --defaults --ci none >/dev/null
 cd /tmp/srs-base-target
-test -f srs-dd/tools/srs_baseline.py
+test -f srs-dd/tools/srs_cli/baseline.py
 git init -q .
 git config user.email ci@example.com
 git config user.name CI
@@ -37,7 +37,7 @@ git add -A
 git commit -qm "the project as installed"
 head=$(git rev-parse HEAD)
 
-python3 srs-dd/tools/srs_baseline.py 1.0.0 --date 2026-01-02 > /tmp/base-first.log
+srs-dd/spec baseline 1.0.0 --date 2026-01-02 > /tmp/base-first.log
 grep -q '`spec/v1.0.0`' specs/92-baselines.md
 grep -q 'The first baseline' specs/92-baselines.md
 # The placeholder the skeleton carries until there is a row to replace it.
@@ -74,7 +74,7 @@ import srs_view_model
 print(srs_view_model.baseline_revision('2.0.0'))")" = "$byhand"
 
 # Asked again for a baseline the log already records: refused, nothing done.
-rc=0; python3 srs-dd/tools/srs_baseline.py 1.0.0 > /tmp/base-again.log 2>&1 || rc=$?
+rc=0; srs-dd/spec baseline 1.0.0 > /tmp/base-again.log 2>&1 || rc=$?
 test "$rc" -eq 2
 grep -q "already in specs/92-baselines.md" /tmp/base-again.log
 test -z "$(git status --porcelain)"
@@ -143,7 +143,7 @@ clean=$(git rev-parse HEAD)
 # verifies: FR-SPEC-060
 printf 'stale\n' >> specs/90-traceability.md
 cp specs/90-traceability.md /tmp/base-matrix.before
-python3 srs-dd/tools/srs_baseline.py 9.9.9 --dry-run --date 2026-01-02 \
+srs-dd/spec baseline 9.9.9 --dry-run --date 2026-01-02 \
     > /tmp/base-dry.log
 grep -q "Dry run: nothing was written" /tmp/base-dry.log
 grep -q 'spec/v9.9.9' /tmp/base-dry.log
@@ -153,7 +153,7 @@ git checkout -- specs/90-traceability.md
 test -z "$(git status --porcelain)"
 
 # The real run writes one file and leaves the history alone.
-python3 srs-dd/tools/srs_baseline.py 9.9.9 --date 2026-01-02 > /tmp/base-run.log
+srs-dd/spec baseline 9.9.9 --date 2026-01-02 > /tmp/base-run.log
 test "$(git rev-parse HEAD)" = "$clean"
 test -z "$(git tag -l 'spec/v9.9.9')"
 grep -q '`spec/v9.9.9`' specs/92-baselines.md
@@ -182,7 +182,7 @@ tests: []
 
 The checker **shall** exist, which is all this fixture needs of it.
 REQ
-python3 srs-dd/tools/srs_baseline.py 9.9.10 > /tmp/base-hand.log
+srs-dd/spec baseline 9.9.10 > /tmp/base-hand.log
 grep -q '`spec/v9.9.10`' specs/92-baselines.md
 test "$(git rev-list -1 spec/v9.9.10)" = "$handmade"
 # The row read the tag: what the tree gained afterwards is not in it.
@@ -192,7 +192,7 @@ git checkout -- specs/92-baselines.md specs/10-fr-chk.md \
 
 # A failing checker stops it before the log is touched.
 printf '### FR-BOGUS-999 — no metadata block\n' >> specs/10-fr-chk.md
-rc=0; python3 srs-dd/tools/srs_baseline.py 9.9.11 > /tmp/base-bad.log 2>&1 || rc=$?
+rc=0; srs-dd/spec baseline 9.9.11 > /tmp/base-bad.log 2>&1 || rc=$?
 test "$rc" -eq 2
 grep -q "checker does not pass" /tmp/base-bad.log
 absent '`spec/v9.9.11`' specs/92-baselines.md
@@ -225,7 +225,7 @@ REQ
 python3 srs-dd/tools/srs_check.py --no-write > /tmp/base-warn-check.log 2>&1
 grep -q "is draft but the code field is not empty" /tmp/base-warn-check.log
 grep -q "No errors" /tmp/base-warn-check.log
-python3 srs-dd/tools/srs_baseline.py 9.9.12 --date 2026-01-04 > /tmp/base-warn.log
+srs-dd/spec baseline 9.9.12 --date 2026-01-04 > /tmp/base-warn.log
 grep -q '`spec/v9.9.12`' specs/92-baselines.md
 git checkout -- specs/92-baselines.md specs/10-fr-chk.md \
     specs/90-traceability.md

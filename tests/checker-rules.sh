@@ -752,15 +752,16 @@ config "{$BASE}"
 # --- used to be told that something was wrong and never what.
 LAB2=/tmp/srs-refusal
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs"
-cp srs-dd/tools/srs_baseline.py srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
+cp srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
    srs-dd/tools/srs_check.py "$LAB2/srs-dd/tools/"
 engine_into "$LAB2/srs-dd/tools"
+command_into "$LAB2/srs-dd"
 cp "$LAB/specs/srs-config.json" "$LAB2/specs/"
 printf '# Baselines\n\n| Version | Date | Tag | What changed |\n|---|---|---|---|\n' \
     > "$LAB2/specs/92-baselines.md"
 printf '### FR-CORE-010 — No metadata at all\n' > "$LAB2/specs/10-fr-core.md"
 rc=0
-( cd "$LAB2" && python3 srs-dd/tools/srs_baseline.py 1.0.0 ) \
+( cd "$LAB2" && srs-dd/spec baseline 1.0.0 ) \
     > /dev/null 2> /tmp/srs-refusal.log || rc=$?
 test "$rc" -eq 2 || { echo "FAIL refusal — exit $rc, expected 2"
                       cat /tmp/srs-refusal.log; exit 1; }

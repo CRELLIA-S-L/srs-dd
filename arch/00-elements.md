@@ -57,7 +57,7 @@ Upgrade lives with install because the two share the rules about what is preciou
 
 ```yaml
 status: built
-carries: [srs-dd/tools/srs_baseline.py, tools/srs_release.py, srs-dd/tools/srs_cli/dates.py, CHANGELOG.md]
+carries: [srs-dd/tools/srs_cli/baseline.py, tools/srs_release.py, srs-dd/tools/srs_cli/dates.py, CHANGELOG.md]
 requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040]
 protects: [INV-SPEC-030, INV-SPEC-040]
 depends_on: [E-010, E-110]
