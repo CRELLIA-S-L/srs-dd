@@ -23,15 +23,59 @@ def test_the_operations_shipped_are_discovered_without_a_list() -> None:
     Loader().discover(registry)
 
     assert registry.problems == []
-    assert sorted(registry.operations) == ["cite", "diff", "list", "show", "vocabulary"]
+    assert sorted(registry.operations) == [
+        "arch",
+        "arch-doc",
+        "areas",
+        "baseline",
+        "check",
+        "cite",
+        "coverage",
+        "dates",
+        "diff",
+        "gate",
+        "graph",
+        "grounds",
+        "list",
+        "model",
+        "page",
+        "show",
+        "summary",
+        "upgrade",
+        "vocabulary",
+    ]
     for name, where in registry.sources.items():
-        assert where == f"{name}.py"
+        # A module is named for the operation it declares, and a hyphen in
+        # the verb is an underscore in the file, which is what an import of
+        # it needs.
+        assert where == f"{name.replace('-', '_')}.py"
 
 
 def test_every_module_in_the_directory_is_a_file_nobody_listed() -> None:
     files = sorted(path.name for path in Path(Loader().DIRECTORY).glob("*.py"))
 
-    assert files == ["__init__.py", "cite.py", "diff.py", "list.py", "show.py", "vocabulary.py"]
+    assert files == [
+        "__init__.py",
+        "arch.py",
+        "arch_doc.py",
+        "areas.py",
+        "baseline.py",
+        "check.py",
+        "cite.py",
+        "coverage.py",
+        "dates.py",
+        "diff.py",
+        "gate.py",
+        "graph.py",
+        "grounds.py",
+        "list.py",
+        "model.py",
+        "page.py",
+        "show.py",
+        "summary.py",
+        "upgrade.py",
+        "vocabulary.py",
+    ]
 
 
 def test_a_module_whose_operation_cannot_be_built_is_reported_and_not_fatal(tmp_path: Path) -> None:

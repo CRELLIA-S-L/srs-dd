@@ -98,9 +98,8 @@ test "$FIRST" = "cite"
 # srs-end: FR-DB-030
 
 # verifies: IF-DB-010
-# The three numbers a caller branches on. The `--strict` clause of the
-# contract has nothing to exercise it until an operation that warns moves
-# behind the command, which is why the requirement stays partial.
+# The three numbers a caller branches on, and all three through the command
+# itself rather than through any one operation.
 python3 srs-dd/spec cite FR-DB-010 >/dev/null
 CODE=0; python3 srs-dd/spec cite FR-NOPE-999 >/dev/null 2>&1 || CODE=$?
 test "$CODE" = "1"
@@ -108,7 +107,66 @@ CODE=0; python3 srs-dd/spec nosuchthing >/dev/null 2>&1 || CODE=$?
 test "$CODE" = "2"
 CODE=0; python3 srs-dd/spec >/dev/null 2>&1 || CODE=$?
 test "$CODE" = "2"
+
+# The `--strict` clause: a warning is worth 1 only under it, and the
+# operation that prices a warning is the checker. Against a copy of the
+# working tree, because this repository's own specification holds no
+# warning to price and the copy is where one can be added — the whole tree,
+# since the fields of a real specification name skills and templates as
+# well as tools, and a partial copy fails for reasons of its own.
+STRICT=/tmp/srs-cli-strict
+rm -rf "$STRICT"
+mkdir -p "$STRICT"
+tar --exclude ./.git --exclude ./.srs-site --exclude ./public -cf - . | ( cd "$STRICT" && tar -xf - )
+find "$STRICT" -name '__pycache__' -type d -exec rm -rf {} +
+cat >> "$STRICT/specs/10-fr-chk.md" <<'MD'
+
+### FR-CHK-995 — A requirement nothing links to or from
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-10-28
+```
+
+The checker **shall** be given something to warn about.
+MD
+WARNED=$(cd "$STRICT" && python3 srs-dd/spec check --no-write 2>&1) || true
+printf '%s\n' "$WARNED" | grep -q "FR-CHK-995 is linked to nothing"
+CODE=0; ( cd "$STRICT" && python3 srs-dd/spec check --no-write >/dev/null 2>&1 ) || CODE=$?
+test "$CODE" = "0"
+CODE=0; ( cd "$STRICT" && python3 srs-dd/spec check --no-write --strict >/dev/null 2>&1 ) || CODE=$?
+test "$CODE" = "1"
 # srs-end: IF-DB-010
+
+# verifies: FR-DB-020
+# The gate is the one operation whose answer is written by programs it runs
+# rather than by itself, so it is run as a child of its own and captured
+# whole. In the same lab, and for a second reason: the gate reads git and
+# compares what the checkers wrote with what the index holds, and a suite
+# may not touch the index of the repository it runs in (FR-CI-090).
+( cd "$STRICT" && git init -q . && git config user.email ci@example.com \
+                && git config user.name CI && git add -A && git commit -qm "the lab as it stands" )
+# The requirement appended above is not in the matrix that commit holds, so
+# the gate refuses, names the stale file, and carries the checker's own
+# first line — which never passes through the command's process at all.
+STALE=$(cd "$STRICT" && python3 srs-dd/spec gate 2>&1) || true
+printf '%s\n' "$STALE" | grep -q "Files scanned"
+printf '%s\n' "$STALE" | grep -q "specs/90-traceability.md was regenerated"
+CODE=0; ( cd "$STRICT" && python3 srs-dd/spec gate >/dev/null 2>&1 ) || CODE=$?
+test "$CODE" = "1"
+# and with what the checkers wrote in the index, the same call passes
+( cd "$STRICT" && git add specs/90-traceability.md grounds/90-dashboard.md arch/90-map.md )
+CODE=0; ( cd "$STRICT" && python3 srs-dd/spec gate >/dev/null 2>&1 ) || CODE=$?
+test "$CODE" = "0"
+rm -rf "$STRICT"
+# srs-end: FR-DB-020
 
 # verifies: IF-DB-020
 # Asserted through the shape of the answer, not through "it looks like JSON":
@@ -174,6 +232,22 @@ if printf '%s\n' "$KEPT" | grep -q "the second claim on a name"; then
 fi
 # nothing of the import is left behind in the tree the command ran in
 test -z "$(find "$COPY" -name '__pycache__' -o -name '*.pyc')"
+# And the other way in, which the executable's own switch does not cover: a
+# caller that imports the package. A tool may reach a tool of its own
+# halfway through a call — the viewer reaches the page's module when a page
+# is asked for — and the switch each of these tools sets for itself was put
+# back when the window that imported it closed. What must be empty
+# afterwards is the tools' own directory; the package's bytecode beneath it
+# was written by that caller's import, before any of this ran.
+( cd "$COPY" && python3 -c "
+import sys
+
+sys.path.insert(0, \"srs-dd/tools\")
+import srs_cli
+
+srs_cli.Command().perform([\"page\", \".srs-site/index.html\"])
+" )
+test -z "$(find "$COPY/srs-dd/tools" -maxdepth 1 -name '__pycache__' -o -maxdepth 1 -name '*.pyc')"
 rm -rf "$COPY"
 # srs-end: FR-DB-050, FR-DB-060, FR-DB-080, FR-DB-070
 

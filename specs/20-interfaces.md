@@ -571,14 +571,14 @@ Computed once, by the reader that already computes it (`ADR-0064`), and read fro
 ### IF-DB-010 — Exit codes of the command
 
 ```yaml
-status: partial
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/command.py]
-tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
+code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/surface.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_delegation.py]
 created: 2026-10-26
 ```
 

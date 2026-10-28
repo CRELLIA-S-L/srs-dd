@@ -147,3 +147,32 @@ def test_a_comparison_against_nothing_is_refused_by_its_own_usage() -> None:
 
     assert answer.severity == REFUSED
     assert "spec diff" in answer.text
+
+
+def test_the_summary_carries_the_counts_a_bare_listing_does_not() -> None:
+    summary = Command().perform(["summary"])
+    listing = Command().perform(["list"])
+
+    assert summary.severity == 0
+    assert "FR-DB-010" in summary.text
+    # The counts line, named rather than searched for in the whole answer: a
+    # listing holds the word `implemented` in every line of its own.
+    assert "draft" in summary.text.splitlines()[0]
+    assert "draft" not in listing.text.splitlines()[0]
+
+
+def test_the_areas_are_a_reading_of_their_own() -> None:
+    answer = Command().perform(["areas"])
+
+    assert answer.severity == 0
+    assert "DB" in answer.text
+    # One line and nothing else: the summary carries the same line and a
+    # thousand more, so the length is what tells the two readings apart.
+    assert len(answer.text.splitlines()) == 1
+
+
+def test_the_gaps_are_reported() -> None:
+    answer = Command().perform(["coverage"])
+
+    assert answer.severity == 0
+    assert "Realized without listed tests" in answer.text

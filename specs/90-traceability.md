@@ -9,8 +9,8 @@ Total requirements: 501.
 |---|---|
 | `draft` | 0 |
 | `deferred` | 6 |
-| `partial` | 2 |
-| `implemented` | 489 |
+| `partial` | 0 |
+| `implemented` | 491 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -187,12 +187,12 @@ Total requirements: 501.
 | **FR-CI-220** The gate exercises the engine through its own objects | `implemented` | T | `tests/engine.sh`<br>`tests/engine` | `tests/engine.sh`<br>`tests/engine/conftest.py` |
 | **FR-CI-230** The gate refuses a suite that passes without saying so | `deferred` | I | — | — |
 | **FR-DB-010** One command, and the first argument names the operation | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/tools.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py` |
-| **FR-DB-020** The command reaches every operation | `partial` | T | `srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/diff.py` | `tests/engine/test_reading.py` |
+| **FR-DB-020** The command reaches every operation | `implemented` | T | `srs-dd/tools/srs_cli/surface.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_reading.py`<br>`tests/engine/test_delegation.py`<br>`tests/engine/test_rendering.py`<br>`tests/engine/test_checking.py`<br>`tests/engine/test_acts.py` |
 | **FR-DB-030** The command names its operations | `implemented` | T | `srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_registry.py` |
-| **FR-DB-040** An operation arrives as a module in the operations directory | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/diff.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
+| **FR-DB-040** An operation arrives as a module in the operations directory | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
 | **FR-DB-050** A module that yields no operation is reported | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/output.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
 | **FR-DB-060** A module that failed takes no other operation with it | `implemented` | T | `srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
-| **FR-DB-070** The command leaves no bytecode behind | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/tools.py`<br>`srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh` |
+| **FR-DB-070** The command leaves no bytecode behind | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/tools.py`<br>`srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/surface.py` | `tests/cli-smoke.sh` |
 | **FR-DB-080** A name two modules claim is refused | `implemented` | T | `srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_registry.py` |
 | **FR-DOC-010** The landing page consists of eleven sections, in the order a reader's questions arise | `implemented` | I | `README.md` | — |
 | **FR-DOC-020** A command the documentation names is one the tool accepts | `implemented` | T | `README.md`<br>`docs/install.md`<br>`docs/upgrade.md`<br>`docs/agents.md`<br>`docs/multilingual.md`<br>`.github/workflows/srs.yml` | `tests/docs-commands.sh` |
@@ -472,7 +472,7 @@ Total requirements: 501.
 | **IF-ARCH-120** The facts about symbols are a stable format | `implemented` | T | `srs-dd/tools/srs_arch.py`<br>`srs-dd/arch.md` | `tests/arch-rules.sh` |
 | **IF-CI-010** Exit codes of the installer | `implemented` | T | `tools/srs_init.py` | `tests/adopt-smoke.sh`<br>`tests/installer-smoke.sh` |
 | **IF-CI-020** Exit codes of the checker | `implemented` | T | `srs-dd/tools/srs_check.py` | `tests/spec-check.sh`<br>`tests/checker-rules.sh` |
-| **IF-DB-010** Exit codes of the command | `partial` | T | `srs-dd/tools/srs_cli/command.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py` |
+| **IF-DB-010** Exit codes of the command | `implemented` | T | `srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/surface.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_delegation.py` |
 | **IF-DB-020** Every operation answers machine-readably | `implemented` | T | `srs-dd/tools/srs_cli/surface.py`<br>`srs-dd/tools/srs_cli/command.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_operation.py` |
 | **IF-DB-030** An operation is an object of the published type | `implemented` | T | `srs-dd/tools/srs_cli/surface.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_operation.py` |
 | **IF-GND-010** The register record is a stable format | `implemented` | I | `srs-dd/grounds.md`<br>`srs-dd/tools/srs_grounds.py` | — |
@@ -897,6 +897,6 @@ Verified by means other than testing — or the check has not been set up yet.
 
 ## Code files outside the specification
 
-No requirement references them: 0 of 31.
+No requirement references them: 0 of 45.
 
 

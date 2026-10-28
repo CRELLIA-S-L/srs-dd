@@ -1,0 +1,58 @@
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+"""How an operation reaches a tool that still computes its answer.
+
+Two ways, because the tools answer in two different manners: most of them
+return their text through the streams this process holds, and two of them
+write it through programs of their own or ask the person a question.
+
+# file verifies: FR-DB-020, IF-DB-010
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+
+from srs_cli.surface import delegate, spawn
+
+REFUSED = 2
+
+
+def test_a_tool_whose_main_reads_the_process_arguments_is_called_with_the_call() -> None:
+    answer = delegate("srs_check", ["--no-write"])
+
+    assert answer.severity == 0
+    assert "Files scanned" in answer.text
+    # The flag arrived: a run that wrote would have named the file it wrote.
+    assert "rewritten" not in answer.text
+
+
+def test_the_process_arguments_are_put_back_after_the_call() -> None:
+    before = list(sys.argv)
+
+    delegate("srs_check", ["--no-write"])
+
+    assert sys.argv == before
+
+
+def test_a_tool_run_as_a_child_answers_with_what_it_printed_and_its_code() -> None:
+    answer = spawn("srs_check", ["--no-write"])
+
+    assert answer.severity == 0
+    assert "Files scanned" in answer.text
+
+
+def test_a_child_that_could_not_run_at_all_is_the_severity_it_exited_with() -> None:
+    answer = spawn("srs_check", ["--nosuchflag"])
+
+    assert answer.severity == REFUSED
+    assert "unknown flag" in answer.text
+
+
+def test_a_tool_that_converses_keeps_the_terminal_and_answers_with_its_code() -> None:
+    answer = spawn("srs_check", ["--nosuchflag"], converses=True)
+
+    # Nothing of it is held: it wrote where the person was looking.
+    assert answer.text == ""
+    assert answer.severity == REFUSED
+    assert json.loads(answer.to_json())["severity"] == REFUSED

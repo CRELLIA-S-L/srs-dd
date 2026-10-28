@@ -21,10 +21,10 @@ caller left.
 
 from __future__ import annotations
 
-import contextlib
 import importlib.util
 import sys
 from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from importlib.abc import MetaPathFinder
 from importlib.machinery import ModuleSpec
 from pathlib import Path
@@ -64,7 +64,7 @@ class ShippedTools(MetaPathFinder):
 # written the package's own by the time any of this executes, and what is
 # left to keep is everything the command imports afterwards — the operations
 # and the older tools.
-@contextlib.contextmanager
+@contextmanager
 def installed() -> Iterator[None]:
     """Put the finder ahead of every other, and stop bytecode, for one import."""
     finder = ShippedTools()
@@ -81,7 +81,7 @@ def installed() -> Iterator[None]:
 # srs-end: FR-DB-070
 
 
-@contextlib.contextmanager
+@contextmanager
 def quietly() -> Iterator[None]:
     """Import without leaving bytecode in the repository this was run in."""
     writing = sys.dont_write_bytecode

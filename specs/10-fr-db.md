@@ -26,14 +26,14 @@ It is also the surface the tooling is replaced behind: the callers name one comm
 ### FR-DB-020 — The command reaches every operation
 
 ```yaml
-status: partial
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/diff.py]
-tests: [tests/engine/test_reading.py]
+code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_reading.py, tests/engine/test_delegation.py, tests/engine/test_rendering.py, tests/engine/test_checking.py, tests/engine/test_acts.py]
 created: 2026-10-26
 ```
 
@@ -75,7 +75,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/diff.py]
+code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
 created: 2026-10-26
 ```
@@ -132,7 +132,7 @@ derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py]
+code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py]
 tests: [tests/cli-smoke.sh]
 created: 2026-10-26
 ```

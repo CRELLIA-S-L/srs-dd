@@ -8,7 +8,7 @@ import argparse
 from srs_cli.surface import Answer, delegate, operation
 
 
-# implements: FR-DB-040
+# implements: FR-DB-020, FR-DB-040
 # One of the two modules the directory is read for: nothing else makes an
 # operation exist to be performed. No base class anywhere — the decorator is
 # what makes a plain class an operation of the published type.
@@ -27,4 +27,4 @@ class Cite:
         return delegate("srs_view", ["--cite", *args.ids])
 
 
-# srs-end: FR-DB-040
+# srs-end: FR-DB-020, FR-DB-040

@@ -19,12 +19,16 @@ from __future__ import annotations
 
 import abc
 import argparse
-import contextlib
+import inspect
 import io
 import json
+import subprocess
+import sys
+from collections.abc import Iterator
+from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 
-from srs_cli.tools import tool
+from srs_cli.tools import TOOLS, quietly, tool
 
 MARK = "__srs_operation__"
 REQUIRED = ("name", "run")
@@ -110,6 +114,45 @@ def operation(cls: type) -> type:
 # srs-end: IF-DB-030
 
 
+# implements: FR-DB-020, IF-DB-010, FR-DB-070
+# The two manners a shipped tool answers in, and nothing else stands between
+# an operation and one of them. Most of the tools write their text through the
+# streams this process holds, and `delegate` keeps it. Two do not: the gate's
+# own text is written by the checkers it runs, which inherit the terminal
+# rather than this process's `sys.stdout`, and the upgrade asks a question,
+# which nobody can answer out of a stream held until the run is over. Those
+# two are run as children of their own.
+def _severity(code: int) -> int:
+    """What a tool's exit code is worth to a caller: the three numbers of `IF-DB-010`."""
+    return 0 if not code else min(code, 2)
+
+
+def switches(args: argparse.Namespace, *names: str) -> list[str]:
+    """The switches of this call that are set, spelled as the tool behind it spells them.
+
+    A switch of a delegated tool passes through under its own name, and a
+    hyphen in that name is an underscore in the parsed call; written out per
+    operation it is the same three-line conditional once per flag.
+    """
+    return [f"--{name}" for name in names if getattr(args, name.replace("-", "_"))]
+
+
+@contextmanager
+def _called_as(name: str, argv: list[str]) -> Iterator[None]:
+    """Stand in for this process's own arguments for the length of one call.
+
+    Half of these tools take the call as a parameter and half read `sys.argv`,
+    which is also where the standard library reads the program's name from
+    when it composes a usage line.
+    """
+    arguments = sys.argv
+    sys.argv = [f"{name}.py", *argv]
+    try:
+        yield
+    finally:
+        sys.argv = arguments
+
+
 def delegate(name: str, argv: list[str]) -> Answer:
     """Run a shipped tool's own main and keep everything it printed as the answer.
 
@@ -121,14 +164,48 @@ def delegate(name: str, argv: list[str]) -> Answer:
     run by raising `SystemExit`, which would otherwise travel past the answer
     and decide the exit code itself, leaving the machine-readable form empty
     and the contract of `IF-DB-010` held by luck.
+
+    Bytecode is off for the whole call and not only for the import that
+    reaches the tool: a tool may import one of its own halfway through a run
+    — the viewer reaches the page's module when a page is asked for — and the
+    switch each of these tools sets for itself was put back when the window
+    that imported it closed (`FR-DB-070`).
     """
     main_of = tool(name).main
     out, err = io.StringIO(), io.StringIO()
     code = 0
-    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+    with redirect_stdout(out), redirect_stderr(err), quietly(), _called_as(name, argv):
         try:
-            code = main_of(argv) or 0
+            code = (main_of(argv) if inspect.signature(main_of).parameters else main_of()) or 0
         except SystemExit as exit_:
             code = exit_.code if isinstance(exit_.code, int) else 2
     text = "\n".join(part for part in (out.getvalue().rstrip("\n"), err.getvalue().rstrip("\n")) if part)
-    return Answer(text=text, severity=0 if not code else min(code, 2))
+    return Answer(text=text, severity=_severity(code))
+
+
+def spawn(name: str, argv: list[str], *, converses: bool = False) -> Answer:
+    """Run a shipped tool as a child process of its own and answer with how it ended.
+
+    Captured, which is the answer, and the whole of it: a tool that runs
+    programs of its own writes through their streams and not through this
+    process's, so holding `sys.stdout` here would keep half an answer.
+
+    Conversing, the terminal is the tool's: a question written into a buffer
+    nobody is reading is a run that hangs with nothing on the screen. The
+    answer is then the severity it ended with, in both forms, and the text
+    the person already has.
+    """
+    # Both calls below name this repository's own tool, by the path this
+    # package ships at and never by a name a shell would look up, which is
+    # what the linter's worry about a command from outside is about.
+    command = [sys.executable, str(TOOLS / f"{name}.py"), *argv]
+    if converses:
+        done = subprocess.run(command, check=False)  # noqa: S603
+        severity = _severity(done.returncode)
+        return Answer(data={"tool": name, "severity": severity, "written": "terminal"}, severity=severity)
+    done = subprocess.run(command, capture_output=True, text=True, check=False)  # noqa: S603
+    text = "\n".join(part for part in (done.stdout.rstrip("\n"), done.stderr.rstrip("\n")) if part)
+    return Answer(text=text, severity=_severity(done.returncode))
+
+
+# srs-end: FR-DB-020, IF-DB-010, FR-DB-070

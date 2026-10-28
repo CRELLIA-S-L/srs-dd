@@ -86,6 +86,7 @@ requirements link to them, plus how many files their `code` field names.
 | Requirement | Incoming | Code files | Weight |
 |---|---|---|---|
 | FR-SKILL-200 | 8 | 19 | 27 |
+| FR-DB-040 | 5 | 21 | 26 |
 | FR-ARCH-010 | 24 | 1 | 25 |
 | FR-ARCH-090 | 24 | 1 | 25 |
 | FR-VIEW-060 | 23 | 1 | 24 |
@@ -101,7 +102,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-090 | 0 | 13 | 13 |
 | FR-GND-010 | 12 | 1 | 13 |
 | FR-SKILL-010 | 12 | 1 | 13 |
-| FR-DB-040 | 5 | 7 | 12 |
 | IF-GND-010 | 10 | 2 | 12 |
 | FR-INIT-010 | 10 | 1 | 11 |
 | FR-SKILL-100 | 8 | 2 | 10 |
@@ -207,6 +207,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-200 | 2 | 2 | 4 |
 | FR-CI-050 | 1 | 3 | 4 |
 | FR-CI-190 | 1 | 3 | 4 |
+| FR-DB-070 | 0 | 4 | 4 |
 | FR-GND-110 | 3 | 1 | 4 |
 | FR-GND-330 | 3 | 1 | 4 |
 | FR-GND-580 | 3 | 1 | 4 |
@@ -261,7 +262,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-240 | 2 | 1 | 3 |
 | FR-CI-070 | 2 | 1 | 3 |
 | FR-DB-050 | 0 | 3 | 3 |
-| FR-DB-070 | 0 | 3 | 3 |
 | FR-GND-060 | 2 | 1 | 3 |
 | FR-GND-160 | 2 | 1 | 3 |
 | FR-GND-180 | 2 | 1 | 3 |
@@ -410,6 +410,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-390 | 0 | 2 | 2 |
 | FR-VIEW-400 | 1 | 1 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
+| IF-DB-010 | 0 | 2 | 2 |
 | IF-DB-020 | 0 | 2 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
 | IF-SPEC-020 | 1 | 1 | 2 |
@@ -536,7 +537,6 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-020 | 0 | 1 | 1 |
 | IF-ARCH-040 | 0 | 1 | 1 |
 | IF-CI-020 | 0 | 1 | 1 |
-| IF-DB-010 | 0 | 1 | 1 |
 | IF-DB-030 | 0 | 1 | 1 |
 | IF-GND-020 | 0 | 1 | 1 |
 | INV-ARCH-030 | 0 | 1 | 1 |

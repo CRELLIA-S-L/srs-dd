@@ -36,6 +36,9 @@ def names_records(text):
 
 
 tools_py = set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
+# Every operation the command performs is a module in one directory, and the
+# only file in there that is not one is the package's own.
+operations = set(glob.glob("srs-dd/tools/srs_cli/ops/*.py")) - {"srs-dd/tools/srs_cli/ops/__init__.py"}
 
 
 def shipped_srs_dir():
@@ -75,6 +78,10 @@ CLAIMS = (
     # project's own AGENTS.md — and the skills are a directory in the field,
     # which the kind leaves out.
     ("FR-INIT-280", r"^srs-dd/", shipped_srs_dir()),
+    # Every operation: the modules of the operations directory. The surface
+    # the two ways of reaching a tool live on is in the same field and is not
+    # of this kind, which is what the filter is for.
+    ("FR-DB-020", r"^srs-dd/tools/srs_cli/ops/", operations),
 )
 
 
