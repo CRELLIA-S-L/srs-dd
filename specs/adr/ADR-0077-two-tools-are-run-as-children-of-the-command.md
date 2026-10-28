@@ -36,3 +36,7 @@ The upgrade's answer carries no text: the person already has it. Its machine-rea
 
 A third tool that converses, or that writes its answer through programs of its own, is one line: `spawn` rather than `delegate`.
 Nothing about the operation changes, because what an operation returns is an `Answer` either way.
+
+**Note, 2026-10-28.** Half of this decision has since been reversed: the gate's reason was that its reports are written by the checkers it ran as children, and those checkers answer with their reports now, so the gate is called (ADR-0081).
+The upgrade's reason stands, and `spawn` stays for it.
+

@@ -32,15 +32,64 @@ sys.dont_write_bytecode = True
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import srs_check                                            # noqa: E402
+
+# The two optional layers' checkers sit beside this file only where the
+# project keeps that layer. Imported here and not inside the run: whoever
+# imports this module may have put this directory on the path for the length
+# of that import alone.
+try:
+    import srs_grounds                                      # noqa: E402
+except ImportError:
+    srs_grounds = None
+try:
+    import srs_arch                                         # noqa: E402
+except ImportError:
+    srs_arch = None
+
 # implements: FR-CI-180
 # (checker, the file it writes, the configuration that says the project keeps it —
 # None for the specification). What the shipped .gitattributes has to pin to LF.
 GENERATED = (
-    ("srs-dd/tools/srs_check.py", "specs/90-traceability.md", None),
-    ("srs-dd/tools/srs_grounds.py", "grounds/90-dashboard.md", "grounds/grounds-config.json"),
-    ("srs-dd/tools/srs_arch.py", "arch/90-map.md", "arch/arch-config.json"),
+    (srs_check, "specs/90-traceability.md", None),
+    (srs_grounds, "grounds/90-dashboard.md", "grounds/grounds-config.json"),
+    (srs_arch, "arch/90-map.md", "arch/arch-config.json"),
 )
 # srs-end: FR-CI-180
+
+
+# Everything this gate says leaves through these two. While `_SINK` is None —
+# which is every run of `main` — they write where the gate has always
+# written, the checkers' own reports with them: called rather than run as
+# children, each of them answers with its report and the gate puts it on the
+# stream that report has always gone to.
+_SINK = None
+
+
+def emit(text):
+    """Part of the gate's answer, exactly as given."""
+    if _SINK is None:
+        sys.stdout.write(text)
+    else:
+        _SINK[0].append(text)
+
+
+def warn(text):
+    """A line that belongs beside the answer rather than in it."""
+    if _SINK is None:
+        sys.stderr.write(text)
+    else:
+        _SINK[1].append(text)
+
+
+def said(answered):
+    """A checker's report, each part on the stream that part has always gone to."""
+    text, aside, code = answered
+    if aside:
+        warn(aside + "\n")
+    if text:
+        emit(text + "\n")
+    return code
 
 
 def git(*args):
@@ -64,8 +113,14 @@ def run_gate(strict, show):
     for checker, written, config in GENERATED:
         if config and not os.path.isfile(os.path.join(ROOT, config)):
             continue
-        command = [sys.executable, checker] + (["--strict"] if strict else [])
-        code = subprocess.run(command, cwd=ROOT).returncode
+        if checker is None:
+            # The configuration says the project keeps this layer and the
+            # checker of it is not beside this file: a half install, which
+            # is the gate's own refusal and not a checker's finding.
+            warn("srs_gate.py: %s says this project keeps that layer and its checker is not "
+                 "beside this file — refresh the tooling.\n" % config)
+            return 2
+        code = said(checker.report(strict=strict))
         if code != 0:
             return code
         compared.append(written)
@@ -74,9 +129,9 @@ def run_gate(strict, show):
         # A pipeline's log is read after the fact, and the difference is
         # what says whether the file is stale or the checker changed.
         if show:
-            subprocess.run(["git", "--no-pager", "diff", "--", path], cwd=ROOT)
-        sys.stderr.write("srs_gate.py: %s was regenerated and differs from what git holds — "
-                         "stage it and commit again.\n" % path)
+            emit(git("--no-pager", "diff", "--", path).stdout.decode("utf-8", "replace"))
+        warn("srs_gate.py: %s was regenerated and differs from what git holds — "
+             "stage it and commit again.\n" % path)
     return 1 if found else 0
 # srs-end: FR-CI-010, FR-CI-020, FR-GND-370, FR-GND-570, FR-ARCH-170, FR-ARCH-300
 
@@ -90,25 +145,46 @@ def report_staged():
     listing = git("diff", "--cached", "--name-only", "-z", "--diff-filter=ACM")
     paths = [p for p in listing.stdout.decode("utf-8", "replace").split("\0") if p]
     if paths:
-        subprocess.run([sys.executable, "srs-dd/tools/srs_grounds.py", "--blast"] + paths, cwd=ROOT)
+        # The report and not its verdict: what it ends on has never been the
+        # commit's, and a register that cannot be read says so in its own text.
+        said(srs_grounds.staked(paths))
 # srs-end: FR-GND-310
+
+
+def run(staged=False, strict=False):
+    """The gate, as the hook and the pipeline run it: the whole verdict and nothing of the call."""
+    if git("rev-parse", "--is-inside-work-tree").returncode != 0:
+        warn("srs_gate.py: this is not a git repository, and the gate compares "
+             "what the checkers write with what git holds.\n")
+        return 2
+    code = run_gate(strict, show=not staged)
+    if code == 0 and staged:
+        report_staged()
+    return code
+
+
+def report(staged=False, strict=False):
+    """The gate as a value: everything it and its checkers said, what belongs beside it, and a code."""
+    global _SINK
+    _SINK = ([], [])
+    try:
+        code = run(staged=staged, strict=strict)
+    except SystemExit as stop:
+        code = stop.code if isinstance(stop.code, int) else 2
+    finally:
+        text, aside = "".join(_SINK[0]), "".join(_SINK[1])
+        _SINK = None
+    return text.rstrip("\n"), aside.rstrip("\n"), code
 
 
 def main(argv):
     flags = set(argv)
     unknown = sorted(flags - {"--staged", "--strict"})
     if unknown:
-        sys.stderr.write("srs_gate.py: unknown flag %s — usage: python3 srs-dd/tools/srs_gate.py "
-                         "[--staged] [--strict]\n" % " ".join(unknown))
+        warn("srs_gate.py: unknown flag %s — usage: python3 srs-dd/tools/srs_gate.py "
+             "[--staged] [--strict]\n" % " ".join(unknown))
         return 2
-    if git("rev-parse", "--is-inside-work-tree").returncode != 0:
-        sys.stderr.write("srs_gate.py: this is not a git repository, and the gate compares "
-                         "what the checkers write with what git holds.\n")
-        return 2
-    code = run_gate("--strict" in flags, show="--staged" not in flags)
-    if code == 0 and "--staged" in flags:
-        report_staged()
-    return code
+    return run(staged="--staged" in flags, strict="--strict" in flags)
 
 
 if __name__ == "__main__":

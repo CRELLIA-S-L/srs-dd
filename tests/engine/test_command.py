@@ -45,7 +45,7 @@ def test_an_operation_missing_what_it_requires_is_refused_by_its_own_usage() -> 
     assert "ID" in answer.text
 
 
-def test_what_a_delegated_tool_reports_is_the_answer_and_the_code() -> None:
+def test_what_a_tool_reports_is_the_answer_and_the_code() -> None:
     answer = Command().perform(["cite", "FR-NOPE-999"])
 
     assert answer.severity == 1

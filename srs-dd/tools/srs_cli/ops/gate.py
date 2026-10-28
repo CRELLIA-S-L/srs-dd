@@ -8,15 +8,14 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, operation, spawn, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
-# The one operation whose answer is written by programs it runs rather than
-# by itself: the gate calls the checkers as children, which inherit the
-# terminal and not this process's streams, so a delegated gate answers with
-# its own two lines and leaves the checkers' reports out of both forms of the
-# answer. Run as a child of its own, the whole of it is captured.
+# The gate's own text is three words long and the reports a reader needs are
+# the checkers'. It was a child of this process for exactly that reason, and
+# the reason went when the three checkers became callable: the gate asks each
+# of them for its report now, so its answer carries all of it (ADR-0080).
 @operation
 class Gate:
     """Run the checkers and compare every generated file with what git holds."""
@@ -29,8 +28,8 @@ class Gate:
         parser.add_argument("--strict", action="store_true", help="a warning fails the checkers too")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the gate its two switches and keep everything it and its children printed."""
-        return spawn("srs_gate", switches(args, "staged", "strict"))
+        """Ask the gate for its verdict and everything the checkers said on the way."""
+        return computed("srs_gate", "report", staged=args.staged, strict=args.strict)
 
 
 # srs-end: FR-DB-020, FR-DB-040

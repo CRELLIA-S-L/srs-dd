@@ -188,7 +188,7 @@ requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-05
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: one command the hook and the pipelines call — `srs_gate.py [--staged|--strict]` — whose exit code is the commit's verdict
-decisions: [ADR-0037]
+decisions: [ADR-0037, ADR-0081]
 ```
 
 What makes the rules binding: the suites, the local pre-commit gate, this repository's pipeline and the templates a target installs.
@@ -221,7 +221,7 @@ requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060,
 protects: [IF-DB-010, IF-DB-020, IF-DB-030]
 depends_on: [E-010, E-020, E-030, E-040, E-050, E-060, E-090, E-110, E-130]
 interface: one executable, `srs-dd/spec <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through `srs_cli.surface` alone — the published type `Operation`, the decorator `operation`, the `Answer`, and `computed`, `delegate`, `spawn` and `switches` — and reached by a path rather than by a name on `PATH`
-decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080]
+decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080, ADR-0081]
 ```
 
 Turns a call into one operation and one exit code.
