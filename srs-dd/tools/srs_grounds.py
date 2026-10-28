@@ -1318,7 +1318,7 @@ def blast(records, model, paths):
     commit usually touches. Quiet where nothing is staked, since the hook runs on every
     commit."""
     if model is None:
-        return 0
+        return "", "", 0
     wanted = {os.path.normpath(p) for p in paths}
     here = set()
     for record in model.values():
@@ -1328,8 +1328,8 @@ def blast(records, model, paths):
         if wanted & {os.path.normpath(p) for p in named if p}:
             here.add(record["id"])
     if not here:
-        return 0
-    said = False
+        return "", "", 0
+    lines, said = [], False
     for rid in sorted(records, key=srs_parse.id_key):
         rec = records[rid]
         if rec.kind != "B" or not active(rec):
@@ -1344,11 +1344,12 @@ def blast(records, model, paths):
                 if name in records else "not in the register"
             grounds.append("%s (%s)" % (name, status))
         if not said:
-            sys.stdout.write("\nWhat this commit touches is staked on:\n")
+            lines.append("")
+            lines.append("What this commit touches is staked on:")
             said = True
-        sys.stdout.write("  %s — %s rests on %s\n"
-                         % (req, rid, ", ".join(grounds) or "nothing named"))
-    return 0
+        lines.append("  %s — %s rests on %s"
+                     % (req, rid, ", ".join(grounds) or "nothing named"))
+    return "\n".join(lines), "", 0
 # srs-end: FR-GND-310
 
 
@@ -1364,14 +1365,10 @@ def citation(rec):
 # implements: FR-GND-540
 def cite(records, wanted):
     """Each record asked for, ready to paste, in the order asked; an identifier no record
-    carries is named on stderr and fails the run."""
+    carries is named beside the answer and fails the run."""
     missing = [rid for rid in wanted if rid not in records]
-    for rid in wanted:
-        if rid in records:
-            sys.stdout.write("%s\n" % citation(records[rid]))
-    for rid in missing:
-        sys.stderr.write("no record %s\n" % rid)
-    return 1 if missing else 0
+    named = [citation(records[rid]) for rid in wanted if rid in records]
+    return "\n".join(named), "\n".join("no record %s" % rid for rid in missing), 1 if missing else 0
 # srs-end: FR-GND-540
 
 
@@ -1540,6 +1537,111 @@ def to_page(dashboard, named=()):
 
 
 # implements: FR-GND-010, FR-GND-120, IF-GND-020
+def _absent():
+    """The refusal where this project keeps no register at all."""
+    return "", ("no grounds/ directory here — this project carries "
+                "no register, and there is nothing to check."), 2
+
+
+def _read():
+    """The register, its configuration and the model the findings are read against."""
+    errors = []
+    records = read_records(errors)
+    cfg = load_config()
+    model_json, model_error = read_model()
+    model = incoming = None
+    if model_json is not None:
+        model = {r["id"]: r for r in model_json["requirements"]}
+        incoming = model_json.get("incoming", {})
+    return records, cfg, model, incoming, model_error, errors
+
+
+def citations(wanted):
+    """The records asked for, named as a person is told them."""
+    if not os.path.isdir(GROUNDS):
+        return _absent()
+    # A citation reads the records and nothing else: the configuration
+    # prices findings, and a citation is not one.
+    return cite(read_records([]), wanted)
+
+
+def staked(paths):
+    """What the requirements behind these files are standing on."""
+    if not os.path.isdir(GROUNDS):
+        return _absent()
+    records, _cfg, model, _incoming, _model_error, _errors = _read()
+    return blast(records, model, paths)
+
+
+def report(write=True, strict=False, html=False, link=None):
+    """What the register says of itself: the findings, and either the dashboard
+    rewritten or the page printed.
+
+    Three parts come back — what a caller redirects, what belongs beside it,
+    and the number the run ends on. The page is the first of those on its
+    own, which is the whole reason this tool has ever written to two
+    streams: redirected, it has to be the file and nothing else.
+    """
+    if not os.path.isdir(GROUNDS):
+        return _absent()
+    named = []
+    # implements: INV-SPEC-130
+    if link is not None:
+        if not link:
+            return "", ("--link needs the page(s) to link: %s"
+                        % ", ".join(n for n, _l in PAGES if n != OWN)), 2
+        named, problem = read_links(link)
+        if problem:
+            return "", problem, 2
+    if link is not None and not html:
+        return "", "--link belongs to --html: the dashboard's markdown links nothing", 2
+    # srs-end: INV-SPEC-130
+
+    records, cfg, model, incoming, model_error, errors = _read()
+    found, warnings, reports = validate(records, model, model_error, cfg)
+    errors += found
+
+    said = ["report: %s" % line for line in reports]
+    said += ["warning: %s" % line for line in warnings]
+    said += ["error: %s" % line for line in errors]
+
+    # implements: FR-GND-580
+    if html:
+        # A broken register produces no dashboard in either form.
+        if errors:
+            said.append("")
+            said.append("Records: %d. Errors: %d. Nothing printed."
+                        % (len(records), len(errors)))
+            return "", "\n".join(said), 1
+        said.append("")
+        said.append("Records: %d. Errors: 0. Warnings: %d. Page printed. (srs_grounds %s)"
+                    % (len(records), len(warnings), __version__))
+        code = 0
+        if warnings and strict:
+            said.append("strict mode: %d warning(s) treated as errors." % len(warnings))
+            code = 1
+        page = to_page(build_dashboard(records, model, incoming or {}, cfg), named)
+        return page.rstrip("\n"), "\n".join(said), code
+    # srs-end: FR-GND-580
+
+    wrote = ""
+    if not errors and write:
+        text = build_dashboard(records, model, incoming or {}, cfg)
+        with open(DASHBOARD, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        wrote = " Dashboard rewritten: grounds/90-dashboard.md."
+
+    said.append("")
+    said.append("Records: %d. Errors: %d. Warnings: %d.%s (srs_grounds %s)"
+                % (len(records), len(errors), len(warnings), wrote, __version__))
+    if errors:
+        return "\n".join(said), "", 1
+    if warnings and strict:
+        return "\n".join(said), ("strict mode: %d warning(s) treated as errors."
+                                 % len(warnings)), 1
+    return "\n".join(said), "", 0
+
+
 def main():
     argv = sys.argv[1:]
     paths = []
@@ -1547,21 +1649,12 @@ def main():
         cut = argv.index("--blast")
         paths = argv[cut + 1:]
         argv = argv[:cut] + ["--blast"]
-    # implements: INV-SPEC-130
-    named = []
+    link = None
     if "--link" in argv:
         cut = argv.index("--link")
         rest = argv[cut + 1:]
-        if not rest:
-            sys.stderr.write("--link needs the page(s) to link: %s\n"
-                             % ", ".join(n for n, _l in PAGES if n != OWN))
-            return 2
-        named, problem = read_links(rest[0])
-        if problem:
-            sys.stderr.write("%s\n" % problem)
-            return 2
+        link = rest[0] if rest else ""
         argv = argv[:cut] + ["--link"] + rest[1:]
-    # srs-end: INV-SPEC-130
     wanted = None
     if "--cite" in argv:
         cut = argv.index("--cite")
@@ -1579,79 +1672,20 @@ def main():
                          "[--no-write] [--strict] [--blast PATH…] [--cite ID…] "
                          "[--html [--link PAGE,…]]\n" % " ".join(unknown))
         return 2
-    if "--link" in flags and "--html" not in flags:
-        sys.stderr.write("--link belongs to --html: the dashboard's markdown links nothing\n")
-        return 2
-    if not os.path.isdir(GROUNDS):
-        sys.stderr.write("no grounds/ directory here — this project carries "
-                         "no register, and there is nothing to check.\n")
-        return 2
 
-    errors = []
-    records = read_records(errors)
     if wanted is not None:
-        # A citation reads the records and nothing else: the configuration
-        # prices findings, and a citation is not one.
-        return cite(records, wanted)
-    cfg = load_config()
-    model_json, model_error = read_model()
-    model = incoming = None
-    if model_json is not None:
-        model = {r["id"]: r for r in model_json["requirements"]}
-        incoming = model_json.get("incoming", {})
-
-    if "--blast" in flags:
-        return blast(records, model, paths)
-
-    found, warnings, reports = validate(records, model, model_error, cfg)
-    errors += found
-
-    # implements: FR-GND-580
-    # A page on stdout is a page alone: the findings move to the other stream so that
-    # redirecting the output gives a file and not a file with a report in its head.
-    said = sys.stderr if "--html" in flags else sys.stdout
-    # srs-end: FR-GND-580
-    for line in reports:
-        said.write("report: %s\n" % line)
-    for line in warnings:
-        said.write("warning: %s\n" % line)
-    for line in errors:
-        said.write("error: %s\n" % line)
-
-    # implements: FR-GND-580
-    if "--html" in flags:
-        # A broken register produces no dashboard in either form.
-        if errors:
-            said.write("\nRecords: %d. Errors: %d. Nothing printed.\n"
-                       % (len(records), len(errors)))
-            return 1
-        sys.stdout.write(to_page(build_dashboard(records, model, incoming or {}, cfg), named))
-        said.write("\nRecords: %d. Errors: 0. Warnings: %d. Page printed. (srs_grounds %s)\n"
-                   % (len(records), len(warnings), __version__))
-        if warnings and "--strict" in flags:
-            said.write("strict mode: %d warning(s) treated as errors.\n" % len(warnings))
-            return 1
-        return 0
-    # srs-end: FR-GND-580
-
-    wrote = ""
-    if not errors and "--no-write" not in flags:
-        text = build_dashboard(records, model, incoming or {}, cfg)
-        with open(DASHBOARD, "w", encoding="utf-8") as handle:
-            handle.write(text)
-        wrote = " Dashboard rewritten: grounds/90-dashboard.md."
-
-    sys.stdout.write(
-        "\nRecords: %d. Errors: %d. Warnings: %d.%s (srs_grounds %s)\n"
-        % (len(records), len(errors), len(warnings), wrote, __version__))
-
-    if errors:
-        return 1
-    if warnings and "--strict" in flags:
-        sys.stderr.write("strict mode: %d warning(s) treated as errors.\n"
-                         % len(warnings))
-        return 1
-    return 0
+        text, aside, code = citations(wanted)
+    elif "--blast" in flags:
+        text, aside, code = staked(paths)
+    else:
+        text, aside, code = report(write="--no-write" not in flags,
+                                   strict="--strict" in flags,
+                                   html="--html" in flags, link=link)
+    if aside:
+        sys.stderr.write(aside + "\n")
+    if text:
+        sys.stdout.write(text + "\n")
+    return code
 # srs-end: FR-GND-010, FR-GND-120, IF-GND-020
 
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -37,16 +37,19 @@ class Grounds:
         )
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the register's checker the reading the call asked for."""
-        call = switches(args, "no-write", "strict", "html")
-        if args.link:
-            call += ["--link", args.link]
-        # Last, both of them: the tool takes everything after the flag.
+        """Ask the register's checker for the reading the call asked for.
+
+        One call per reading rather than one with every argument: the three
+        answer different questions, and a citation does not read the
+        configuration a check prices its findings by.
+        """
         if args.cite:
-            call += ["--cite", *args.cite]
+            return computed("srs_grounds", "citations", wanted=args.cite)
         if args.blast:
-            call += ["--blast", *args.blast]
-        return delegate("srs_grounds", call)
+            return computed("srs_grounds", "staked", paths=args.blast)
+        return computed(
+            "srs_grounds", "report", write=not args.no_write, strict=args.strict, html=args.html, link=args.link
+        )
 
 
 # srs-end: FR-DB-020, FR-DB-040
