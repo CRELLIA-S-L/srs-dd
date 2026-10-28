@@ -270,7 +270,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_parse.py]
+code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_cli/parse.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```

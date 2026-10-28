@@ -7,11 +7,11 @@ The format is `srs-dd/arch.md`; the map is generated into `90-map.md`.
 
 ```yaml
 status: built
-carries: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_parse.py, specs/90-traceability.md]
+carries: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_cli/parse.py, specs/90-traceability.md]
 requirements: [CON-SPEC-010, CON-SPEC-030, FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-055, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-080, FR-CHK-090, FR-CHK-100, FR-CHK-110, FR-CHK-120, FR-CHK-130, FR-CHK-140, FR-CHK-150, FR-CHK-160, FR-CHK-170, FR-CHK-180, FR-CHK-190, FR-CHK-200, FR-CHK-210, FR-CHK-220, FR-CHK-230, FR-CHK-240, FR-CHK-250, FR-CHK-260, IF-CI-020, IF-SPEC-010, IF-SPEC-020, INV-SPEC-010, INV-SPEC-020, INV-SPEC-050, INV-SPEC-080, INV-SPEC-090, NFR-CHK-010, NFR-SPEC-010, FR-CHK-270, FR-CHK-280, FR-CHK-290, IF-SPEC-040, FR-CHK-300, FR-CHK-310, IF-SPEC-030, INV-SPEC-170]
 protects: [CON-SPEC-010, NFR-CHK-010]
 depends_on: []
-interface: the command `srs_check.py [--no-write|--strict]` with the exit codes `IF-CI-020` publishes, writing `specs/90-traceability.md`; `srs_parse`, imported from beside it by every other tool that reads a record — both layers, the dating command, the installer, the viewer and the citation measurement; and the module `srs_check` — its grammar, its vocabulary, its configuration and its readers of a file — imported by the viewer, which projects what it parses, by the dating command, which edits the blocks it finds, and by the installer, for the identifier grammar alone
+interface: the command `srs_check.py [--no-write|--strict]` with the exit codes `IF-CI-020` publishes, writing `specs/90-traceability.md`; the record shape in the engine's package, imported by every other tool that reads a record — both layers, the dating command, the installer, the viewer and the citation measurement; and the module `srs_check` — its grammar, its vocabulary, its configuration and its readers of a file — imported by the viewer, which projects what it parses, by the dating command, which edits the blocks it finds, and by the installer, for the identifier grammar alone
 decisions: [ADR-0019, ADR-0064]
 ```
 
@@ -216,7 +216,7 @@ Projects the layer as a document a person reads, and as a page beside the specif
 
 ```yaml
 status: built
-carries: [srs-dd/spec, srs-dd/tools/srs_cli]
+carries: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/ops]
 requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010]
 protects: [IF-DB-010, IF-DB-020, IF-DB-030]
 depends_on: [E-010, E-020, E-030, E-040, E-050, E-060, E-090, E-110, E-130]

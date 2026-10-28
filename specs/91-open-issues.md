@@ -297,5 +297,8 @@ Of the ones in `specs/`, 274 are `code` and `tests` fields, which a path rewrite
 In `tests/`, the labs that copy a tool must copy the package it now imports: one shared helper beside `absent` served every one of them.
 The installer's own tuple loses the moved file and the engine's walk picks it up; its reading of a target's version must keep looking at every layout a target may have been installed in.
 
-**Decision needed:** whether each tool is rewritten to the engine's rules as it moves, whether the package holds two populations under two rule sets and `tests/lint.sh` says so, or whether the tools stay beside the package and the migration ends where it is.
-One slice — the record shape, whole, with every reference, lab and document it touches — was carried out and taken back out again; it is in this session's working directory as a patch, so whichever way it goes the mechanical half does not have to be found again.
+**Decided:** 2026-10-29, by the maintainer, and not for the first time — each tool is rewritten to the rules the package is linted by, in the same change as its move.
+Neither of the other two was ever open: the lint's own scope sentence says the engine is linted whole, and a check is not weakened here to get past it.
+So a tool's move is one change with three parts — the file into the package, the file rewritten to the rules, and every `code` field, lab and document that names it — and a tool that has not moved stays in its own idiom until its turn (`PY-140` of this repository's working rules).
+
+**What is left to do:** the twelve, smallest first, with the measurement of each kept so that the next one is estimated and not guessed.

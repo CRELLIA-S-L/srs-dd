@@ -29,13 +29,13 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 try:
-    import srs_parse                                        # noqa: E402
+    from srs_cli import parse as srs_parse  # noqa: E402
 except ImportError:
     # Exit 2, not a traceback: it has read nobody's specification. Reachable, since
     # the tooling can be copied by hand (docs/install.md).
     sys.stderr.write(
-        "srs-dd/tools/srs_parse.py: missing — the checker reads the record shape "
-        "through it, and the two travel together. Copy it beside this file "
+        "srs-dd/tools/srs_cli/parse.py: missing — the checker reads the record shape "
+        "through it, and the two travel together. Copy the engine's package "
         "from the framework clone, or re-run tools/srs_init.py to refresh "
         "the tooling.\n")
     sys.exit(2)

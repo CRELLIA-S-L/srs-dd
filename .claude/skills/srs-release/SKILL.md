@@ -49,7 +49,7 @@ What this procedure is for is the two things the command will not decide: which 
    The dry run prints the date and the version bump — the last chance to notice that the version is not the one you meant.
 
 5. **Hand the commit back.**
-   The command edits `CHANGELOG.md`, `srs-dd/tools/srs_parse.py` — where the version lives, the three checkers re-exporting it — and the matrix, and stops: it commits nothing and tags nothing (CON-SPEC-030).
+   The command edits `CHANGELOG.md`, `srs-dd/tools/srs_cli/parse.py` — where the version lives, the three checkers re-exporting it — and the matrix, and stops: it commits nothing and tags nothing (CON-SPEC-030).
    Say which files are changed for the maintainer to commit, and that the `vX.Y.Z` tag is theirs to make or skip.
 
 6. **Ask whether the specification should be frozen too**, if step 1 showed it moved, and follow the `srs-baseline` procedure if so.

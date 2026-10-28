@@ -47,7 +47,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
 from srs_check import (DEFAULTS, __version__, parse_file,  # noqa: E402
                        RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME, SKIP_FILES,
                        SKIP_DIRS)
-import srs_parse                                           # noqa: E402
+from srs_cli import parse as srs_parse                     # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -147,7 +147,7 @@ RE_MARKER = re.compile(r"SRS-DD-\d+\.\d+\.\d+")
 # Tooling copied into every target, the gate among it, so a project's own hook calls a
 # tool that moves with the framework.
 # implements: FR-CI-180
-TOOLS = ("srs_check.py", "srs_parse.py", "srs_view.py", "srs_view_model.py",
+TOOLS = ("srs_check.py", "srs_view.py", "srs_view_model.py",
          "srs_view_page.py", "srs_upgrade.py", "srs_baseline.py", "srs_dates.py",
          "srs_gate.py")
 # srs-end: FR-CI-180
@@ -1145,9 +1145,13 @@ def guide_answers(target):
 def read_target_version(target):
     """The framework version a target is on, read from its own tooling: the parser from
     0.15.0 on, the checker before that. Reporting a 0.14.0 project as unversioned would
-    drop the version transition and the upgrade notes."""
+    drop the version transition and the upgrade notes.
+
+    Every place the parser has lived is looked in, oldest layout last: a target
+    is read as it was installed, and it was installed by an older framework
+    than the one reading it."""
     for home in (SRS_TOOLS, "tools"):
-        for name in ("srs_parse.py", "srs_check.py"):
+        for name in (os.path.join("srs_cli", "parse.py"), "srs_parse.py", "srs_check.py"):
             path = os.path.join(target, home, name)
             try:
                 with open(path, "r", encoding="utf-8", errors="replace") as handle:
@@ -1647,8 +1651,9 @@ def run_adopt(args, target, batch, found_areas):
         sys.stdout.write("Validating the existing specification against "
                          "the proposed configuration:\n")
         sys.stdout.flush()
-        # The checker imports srs_parse from beside itself, and nothing of ours is in the target
-        # yet: lend it the framework's copy rather than writing a file the rollback must undo.
+        # The checker reads the record shape through the engine's parser, and nothing of ours is
+        # in the target yet: lend it the framework's tooling directory rather than writing files
+        # the rollback must undo.
         env = dict(os.environ)
         env["PYTHONPATH"] = os.pathsep.join(
             [os.path.join(ROOT, SRS_TOOLS)]

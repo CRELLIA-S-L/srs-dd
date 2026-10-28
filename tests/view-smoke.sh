@@ -831,7 +831,7 @@ python3 srs-dd/tools/srs_view.py --html
 grep -q "baseline 0.0.2" .srs-site/index.html
 # The version that generated it, not any version: a fixed "srs_check " is
 # in the footer whatever number follows.
-version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); import srs_parse; print(srs_parse.__version__)")
+version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); from srs_cli import parse; print(parse.__version__)")
 grep -qF "srs_check $version" .srs-site/index.html \
     || { echo "FAIL FR-VIEW-090 — the page does not name the version that generated it ($version)"; exit 1; }
 
@@ -1465,8 +1465,9 @@ test -z "$(find . -name __pycache__)" \
 # --- through this and nothing else.
 UNK=/tmp/srs-view-unknown
 rm -rf "$UNK"; mkdir -p "$UNK/srs-dd/tools" "$UNK/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$UNK/srs-dd/tools/"
+engine_into "$UNK/srs-dd/tools"
 printf '{"areas": ["CORE"], "rules": {"unknown-key": "off"}}\n' \
     > "$UNK/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — X\n\n'
@@ -1494,8 +1495,9 @@ echo "view-smoke: an unknown block key reaches the published model"
 # --- is in the citation for the plan that names one.
 CITE=/tmp/srs-view-cite
 rm -rf "$CITE"; mkdir -p "$CITE/srs-dd/tools" "$CITE/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$CITE/srs-dd/tools/"
+engine_into "$CITE/srs-dd/tools"
 printf '{"areas": ["CORE"]}\n' > "$CITE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — A live one\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
@@ -1682,8 +1684,9 @@ echo "view-smoke: --vocabulary agrees with the Lifecycle section and the Fields 
 # --- annotation for the requirement in a source file no field names.
 WHERE=/tmp/srs-view-where
 rm -rf "$WHERE"; mkdir -p "$WHERE/srs-dd/tools" "$WHERE/specs" "$WHERE/src/pkg" "$WHERE/tests" "$WHERE/data"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$WHERE/srs-dd/tools/"
+engine_into "$WHERE/srs-dd/tools"
 printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["tests"], "code_extensions": [".py", ".sh"]}\n' > "$WHERE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — Realized in places\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
@@ -1781,8 +1784,9 @@ echo "view-smoke: an area of two words is read as one segment"
 ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 --where --source ) > /tmp/srs-source.out
 REG=/tmp/srs-view-regions
 rm -rf "$REG"; mkdir -p "$REG/srs-dd/tools" "$REG/specs" "$REG/src" "$REG/t"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$REG/srs-dd/tools/"
+engine_into "$REG/srs-dd/tools"
 printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".swift", ".yaml", ".sh"]}\n' > "$REG/specs/srs-config.json"
 python3 - "$REG" <<'PY'
 import os, sys
@@ -1987,8 +1991,9 @@ echo "view-smoke: the card names the decisions that name the requirement, and no
 # and the graph is about links.
 GRAPH=/tmp/srs-view-graph
 rm -rf "$GRAPH"; mkdir -p "$GRAPH/srs-dd/tools" "$GRAPH/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py srs-dd/tools/srs_view_page.py "$GRAPH/srs-dd/tools/"
+engine_into "$GRAPH/srs-dd/tools"
 printf '{"areas": ["CORE"]}\n' > "$GRAPH/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — The root\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
@@ -2093,8 +2098,9 @@ rc=0
 # fixture exists for was invisible in a lab of two requirements.
 NAV=/tmp/srs-view-nav
 rm -rf "$NAV"; mkdir -p "$NAV/srs-dd/tools" "$NAV/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py srs-dd/tools/srs_view_page.py "$NAV/srs-dd/tools/"
+engine_into "$NAV/srs-dd/tools"
 cp "$GRAPH/specs/srs-config.json" "$NAV/specs/"
 python3 - <<'PYBIG'
 lines = ["# Functional requirements — core", ""]

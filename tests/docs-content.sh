@@ -92,8 +92,13 @@ else:
     try:
         os.makedirs(os.path.join(lab, "srs-dd", "tools"))
         os.makedirs(os.path.join(lab, "specs"))
-        for tool in ("srs_check.py", "srs_parse.py", "srs_view.py", "srs_view_model.py"):
+        for tool in ("srs_check.py", "srs_view.py", "srs_view_model.py"):
             shutil.copy(os.path.join("srs-dd", "tools", tool), os.path.join(lab, "srs-dd", "tools", tool))
+        # The engine's package whole: each tool reads a record's shape through
+        # it, and half a package does not import.
+        shutil.copytree(os.path.join("srs-dd", "tools", "srs_cli"),
+                        os.path.join(lab, "srs-dd", "tools", "srs_cli"),
+                        ignore=shutil.ignore_patterns("__pycache__"))
         ids = set(re.findall(r"\b[A-Z]+-[A-Z]+-\d{3,}\b", example))
         own = re.search(r"^### ([A-Z]+-[A-Z]+-\d{3,})", example, re.M)
         own = own.group(1) if own else ""

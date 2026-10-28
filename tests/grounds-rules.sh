@@ -35,8 +35,9 @@ cd "$(dirname "$0")/.."
 LAB=/tmp/srs-grounds
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/grounds"
-cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
@@ -1187,8 +1188,9 @@ cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md" 2>/dev/null || true
 # --- fixture's run sits in both snapshots and the assertion cannot fail.
 LAB4=/tmp/srs-grounds-write
 rm -rf "$LAB4"; mkdir -p "$LAB4/srs-dd/tools" "$LAB4/specs" "$LAB4/grounds"
-cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$LAB4/srs-dd/tools/"
+engine_into "$LAB4/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$LAB/specs/10-fr-core.md" "$LAB4/specs/"
 cp "$LAB/grounds/grounds-config.json" "$LAB4/grounds/"
 { printf '# g\n\n'; rec H-010 "Ground" "$HYP" 'Studios export weekly.'
@@ -1242,8 +1244,9 @@ rule "FR-GND-270 no history" 0 "did not run, which is not the same as passing"
 # --- ideology pair below shares it.
 HLAB=/tmp/srs-grounds-history
 rm -rf "$HLAB"; mkdir -p "$HLAB/srs-dd/tools" "$HLAB/specs" "$HLAB/grounds"
-cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$HLAB/srs-dd/tools/"
+engine_into "$HLAB/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$LAB/specs/10-fr-core.md" "$HLAB/specs/"
 cp "$LAB/grounds/grounds-config.json" "$HLAB/grounds/"
 ( cd "$HLAB" && git init -q . && git config user.email t@t \
@@ -1458,7 +1461,8 @@ rule "IF-GND-020 unknown flag" 2 "unknown flag(s): --bogus" --bogus
 # way the specification checker locates specs/, so a cd proves nothing.
 LAB2=/tmp/srs-grounds-none
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools"
-cp srs-dd/tools/srs_grounds.py srs-dd/tools/srs_parse.py "$LAB2/srs-dd/tools/"
+cp srs-dd/tools/srs_grounds.py "$LAB2/srs-dd/tools/"
+engine_into "$LAB2/srs-dd/tools"
 rc=0
 ( cd "$LAB2" && python3 srs-dd/tools/srs_grounds.py --no-write ) \
     > /tmp/srs-grounds.log 2>&1 || rc=$?

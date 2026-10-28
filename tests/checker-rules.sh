@@ -23,11 +23,13 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+. tools/test_lib.sh
 
 LAB=/tmp/srs-rules
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/src" "$LAB/t"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB/srs-dd/tools/"
+cp srs-dd/tools/srs_check.py "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
@@ -751,7 +753,8 @@ config "{$BASE}"
 LAB2=/tmp/srs-refusal
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs"
 cp srs-dd/tools/srs_baseline.py srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
-   srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB2/srs-dd/tools/"
+   srs-dd/tools/srs_check.py "$LAB2/srs-dd/tools/"
+engine_into "$LAB2/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$LAB2/specs/"
 printf '# Baselines\n\n| Version | Date | Tag | What changed |\n|---|---|---|---|\n' \
     > "$LAB2/specs/92-baselines.md"
@@ -1053,7 +1056,8 @@ rule "IF-CI-020 unknown flag" 2 "unknown flag(s): --bogus" --bogus
 # always runs inside it.
 LAB3=/tmp/srs-nospecs
 rm -rf "$LAB3"; mkdir -p "$LAB3/srs-dd/tools"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB3/srs-dd/tools/"
+cp srs-dd/tools/srs_check.py "$LAB3/srs-dd/tools/"
+engine_into "$LAB3/srs-dd/tools"
 rc=0
 ( cd "$LAB3" && python3 srs-dd/tools/srs_check.py --no-write ) \
     > /tmp/srs-rules.log 2>&1 || rc=$?
@@ -1070,7 +1074,6 @@ passes=$((passes + 2))
 # --- one thing in these suites whose whole job is to fail, so it is the one
 # --- thing that has to be watched failing: run in a subshell, because a
 # --- working `absent` exits, and this fixture is here to see it do that.
-. tools/test_lib.sh
 printf 'the needle is here\n' > "$LAB/haystack.txt"
 rc=0
 ( absent "needle" "$LAB/haystack.txt" ) > /tmp/srs-rules.log 2>&1 || rc=$?
@@ -1510,7 +1513,7 @@ rm -rf "$NOPARSE"; mkdir -p "$NOPARSE/srs-dd/tools" "$NOPARSE/specs"
 cp srs-dd/tools/srs_check.py "$NOPARSE/srs-dd/tools/"
 rc=0; ( cd "$NOPARSE" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat /tmp/srs-noparse.log; exit 1; }
-grep -qF "srs-dd/tools/srs_parse.py: missing" /tmp/srs-noparse.log \
+grep -qF "srs-dd/tools/srs_cli/parse.py: missing" /tmp/srs-noparse.log \
     || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat /tmp/srs-noparse.log; exit 1; }
 grep -q "Traceback" /tmp/srs-noparse.log \
     && { echo "FAIL IF-CI-020 — a missing parser crashed the checker"; exit 1; }

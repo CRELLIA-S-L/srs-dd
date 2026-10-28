@@ -36,7 +36,13 @@ def names_records(text):
     return "spec cite" in text or "--cite" in text or "as `AGENTS.md` asks" in text
 
 
-tools_py = set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
+tools_py = (set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
+            # The record shape is a module of the engine's package now, and it
+            # is still one of the tools every rule below names: it carries a
+            # file-level annotation, which no other module in there does. The
+            # engine's own modules are held to the floor and the lint instead,
+            # and no field enumerates them.
+            | {"srs-dd/tools/srs_cli/parse.py"})
 # Every operation the command performs is a module in one directory, and the
 # only file in there that is not one is the package's own.
 operations = set(glob.glob("srs-dd/tools/srs_cli/ops/*.py")) - {"srs-dd/tools/srs_cli/ops/__init__.py"}
@@ -71,7 +77,7 @@ CLAIMS = (
     ("NFR-SPEC-010", r"^(srs-dd/)?tools/.*\.py$", tools_py),
     # Every command: the Python tools less the module the checkers import,
     # and the local gate.
-    ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_parse.py"}) | {"tools/ci_selftest.sh"}),
+    ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_cli/parse.py"}) | {"tools/ci_selftest.sh"}),
     # Every tool that reads an identifier's number, and every one that
     # orders identifiers: the grammar and the order are the parser's, and a
     # tool that uses them is one the invariant binds.

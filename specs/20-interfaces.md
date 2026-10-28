@@ -35,7 +35,7 @@ tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
 
-The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_parse.py` beside it.
+The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_cli/parse.py` in the engine's package beside it.
 
 **Rationale.** CI distinguishes "your specification is wrong" from "the checker never got as far as reading it": the second is not something a contributor's change to the specification can cause.
 
@@ -324,7 +324,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_parse.py, srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
 tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```
@@ -357,7 +357,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_parse.py, srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_dates.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_dates.py]
 tests: [tests/checker-rules.sh, tests/installer-smoke.sh, tests/view-smoke.sh, tests/dates-smoke.sh]
 created: 2026-09-29
 ```

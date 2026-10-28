@@ -26,7 +26,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import srs_check                                            # noqa: E402
-import srs_parse                                            # noqa: E402
+from srs_cli import parse as srs_parse                      # noqa: E402
 
 ROOT = srs_check.ROOT
 SPECS = srs_check.SPECS

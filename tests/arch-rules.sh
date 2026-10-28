@@ -42,8 +42,9 @@ cd "$(dirname "$0")/.."
 LAB=/tmp/srs-arch
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/arch" "$LAB/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
 printf 'x\n' > "$LAB/src/a.py"
 printf 'x\n' > "$LAB/src/b.py"
 
@@ -1249,8 +1250,9 @@ passes=$((passes + 1))
 # --- never sees.
 LAB2=/tmp/srs-arch-write
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs" "$LAB2/arch" "$LAB2/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$LAB2/srs-dd/tools/"
+engine_into "$LAB2/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$LAB/specs/10-fr-core.md" "$LAB2/specs/"
 printf '{"rules": {}}\n' > "$LAB2/arch/arch-config.json"
 printf 'x\n' > "$LAB2/src/a.py"
@@ -1457,8 +1459,9 @@ silent "FR-ARCH-280 a directory that exists is not reported" 0 "does not exist"
 # file renamed in the working tree, and a file git never saw.
 GITLAB=/tmp/srs-arch-git
 rm -rf "$GITLAB"; mkdir -p "$GITLAB/srs-dd/tools" "$GITLAB/specs" "$GITLAB/arch" "$GITLAB/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
    srs-dd/tools/srs_view_model.py "$GITLAB/srs-dd/tools/"
+engine_into "$GITLAB/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$GITLAB/specs/"
 cp "$LAB/specs/10-fr-core.md" "$GITLAB/specs/"
 printf '{"rules": {}}\n' > "$GITLAB/arch/arch-config.json"
@@ -1773,8 +1776,9 @@ rule "FR-ARCH-330 a part partly built whose every obligation closed" 0 \
 PARTLY=/tmp/srs-arch-partly
 rm -rf "$PARTLY"
 mkdir -p "$PARTLY/srs-dd/tools" "$PARTLY/specs" "$PARTLY/arch" "$PARTLY/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$PARTLY/srs-dd/tools/"
+engine_into "$PARTLY/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$PARTLY/specs/"
 printf '{"rules": {}}\n' > "$PARTLY/arch/arch-config.json"
 printf 'x\n' > "$PARTLY/src/a.py"
@@ -2746,8 +2750,9 @@ silent "FR-ARCH-560 no register, no finding" 0 "rests on H-010"
 DRAFT=/tmp/srs-arch-draft
 rm -rf "$DRAFT"
 mkdir -p "$DRAFT/srs-dd/tools" "$DRAFT/specs" "$DRAFT/arch" "$DRAFT/src/engine" "$DRAFT/src/store"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$DRAFT/srs-dd/tools/"
+engine_into "$DRAFT/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$DRAFT/specs/"
 printf 'x\n' > "$DRAFT/src/engine/run.py"
 printf 'x\n' > "$DRAFT/src/engine/parse.py"
@@ -2848,8 +2853,9 @@ passes=$((passes + 1))
 PRICE=/tmp/srs-arch-price
 rm -rf "$PRICE"
 mkdir -p "$PRICE/srs-dd/tools" "$PRICE/specs" "$PRICE/arch" "$PRICE/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_check.py \
    srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$PRICE/srs-dd/tools/"
+engine_into "$PRICE/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$PRICE/specs/"
 printf 'x\n' > "$PRICE/src/a.py"
 printf 'x\n' > "$PRICE/src/b.py"

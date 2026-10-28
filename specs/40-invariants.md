@@ -277,7 +277,7 @@ Preparing files leaves the history to the tool the project already trusts with i
 
 Every command is named, not only the two that prepare a release or a baseline.
 The temptation to commit belongs to whichever command has just written something — the installer that created a project, the dating command that touched every requirement, the checker that regenerated the matrix — and a constraint listed against two files is a constraint the everyday question "what governs this file" never mentions for the other six.
-`srs_parse.py` is absent because it is a library with no entry point: it is not a command.
+The engine's `parse.py` is absent because it is a library with no entry point: it is not a command.
 
 ### CON-SPEC-040 — What the framework asks of a project's files means the same for every kind of them
 
@@ -595,7 +595,7 @@ derives_from: [INV-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, tools/srs_init.py, srs-dd/tools/srs_view.py, tools/srs_cite_eval.py]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, tools/srs_init.py, srs-dd/tools/srs_view.py, tools/srs_cite_eval.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
@@ -616,7 +616,7 @@ derives_from: [INV-SPEC-080]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_dates.py, tools/srs_cite_eval.py, srs-dd/tools/srs_arch_doc.py]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_dates.py, tools/srs_cite_eval.py, srs-dd/tools/srs_arch_doc.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/dates-smoke.sh]
 created: 2026-09-20
 ```

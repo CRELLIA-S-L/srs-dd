@@ -15,13 +15,15 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+. tools/test_lib.sh
 
 LAB=/tmp/srs-arch-doc
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/arch" "$LAB/src"
-cp srs-dd/tools/srs_arch_doc.py srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py \
+cp srs-dd/tools/srs_arch_doc.py srs-dd/tools/srs_arch.py \
    srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
    "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {

@@ -22,7 +22,8 @@ cd "$(dirname "$0")/.."
 
 LAB=/tmp/srs-dates
 rm -rf "$LAB"; mkdir -p "$LAB/srs-dd/tools" "$LAB/specs"
-cp srs-dd/tools/srs_dates.py srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB/srs-dd/tools/"
+cp srs-dd/tools/srs_dates.py srs-dd/tools/srs_check.py "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
 printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]}\n' \
     > "$LAB/specs/srs-config.json"
 
@@ -111,7 +112,8 @@ PY
 # requirement look new.
 NOGIT=/tmp/srs-dates-nogit
 rm -rf "$NOGIT"; mkdir -p "$NOGIT/srs-dd/tools" "$NOGIT/specs"
-cp srs-dd/tools/srs_dates.py srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$NOGIT/srs-dd/tools/"
+cp srs-dd/tools/srs_dates.py srs-dd/tools/srs_check.py "$NOGIT/srs-dd/tools/"
+engine_into "$NOGIT/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$NOGIT/specs/"
 { printf '# core\n'; block FR-CORE-010 "First"; } > "$NOGIT/specs/10-fr-core.md"
 rc=0

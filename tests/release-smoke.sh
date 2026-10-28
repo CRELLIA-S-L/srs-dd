@@ -117,9 +117,9 @@ test -z "$(git status --porcelain)"
 python3 tools/srs_release.py 9.9.9 --date 2026-01-02 > /tmp/rel-run.log
 test "$(git rev-parse HEAD)" = "$clean"
 test -z "$(git tag -l 'v9.9.9')"
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/parse.py
 grep -q '## \[9.9.9\] — 2026-01-02' CHANGELOG.md
-grep -q "Commit CHANGELOG.md, srs-dd/tools/srs_parse.py" /tmp/rel-run.log
+grep -q "Commit CHANGELOG.md, srs-dd/tools/srs_cli/parse.py" /tmp/rel-run.log
 
 # One home and two re-exports: a bump that reaches the file but not
 # the tools reading it announces the old version to everybody who
@@ -160,7 +160,7 @@ rc=0; python3 tools/srs_release.py 9.9.10 > /tmp/rel-bad.log 2>&1 || rc=$?
 test "$rc" -eq 2
 grep -q "checker does not pass" /tmp/rel-bad.log
 absent '## \[9.9.10\] —' CHANGELOG.md
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/parse.py
 
 # And a warning stops it too, which is where this parts company with the
 # baseline command: that one refuses on an error and freezes a specification
@@ -193,7 +193,7 @@ rc=0; python3 tools/srs_release.py 9.9.10 > /tmp/rel-warn.log 2>&1 || rc=$?
 test "$rc" -eq 2
 grep -q "checker does not pass" /tmp/rel-warn.log
 absent '## \[9.9.10\] —' CHANGELOG.md
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/parse.py
 git checkout -- specs/10-fr-chk.md specs/90-traceability.md
 
 # srs-end: FR-CI-140

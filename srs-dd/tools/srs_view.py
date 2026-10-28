@@ -40,7 +40,7 @@ import re                                                  # noqa: E402
 import webbrowser                                          # noqa: E402
 
 import srs_check                                           # noqa: E402
-import srs_parse                                           # noqa: E402
+from srs_cli import parse as srs_parse                     # noqa: E402
 
 if not hasattr(srs_check, "parse_text"):
     sys.stderr.write("srs-dd/tools/srs_check.py predates this viewer — refresh "

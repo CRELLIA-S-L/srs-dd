@@ -111,7 +111,7 @@ def test_the_finder_does_not_stay_behind_after_a_tool_is_loaded() -> None:
     """Left in place it would answer for every top-level name the host imports."""
     from srs_cli.tools import ShippedTools, tool
 
-    tool("srs_parse")
+    tool("srs_check")
 
     assert not [finder for finder in sys.meta_path if isinstance(finder, ShippedTools)]
 

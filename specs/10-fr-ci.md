@@ -219,7 +219,7 @@ A baseline records where a project stands, warnings and all; a release hands the
 
 It bumps one number, and the statement says whose: the framework's, not the checker's.
 What a release versions is the delivery — the tools and the standards one installer writes into a target and one upgrade command refreshes — and the same number is stamped into every file that installer writes, the grounds standard included.
-The number lives in `srs-dd/tools/srs_parse.py`, the one file both checkers must have beside them, and each re-exports it (ADR-0021).
+The number lives in `srs-dd/tools/srs_cli/parse.py`, the one module every checker reads a record's shape through, and each re-exports it (ADR-0021).
 It used to live in the specification checker, which left the grounds checker announcing a version nothing bumped.
 
 ### FR-CI-100 — The gate refuses a source line nobody had to write long

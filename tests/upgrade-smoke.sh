@@ -38,7 +38,7 @@ fi
 # behind. Written where the version lives, which is the parser.
 python3 - <<'PY'
 import re
-p = '/tmp/srs-upg/srs-dd/tools/srs_parse.py'
+p = '/tmp/srs-upg/srs-dd/tools/srs_cli/parse.py'
 s = open(p, encoding='utf-8').read()
 open(p, 'w', encoding='utf-8').write(
     re.sub(r'__version__ = "[^"]+"', '__version__ = "0.0.1"', s, count=1))
@@ -74,10 +74,10 @@ PY2
 python3 /tmp/srs-upg/srs-dd/tools/srs_upgrade.py --from "$FRAMEWORK" --yes \
     > /tmp/upg-apply.log 2>&1 </dev/null
 grep -q "refreshed:" /tmp/upg-apply.log
-# The number lives in srs_parse.py; srs_check.py only re-exports it, so its
+# The number lives in srs_cli/parse.py; srs_check.py only re-exports it, so its
 # own __version__ line is the same in every release and proves nothing.
-current=$(grep -m1 '^__version__' srs-dd/tools/srs_parse.py)
-grep -q "^$current" /tmp/srs-upg/srs-dd/tools/srs_parse.py \
+current=$(grep -m1 '^__version__' srs-dd/tools/srs_cli/parse.py)
+grep -q "^$current" /tmp/srs-upg/srs-dd/tools/srs_cli/parse.py \
     || { echo "FAIL FR-INIT-120 — the upgrade did not bring the parser to this version"; exit 1; }
 python3 /tmp/srs-upg/srs-dd/tools/srs_check.py --strict --no-write >/dev/null
 
