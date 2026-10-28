@@ -37,7 +37,7 @@ derives_from: []
 depends_on: [FR-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_dates.py]
+code: [srs-dd/tools/srs_cli/dates.py]
 tests: [tests/dates-smoke.sh]
 created: 2026-08-21
 ```

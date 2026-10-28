@@ -36,13 +36,14 @@ def names_records(text):
     return "spec cite" in text or "--cite" in text or "as `AGENTS.md` asks" in text
 
 
+# The engine's own modules, which no field enumerates: they are held to the
+# floor and to the lint, and the rules below are about the tools.
+ENGINE = {"srs-dd/tools/srs_cli/%s.py" % name
+          for name in ("__init__", "command", "output", "registry", "surface", "tools")}
+# A tool that has moved into the package is still one of the tools every rule
+# below names, and is read off the directory rather than listed here.
 tools_py = (set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
-            # The record shape is a module of the engine's package now, and it
-            # is still one of the tools every rule below names: it carries a
-            # file-level annotation, which no other module in there does. The
-            # engine's own modules are held to the floor and the lint instead,
-            # and no field enumerates them.
-            | {"srs-dd/tools/srs_cli/parse.py"})
+            | (set(glob.glob("srs-dd/tools/srs_cli/*.py")) - ENGINE))
 # Every operation the command performs is a module in one directory, and the
 # only file in there that is not one is the package's own.
 operations = set(glob.glob("srs-dd/tools/srs_cli/ops/*.py")) - {"srs-dd/tools/srs_cli/ops/__init__.py"}

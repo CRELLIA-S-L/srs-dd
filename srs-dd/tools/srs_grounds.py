@@ -1272,7 +1272,7 @@ def build_dashboard(records, model, incoming, cfg):
             out += ["Nothing arrived unclaimed in any dated period.", ""]
         if undated:
             out += ["%d of them carry no `created` date and fall in no "
-                    "period. `srs-dd/tools/srs_dates.py` writes one from the "
+                    "period. `srs-dd/spec dates` writes one from the "
                     "history." % undated, ""]
     # srs-end: FR-GND-230
     # srs-end: INV-GND-030

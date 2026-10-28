@@ -286,7 +286,7 @@ found += mentioned("srs_proc_eval.py's docstring", srs_proc_eval.__doc__.replace
 # The hand-written usage of the tools that parse their own flags: every flag
 # main() accepts is in the usage it prints on a flag it does not.
 import ast, subprocess
-for name in ("srs_check.py", "srs_grounds.py", "srs_arch.py", "srs_dates.py"):
+for name in ("srs_check.py", "srs_grounds.py", "srs_arch.py"):
     source = read("srs-dd/tools/" + name)
     main = next(node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == "main")
     accepted = {node.value for node in ast.walk(main)

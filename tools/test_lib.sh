@@ -33,3 +33,12 @@ engine_into() {
     cp -R srs-dd/tools/srs_cli "$1/"
     rm -rf "$1/srs_cli/__pycache__"
 }
+
+# command_into <a target's srs-dd directory> — the executable a lab calls an
+# operation through, where the tool it used to call by path is a module of the
+# package now. The package goes in separately: a lab that holds a tool and
+# never calls an operation needs what that tool imports and nothing more.
+command_into() {
+    mkdir -p "$1"
+    cp srs-dd/spec "$1/"
+}
