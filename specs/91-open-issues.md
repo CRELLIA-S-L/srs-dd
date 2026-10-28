@@ -258,3 +258,19 @@ So the question is not whether it is allowed but who does it and where it is wri
 Nothing is blocked: the prose names the path, which works in every project on the day it arrives.
 
 **Decision needed:** whether `docs/install.md` gains a line about an alias of the reader's own, and whether the installer's report mentions it; or whether the framework says nothing and the path is the only spelling it ever writes.
+
+## Whether a project's own call of a tool survives the move into the package
+
+**Found:** 2026-10-28, while the first tool was being made callable so that its operation could stop delegating (ADR-0078).
+
+**What is being asked:** the tools' code is to end up in `srs-dd/tools/srs_cli/`, which the engine's own `srs_cli.tools` says in as many words it is waiting for.
+When a tool's file moves there, `srs-dd/tools/srs_check.py` either stays behind as a few lines that call the operation, or stops existing.
+
+A project that installed the framework before the command has the tool's own path in its hook, in its pipeline, and in whatever scripts of its own it wrote, and `FR-INIT-290` keeps the installer out of a hook that exists, so nothing of ours can rewrite them.
+The upgrade notes of 0.26.0 promise, in writing, that every command already written into a project's files keeps working.
+Three answers: the paths stay as shims and the promise holds for good; they stay for one release and go with an upgrade note that says so, which is a deprecation with a date; or they go at once, and the note that promises otherwise is rewritten before the release carries it.
+
+**Why it is recorded rather than decided:** it is outward-facing and it cannot be taken back for whoever has already upgraded — a project whose hook stopped working finds out at its next commit, and the framework is the thing that broke it.
+Nothing is blocked: ADR-0078 moves no file, and every tool can be made callable where it stands.
+
+**Decision needed:** whether the tools' paths survive the move as shims, survive one release, or go with the move; and where the note that says so is written.

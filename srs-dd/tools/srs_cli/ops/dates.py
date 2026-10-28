@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -26,8 +26,8 @@ class Dates:
         parser.add_argument("--dry-run", action="store_true", help="say what would be written and write nothing")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the tool the one switch it takes and keep what it reported."""
-        return delegate("srs_dates", switches(args, "dry-run"))
+        """Ask the tool for its report and answer with it."""
+        return computed("srs_dates", "report", dry_run=args.dry_run)
 
 
 # srs-end: FR-DB-020, FR-DB-040

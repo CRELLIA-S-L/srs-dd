@@ -153,6 +153,30 @@ def _severity(code: int) -> int:
     return 0 if not code else min(code, 2)
 
 
+def computed(name: str, function: str, **arguments: object) -> Answer:
+    """Ask a tool for its report as a value, and answer with it.
+
+    Where a tool computes its report rather than printing it there is nothing
+    to hold: the call has a signature instead of a list of words, the text
+    and the exit code come back as they are, and what the operation returns
+    is a value a caller inside the repository can read without capturing a
+    stream. This is where each of these tools ends up, and `delegate` below
+    is what is left until they are all here.
+
+    The tool is named rather than imported, for the reason `srs_cli.tools`
+    gives, and the call on it is named too, so that both halves of reaching
+    it read the same way. Bytecode stays off for the call and not only for
+    the import that found the tool: a tool may reach one of its own while it
+    works.
+    """
+    absent = _absent(name)
+    if absent is not None:
+        return absent
+    with quietly():
+        text, code = getattr(tool(name), function)(**arguments)
+    return Answer(text=text, severity=_severity(code))
+
+
 def switches(args: argparse.Namespace, *names: str) -> list[str]:
     """The switches of this call that are set, spelled as the tool behind it spells them.
 

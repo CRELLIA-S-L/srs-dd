@@ -1,9 +1,12 @@
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 """How an operation reaches a tool that still computes its answer.
 
-Two ways, because the tools answer in two different manners: most of them
-return their text through the streams this process holds, and two of them
-write it through programs of their own or ask the person a question.
+Three ways, because the tools answer in three different manners. One returns
+its report as a value, which is where each of them ends up: nothing has to
+be held to collect it, and the call has a signature instead of a list of
+words. The other two are what the migration started from — most tools write
+their text through the streams this process holds, and two write it through
+programs of their own or ask the person a question.
 
 # file verifies: FR-DB-020, IF-DB-010
 """
@@ -13,7 +16,7 @@ from __future__ import annotations
 import json
 import sys
 
-from srs_cli.surface import delegate, spawn
+from srs_cli.surface import computed, delegate, spawn
 
 REFUSED = 2
 
@@ -56,3 +59,20 @@ def test_a_tool_that_converses_keeps_the_terminal_and_answers_with_its_code() ->
     assert answer.text == ""
     assert answer.severity == REFUSED
     assert json.loads(answer.to_json())["severity"] == REFUSED
+
+
+def test_a_tool_that_computes_its_report_answers_with_what_it_returned(capsys) -> None:
+    answer = computed("srs_dates", "report", dry_run=True)
+
+    assert answer.severity == 0
+    assert "requirement(s) would be dated" in answer.text
+    # Nothing was written on the way: the text is what the call returned, so
+    # no stream had to be held to collect it.
+    assert capsys.readouterr().out == ""
+
+
+def test_a_computing_tool_this_project_does_not_have_is_refused() -> None:
+    answer = computed("srs_nosuchlayer", "report")
+
+    assert answer.severity == REFUSED
+    assert "is not in this project" in answer.text

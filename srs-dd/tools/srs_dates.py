@@ -129,6 +129,49 @@ def date_file(path, born, dry_run):
     return dated
 
 
+def report(dry_run=False):
+    """What was dated, or would be, as the text of the report and an exit code.
+
+    Returned rather than written: the command's operation answers with a
+    value, so nothing has to hold a stream to read what this did, and a
+    caller inside the repository gets the same text `main` writes.
+    """
+    files = srs_check.collect_spec_files()
+    if not files:
+        return "no specification files under specs/.", 2
+
+    paths = [rel for _full, rel in files]
+    born, problem = first_seen(paths)
+    if problem:
+        return ("the history could not be read (%s), and a date invented from "
+                "today would be wrong in the direction that makes every "
+                "requirement look new. Nothing was written." % problem), 2
+
+    lines, dated = [], []
+    for full, rel in files:
+        for rid, date in date_file(full, born, dry_run):
+            dated.append((rel, rid, date))
+            lines.append("%s — %s created %s" % (rel, rid, date))
+
+    undated = [rid for _full, rel in files
+               for rid in [r.id for r in srs_check.parse_file(_full, rel, [])]
+               if rid not in born]
+    # implements: INV-SPEC-090
+    if undated:
+        lines.append("")
+        lines.append(
+            "Not in the history and therefore not dated: %s. A requirement "
+            "that has never been committed has no first appearance to "
+            "read." % ", ".join(sorted(set(undated), key=srs_parse.id_key)))
+    # srs-end: INV-SPEC-090
+
+    verb = "would be dated" if dry_run else "dated"
+    lines.append("")
+    lines.append("%d requirement(s) %s. (srs_dates %s)"
+                 % (len(dated), verb, srs_check.__version__))
+    return "\n".join(lines), 0
+
+
 def main():
     flags = set(sys.argv[1:])
     unknown = sorted(flags - {"--dry-run"})
@@ -136,41 +179,12 @@ def main():
         sys.stderr.write("unknown flag(s): %s\nusage: srs_dates.py "
                          "[--dry-run]\n" % " ".join(unknown))
         return 2
-    files = srs_check.collect_spec_files()
-    if not files:
-        sys.stderr.write("no specification files under specs/.\n")
-        return 2
-
-    paths = [rel for _full, rel in files]
-    born, problem = first_seen(paths)
-    if problem:
-        sys.stderr.write(
-            "the history could not be read (%s), and a date invented from "
-            "today would be wrong in the direction that makes every "
-            "requirement look new. Nothing was written.\n" % problem)
-        return 2
-
-    dated = []
-    for full, rel in files:
-        for rid, date in date_file(full, born, "--dry-run" in flags):
-            dated.append((rel, rid, date))
-            sys.stdout.write("%s — %s created %s\n" % (rel, rid, date))
-
-    undated = [rid for _full, rel in files
-               for rid in [r.id for r in srs_check.parse_file(_full, rel, [])]
-               if rid not in born]
-    # implements: INV-SPEC-090
-    if undated:
-        sys.stdout.write(
-            "\nNot in the history and therefore not dated: %s. A requirement "
-            "that has never been committed has no first appearance to "
-            "read.\n" % ", ".join(sorted(set(undated), key=srs_parse.id_key)))
-    # srs-end: INV-SPEC-090
-
-    verb = "would be dated" if "--dry-run" in flags else "dated"
-    sys.stdout.write("\n%d requirement(s) %s. (srs_dates %s)\n"
-                     % (len(dated), verb, srs_check.__version__))
-    return 0
+    text, code = report("--dry-run" in flags)
+    # The report on the stream it has always been written to, and a run that
+    # could not start on the other: one call, two streams, decided by the
+    # number, which is what the operation decides from too.
+    (sys.stderr if code else sys.stdout).write(text + "\n")
+    return code
 
 
 if __name__ == "__main__":
