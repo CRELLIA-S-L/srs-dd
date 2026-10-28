@@ -276,3 +276,26 @@ Three answers: the paths stay as shims and the promise holds for good; they stay
 There is no installation of this framework that its own maintainer did not make, and an upgrade in one of those is carried out by an agent that can open a hook and rewrite the line; a file kept at the old path for a reader who does not exist would keep the old spelling working, and a spelling that works is a spelling somebody writes, which is the half of `INV-SPEC-180` no checker reaches.
 
 **What is left to do, before the release that carries the move:** the upgrade note promising that every command already written into a project's files keeps working says instead that a call by a tool's own path becomes a call of the operation, and names the installer's report as what says so per project.
+
+## What rules the tools obey once they are inside the engine's package
+
+**Found:** 2026-10-28, carrying the first tool into `srs-dd/tools/srs_cli/` after the gate became a call.
+
+**What is being asked:** the twelve tools under `srs-dd/tools/` are to end up as modules of the engine's package, which is what `srs_cli.tools` says in as many words it is waiting for and what `ADR-0078` left as its own act.
+`tests/lint.sh` lints that package by directory, and says why in its own words: the engine is linted whole "so a module added to it is covered without this file being edited, and the tools written before the rules existed are left alone deliberately".
+A tool moved into the package is therefore linted by the rules it was never written to.
+
+Measured on the record shape, the smallest and most-depended-on of the twelve: 51 findings under the declared configuration — 26 missing annotations, 11 docstring rules, 5 printf formattings, and one each of `C901`, `PLR0912` and `PLR0915`, which no edit answers without splitting a function inside the parser every checker reads a block through.
+
+**Why it is recorded rather than decided:** the three ways out are a rule of the project, not an engineering detail, and two of them are things this repository forbids doing quietly.
+Excluding the moved files from the lint is weakening a check to get past it, which `srs-build` refuses in those words and which would also contradict what `tests/lint.sh` says it is for.
+Rewriting each tool to the engine's rules as it moves is the honest form and costs, per tool, a full set of annotations and at least one function split in code nothing else here would touch — and `PY-140` of this repository's working rules says an old tool's idiom is converted as a decision of its own and never inside an unrelated change.
+Leaving the tools where they are keeps the two populations apart by directory, which is what the lint's own sentence describes, and leaves `delegate`, `spawn`, `switches` and the name-resolving import in `srs_cli.tools` in place for as long as that holds.
+
+**What the rest of the move costs, measured the same day:** 1 029 references to the tools by path — 576 in `specs/`, 362 in `tests/`, 66 in `srs-dd/`, 17 in `arch/`, 7 in `docs/` and 1 in `grounds/`.
+Of the ones in `specs/`, 274 are `code` and `tests` fields, which a path rewrite answers and the checker verifies; most of the rest are dated narrative inside rationales and decisions — what was true when it was written — and are not rewritten at all, which makes that half a reading rather than a substitution.
+In `tests/`, the labs that copy a tool must copy the package it now imports: one shared helper beside `absent` served every one of them.
+The installer's own tuple loses the moved file and the engine's walk picks it up; its reading of a target's version must keep looking at every layout a target may have been installed in.
+
+**Decision needed:** whether each tool is rewritten to the engine's rules as it moves, whether the package holds two populations under two rule sets and `tests/lint.sh` says so, or whether the tools stay beside the package and the migration ends where it is.
+One slice — the record shape, whole, with every reference, lab and document it touches — was carried out and taken back out again; it is in this session's working directory as a patch, so whichever way it goes the mechanical half does not have to be found again.
