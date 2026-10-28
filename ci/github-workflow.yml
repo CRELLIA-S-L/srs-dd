@@ -17,9 +17,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # The newest version the framework's own gate runs its tooling on.
+      # The tooling's floor is older, and a project free to choose takes the
+      # version that is tested rather than the oldest one that still works.
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # The gate is srs-dd/tools/srs_gate.py, refreshed with the rest of the
       # tooling, so this step has nothing to change when the gate does: it

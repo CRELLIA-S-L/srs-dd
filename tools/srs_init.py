@@ -926,7 +926,7 @@ def report_pipelines(target):
             lines.append("  %s calls srs-dd/tools/srs_gate.py." % gitlab)
         else:
             lines.append("  %s does not call srs-dd/tools/srs_gate.py. Add a job:\n"
-                         "    srs-gate:\n      image: python:3.12\n      script:\n"
+                         "    srs-gate:\n      image: python:3.14\n      script:\n"
                          "        - python3 srs-dd/tools/srs_gate.py" % gitlab)
     sys.stdout.write("\n".join(lines) + "\n")
 # srs-end: FR-INIT-310

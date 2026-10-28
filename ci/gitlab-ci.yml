@@ -4,7 +4,8 @@
 # the job below into it instead.
 #
 # Full python image on purpose: the *-slim images lack git, which the
-# freshness check needs.
+# freshness check needs. The tag is the newest version the framework's own
+# gate runs its tooling on, rather than the older floor that also works.
 #
 # GIT_DEPTH: 0 is per job rather than global: the baselines the rendered
 # page compares are commits, and GitLab's default shallow clone holds none
@@ -12,7 +13,7 @@
 # project may already have.
 
 spec-check:
-  image: python:3.12
+  image: python:3.14
   variables:
     GIT_DEPTH: 0
   script:
@@ -27,7 +28,7 @@ spec-check:
 # want it. To publish through GitLab Pages instead, rename the job to
 # `pages` — the artifact path is already the one Pages expects.
 spec-site:
-  image: python:3.12
+  image: python:3.14
   variables:
     GIT_DEPTH: 0
   rules:
