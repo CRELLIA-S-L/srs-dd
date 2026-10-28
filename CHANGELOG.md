@@ -27,6 +27,10 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
 - A decision and the requirements it names link both ways. The published model carries every decision the specification holds — its identifier, its title, its file, its status and the requirements its related-requirements field names — a requirement's card on the page names those decisions as links to the records, and the architecture layer resolves an element's `decisions` and a move's `adr` through that index, by the identifier each record's own head carries rather than by the name of its file (`IF-VIEW-020`, `FR-VIEW-425`, `FR-ARCH-870`).
 - The command performs the three readings of the specification. `show` prints one requirement, where it is realized, the region each annotation marks, or what derives from it; `list` prints the requirements a set of filters selects, with what each one obliges on request; and `diff` compares the working tree against a revision or a baseline. Each is a module in the operations directory named for the operation it declares, and `FR-DB-020` is `partial` while the nine operations left are moved behind the command one at a time (`FR-DB-020`, ADR-0075).
 
+### Fixed
+
+- A part with a half-met obligation is no longer called built. `element-built` read a `partial` requirement as a closed obligation, because `partial` and `implemented` are both realized, so on the day a requirement of this specification first stood at `partial` the rule told the part carrying it to flip its status — with three of fourteen answers behind that obligation. The rule, its statement and the layer's standard now read a closed obligation, which is `implemented` alone (`FR-ARCH-330`).
+
 ### Upgrade notes
 
 - The three procedures' descriptions changed and nothing else about them did. A project upgrading gets the new wording with the rest of `.claude/skills/srs-*`; what it says is that these are the project's procedures for building, reviewing and committing, ahead of a general loop of the agent's own.

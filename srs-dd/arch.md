@@ -245,11 +245,11 @@ It is a note rather than a warning unless the project says otherwise: a backlog 
 A `draft` requirement is not in the list — it is recorded and not approved, and designing structure against it is structure ahead of approval.
 
 The other direction closes the loop.
-A designed part whose files are all in the repository and whose every obligation is realized is a built part with the wrong status on it, and is reported under `element-built`.
+A designed part whose files are all in the repository and whose every obligation is closed is a built part with the wrong status on it, and is reported under `element-built`.
 Both halves are required: a part whose files exist while its obligations are unbuilt is being built rather than built.
 The status is changed by a person — nothing here edits a record.
 
-`partial` is that state written down: every file the part carries exists, and at least one obligation it carries is not realized yet.
+`partial` is that state written down: every file the part carries exists, and at least one obligation it carries is not closed yet.
 The layer reads such a part as it reads a built one — it owns the paths it carries, each of them has to exist, and it answers for what it names — so a project that never writes the word sees no rule read differently.
 Two things follow it: `element-built` fires on the day its last obligation closes, exactly as it does for a design, and one grain down a `partial` form is the single place where the status is not read as `built`, which *What a part is made of inside* states.
 
@@ -460,7 +460,7 @@ A project that wants its cut closed before any code is written prices it up.
 | `element-cycle` | Elements that depend on each other in a circle |
 | `carrier-missing` | A path an element carries that does not exist |
 | `requirement-unassigned` | A `deferred` requirement no element answers for — a note unless the project prices it up |
-| `element-built` | A `proposed` or `partial` element whose files all exist and whose requirements are all realized |
+| `element-built` | A `proposed` or `partial` element whose files all exist and whose requirements are all `implemented` |
 | `move-complete` | A move in force whose every path is at the receiving end and none at the leaving one |
 | `move-orphan` | A path a move names that no element at either end carries |
 | `dependency-forbidden` | A dependency the project forbade, declared by an element or had by the code |

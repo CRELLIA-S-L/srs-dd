@@ -93,6 +93,14 @@ STATUSES = ("proposed", "partial", "built", "superseded", "withdrawn")
 CANCELLED = ("superseded", "withdrawn")
 REALIZED = ("implemented", "partial")
 
+# implements: FR-ARCH-330
+# An obligation is closed where it is `implemented`, which is not what realized
+# means: a `partial` requirement is the obligation still open, and reading it as
+# realized made this rule say "flip the status" to a part whose work on that
+# obligation had just begun.
+CLOSED = ("implemented",)
+# srs-end: FR-ARCH-330
+
 # implements: FR-ARCH-310, FR-ARCH-340
 # Designed and not built: it names where its files will be and owns none of them (ADR-0042).
 DESIGNED = ("proposed",)
@@ -1436,12 +1444,15 @@ def check_ownership(records, model, warnings, reports, cfg):
 
 # implements: FR-ARCH-330
 def check_designed_built(records, model, warnings, reports, cfg):
-    """A part whose files all exist and whose obligations are all realized while its status still
+    """A part whose files all exist and whose obligations are all closed while its status still
     says otherwise: built, and only the record saying it is not (ADR-0042).
 
     Both statuses that say a part is unfinished, because both reach built through this day: a
     design whose code was written, and a part recorded as partly built whose last obligation has
     just closed (ADR-0072).
+
+    Closed and not realized: a `partial` requirement is an obligation under way, so a part
+    carrying one stays partly built however many of its files exist.
     """
     by_id = {r["id"]: r for r in model["requirements"]}
     written, computed = carried_by(records, model, cfg)
@@ -1452,14 +1463,14 @@ def check_designed_built(records, model, warnings, reports, cfg):
         # A record carrying nothing is the empty-element finding, not this one.
         if not carries:
             continue
-        if any(by_id.get(rid, {}).get("status") not in REALIZED for rid in carries):
+        if any(by_id.get(rid, {}).get("status") not in CLOSED for rid in carries):
             continue
         if not all(os.path.exists(os.path.join(ROOT, path.rstrip("/")))
                    for path in as_list(record.fields.get("carries"))):
             continue
         rule_finding(warnings, reports, cfg, "element-built",
                      "%s — %s is %s, and every file it carries exists and every requirement it "
-                     "carries is realized" % (record.where, record.id,
+                     "carries is implemented" % (record.where, record.id,
                                               record.fields.get("status")))
 # srs-end: FR-ARCH-330
 

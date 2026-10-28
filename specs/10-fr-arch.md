@@ -742,7 +742,10 @@ tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
 
-Where an element is `proposed` or `partial`, carries at least one requirement, every requirement it carries is realized and every path its `carries` names exists, the architecture checker **shall** report it as a warning named `element-built`, naming the element.
+Where an element is `proposed` or `partial`, carries at least one requirement, every requirement it carries is `implemented` and every path its `carries` names exists, the architecture checker **shall** report it as a warning named `element-built`, naming the element.
+
+**The statement said "realized" until 2026-10-27**, the day a requirement of this specification first stood at `partial`: the part carrying it had every file written and three of fourteen answers behind its one open obligation, and the rule told it to call itself built.
+`partial` and `implemented` are both realized, so the word made this reading fire while an obligation was under way — the opposite of what the paragraph below describes, and the reason the rule now reads a closed obligation, which is `implemented` alone.
 
 **Rationale.** This is the price of `FR-ARCH-310`: an exception that lets a design name files nobody has also lets a design that shipped keep reading as a plan, and the layer's claim is that it says what the system is made of today.
 Both conditions and not either, because a part whose files exist while its obligations are still unbuilt is being built rather than built, and a warning firing then would be noise during exactly the work it watches.

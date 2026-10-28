@@ -1625,7 +1625,7 @@ rule "FR-ARCH-340 a designed part does not own its files yet" 0 \
 silent "FR-ARCH-340 and it does carry the obligation" 0 \
     "FR-CORE-010 is implemented and no element carries it"
 silent "FR-ARCH-330 a design with an unbuilt obligation is not called built" 0 \
-    "every requirement it carries is realized"
+    "every requirement it carries is implemented"
 
 # srs-end: FR-ARCH-340
 # --- verifies: FR-ARCH-330 — a design whose files are all here and whose
@@ -1645,7 +1645,7 @@ depends_on: []
 Everything it names is already here.
 MD
 rule "FR-ARCH-330 a design that is already built" 0 \
-    "E-010 is proposed, and every file it carries exists and every requirement it carries is realized"
+    "E-010 is proposed, and every file it carries exists and every requirement it carries is implemented"
 
 elements <<'MD'
 # Elements
@@ -1662,7 +1662,7 @@ depends_on: []
 Answers to nothing yet.
 MD
 rule "FR-ARCH-330 an empty design is reported as empty" 0 "carries no requirement"
-silent "FR-ARCH-330 and not as built" 0 "every requirement it carries is realized"
+silent "FR-ARCH-330 and not as built" 0 "every requirement it carries is implemented"
 
 # srs-end: FR-ARCH-330
 
@@ -1689,7 +1689,7 @@ silent "FR-ARCH-315 the status is one the checker takes" 0 \
 silent "FR-ARCH-315 a part partly built owns the files it carries" 0 \
     "src/a.py — named by FR-CORE-010 and carried by no element"
 silent "FR-ARCH-330 and with an obligation open it is not called built" 0 \
-    "every requirement it carries is realized"
+    "every requirement it carries is implemented"
 
 # The one reading it does not take from a design: a path nobody has.
 elements <<'MD'
@@ -1762,7 +1762,94 @@ depends_on: []
 Nothing it carries is open any more.
 MD
 rule "FR-ARCH-330 a part partly built whose every obligation closed" 0 \
-    "E-010 is partial, and every file it carries exists and every requirement it carries is realized"
+    "E-010 is partial, and every file it carries exists and every requirement it carries is implemented"
+
+# srs-end: FR-ARCH-330
+# --- verifies: FR-ARCH-330 — an obligation is closed where it is implemented,
+# --- and a requirement that is itself `partial` is the obligation still open.
+# --- A lab of its own: the shared specification above holds no partly built
+# --- requirement, and one added there would be carried by no element in each
+# --- of the twenty-four fixtures that run --strict.
+PARTLY=/tmp/srs-arch-partly
+rm -rf "$PARTLY"
+mkdir -p "$PARTLY/srs-dd/tools" "$PARTLY/specs" "$PARTLY/arch" "$PARTLY/src"
+cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
+   srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$PARTLY/srs-dd/tools/"
+cp "$LAB/specs/srs-config.json" "$PARTLY/specs/"
+printf '{"rules": {}}\n' > "$PARTLY/arch/arch-config.json"
+printf 'x\n' > "$PARTLY/src/a.py"
+printf 'x\n' > "$PARTLY/src/b.py"
+
+cat > "$PARTLY/arch/00-elements.md" <<'MD'
+# Elements
+
+### E-010 — The part whose obligation is half met
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Every file of it is written, and one of its obligations is half met.
+MD
+
+# The specification of this lab, written twice: once with the second
+# requirement partly built, once with it closed, so that the quiet reading is
+# a reading and not a lab that cannot speak.
+partly_spec() {
+    cat > "$PARTLY/specs/10-fr-core.md" <<MD
+# Functional requirements — core
+
+### FR-CORE-010 — Built
+
+\`\`\`yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: [src/a.py]
+tests: []
+created: 2026-10-27
+\`\`\`
+
+The system **shall** act.
+
+### FR-CORE-020 — The obligation under the status
+
+\`\`\`yaml
+status: $1
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: [src/b.py]
+tests: []
+created: 2026-10-27
+\`\`\`
+
+The system **shall** do all of it.
+MD
+    ( cd "$PARTLY" && python3 srs-dd/tools/srs_arch.py --no-write ) > /tmp/srs-arch-partly.out 2>&1 || true
+}
+
+partly_spec partial
+if grep -qF "every requirement it carries is implemented" /tmp/srs-arch-partly.out; then
+    echo "FAIL FR-ARCH-330 a part was called built while one obligation was half met"
+    cat /tmp/srs-arch-partly.out; exit 1
+fi
+passes=$((passes + 1))
+
+partly_spec implemented
+if ! grep -qF "E-010 is partial, and every file it carries exists" /tmp/srs-arch-partly.out; then
+    echo "FAIL FR-ARCH-330 the lab cannot produce the finding at all"
+    cat /tmp/srs-arch-partly.out; exit 1
+fi
+passes=$((passes + 1))
 
 # srs-end: FR-ARCH-330
 
