@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, delegate, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -31,10 +31,12 @@ class Baseline:
 
     def run(self, args: argparse.Namespace) -> Answer:
         """Hand the version to whichever of the two computes the row the call asked for."""
-        dated = ["--date", args.date] if args.date else []
         if args.row:
+            # The viewer still answers through its command line, so the row
+            # alone is asked for the way everything of its is until it ports.
+            dated = ["--date", args.date] if args.date else []
             return delegate("srs_view", ["--baseline", args.version, *dated])
-        return delegate("srs_baseline", [args.version, *switches(args, "dry-run"), *dated])
+        return computed("srs_baseline", "report", version=args.version, date=args.date, dry_run=args.dry_run)
 
 
 # srs-end: FR-DB-020, FR-DB-040

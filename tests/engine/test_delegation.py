@@ -17,6 +17,7 @@ import json
 import sys
 
 from srs_cli.surface import computed, delegate, spawn
+from srs_cli.tools import tool
 
 REFUSED = 2
 
@@ -76,3 +77,15 @@ def test_a_computing_tool_this_project_does_not_have_is_refused() -> None:
 
     assert answer.severity == REFUSED
     assert "is not in this project" in answer.text
+
+
+def test_a_tools_own_call_and_the_operation_answer_the_same() -> None:
+    invented = "99.9.9"
+
+    text, code = tool("srs_baseline").report(invented, dry_run=True)
+    answer = computed("srs_baseline", "report", version=invented, dry_run=True)
+
+    # The equivalence the port rests on: what the tool computes is what the
+    # command answers, so the suite that holds the tool to its own output
+    # holds the operation to it too.
+    assert (answer.text, answer.severity) == (text, code)

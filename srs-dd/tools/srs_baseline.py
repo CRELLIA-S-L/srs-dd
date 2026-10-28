@@ -43,9 +43,9 @@ MATRIX = os.path.join(srs_view_model.SPECS, "90-traceability.md")
 EMPTY_NOTE = "*No baselines yet.*\n"
 
 
-def fail(message):
-    sys.stderr.write("srs-baseline: %s\n" % message)
-    return 2
+def refused(message):
+    """A refusal, in the form every caller of `report` gets it."""
+    return "srs-baseline: %s" % message, 2
 
 
 def read(path):
@@ -62,6 +62,70 @@ def relative(path):
     return os.path.relpath(path, ROOT).replace(os.sep, "/")
 
 
+def report(version, date=None, dry_run=False):
+    """The row written, or the reason it was not, as text and an exit code.
+
+    Returned rather than written: the command's operation answers with a
+    value, and `main` is the same report written to the stream the number
+    picks.
+    """
+    version = version.lstrip("v")
+    if not re.match(r"^\d+\.\d+\.\d+$", version):
+        return refused("%s is not a version of the form X.Y.Z" % version)
+
+    try:
+        baselines = read(BASELINES)
+    except OSError as exc:
+        return refused("there is no baseline log to write to: %s" % exc)
+    if version in srs_view_model.logged_baselines():
+        return refused("%s is already in %s; there is nothing to write"
+                       % (version, relative(BASELINES)))
+
+    # The checker runs first because it also regenerates the matrix, so both files go
+    # into one commit; its output is captured so a refusal carries the reasons. A dry
+    # run writes nothing, the matrix included.
+    # implements: FR-SPEC-060
+    command = [sys.executable, CHECKER] + (["--no-write"] if dry_run else [])
+    probe = subprocess.Popen(command, cwd=ROOT,
+                             stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT)
+    output = probe.communicate()[0].decode("utf-8", "replace")
+    # srs-end: FR-SPEC-060
+    if probe.returncode != 0:
+        return refused("the checker does not pass; nothing was written\n%s"
+                       % output.rstrip())
+    lines = [output.rstrip("\n")]
+
+    try:
+        row = srs_view_model.baseline_row(version, date)
+    except srs_view_model.ViewError as exc:
+        return refused("%s" % exc)
+    anchor = re.search(r"^\|---\|---\|---\|---\|$", baselines, re.M)
+    if not anchor:
+        return refused("%s has no table to add a row to" % relative(BASELINES))
+    logged = baselines[:anchor.end()] + "\n" + row + baselines[anchor.end():]
+    logged = logged.replace("\n" + EMPTY_NOTE, "\n", 1)
+
+    lines.append("  %s" % row.strip())
+    # implements: FR-SPEC-060
+    if dry_run:
+        lines.append("")
+        lines.append("Dry run: nothing was written.")
+        return "\n".join(lines), 0
+    # srs-end: FR-SPEC-060
+    write(BASELINES, logged)
+
+    files = [relative(BASELINES)]
+    if os.path.exists(MATRIX):
+        files.append(relative(MATRIX))
+    lines.append("")
+    lines.append("Written. Commit %s — that commit is the baseline."
+                 % " and ".join(files))
+    lines.append("A tag is optional; where you want one it is `spec/v%s`, on that "
+                 "same commit." % version)
+    return "\n".join(lines), 0
+
+
 def main():
     parser = argparse.ArgumentParser(
         description="Write the row that freezes the specification.")
@@ -73,59 +137,9 @@ def main():
                         help="print the row and write nothing")
     args = parser.parse_args()
 
-    version = args.version.lstrip("v")
-    if not re.match(r"^\d+\.\d+\.\d+$", version):
-        return fail("%s is not a version of the form X.Y.Z" % version)
-
-    try:
-        baselines = read(BASELINES)
-    except OSError as exc:
-        return fail("there is no baseline log to write to: %s" % exc)
-    if version in srs_view_model.logged_baselines():
-        return fail("%s is already in %s; there is nothing to write"
-                    % (version, relative(BASELINES)))
-
-    # The checker runs first because it also regenerates the matrix, so both files go
-    # into one commit; its output is captured so a refusal carries the reasons. A dry
-    # run writes nothing, the matrix included.
-    # implements: FR-SPEC-060
-    command = [sys.executable, CHECKER] + (["--no-write"] if args.dry_run else [])
-    probe = subprocess.Popen(command, cwd=ROOT,
-                             stdout=subprocess.PIPE,
-                             stderr=subprocess.STDOUT)
-    output = probe.communicate()[0].decode("utf-8", "replace")
-    # srs-end: FR-SPEC-060
-    if probe.returncode != 0:
-        return fail("the checker does not pass; nothing was written\n%s"
-                    % output.rstrip())
-    sys.stdout.write(output)
-
-    try:
-        row = srs_view_model.baseline_row(version, args.date)
-    except srs_view_model.ViewError as exc:
-        return fail("%s" % exc)
-    anchor = re.search(r"^\|---\|---\|---\|---\|$", baselines, re.M)
-    if not anchor:
-        return fail("%s has no table to add a row to" % relative(BASELINES))
-    logged = baselines[:anchor.end()] + "\n" + row + baselines[anchor.end():]
-    logged = logged.replace("\n" + EMPTY_NOTE, "\n", 1)
-
-    sys.stdout.write("  %s\n" % row.strip())
-    # implements: FR-SPEC-060
-    if args.dry_run:
-        sys.stdout.write("\nDry run: nothing was written.\n")
-        return 0
-    # srs-end: FR-SPEC-060
-    write(BASELINES, logged)
-
-    files = [relative(BASELINES)]
-    if os.path.exists(MATRIX):
-        files.append(relative(MATRIX))
-    sys.stdout.write(
-        "\nWritten. Commit %s — that commit is the baseline.\n"
-        "A tag is optional; where you want one it is `spec/v%s`, on that "
-        "same commit.\n" % (" and ".join(files), version))
-    return 0
+    text, code = report(args.version, args.date, args.dry_run)
+    (sys.stderr if code else sys.stdout).write(text + "\n")
+    return code
 
 
 if __name__ == "__main__":
