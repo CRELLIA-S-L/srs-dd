@@ -5,14 +5,15 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_check.py
-srs-dd/tools/srs_check.py --no-write
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --area
-srs-dd/tools/srs_view.py --areas
-srs-dd/tools/srs_view.py --coverage
-srs-dd/tools/srs_view.py --list
-srs-dd/tools/srs_view.py --statements
+srs-dd/spec check
+srs-dd/spec check --no-write
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --area
+srs-dd/spec areas
+srs-dd/spec coverage
+srs-dd/spec list
+srs-dd/spec list --statements
 
 # articles
 SRS-DD-ART-010
@@ -24,7 +25,7 @@ AGENTS.md
 specs/50-verification.md
 specs/90-traceability.md
 specs/91-open-issues.md
-srs-dd/tools/srs_check.py
+srs-dd/spec check
 
 # the report is re-read before it is sent (FR-SKILL-550)
 Read the report once before sending it

@@ -4,12 +4,12 @@
 # remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_arch.py --no-write
-srs-dd/tools/srs_arch.py --price
-srs-dd/tools/srs_arch.py --drivers
-srs-dd/tools/srs_arch.py --cite
-srs-dd/tools/srs_arch_doc.py
-srs-dd/tools/srs_view.py --cite
+srs-dd/spec arch --no-write
+srs-dd/spec arch --price
+srs-dd/spec arch --drivers
+srs-dd/spec arch --cite
+srs-dd/spec arch-doc
+srs-dd/spec cite
 
 # the acts a finding ends in, and the number it may not end in
 rename

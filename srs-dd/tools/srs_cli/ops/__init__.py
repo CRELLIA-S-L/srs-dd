@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """Where operations live: one module per operation, found by being here.
 
 A module in this package may reach the surface it writes against either way

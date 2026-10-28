@@ -132,6 +132,9 @@ jobs:
       - name: Procedure instructions
         run: tests/skill-instructions.sh
 
+      - name: Instructions name operations
+        run: tests/instruction-operations.sh
+
       - name: Plain instructions
         run: tests/plain-instructions.sh
 
@@ -161,7 +164,7 @@ jobs:
 
       - name: Render the specification
         run: |
-          python3 srs-dd/tools/srs_view.py --html site/index.html \
+          srs-dd/spec page site/index.html \
             --repo-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
 
       - uses: actions/upload-artifact@v7
@@ -202,14 +205,21 @@ jobs:
           for f in $travels; do
             mkdir -p /tmp/srs-consumer/srs-dd/tools && cp "srs-dd/tools/$f" /tmp/srs-consumer/srs-dd/tools/
           done
+          # The command and its engine travel too, and they are asked for
+          # by the paths they keep rather than by name: -p carries the mode
+          # across, which is what leaves the command runnable.
+          engine=$(python3 -Bc "import sys; sys.path.insert(0, 'tools'); import srs_init; print(*(list(srs_init.engine_files()) + [srs_init.COMMAND]))")
+          for rel in $engine; do
+            mkdir -p "/tmp/srs-consumer/$(dirname "$rel")" && cp -p "$rel" "/tmp/srs-consumer/$rel"
+          done
           cd /tmp/srs-consumer
-          python3 srs-dd/tools/srs_check.py --strict --no-write
-          python3 srs-dd/tools/srs_grounds.py --no-write --strict
+          srs-dd/spec check --strict --no-write
+          srs-dd/spec grounds --no-write --strict
           # Without --strict: the project's own layer carries warnings of
           # its own, and this job asks whether the tooling accepts the
           # layer, not whether the project has cleared it.
-          python3 srs-dd/tools/srs_arch.py --no-write
-          python3 srs-dd/tools/srs_view.py --html /tmp/consumer-site/index.html
+          srs-dd/spec arch --no-write
+          srs-dd/spec page /tmp/consumer-site/index.html
 
   # The published specification (FR-CI-040). Runs only on the default
   # branch and only after the suites pass — a page is worth publishing
@@ -253,21 +263,21 @@ jobs:
           beside=""
           if [ -d arch ]; then beside="arch.html"; fi
           if [ -d grounds ]; then beside="${beside:+$beside,}grounds.html"; fi
-          python3 srs-dd/tools/srs_view.py --html site/index.html \
+          srs-dd/spec page site/index.html \
             ${beside:+--link "$beside"} \
             --repo-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
           # The landing page shows the graph of its own requirements by this
           # URL; the name is fixed because README.md addresses it (FR-CI-110).
-          python3 srs-dd/tools/srs_view.py --area DOC --around --svg site/readme-graph.svg
+          srs-dd/spec graph site/readme-graph.svg --area DOC --around
           if [ -d arch ]; then
             others="index.html"
             if [ -d grounds ]; then others="index.html,grounds.html"; fi
-            python3 srs-dd/tools/srs_arch_doc.py --html --link "$others" > site/arch.html
+            srs-dd/spec arch-doc --html --link "$others" > site/arch.html
           fi
           if [ -d grounds ]; then
             others="index.html"
             if [ -d arch ]; then others="index.html,arch.html"; fi
-            python3 srs-dd/tools/srs_grounds.py --html --link "$others" > site/grounds.html
+            srs-dd/spec grounds --html --link "$others" > site/grounds.html
           fi
       # srs-end: FR-CI-190
 

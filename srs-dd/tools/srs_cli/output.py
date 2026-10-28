@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """The one place this engine writes anything.
 
 The form here is `S-250`. Everything else in the package answers with a
@@ -14,10 +17,9 @@ from __future__ import annotations
 import sys
 from typing import TextIO
 
-from srs_cli.surface import Answer
+from srs_cli.surface import REFUSED, Answer
 
 PROGRAM = "spec"
-REFUSED = 2
 
 
 class Output:

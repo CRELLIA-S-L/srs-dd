@@ -30,9 +30,10 @@ def skills(predicate=lambda text: True):
 
 
 def names_records(text):
-    """A procedure that names a record to a person: by the command that
-    prints the citation, or by pointing at the guide's rule for it."""
-    return "--cite" in text or "as `AGENTS.md` asks" in text
+    """A procedure that names a record to a person: by the operation that
+    prints the citation, by a layer's switch for the same, or by pointing at
+    the guide's rule for it."""
+    return "spec cite" in text or "--cite" in text or "as `AGENTS.md` asks" in text
 
 
 tools_py = set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
@@ -51,6 +52,10 @@ def shipped_srs_dir():
     tools = srs_init.TOOLS + srs_init.GROUNDS_TOOLS + srs_init.ARCH_TOOLS
     return ({os.path.join(srs_init.SRS_TOOLS, name).replace(os.sep, "/") for name in tools}
             | {path.replace(os.sep, "/") for path in srs_init.DIR_FILES}
+            # The command and every module of the engine, read off the same
+            # walk the installer copies them by.
+            | {path.replace(os.sep, "/") for path in srs_init.engine_files()}
+            | {srs_init.COMMAND.replace(os.sep, "/")}
             | {srs_init.GROUNDS_STANDARD.replace(os.sep, "/"),
                srs_init.ARCH_STANDARD.replace(os.sep, "/")}) - {srs_init.GUIDE_SOURCE.replace(os.sep, "/")}
 

@@ -50,8 +50,8 @@ python3 /tmp/srs-target/srs-dd/tools/srs_check.py --strict
 # one of these paths too, and a grep over the whole log would pass on it.
 grep -q "First steps:" /tmp/fresh.log
 sed -n '/First steps:/,$p' /tmp/fresh.log > /tmp/fresh-steps.log
-for said in "specs/10-fr-core.md" "srs-dd/tools/srs_check.py" "srs-dd/tools/srs_view.py --html" \
-            "srs-dd/tools/srs_upgrade.py" "AGENTS.md"; do
+for said in "specs/10-fr-core.md" "srs-dd/spec check" "srs-dd/spec page" \
+            "srs-dd/spec upgrade" "AGENTS.md"; do
     grep -qF "$said" /tmp/fresh-steps.log \
         || { echo "FAIL FR-INIT-150 — the first steps do not name $said"; cat /tmp/fresh-steps.log; exit 1; }
 done
@@ -93,6 +93,34 @@ first=$(grep -nE "^  2\\. Replace the placeholder" /tmp/fresh-steps.log | head -
     || { echo "FAIL FR-INIT-150 — the agent procedures do not come before the placeholder step"; cat /tmp/fresh-steps.log; exit 1; }
 
 # srs-end: FR-SKILL-080, FR-SKILL-100, FR-SKILL-110, FR-SKILL-070
+# verifies: FR-INIT-420, FR-INIT-430, FR-INIT-180
+# The command and the package behind it arrive, and the command runs where
+# it landed. Asserted against the installed copy and not against ours: what
+# must not travel is this repository's own annotations, and the file with no
+# extension is the one a test on the suffix used to miss.
+T=/tmp/srs-target
+test -x "$T/srs-dd/spec"
+test -f "$T/srs-dd/tools/srs_cli/surface.py"
+test -f "$T/srs-dd/tools/srs_cli/ops/show.py"
+# every module of the engine, counted against what this repository holds
+ours=$(find srs-dd/tools/srs_cli -name '*.py' | wc -l | tr -d ' ')
+theirs=$(find "$T/srs-dd/tools/srs_cli" -name '*.py' | wc -l | tr -d ' ')
+test "$ours" = "$theirs"
+# and nothing an import left beside them
+test -z "$(find "$T/srs-dd/tools/srs_cli" -name '__pycache__' -o -name '*.pyc')"
+if grep -rqE '^# ?(implements|verifies|srs-end):' "$T/srs-dd/spec" "$T/srs-dd/tools/srs_cli"; then
+    echo "FAIL FR-INIT-180 — this framework's annotations travelled into a target" >&2
+    grep -rnE '^# ?(implements|verifies|srs-end):' "$T/srs-dd/spec" "$T/srs-dd/tools/srs_cli" >&2
+    exit 1
+fi
+grep -q "SRS-DD-[0-9]" "$T/srs-dd/spec"
+grep -q "SRS-DD-[0-9]" "$T/srs-dd/tools/srs_cli/ops/show.py"
+# it answers where it landed, started both ways: through the interpreter,
+# and by the shebang the mode makes usable
+( cd "$T" && python3 srs-dd/spec vocabulary ) | grep -q "modal verbs"
+( cd "$T" && ./srs-dd/spec list ) | grep -q "FR-CORE-010"
+# srs-end: FR-INIT-420, FR-INIT-430, FR-INIT-180
+
 # verifies: FR-INIT-270
 # Re-running on an initialized target = upgrade mode; srs-dd/ and the
 # skills refresh without a flag, the project's files are left alone.
@@ -100,6 +128,8 @@ first=$(grep -nE "^  2\\. Replace the placeholder" /tmp/fresh-steps.log | head -
 # already wrote the real file — a bare grep would prove nothing).
 printf 'stub\n' > /tmp/srs-target/.claude/skills/srs/SKILL.md
 printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_view.py
+# The engine is under srs-dd/ too, and "whole" includes a directory.
+printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 
 # An upgrade dry-run reports the same refresh list and still changes
 # nothing — checked byte-for-byte, not by eye.
@@ -114,6 +144,7 @@ grep -q "refreshed:" /tmp/upgrade.log
 grep -q "srs-dd/tools/srs_check.py" /tmp/upgrade.log
 grep -q "Planning multi-requirement work" /tmp/srs-target/.claude/skills/srs/SKILL.md
 grep -q "self-contained HTML site" /tmp/srs-target/srs-dd/tools/srs_view.py
+grep -q "where it is realized" /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 test -f /tmp/srs-target/.gitlab-ci.yml   # a starter, never rewritten
 
 # srs-end: FR-INIT-270
@@ -132,7 +163,7 @@ grep -q "echo theirs" /tmp/srs-hook/.githooks/pre-commit
 if [ -e /tmp/srs-hook/.githooks/pre-commit.srs-dd ]; then
     echo "FAIL FR-INIT-080 — a copy of the gate was laid beside the project's hook"; exit 1
 fi
-grep -qF "python3 srs-dd/tools/srs_gate.py --staged" /tmp/hook.log \
+grep -qF "srs-dd/spec gate --staged" /tmp/hook.log \
     || { echo "FAIL FR-INIT-080 — the installer did not say what calls the gate from the project's hook"
          cat /tmp/hook.log; exit 1; }
 # Not `grep -qv`: that inverts per line, so on GNU grep it passes whenever
@@ -153,7 +184,7 @@ grep -q "already runs .git/hooks/pre-commit" /tmp/hook2.log
 if [ -e /tmp/srs-hook2/.githooks/pre-commit ]; then
     echo "FAIL FR-INIT-080 — a hook was written although the project runs one of its own"; exit 1
 fi
-grep -qF "python3 srs-dd/tools/srs_gate.py --staged" /tmp/hook2.log \
+grep -qF "srs-dd/spec gate --staged" /tmp/hook2.log \
     || { echo "FAIL FR-INIT-080 — the installer did not say what calls the gate from the project's hook"
          cat /tmp/hook2.log; exit 1; }
 
@@ -178,18 +209,18 @@ wired() { python3 tools/srs_init.py "$W" --defaults > /tmp/wiring.log; }
 wired
 said /tmp/wiring.log "git runs no pre-commit hook." FR-INIT-300 "that git runs no hook"
 said /tmp/wiring.log "git config core.hooksPath .githooks" FR-INIT-300 "how to activate the starter"
-said /tmp/wiring.log ".github/workflows/srs.yml calls srs-dd/tools/srs_gate.py." FR-INIT-310 "that the starter workflow calls the gate"
+said /tmp/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that the starter workflow calls the gate"
 # Switched on: the starter runs and calls the gate.
 ( cd "$W" && git config core.hooksPath .githooks )
 wired
 said /tmp/wiring.log "git already runs .githooks/pre-commit on commit." FR-INIT-300 "that git runs the starter"
-said /tmp/wiring.log ".githooks/pre-commit calls srs-dd/tools/srs_gate.py." FR-INIT-300 "that the starter calls the gate"
+said /tmp/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter calls the gate"
 unsaid /tmp/wiring.log "git config core.hooksPath" FR-INIT-300 "to activate what is already active"
 # A manager's configuration lying beside the starter git runs is not what
 # is read: the hook is.
 printf 'repos: []\n' > "$W/.pre-commit-config.yaml"
 wired
-said /tmp/wiring.log ".githooks/pre-commit calls srs-dd/tools/srs_gate.py." FR-INIT-300 "that the starter git runs is what is read"
+said /tmp/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter git runs is what is read"
 unsaid /tmp/wiring.log "managed by" FR-INIT-300 "that a manager runs the hook when the starter does"
 rm -f "$W/.pre-commit-config.yaml"
 # Their own hook in .git/hooks, without the call and then with it.
@@ -197,12 +228,17 @@ rm -f "$W/.pre-commit-config.yaml"
 printf '#!/bin/sh\necho mine\n' > "$W/.git/hooks/pre-commit"; chmod +x "$W/.git/hooks/pre-commit"
 wired
 said /tmp/wiring.log "git already runs .git/hooks/pre-commit on commit." FR-INIT-300 "that git runs their hook"
-said /tmp/wiring.log ".git/hooks/pre-commit does not call srs-dd/tools/srs_gate.py. Add to it:" FR-INIT-300 "that their hook lacks the call"
-said /tmp/wiring.log "python3 srs-dd/tools/srs_gate.py --staged" FR-INIT-300 "the line to add"
+said /tmp/wiring.log ".git/hooks/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that their hook lacks the call"
+said /tmp/wiring.log "srs-dd/spec gate --staged" FR-INIT-300 "the line to add"
 said /tmp/wiring.log "no hook was written" FR-INIT-080 "that nothing displaced their hook"
-printf 'python3 srs-dd/tools/srs_gate.py --staged\n' >> "$W/.git/hooks/pre-commit"
+printf 'srs-dd/spec gate --staged\n' >> "$W/.git/hooks/pre-commit"
 wired
-said /tmp/wiring.log ".git/hooks/pre-commit calls srs-dd/tools/srs_gate.py." FR-INIT-300 "that their hook now calls the gate"
+said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that their hook now calls the gate"
+# A hook written before the command existed calls the tool by its path, and
+# runs the same gate: told it lacks the call, somebody adds a second one.
+printf '#!/bin/sh\necho mine\npython3 srs-dd/tools/srs_gate.py --staged\n' > "$W/.git/hooks/pre-commit"
+wired
+said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that the tool's own path is a call too"
 rm -f "$W/.git/hooks/pre-commit"
 # husky: git runs the shim under .husky/_, and .husky/pre-commit is what is read.
 mkdir -p "$W/.husky/_"; printf '#!/bin/sh\n. "$(dirname "$0")/h"\n' > "$W/.husky/_/pre-commit"
@@ -210,33 +246,33 @@ printf 'npm test\n' > "$W/.husky/pre-commit"
 ( cd "$W" && git config core.hooksPath .husky/_ )
 wired
 said /tmp/wiring.log "managed by husky (.husky/pre-commit)" FR-INIT-300 "that husky manages the hook"
-said /tmp/wiring.log ".husky/pre-commit does not call srs-dd/tools/srs_gate.py. Add to it:" FR-INIT-300 "that husky's hook lacks the call"
-printf 'python3 srs-dd/tools/srs_gate.py --staged\n' >> "$W/.husky/pre-commit"
+said /tmp/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that husky's hook lacks the call"
+printf 'srs-dd/spec gate --staged\n' >> "$W/.husky/pre-commit"
 wired
-said /tmp/wiring.log ".husky/pre-commit calls srs-dd/tools/srs_gate.py." FR-INIT-300 "that husky's hook now calls the gate"
+said /tmp/wiring.log ".husky/pre-commit calls the gate." FR-INIT-300 "that husky's hook now calls the gate"
 # husky without a pre-commit hook yet: the place to add it is named, not the shim.
 rm -f "$W/.husky/pre-commit"
 wired
-said /tmp/wiring.log ".husky/pre-commit does not call srs-dd/tools/srs_gate.py. Add to it:" FR-INIT-300 "where husky's hook goes when there is none yet"
+said /tmp/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "where husky's hook goes when there is none yet"
 unsaid /tmp/wiring.log ".husky/_/pre-commit does not call" FR-INIT-300 "to edit husky's generated shim"
 rm -rf "$W/.husky"; ( cd "$W" && git config --unset core.hooksPath )
 # The pre-commit framework: configured, not installed, and its configuration is read.
 printf 'repos: []\n' > "$W/.pre-commit-config.yaml"
 wired
 said /tmp/wiring.log "the pre-commit framework (.pre-commit-config.yaml) is configured but not installed here — run: pre-commit install" FR-INIT-300 "that the framework is not installed"
-said /tmp/wiring.log ".pre-commit-config.yaml does not call srs-dd/tools/srs_gate.py. Add to its repos: list:" FR-INIT-300 "that the configuration lacks the call"
-said /tmp/wiring.log "entry: python3 srs-dd/tools/srs_gate.py --staged" FR-INIT-300 "the local hook to add"
-printf -- '- repo: local\n  hooks:\n  - id: srs-gate\n    entry: python3 srs-dd/tools/srs_gate.py --staged\n' > "$W/.pre-commit-config.yaml"
+said /tmp/wiring.log ".pre-commit-config.yaml does not call the gate. Add to its repos: list:" FR-INIT-300 "that the configuration lacks the call"
+said /tmp/wiring.log "entry: srs-dd/spec gate --staged" FR-INIT-300 "the local hook to add"
+printf -- '- repo: local\n  hooks:\n  - id: srs-gate\n    entry: srs-dd/spec gate --staged\n' > "$W/.pre-commit-config.yaml"
 printf '#!/bin/sh\nexec pre-commit run\n' > "$W/.git/hooks/pre-commit"; chmod +x "$W/.git/hooks/pre-commit"
 wired
 said /tmp/wiring.log "git already runs .git/hooks/pre-commit on commit, managed by the pre-commit framework" FR-INIT-300 "that the framework's shim runs"
-said /tmp/wiring.log ".pre-commit-config.yaml calls srs-dd/tools/srs_gate.py." FR-INIT-300 "that the configuration calls the gate"
+said /tmp/wiring.log ".pre-commit-config.yaml calls the gate." FR-INIT-300 "that the configuration calls the gate"
 rm -f "$W/.pre-commit-config.yaml" "$W/.git/hooks/pre-commit"
 # lefthook, by its configuration file.
 printf 'pre-commit:\n  commands: {}\n' > "$W/lefthook.yml"
 wired
 said /tmp/wiring.log "lefthook (lefthook.yml) is configured but not installed here — run: lefthook install" FR-INIT-300 "that lefthook is not installed"
-said /tmp/wiring.log "run: python3 srs-dd/tools/srs_gate.py --staged" FR-INIT-300 "the lefthook command to add"
+said /tmp/wiring.log "run: srs-dd/spec gate --staged" FR-INIT-300 "the lefthook command to add"
 rm -f "$W/lefthook.yml"
 # Pipelines: a second workflow without the call changes nothing; the GitLab
 # file without it is named with its job; with no pipeline at all, the report
@@ -244,16 +280,16 @@ rm -f "$W/lefthook.yml"
 printf 'on: push\njobs: {}\n' > "$W/.github/workflows/release.yml"
 printf 'stages: [test]\n' > "$W/.gitlab-ci.yml"
 wired
-said /tmp/wiring.log ".github/workflows/srs.yml calls srs-dd/tools/srs_gate.py." FR-INIT-310 "that one workflow calls the gate"
+said /tmp/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that one workflow calls the gate"
 unsaid /tmp/wiring.log "no workflow under .github/workflows/ calls" FR-INIT-310 "that no workflow calls it while one does"
-said /tmp/wiring.log ".gitlab-ci.yml does not call srs-dd/tools/srs_gate.py. Add a job:" FR-INIT-310 "that the GitLab file lacks the call"
-said /tmp/wiring.log "- python3 srs-dd/tools/srs_gate.py" FR-INIT-310 "the job's script line"
-printf 'srs-gate:\n  script:\n    - python3 srs-dd/tools/srs_gate.py\n' > "$W/.gitlab-ci.yml"
+said /tmp/wiring.log ".gitlab-ci.yml does not call the gate. Add a job:" FR-INIT-310 "that the GitLab file lacks the call"
+said /tmp/wiring.log "- srs-dd/spec gate" FR-INIT-310 "the job's script line"
+printf 'srs-gate:\n  script:\n    - srs-dd/spec gate\n' > "$W/.gitlab-ci.yml"
 rm -f "$W/.github/workflows/srs.yml"
 wired
-said /tmp/wiring.log ".gitlab-ci.yml calls srs-dd/tools/srs_gate.py." FR-INIT-310 "that the GitLab file now calls the gate"
-said /tmp/wiring.log "no workflow under .github/workflows/ calls srs-dd/tools/srs_gate.py. Add a step" FR-INIT-310 "that no workflow calls it once the starter is gone"
-said /tmp/wiring.log "- run: python3 srs-dd/tools/srs_gate.py" FR-INIT-310 "the step to add"
+said /tmp/wiring.log ".gitlab-ci.yml calls the gate." FR-INIT-310 "that the GitLab file now calls the gate"
+said /tmp/wiring.log "no workflow under .github/workflows/ calls the gate. Add a step" FR-INIT-310 "that no workflow calls it once the starter is gone"
+said /tmp/wiring.log "- run: srs-dd/spec gate" FR-INIT-310 "the step to add"
 rm -rf "$W/.github" "$W/.gitlab-ci.yml"
 wired
 said /tmp/wiring.log "no pipeline for GitHub or GitLab was found" FR-INIT-310 "that no pipeline was found"
@@ -1140,12 +1176,12 @@ rm -rf "$GT2"
 python3 tools/srs_init.py "$GT2" --defaults --areas APP --ci both --grounds yes --period year --arch yes \
     > /dev/null 2>&1
 for f in .github/workflows/srs.yml .gitlab-ci.yml .githooks/pre-commit; do
-    grep -qF "python3 srs-dd/tools/srs_gate.py" "$GT2/$f" \
-        || { echo "FAIL FR-CI-180 — the installed $f does not run the gate through srs-dd/tools/srs_gate.py"; exit 1; }
+    grep -qF "srs-dd/spec gate" "$GT2/$f" \
+        || { echo "FAIL FR-CI-180 — the installed $f does not run the gate through the command"; exit 1; }
     # A checker run as its own step is what the gate replaced; the same tool
     # asked for a page is a renderer and not a step of the gate, so a line
     # carrying --html does not count.
-    if grep -E "python3 srs-dd/tools/srs_(check|grounds|arch)\.py" "$GT2/$f" \
+    if grep -E "srs-dd/spec (check|grounds|arch)( |$)" "$GT2/$f" \
             | grep -qv -- "--html"; then
         echo "FAIL FR-CI-180 — the installed $f still runs a step of the gate itself"; exit 1
     fi

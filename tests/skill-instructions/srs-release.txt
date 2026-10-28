@@ -5,9 +5,10 @@
 
 # commands
 tools/srs_release.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --cite
-srs-dd/tools/srs_view.py --diff
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec cite
+srs-dd/spec diff
 
 # files
 AGENTS.md

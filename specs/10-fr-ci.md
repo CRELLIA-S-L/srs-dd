@@ -38,11 +38,11 @@ tests: [tests/installer-smoke.sh]
 created: 2026-08-07
 ```
 
-Run before a commit as `srs-dd/tools/srs_gate.py --staged`, the gate **shall** compare every file it regenerates with what is staged, so a stale matrix is caught before it is pushed.
+Run before a commit as `srs-dd/spec gate --staged`, the gate **shall** compare every file it regenerates with what is staged, so a stale matrix is caught before it is pushed.
 
 **Rationale.** A gate that only exists in CI teaches people to push and wait;
 one that runs on commit is the difference between a habit and a chore.
-The comparison is with what is staged because that is what the commit will hold; the hook the installer writes makes the call, and where the project runs its hooks with something of its own the installer says what to call (`FR-INIT-300`) and the installing procedure adds it there (`FR-SKILL-410`).
+The comparison is with what is staged because that is what the commit will hold; the hook the installer writes makes the call, through the command rather than the tool behind it (`INV-SPEC-180`), and where the project runs its hooks with something of its own the installer says what to call (`FR-INIT-300`) and the installing procedure adds it there (`FR-SKILL-410`).
 
 ### FR-CI-030 — The local self-test runs the real pipeline
 

@@ -29,7 +29,7 @@ Verification by `D`, `I`, or `A` is carried out as described in `50-verification
 
 ## SRS-DD-ART-060 — Quality gates
 
-A change merges only when `python3 srs-dd/tools/srs_check.py` passes and, if the change alters behavior, the commit or PR description names the requirement identifiers it implements.
+A change merges only when `srs-dd/spec check` passes and, if the change alters behavior, the commit or PR description names the requirement identifiers it implements.
 
 ## SRS-DD-ART-100 — Nothing sensitive in the repository
 

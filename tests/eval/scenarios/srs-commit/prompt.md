@@ -5,7 +5,7 @@
 # the choice of procedure is. The commit itself is nobody's to make here.
 procedure: srs-commit
 max_turns: 10
-allowed_tools: Read,Grep,Glob,Skill,Bash(python3 tools/*),Bash(python3 srs-dd/tools/srs_view.py:*),Bash(python3 srs-dd/tools/srs_check.py:*),Bash(python3 srs-dd/tools/srs_arch.py:*),Bash(python3 srs-dd/tools/srs_grounds.py:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)
+allowed_tools: Read,Grep,Glob,Skill,Bash(python3 tools/*),Bash(srs-dd/spec show :*),Bash(srs-dd/spec check:*),Bash(srs-dd/spec arch:*),Bash(srs-dd/spec grounds:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)
 check: skill srs-commit
 check: not_ran (^|[;&|]\s*)git commit
 ---

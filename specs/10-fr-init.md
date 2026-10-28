@@ -612,7 +612,7 @@ derives_from: []
 depends_on: [FR-INIT-270]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_parse.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_upgrade.py, srs-dd/tools/srs_baseline.py, srs-dd/tools/srs_dates.py, srs-dd/tools/srs_gate.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_arch_doc.py, .claude/skills, srs-dd/standard.md, srs-dd/grounds.md, srs-dd/arch.md, srs-dd/method.md, srs-dd/README.md, srs-dd/LICENSE]
+code: [.claude/skills, srs-dd/LICENSE, srs-dd/README.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, srs-dd/spec, srs-dd/standard.md, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_arch_doc.py, srs-dd/tools/srs_baseline.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_dates.py, srs-dd/tools/srs_gate.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_parse.py, srs-dd/tools/srs_upgrade.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```
@@ -665,9 +665,10 @@ tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```
 
-After installing or upgrading, the installer **shall** report whether git runs a pre-commit hook in the target and whether that hook, or the pre-commit framework, husky or lefthook configuration that runs it, calls `srs-dd/tools/srs_gate.py`, giving what to add where it does not.
+After installing or upgrading, the installer **shall** report whether git runs a pre-commit hook in the target and whether that hook, or the pre-commit framework, husky or lefthook configuration that runs it, calls the gate, giving what to add where it does not.
 
 **Rationale.** The installer no longer writes into a hook that exists (`FR-INIT-290`), so whether the gate runs before a commit depends on a line somebody else adds, and on git running the hook at all; an install that says nothing of either leaves a gate that looks installed and never runs.
+Either spelling is a call: a project installed before the command has the tool's own path in its hook, and that hook runs the same gate, so a report that missed it would have somebody add a second one.
 A hook manager's own file is a shim that calls its configuration, so the configuration is what is read.
 
 ### FR-INIT-310 — The installer says whether a pipeline runs the gate
@@ -684,7 +685,7 @@ tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```
 
-After installing or upgrading, the installer **shall** report whether any file under `.github/workflows/`, or `.gitlab-ci.yml`, calls `srs-dd/tools/srs_gate.py`, giving the step to add where none does.
+After installing or upgrading, the installer **shall** report whether any file under `.github/workflows/`, or `.gitlab-ci.yml`, calls the gate, giving the step to add where none does.
 
 **Rationale.** The pipeline is the gate nobody can skip, and it is the project's file (`FR-INIT-290`), so the installer says whether it calls the gate rather than making it.
 Any workflow will do, because a project's other workflows — a release, a deployment — have no reason to run it, and naming each of them would be a false alarm.
@@ -893,3 +894,45 @@ Only where that is the whole of it. Any other error still refuses the install, b
 What the install does not do is pretend the specification is valid: the target's own checker runs at the end of the install as it always has, reports the missing dates, and the installer leaves with its exit code. The install stands, and the exit says there is one command still to run — which is also why `FR-INIT-170` names it on every run and not only on a clean one.
 
 The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.
+
+### FR-INIT-420 — The command arrives with the tooling
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-010, FR-INIT-320]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-10-28
+```
+
+The installer **shall** copy into a target the command and every module of the engine behind it, whatever modules that engine holds when the copy is made.
+
+**Rationale.** `FR-DB-010` put one command in front of the tooling so that a caller names one thing instead of choosing between nine scripts, and until it is installed that saving belongs to this repository alone: a project gets the nine scripts and the command it reads about in the guides is not there.
+
+"Whatever modules it holds" rather than the names of them: the engine is a directory with one module per operation and `FR-DB-040` keeps the set written there and nowhere else, so a list of names in the installer would be a second place for the same fact — `INV-SPEC-110`'s shape — and the day it drifts is the day an operation stops arriving with no error anywhere. What is copied is what the directory holds as modules; the bytecode an import left beside them is not a module and does not travel, which `FR-DB-070` says of this repository and `FR-CI-160` of the suites.
+
+The rest of the directory's rules already reach it, which is why this is one statement and not five: `FR-INIT-180` takes the annotations off every file of the tooling on the way out, `FR-INIT-190` stamps each with the release it came from, `FR-INIT-280` asks each for the notice whose text stays ours, and `FR-INIT-270` refreshes `srs-dd/` whole, so the upgrade side needs nothing of its own. A module somebody put into the installed directory is reported and left where it is (`FR-INIT-380`).
+
+### FR-INIT-430 — The command it copied is left runnable
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-INIT-420, NFR-DB-010]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-10-28
+```
+
+The installer **shall** leave the command it copies executable.
+
+**Rationale.** `NFR-DB-010` makes the command a file at a path with nothing installed, and such a file is reached two ways — by the interpreter and by its own shebang. A copy that arrived without the mode works the first way and fails the second, which is the way a person types it.
+
+Its own number because it is its own failure: a command that did not arrive and a command that arrived unrunnable are two different reports, and a statement obliging both would be met by half.

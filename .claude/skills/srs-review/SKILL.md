@@ -14,7 +14,7 @@ A clean pass proves that the means you used found nothing. It does not prove the
 In this order: the change made in this session; what the maintainer named; the uncommitted work (`git status --short`, `git diff HEAD`, and the `??` lines, which no `git diff` shows); the branch (`git diff $(git merge-base HEAD <base>)...HEAD`, with the base confirmed rather than assumed).
 Read the work itself, not your memory of writing it — memory misses exactly what you got wrong.
 
-Then the other end, which a review of the diff alone never reaches: `python3 srs-dd/tools/srs_view.py --code <path> --statements` gives the requirements the change belongs to and what each obliges. Reviewing the diff asks whether the code is right; only the statements ask whether it is what was asked for.
+Then the other end, which a review of the diff alone never reaches: `srs-dd/spec list --code <path> --statements` gives the requirements the change belongs to and what each obliges. Reviewing the diff asks whether the code is right; only the statements ask whether it is what was asked for.
 A problem elsewhere is a note, not a fix.
 
 ## The checks

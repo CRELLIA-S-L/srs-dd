@@ -85,7 +85,7 @@ A project installed before 0.22.0 is moved into the directory by the upgrade: th
 
 ## Wiring the gate
 
-The hook and the pipelines are the project's files: the installer writes a starter only where there is none, never again, and its report — *Pre-commit gate*, *Pipeline gate* — says whether git runs a hook, whether that hook calls `srs-dd/tools/srs_gate.py`, whether any pipeline does, and prints what to add where not.
+The hook and the pipelines are the project's files: the installer writes a starter only where there is none, never again, and its report — *Pre-commit gate*, *Pipeline gate* — says whether git runs a hook, whether that hook calls `srs-dd/spec gate`, whether any pipeline does, and prints what to add where not.
 Read it after every run and add what it prints where the project runs its hooks: a line in a hook of the project's own, a `repo: local` hook in `.pre-commit-config.yaml`, the line in `.husky/pre-commit`, a command in `lefthook.yml` — with `pre-commit install` or `lefthook install` where git runs nothing yet — and a step in a workflow under `.github/workflows/` or a job in `.gitlab-ci.yml`.
 Where nothing runs at all, `git config core.hooksPath .githooks` switches the starter on, and only then: the switch turns off whatever ran before.
 On a service the installer does not know, read its pipeline and add the step in that service's form.

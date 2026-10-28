@@ -8,7 +8,7 @@ After cloning, point git at the repository's hooks:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook first runs the gate a target's hook runs, `python3 srs-dd/tools/srs_gate.py --staged` — the checkers, every generated file compared with what is staged, then the bets the staged files touch — and then `tools/ci_selftest.sh`: a YAML parse of the pipeline and of the templates shipped to target projects, then every suite in `tests/`, the specification gate and the installer smoke among them, each but the specification gate followed by a check that it left the git index it was handed as it found it — that gate stages the matrix on purpose.
+The pre-commit hook first runs the gate a target's hook runs, `srs-dd/spec gate --staged` — the checkers, every generated file compared with what is staged, then the bets the staged files touch — and then `tools/ci_selftest.sh`: a YAML parse of the pipeline and of the templates shipped to target projects, then every suite in `tests/`, the specification gate and the installer smoke among them, each but the specification gate followed by a check that it left the git index it was handed as it found it — that gate stages the matrix on purpose.
 The parse goes first because a suite fails routinely on a matrix that has been regenerated but not staged, and that must not hide a broken template.
 
 These are the same scripts `.github/workflows/srs.yml` runs, one step each, and `tests/pipeline-suites.sh` holds that list of steps to the directory, so the local gate and CI cannot drift apart; any suite can also be run on its own:
@@ -64,7 +64,7 @@ Three things outside this repository depend on what is inside it, and all three 
 
 ## Ground rules
 
-- `python3 srs-dd/tools/srs_check.py --strict` must pass on your branch.
+- `srs-dd/spec check --strict` must pass on your branch.
 - An `### Upgrade notes` entry stands on its own.
   The installer prints that section and nothing around it, so "see the list above", "the fix described earlier" and their kind reach the reader as dangling references — spell the thing out instead.
 - If your change affects the generated matrix, commit the regenerated `specs/90-traceability.md` in the same change set — CI compares it byte-for-byte.
@@ -105,7 +105,7 @@ It cuts no baseline.
 Freezing the specification is its own act, with its own command and its own number:
 
 ```
-python3 srs-dd/tools/srs_baseline.py X.Y.Z
+srs-dd/spec baseline X.Y.Z
 ```
 
 Cut one when the specification reached a milestone, cut the other when the framework ships, and cut both when both are true — in either order.
@@ -121,7 +121,7 @@ Three independent version numbers exist by design; do not mix them.
 | rows in `specs/92-baselines.md` | each project, this one included | baselines of that project's specification; a `spec/vX.Y.Z` tag is an optional bookmark |
 | Version field in `specs/constitution.md` | each project | its constitution, amended per its own amendment procedure |
 
-`srs-dd/tools/srs_check.py` prints the framework version it shipped with on every run that reads a specification — the first thing to ask for when debugging a target project.
+`srs-dd/spec check` prints the framework version it shipped with on every run that reads a specification — the first thing to ask for when debugging a target project.
 
 What the framework's own number means, read from the target's side:
 

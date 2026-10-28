@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """What a module writes against: the operation, its answer, and the decorator.
 
 This is the whole surface an operation's author touches, which is why it is a
@@ -11,8 +14,8 @@ Named for the surface and not for the operation it publishes, because the
 decorator below is `operation` too: the architecture checker keys an import
 by the last segment of the module path, so a module sharing a name with a
 symbol inside it makes every import out of it read as an entry into that
-symbol's form, and `FR-ARCH-950` reports each one against a `shape` that was
-never crossed. `ADR-0071` is the decision.
+symbol's form, and the architecture checker then reports each of them as a
+crossing of a boundary nobody crossed.
 """
 
 from __future__ import annotations
@@ -32,6 +35,10 @@ from srs_cli.tools import TOOLS, quietly, tool
 
 MARK = "__srs_operation__"
 REQUIRED = ("name", "run")
+# The third of the three numbers the command's exit code contract publishes
+# — a call that could not run at all. Here rather than beside the writing,
+# because the engine reaches it in two places and the number is one fact.
+REFUSED = 2
 
 
 # implements: IF-DB-020
@@ -122,8 +129,27 @@ def operation(cls: type) -> type:
 # rather than this process's `sys.stdout`, and the upgrade asks a question,
 # which nobody can answer out of a stream held until the run is over. Those
 # two are run as children of their own.
+def _absent(name: str) -> Answer | None:
+    """The answer where this project does not have the tool an operation reaches for.
+
+    The checkers of the two optional layers are installed only where the
+    project keeps them, so an operation of a layer a project declined is a
+    call that cannot run rather than one that failed: a sentence and the
+    third of the published exit codes, where the import's own
+    `ModuleNotFoundError` would be a traceback and a code nobody published.
+    """
+    if (TOOLS / f"{name}.py").is_file():
+        return None
+    return Answer(
+        text=f"{TOOLS.parent.name}/{TOOLS.name}/{name}.py is not in this project, so this operation has "
+        "nothing to answer through: the tools of the optional layers are installed only where the project "
+        "keeps them",
+        severity=REFUSED,
+    )
+
+
 def _severity(code: int) -> int:
-    """What a tool's exit code is worth to a caller: the three numbers of `IF-DB-010`."""
+    """What a tool's exit code is worth to a caller: the three numbers this command publishes."""
     return 0 if not code else min(code, 2)
 
 
@@ -163,14 +189,17 @@ def delegate(name: str, argv: list[str]) -> Answer:
     Both streams, and the tool's own exit with them: a delegated tool ends a
     run by raising `SystemExit`, which would otherwise travel past the answer
     and decide the exit code itself, leaving the machine-readable form empty
-    and the contract of `IF-DB-010` held by luck.
+    and the contract of the exit codes held by luck.
 
     Bytecode is off for the whole call and not only for the import that
     reaches the tool: a tool may import one of its own halfway through a run
     — the viewer reaches the page's module when a page is asked for — and the
     switch each of these tools sets for itself was put back when the window
-    that imported it closed (`FR-DB-070`).
+    that imported it closed, so a `.pyc` landed beside the tool.
     """
+    absent = _absent(name)
+    if absent is not None:
+        return absent
     main_of = tool(name).main
     out, err = io.StringIO(), io.StringIO()
     code = 0
@@ -195,6 +224,9 @@ def spawn(name: str, argv: list[str], *, converses: bool = False) -> Answer:
     answer is then the severity it ended with, in both forms, and the text
     the person already has.
     """
+    absent = _absent(name)
+    if absent is not None:
+        return absent
     # Both calls below name this repository's own tool, by the path this
     # package ships at and never by a name a shell would look up, which is
     # what the linter's worry about a command from outside is about.

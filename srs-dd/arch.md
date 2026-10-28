@@ -256,7 +256,7 @@ Two things follow it: `element-built` fires on the day its last obligation close
 What moving to a designed cut requires is computed on request:
 
 ```
-python3 srs-dd/tools/srs_arch.py --plan
+srs-dd/spec arch --plan
 ```
 
 It prints every path the designed parts claim — with the part losing it, or with the fact that the repository does not have it yet — the obligations that change part, the dependencies the designed parts add, and the built parts the design empties, whose declared dependencies go with them.
@@ -427,12 +427,12 @@ A committed map that no longer matches what the records produce is a change some
 ## Checking
 
 ```
-python3 srs-dd/tools/srs_arch.py              read the layer, report, and regenerate the map where there is no error
-python3 srs-dd/tools/srs_arch.py --no-write   report only
-python3 srs-dd/tools/srs_arch.py --strict     treat warnings as errors
-python3 srs-dd/tools/srs_arch.py --cite ID…   name elements to a person: identifier, title, file, status
-python3 srs-dd/tools/srs_arch.py --drivers    the ten requirements that drive the cut, most constrained first
-python3 srs-dd/tools/srs_arch.py --plan       what moving to the designed parts requires
+srs-dd/spec arch              read the layer, report, and regenerate the map where there is no error
+srs-dd/spec arch --no-write   report only
+srs-dd/spec arch --strict     treat warnings as errors
+srs-dd/spec arch --cite ID…   name elements to a person: identifier, title, file, status
+srs-dd/spec arch --drivers    the ten requirements that drive the cut, most constrained first
+srs-dd/spec arch --plan       what moving to the designed parts requires
 ```
 
 Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status the standard does not name, a requirement that does not exist, and a dependency on an element no record defines.

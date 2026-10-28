@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """The requirements a set of filters selects, and what each one obliges."""
 
 from __future__ import annotations

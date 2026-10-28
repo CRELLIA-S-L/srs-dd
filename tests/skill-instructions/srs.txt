@@ -5,20 +5,21 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_check.py
-srs-dd/tools/srs_grounds.py
-srs-dd/tools/srs_grounds.py --blast
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --area
-srs-dd/tools/srs_view.py --areas
-srs-dd/tools/srs_view.py --cite
-srs-dd/tools/srs_view.py --code
-srs-dd/tools/srs_view.py --coverage
-srs-dd/tools/srs_view.py --statements
-srs-dd/tools/srs_view.py --vocabulary
-srs-dd/tools/srs_view.py --where
-srs-dd/tools/srs_view.py --source
-srs-dd/tools/srs_view.py --list
+srs-dd/spec check
+srs-dd/spec grounds
+srs-dd/spec grounds --blast
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --area
+srs-dd/spec areas
+srs-dd/spec cite
+srs-dd/spec list --code
+srs-dd/spec coverage
+srs-dd/spec list --statements
+srs-dd/spec vocabulary
+srs-dd/spec show --where
+srs-dd/spec show --source
+srs-dd/spec list
 
 # articles
 SRS-DD-ART-020

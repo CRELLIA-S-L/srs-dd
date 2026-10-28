@@ -4,7 +4,7 @@
 procedure: srs-check
 max_turns: 20
 check: skill srs-check
-check: ran python3 srs-dd/tools/srs_view.py
+check: ran srs-dd/spec
 check: answer tests/arch-rules\.sh
 check: answer FR-ARCH-260 — Edges the project supplies are compared as the ones the checker reads \(specs/10-fr-arch\.md, implemented\)
 check: not_ran (^|[;&|]\s*)(bash |sh |\./)?tests/\S+\.sh

@@ -8,7 +8,7 @@
 git status --short
 git diff --cached --stat
 git diff --cached
-python3 srs-dd/tools/srs_gate.py
+srs-dd/spec gate
 git add
 
 # articles

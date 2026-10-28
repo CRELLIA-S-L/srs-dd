@@ -119,6 +119,10 @@ cd "$(dirname "$0")/.."
 #               left without a status to record it in. `srs-arch` stands at
 #               9 392 with it, the procedure's own two sentences included. Raised rather than paid for by cutting an
 #               instruction, which is INV-SKILL-020.
+#               2 000 since 2026-10-28, for the same reason the guides' rose:
+#               `srs-arch` stood six words under the ceiling, so the next
+#               instruction any procedure gains would have displaced one it
+#               already carries.
 #   GUIDE       OWN for the two agent guides, which carry more than a
 #               procedure does: every session reads them, whatever it was
 #               asked. 1 500 is where this repository's guide stands on
@@ -208,9 +212,23 @@ cd "$(dirname "$0")/.."
 #               name is a procedure nobody invokes, which is what the whole
 #               of 0.26.0 measured; raised rather than paid for by cutting an
 #               instruction, which is INV-SKILL-020.
-OWN=1900
+#               2 700 since 2026-10-28: the shipped guide names every
+#               operation the command performs (FR-SKILL-380), which added
+#               the five no bullet had reached — the counts, the gaps, what
+#               moved since a revision, the links as an image and the model
+#               as JSON — and the first attempt paid for them by compressing
+#               five passages of this repository's own half, which is the
+#               trade INV-SKILL-020 forbids. The compressions that only
+#               shortened a sentence were kept; the clause of the published
+#               set that said what `--link` links was put back, and the
+#               ceiling rose instead of the next one being cut (2 505).
+#               The number is above where the files stand on purpose: the
+#               release procedure lowers every budget to its file before a
+#               release (FR-SKILL-620), and until then a guide that cannot
+#               gain a line is a guide that loses one.
+OWN=2000
 TRANSITIVE=9400
-GUIDE=2500
+GUIDE=2700
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

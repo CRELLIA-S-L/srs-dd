@@ -125,7 +125,12 @@ def test_the_working_tree_is_compared_against_a_revision() -> None:
 
     assert answer.severity == 0
     assert "Changes since HEAD" in answer.text
-    assert "added (0)" in answer.text
+    # The three sections a comparison has, and not what stands in them: a
+    # count is the state of the working tree, which this case does not own —
+    # it went red the day a requirement was authored and not yet committed.
+    assert {"added", "removed", "changed"} <= {
+        line.split()[0] for line in answer.text.splitlines() if line.strip()
+    }
 
 
 def test_a_baseline_version_is_a_revision_too() -> None:

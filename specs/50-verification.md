@@ -37,6 +37,7 @@ How the methods in the `verification` field are carried out in this repository.
 | `tests/proc-eval-smoke.sh` | The procedure evaluation reads every shipped scenario against the specification as it stands, accounts and scores a trace exactly, refuses a malformed scenario, and stops with no agent to ask |
 | `tests/skill-budget.sh` | Every shipped procedure, and each agent guide, fits its budget of words, on its own and with what it tells the reader to open first |
 | `tests/skill-instructions.sh` | Every shipped procedure still names the commands, articles, files, procedures and instructions its list says it must |
+| `tests/instruction-operations.sh` | Nothing the framework writes for a reader to follow tells them to run a tool the command reaches, over the tools read off the operations themselves, so a tool that gains an operation is covered the day it does |
 | `tests/plain-instructions.sh` | No figure of speech this list has taken out of the shipped instructions has come back; a ratchet, which cannot judge a figure nobody has written yet |
 | `tests/report-eval-smoke.sh` | The report measurement totals canned verdicts as they say, names a verdict it cannot read instead of scoring it zero, and refuses where there is no agent to ask |
 | `tests/guide-parity.sh` | This repository's guides and hook carry every rule their shipped counterparts state, and the decision template has one copy |

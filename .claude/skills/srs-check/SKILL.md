@@ -15,21 +15,21 @@ Every requirement carries a `verification` method and the paths that verify it, 
    The requirements it names, or, from the files it edited:
 
    ```
-   python3 srs-dd/tools/srs_view.py --code <path>
+   srs-dd/spec list --code <path>
    ```
 
-   Name each of them as `AGENTS.md` asks the first time it appears — what this procedure reports is read by a person, and `--cite` prints the line.
+   Name each of them as `AGENTS.md` asks the first time it appears — what this procedure reports is read by a person, and `cite` prints the line.
    Say which paths you gave, not only which requirements came back: a path spelled wrong returns an empty list, and an empty list is also what a change governed by nothing looks like.
 
 2. **Read what each of them asks for.**
-   `python3 srs-dd/tools/srs_view.py <ID>` prints the method and the `tests` field.
+   `srs-dd/spec show <ID>` prints the method and the `tests` field.
    Sort them into lists:
 
    - **the checker** — always, for every change to `specs/`:
-     `python3 srs-dd/tools/srs_check.py`;
-   - **the architecture checker**, where the project carries the layer — `arch/arch-config.json` beside `specs/`, what the shipped pipeline reads it by: `python3 srs-dd/tools/srs_arch.py`.
+     `srs-dd/spec check`;
+   - **the architecture checker**, where the project carries the layer — `arch/arch-config.json` beside `specs/`, what the shipped pipeline reads it by: `srs-dd/spec arch`.
      It regenerates `arch/90-map.md` on the same terms as the dashboard below, and a change that moved a file between parts is exactly what it reports.
-   - **the grounds checker**, where the project carries a register — `grounds/grounds-config.json` beside `specs/`, what the gate reads it by: `python3 srs-dd/tools/srs_grounds.py`.
+   - **the grounds checker**, where the project carries a register — `grounds/grounds-config.json` beside `specs/`, what the gate reads it by: `srs-dd/spec grounds`.
      It regenerates `grounds/90-dashboard.md`, and the project's gate fails on a committed copy that no longer matches, so a change that moved a requirement or a record and did not run this hands back work that passes everything else and reddens the pipeline.
      Where there is no register the command is not there, and this line does not apply — say nothing about it;
    - **the suites** those requirements name in `tests`, and nothing else:

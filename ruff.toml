@@ -43,6 +43,15 @@ ignore = [
     # A commit message carries the identifiers; a TODO in the source does not
     # exist in this repository and a rule about its author reads as advice.
     "TD002", "TD003", "FIX002",
+    # A traceability annotation is not commented-out code, and the rule
+    # cannot tell the two apart: `# implements: FR-INIT-280` parses as an
+    # annotated assignment — `FR - INIT - 280` is an expression — while
+    # `# implements: FR-DB-020` does not, because a leading zero is not a
+    # number in Python 3. So the rule fires on an annotation naming one
+    # requirement whose number happens to have no leading zero, and the
+    # annotations are what the two-way check with the specification is made
+    # of; they are not optional here.
+    "ERA001",
 ]
 
 [lint.per-file-ignores]

@@ -17,9 +17,9 @@ SRS-DD-ART-030
 
 # commands — the queue comes from the project's own backlog, and from
 # nowhere else (FR-SKILL-910)
-srs-dd/tools/srs_view.py --coverage
-srs-dd/tools/srs_arch.py --plan
-srs-dd/tools/srs_grounds.py
+srs-dd/spec coverage
+srs-dd/spec arch --plan
+srs-dd/spec grounds
 specs/91-open-issues.md
 Write the queue from the project's own backlog
 not from a search over the repository

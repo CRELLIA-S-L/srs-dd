@@ -75,19 +75,19 @@ document.
 the most common source of lost work reports.
 ````
 
-`python3 srs-dd/tools/srs_check.py` regenerates `specs/90-traceability.md` — requirement → code → verification, in both directions — and fails on a dangling link, a status of `implemented` without code paths, a path that does not exist, a cycle in the derivation or the dependency graph, or an annotation naming a requirement that was never written.
+`srs-dd/spec check` regenerates `specs/90-traceability.md` — requirement → code → verification, in both directions — and fails on a dangling link, a status of `implemented` without code paths, a path that does not exist, a cycle in the derivation or the dependency graph, or an annotation naming a requirement that was never written.
 Softer drift is a warning: a file a requirement names that does not name it back, a requirement verified by test that lists none, a requirement no link touches.
 `--strict` turns warnings into failures too.
 
-`python3 srs-dd/tools/srs_view.py --html` writes one self-contained page: search, filters, a status dashboard, the coverage gaps, a graph of every kind of link that you can narrow to one requirement's surroundings, pan, zoom and pull apart, and a comparison of any two frozen baselines.
+`srs-dd/spec page` writes one self-contained page: search, filters, a status dashboard, the coverage gaps, a graph of every kind of link that you can narrow to one requirement's surroundings, pan, zoom and pull apart, and a comparison of any two frozen baselines.
 No CDN, no network, opens straight from `file://`.
-Where a project keeps the optional layers, the same holds for their two pages — `python3 srs-dd/tools/srs_arch_doc.py --html` draws the architecture, dependency diagram and all, and `python3 srs-dd/tools/srs_grounds.py --html` prints the grounds dashboard.
+Where a project keeps the optional layers, the same holds for their two pages — `srs-dd/spec arch-doc --html` draws the architecture, dependency diagram and all, and `srs-dd/spec grounds --html` prints the grounds dashboard.
 The three are published side by side under fixed names, each linking the others, and the pipeline starters do it for whichever layers you keep.
 
 ## What you get back
 
 - **Finding what a change touches stops depending on the size of the system.**
-  `srs_view.py --code src/app.py` names the requirements that describe that file; `srs_view.py FR-CORE-020` resolves one of them in both directions — what it derives from, and what breaks if it changes.
+  `srs-dd/spec list --code src/app.py` names the requirements that describe that file; `srs-dd/spec show FR-CORE-020` resolves one of them in both directions — what it derives from, and what breaks if it changes.
   Neither is a search across the codebase.
   The work becomes proportional to the neighbourhood of the change rather than to the size of the project, which is where the time and the tokens of every fix, every review and every "why is this here" actually go.
 - **Traceability is enforced, not agreed on.**
@@ -120,7 +120,7 @@ It holds three kinds of ground, and one record that joins them to the specificat
   It is a record of its own, so a requirement file carries no register field at all and a project can decline the whole layer and lose nothing.
 
 What that buys is one thing: **when an assumption is refuted, everything built on it becomes visible where the code is** — not years later, by whoever wonders what a feature was for.
-`srs_grounds.py` reports a hypothesis past its term, one built on and never measured, a verdict that does not follow from its own threshold, a threshold moved after the first measurement, evidence deleted.
+`srs-dd/spec grounds` reports a hypothesis past its term, one built on and never measured, a verdict that does not follow from its own threshold, a threshold moved after the first measurement, evidence deleted.
 The pre-commit hook says which bets the files in your commit are standing on.
 The dashboard states how old the confirmed core is, what each frame has refused, and which requirements rest on no hypothesis at all — because a requirement nobody can say why the product has is the signal this layer exists to protect, and demanding a bet for every one of them would destroy it.
 
@@ -138,7 +138,7 @@ This repository keeps one on itself — thirteen parts, an order declared over t
   What the project knows about its units — which exist, what talks to what, when that was read and from where — goes in one small file the project produces itself, from deployment descriptors that may live in another repository, from its pipeline, from traces, or by hand.
 
 What that buys is one thing in three directions: **the description is held against something that can contradict it.**
-`srs_arch.py` reports a file the specification claims and no part owns, a requirement built and belonging to no part, a part that answers to nothing, a dependency the code has and the model does not declare, a circle, a part entered by a name its own interface does not state, and every policy above.
+`srs-dd/spec arch` reports a file the specification claims and no part owns, a requirement built and belonging to no part, a part that answers to nothing, a dependency the code has and the model does not declare, a circle, a part entered by a name its own interface does not state, and every policy above.
 Where facts about the units are supplied it reports a unit that is not there, one nobody wrote down, and a link no part's dependencies account for.
 Where those facts are older than their own stated life it uses none of them and says so, because a run that compared nothing must not read like one that found nothing.
 Where a part says what it is made of inside, it reports an obligation no form answers for, a form that answers for nothing, one piece of state two forms own, forms holding each other in a circle, a symbol a form names that nothing declares, a type no form claims, a form entered past the operations it states, and a design the code has already caught up with.
@@ -168,7 +168,7 @@ Then it lays out `specs/`, writes the config, generates a placeholder requiremen
 **Already have an SRS?** The installer detects it and switches to adopt mode:
 your spec is validated against the proposed configuration *before* anything is touched, and on failure the target is left byte-identical, but for a crashed earlier run's temporary copy of the checker, which is removed.
 Your requirements are never modified, and a README of your own under `specs/` stays where it is: the standard lives in `srs-dd/`, beside your specification, not inside it.
-Where its requirements carry no `created` dates, you are offered `srs-dd/tools/srs_dates.py`, which fills each one from the commit that introduced the identifier rather than from today.
+Where its requirements carry no `created` dates, you are offered `srs-dd/spec dates`, which fills each one from the commit that introduced the identifier rather than from today.
 
 **Already run a pre-commit hook?** It is never displaced — the installer says so instead of advising the `core.hooksPath` switch that would silently disable it.
 
@@ -242,33 +242,33 @@ Every task that changes behaviour goes through the same five steps:
 4. **Close the loop.**
    Status to `implemented`, `code` and `tests` filled with real paths, in the same set of edits as the code.
 5. **Check.**
-   `python3 srs-dd/tools/srs_check.py`, locally and in CI.
+   `srs-dd/spec check`, locally and in CI.
 
 What a linter cannot check — behaviour over implementation, verifiability, unambiguity — is still binding; those rules live in `srs-dd/standard.md`, and the `srs-audit` skill covers the semantic side.
 
 ## Reading the specification
 
 ```
-python3 srs-dd/tools/srs_view.py FR-CORE-020        one requirement, links resolved
-python3 srs-dd/tools/srs_view.py --code src/app.py  which requirements describe a file
-python3 srs-dd/tools/srs_view.py --code src/app.py --statements   the same, with what each obliges — to choose by
-python3 srs-dd/tools/srs_view.py FR-CORE-020 --where  where it is realized, by line; --source prints the code
-python3 srs-dd/tools/srs_view.py --tree FR-CORE-010 what derives from it
-python3 srs-dd/tools/srs_view.py --coverage         no tests, code outside the spec, …
-python3 srs-dd/tools/srs_view.py --cite <ID>…       how to name it to a person; an ADR-NNNN too
-python3 srs-dd/tools/srs_view.py --vocabulary       the words a block may use, from the checker
-python3 srs-dd/tools/srs_view.py --diff 0.14.0      working tree against a baseline
-python3 srs-dd/tools/srs_view.py --json             the model, for your own tooling
-python3 srs-dd/tools/srs_view.py --html             a page for people who do not grep
-python3 srs-dd/tools/srs_view.py --area DOC --around --svg graph.svg   one area and what it links to, as an image
+srs-dd/spec show FR-CORE-020                     one requirement, links resolved
+srs-dd/spec list --code src/app.py               which requirements describe a file
+srs-dd/spec list --code src/app.py --statements  the same, with what each obliges — to choose by
+srs-dd/spec show FR-CORE-020 --where             where it is realized, by line; --source prints the code
+srs-dd/spec show FR-CORE-010 --tree              what derives from it
+srs-dd/spec coverage                             no tests, code outside the spec, …
+srs-dd/spec cite <ID>…                           how to name it to a person; an ADR-NNNN too
+srs-dd/spec vocabulary                           the words a block may use, from the checker
+srs-dd/spec diff 0.14.0                          working tree against a baseline
+srs-dd/spec model                                the model, for your own tooling
+srs-dd/spec page                                 a page for people who do not grep
+srs-dd/spec graph graph.svg --area DOC --around  one area and what it links to, as an image
 ```
 
 The viewer never writes to `specs/` and never gates anything.
-Where a project keeps a register, `python3 srs-dd/tools/srs_grounds.py --blast <path>` answers the other question: what the requirements describing that file are standing on.
-Each layer's checker cites its own records in the same form — `srs_arch.py --cite E-NNN…`, `srs_grounds.py --cite H-NNN…` — because the viewer reads the specification and nothing else.
+Where a project keeps a register, `srs-dd/spec grounds --blast <path>` answers the other question: what the requirements describing that file are standing on.
+Each layer's checker cites its own records in the same form — `srs-dd/spec arch --cite E-NNN…`, `srs-dd/spec grounds --cite H-NNN…` — because the viewer reads the specification and nothing else.
 The architecture layer answers four more questions with its own commands.
-`srs_arch.py --drivers` ranks the requirements a cut should form around — `--drivers E-NNN` the obligations of one part, which is what a form inside it is designed against — `--draft` proposes a cut from the files no part carries, `--plan` says what moving to a designed part or form requires, and `--price parts|areas|proposed` says what a cut costs in links inside it, leaving it and arriving.
-`srs_arch_doc.py` prints the whole layer as a document, and `--html` as a page beside the specification's own.
+`srs-dd/spec arch --drivers` ranks the requirements a cut should form around — `--drivers E-NNN` the obligations of one part, which is what a form inside it is designed against — `--draft` proposes a cut from the files no part carries, `--plan` says what moving to a designed part or form requires, and `--price parts|areas|proposed` says what a cut costs in links inside it, leaving it and arriving.
+`srs-dd/spec arch-doc` prints the whole layer as a document, and `--html` as a page beside the specification's own.
 
 ## Where things are
 

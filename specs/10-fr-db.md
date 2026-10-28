@@ -84,7 +84,8 @@ The command **shall** perform every operation declared by a module in its operat
 
 **Rationale.** The set of operations is written in one place or in two, and in two it drifts: a central list edited by hand beside the modules that implement them is the shape `INV-SPEC-110` exists to catch, and the way not to need that rule is not to keep the copy.
 A module placed in the directory is also what makes the operations still to be written cost nothing in the command itself.
-The directory is the payload's own and nothing outside it is scanned: a project's own operations would mean that cloning somebody's repository and running the command executes its code, and `FR-INIT-270` would delete such a directory on the next upgrade anyway.
+The directory is the payload's own and nothing outside it is scanned: a project's own operations would mean that cloning somebody's repository and running the command executes its code.
+A module put into the shipped directory itself is reported rather than removed — `FR-INIT-380` names every path under `srs-dd/` the installer did not write and leaves each where it is — so what this rule buys is one place where the set is written down, not a promise about what a stranger's checkout holds.
 
 ### FR-DB-050 — A module that yields no operation is reported
 

@@ -168,6 +168,37 @@ test "$CODE" = "0"
 rm -rf "$STRICT"
 # srs-end: FR-DB-020
 
+# verifies: IF-DB-010
+# An operation whose tool this project does not keep. The checkers of the two
+# optional layers are installed only where the project keeps them, and a
+# command that answers such a call with the import's own traceback has told
+# the caller nothing and exited 1, where the contract publishes 2 for a call
+# that could not run at all.
+NOLAYER=/tmp/srs-cli-nolayer
+rm -rf "$NOLAYER"
+mkdir -p "$NOLAYER"
+cp -R srs-dd "$NOLAYER/srs-dd"
+cp -R specs "$NOLAYER/specs"
+find "$NOLAYER" -name '__pycache__' -type d -exec rm -rf {} +
+rm -f "$NOLAYER/srs-dd/tools/srs_grounds.py" "$NOLAYER/srs-dd/tools/srs_arch.py" \
+      "$NOLAYER/srs-dd/tools/srs_arch_doc.py" "$NOLAYER/srs-dd/tools/srs_gate.py"
+for op in "grounds --no-write" "arch --no-write" "arch-doc" "gate"; do
+    # Both ways of reaching a tool: the three above are delegated in this
+    # process, and the gate is run as a child of its own.
+    SAID=$(cd "$NOLAYER" && python3 srs-dd/spec $op 2>&1) || true
+    printf '%s\n' "$SAID" | grep -q "is not in this project"
+    if printf '%s\n' "$SAID" | grep -q "Traceback"; then
+        echo "FAIL: $op answered with a traceback where the tool is not installed" >&2
+        exit 1
+    fi
+    CODE=0; ( cd "$NOLAYER" && python3 srs-dd/spec $op >/dev/null 2>&1 ) || CODE=$?
+    test "$CODE" = "2"
+done
+# and the operations that need no layer answer as they always did
+( cd "$NOLAYER" && python3 srs-dd/spec list --area DB ) | grep -q "FR-DB-010"
+rm -rf "$NOLAYER"
+# srs-end: IF-DB-010
+
 # verifies: IF-DB-020
 # Asserted through the shape of the answer, not through "it looks like JSON":
 # the viewer has a `--json` of its own, and a flag forwarded to it by mistake

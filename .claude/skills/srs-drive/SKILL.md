@@ -21,10 +21,10 @@ No authorisation, or one that does not reach the first item: ask for it and stop
 **Write the queue from the project's own backlog**, not from a search over the repository and not from what looks interesting:
 
 ```
-python3 srs-dd/tools/srs_view.py --coverage            # approved and unbuilt, partial, drafts with code
-python3 srs-dd/tools/srs_arch.py --plan                # a part still designed and not built
-python3 srs-dd/tools/srs_grounds.py                    # a ground refuted or expired under a requirement
-grep -n '^## ' specs/91-open-issues.md                 # the questions the project left open
+srs-dd/spec coverage                    # approved and unbuilt, partial, drafts with code
+srs-dd/spec arch --plan                 # a part still designed and not built
+srs-dd/spec grounds                     # a ground refuted or expired under a requirement
+grep -n '^## ' specs/91-open-issues.md  # the questions the project left open
 ```
 
 One line per item: what it would oblige, which requirement names it, and where it stands in `depends_on` — an item whose dependency is unbuilt is taken after it or not at all.

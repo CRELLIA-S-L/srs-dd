@@ -33,7 +33,8 @@ TRIPLE = re.compile(r'"""|\'\'\'')
 SOURCES = (glob.glob("tools/*.py") + glob.glob("srs-dd/tools/*.py") + glob.glob("tools/*.sh")
            + glob.glob("tests/*.sh") + glob.glob("ci/*.yml")
            + glob.glob(".github/workflows/*.yml")
-           + [p for p in ("ci/pre-commit", ".githooks/pre-commit")
+           + glob.glob("srs-dd/tools/srs_cli/**/*.py", recursive=True)
+           + [p for p in ("ci/pre-commit", ".githooks/pre-commit", "srs-dd/spec")
               if os.path.exists(p)])
 
 def wide(path, lines=None):

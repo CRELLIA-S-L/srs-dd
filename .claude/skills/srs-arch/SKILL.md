@@ -9,11 +9,11 @@ description: Working with the architecture layer — naming the parts a system i
 The format lives in `srs-dd/arch.md` and is not restated here.
 Read first: `srs-dd/arch.md`, whole, in one call — it is the one file this procedure needs.
 The layer answers what the specification does not — not what the system must do, but what it is made of: an element is a part with a responsibility, the files that are that part, and the requirements it carries.
-Every record named to a person is cited at its first mention, as `AGENTS.md` asks — the element from `python3 srs-dd/tools/srs_arch.py --cite <ID>…`, the requirement from `python3 srs-dd/tools/srs_view.py --cite <ID>…` — pasted as printed; a finding line copied as the checker printed it names them by key, which is not yet a citation.
+Every record named to a person is cited at its first mention, as `AGENTS.md` asks — the element from `srs-dd/spec arch --cite <ID>…`, the requirement from `srs-dd/spec cite <ID>…` — pasted as printed; a finding line copied as the checker printed it names them by key, which is not yet a citation.
 
 ## First things first
 
-`python3 srs-dd/tools/srs_arch.py --no-write`; `python3 srs-dd/tools/srs_arch_doc.py` prints the layer as a document when somebody needs to read it rather than check it. Three findings lie between the description and the specification, and they are not the same finding:
+`srs-dd/spec arch --no-write`; `srs-dd/spec arch-doc` prints the layer as a document when somebody needs to read it rather than check it. Three findings lie between the description and the specification, and they are not the same finding:
 
 - **a carrier no element claims** — a file the specification says realizes a requirement, and no part owns it: a `carries` out of date, or a part nobody has written down;
 - **a realized requirement no element carries** — built, and no part answers for it;
@@ -34,11 +34,11 @@ Four are about a design rather than a description, and are read in the two secti
 
 A part designed and not yet built is `proposed`, and the layer reads that status three ways: its files need not exist, it owns none of them yet, and it does answer for the obligations it names.
 
-1. **Work against the drivers, not the whole specification.** `python3 srs-dd/tools/srs_arch.py --drivers`.
+1. **Work against the drivers, not the whole specification.** `srs-dd/spec arch --drivers`.
 2. **Name the parts** as *Naming a part* below says, with `status: proposed` and the paths the files will have.
 3. **Judge each one before writing it down**, by five readings — a part that fails one is renamed, split or merged, not documented: its sentence names one responsibility; everything it carries serves that sentence; what it leans on is declared and the code agrees; the obligations it answers for can be read in one sitting; crossing into it has a shape, which `interface:` is for — a part nobody can say that of has no boundary; and what it exists to protect is named in `protects:`, or protecting nothing in particular is the answer.
 4. **Close the holes.** The checker lists every approved requirement no part answers for; while that list is not empty the design is unfinished, and each entry is a conversation, not a line to add. A `draft` requirement is not in it and is not designed against.
-5. **Read what the move would cost** before touching anything: `python3 srs-dd/tools/srs_arch.py --plan` prints the files that change hands with both ends, the obligations that change part, the dependencies the design adds, and the parts it empties.
+5. **Read what the move would cost** before touching anything: `srs-dd/spec arch --plan` prints the files that change hands with both ends, the obligations that change part, the dependencies the design adds, and the parts it empties.
 6. **Flip the status when it is built.** The checker says which designed part has all its files and all its obligations in place; changing `proposed` to `built` is a person's act, and the layer never does it.
    A part whose files are all written while an obligation it carries is still open is recorded `partial` rather than `built`, and the same rule names it again on the day that obligation closes.
 
@@ -47,11 +47,11 @@ A part designed and not yet built is `proposed`, and the layer reads that status
 A part is files; a form is what one part is made of below them — the types it holds, the operations they answer to, the state one of them owns.
 The record is `S-<NNN>`, in `arch/20-shapes.md` by convention, and its rules are in *What a part is made of inside*.
 
-1. **Start from the obligations, never from the code.** `python3 srs-dd/tools/srs_arch.py --drivers E-NNN` says which of that part's obligations most constrain the form inside it, and a part carrying eighty is designed against a few of them. A form read off the code describes what is there, which is the one direction this framework does not run in; recovering forms from code that has none is `srs-arch-harvest`.
+1. **Start from the obligations, never from the code.** `srs-dd/spec arch --drivers E-NNN` says which of that part's obligations most constrain the form inside it, and a part carrying eighty is designed against a few of them. A form read off the code describes what is there, which is the one direction this framework does not run in; recovering forms from code that has none is `srs-arch-harvest`.
 2. **Write a form where a boundary could be crossed without noticing, not where there is a class.** A record per type says nothing the file did not, and a layer written that way is read as decoration.
 3. **Close the design.** Where a part holds one form, every obligation it carries is answered by one of them; the checker lists what is left, and each entry is a conversation rather than a line to add.
 4. **Name the symbols, the operations and the state where they are real.** `names`, `shape` and `owns` are compared with what that part's own files declare, and only where every code file of it was read: a part half in a language the checker does not read is named as such and compared with nothing until `arch/symbols.json` covers that half. `shape` is what another part may enter by — a form stating none is entered by anything.
-5. **Read what the move would cost** before any code is written: `python3 srs-dd/tools/srs_arch.py --plan` prints, for every form still `proposed`, the symbols its own part does not declare yet, the operations its types do not answer to, and the state another form owns today.
+5. **Read what the move would cost** before any code is written: `srs-dd/spec arch --plan` prints, for every form still `proposed`, the symbols its own part does not declare yet, the operations its types do not answer to, and the state another form owns today.
 6. **Flip the status when it is built.** The checker says when every symbol a design names exists; turning `proposed` into `built` is a person's act, and the layer never does it.
    A form whose symbols are declared in part is `partial`, and is not held to the rest of them.
 
@@ -69,7 +69,7 @@ What a cut is drawn from is in *Naming a part*, `srs-dd/arch.md`.
 
 1. **Name what it is responsible for in one sentence.** An "and" in it is two parts, or one that needs a better name.
 2. **List its files.** Carriers are not only code — a standard, a procedure, a CI template, a payload.
-3. **List the requirements it carries**, from what the specification says realizes those files: `python3 srs-dd/tools/srs_view.py --code <path>`. Where the configuration derives them, *Derived requirements* in `srs-dd/arch.md` says what the record writes instead, and the rationale says why it kept an entry.
+3. **List the requirements it carries**, from what the specification says realizes those files: `srs-dd/spec list --code <path>`. Where the configuration derives them, *Derived requirements* in `srs-dd/arch.md` says what the record writes instead, and the rationale says why it kept an entry.
 4. **Declare its dependencies** where they are real. `depends_on` is the model a person writes, not derived from the links between requirements — derived that way on the framework's own code it gave twenty-five edges against seven real ones. The checker reads only Python by itself; for any other language the project lists its edges in `arch/edges.json`, or the model has nothing that ever disagrees with it.
 
 Every choice that could have gone another way goes into an ADR in `specs/adr/`: the layer records the cut, the ADR why this cut and not the neighbouring one.

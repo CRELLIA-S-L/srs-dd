@@ -1010,7 +1010,7 @@ On 2026-08-17 `FR-CHK-200` and `FR-CHK-210` began reporting files that carry no 
 The requirements a section restates now name `srs-dd/standard.md` in their `code` field, so the file is on the route the loop already walks; this makes the procedure read it there.
 What holds the step is its phrase in the list `FR-SKILL-300` binds.
 
-### FR-SKILL-380 — The shipped guide names every command the installer ships
+### FR-SKILL-380 — The shipped guide names every operation the command performs
 
 ```yaml
 status: implemented
@@ -1024,7 +1024,7 @@ tests: [tests/guide-parity.sh]
 created: 2026-09-24
 ```
 
-The agent guide the framework ships **shall** name every command the installer copies into a project.
+The agent guide the framework ships **shall** name every operation the command performs.
 
 **The field gained `srs-dd/guide.md` on 2026-10-06**, by the audit before the 0.22.0 baseline: the guide the statement is about has been a file of its own since the framework took a directory in this release, and the field named only the two guides that carry its region, so `--code` on the source answered as if no rule governed it.
 
@@ -1032,7 +1032,9 @@ The agent guide the framework ships **shall** name every command the installer c
 The optional layers and the dating command were added after the guide was written, each with its requirements, its procedure and its CI step, and none named the guide: on 2026-09-24 it mentioned the two layers only through their `--cite` commands, and `srs-dd/tools/srs_dates.py` not at all, so a project that kept a layer added the lines by hand and turned its guide into a fork that `--force` would overwrite.
 The lines for the layers open with "where the project keeps", the way the guide's rule on naming records already does, so one guide serves a project with the layer and one without, and the installer needs no condition.
 
-The list is read from the installer's own tuples, so a command added there is asked of the guide on the day it ships; `srs_parse.py` is excepted in the test as a module the checkers import, not a command.
+**The statement named the tools until 2026-10-28**, when every instruction the framework writes moved to the command (`INV-SPEC-180`) and this one asked the guide for the nine paths that rule forbids.
+Naming the command alone, with the call that lists its operations, was the narrower successor and was refused: a reader who has to ask the command what it performs pays a round trip for what the guide could have told them, which is the cost `FR-DB-010` exists to cut.
+The set is read from the command's own register, so an operation written later is asked of the guide on the day it ships.
 This repository's guide carries the same lines by `INV-SKILL-010`, and its budget of words was raised for them (ADR-0030).
 
 ### FR-SKILL-390 — The shipped guide and constitution keep sensitive data out of the repository

@@ -10,8 +10,8 @@ The checker (`srs-dd/tools/srs_check.py`) catches everything mechanical — brok
 
 ## Drift
 
-1. `python3 srs-dd/tools/srs_check.py --no-write` for a known mechanical state; note the warnings. `python3 srs-dd/tools/srs_view.py --coverage` names where to look first: realized requirements with no tests, drafts with code, realized ones resting on a draft, code files no requirement references.
-2. For every `implemented` and `partial` requirement — `python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements` gives an area's statements in one call — read the files in its `code` and `tests` fields and judge whether the behavior matches the whole statement: condition and constraint, not only the action.
+1. `srs-dd/spec check --no-write` for a known mechanical state; note the warnings. `srs-dd/spec coverage` names where to look first: realized requirements with no tests, drafts with code, realized ones resting on a draft, code files no requirement references.
+2. For every `implemented` and `partial` requirement — `srs-dd/spec list --area <AREA> --statements` gives an area's statements in one call — read the files in its `code` and `tests` fields and judge whether the behavior matches the whole statement: condition and constraint, not only the action.
 3. For each file under *Code files outside the specification* in `specs/90-traceability.md`, decide whether it carries behavior that deserves a requirement.
 4. Ask the question nothing reports: **does the statement reach further than the `code` field names?** "Every tool", "the skills", "each command" claims a set; list what is in the set and compare. An incomplete field is green forever — the checker proves the paths exist, never that they are all of them — and it shows up as a rule that `--code <the other half>` never mentions.
 5. Compare `tests` entries against what the tests assert; a test that exists and checks something else is drift too.
@@ -28,7 +28,7 @@ Only `verification: T` requirements get derived cases; for `D`, `I` and `A`, che
 
 ## Links between requirements
 
-The checker proves that every link written resolves and cannot prove that any was left out; its one rule fires only on total isolation, so a single link satisfies it. Every question of the form *what does this change reach* rests on the links. **One area at a time**: `python3 srs-dd/tools/srs_view.py --areas`, then `python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements`.
+The checker proves that every link written resolves and cannot prove that any was left out; its one rule fires only on total isolation, so a single link satisfies it. Every question of the form *what does this change reach* rests on the links. **One area at a time**: `srs-dd/spec areas`, then `srs-dd/spec list --area <AREA> --statements`.
 
 1. Read the area's statements together — the unit small enough to hold in one reading; a link is only proposed between requirements that were read together.
 2. For each requirement, open what looks related and judge which links are missing, in both directions: `depends_on` where one is meaningless without the other, `derives_from` where one exists because the other does, `refines` where one is the same obligation narrowed for a branch, `conflicts_with` where the divergence is deliberate. A link under the wrong field misdescribes the radius as surely as a missing one.

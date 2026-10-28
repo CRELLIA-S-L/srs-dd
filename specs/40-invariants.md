@@ -900,3 +900,29 @@ So the date is the author's to write — `FR-SKILL-960` asks that of the authori
 
 Required rather than reported as a rule a project can price down: a rule turned off is an optional field under another name, and this field has just been measured at nineteen (`ADR-0073`).
 The recovery keeps the job it was written for and gains the migration: a specification written before this rule has undated requirements, each of them now an error, and one command dates the whole of it.
+
+### INV-SPEC-180 — An instruction names the operation, not the tool behind it
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-010, FR-INIT-420]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md, AGENTS.md, skeleton/AGENTS.md, srs-dd/standard.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, .claude/skills, README.md, CONTRIBUTING.md, docs/install.md, docs/upgrade.md, .githooks/pre-commit, ci/pre-commit, ci/github-workflow.yml, ci/gitlab-ci.yml, .github/workflows/srs.yml]
+tests: [tests/instruction-operations.sh]
+created: 2026-10-28
+```
+
+Where the framework writes an instruction to run a tool the command reaches, it **shall** name the command's operation rather than that tool.
+
+**Rationale.** `FR-DB-010` exists because the entry has to be the cheapest one: over five weeks of measured sessions the entry to a lookup chain was a guess in 60% of the long ones, and the funnel the procedures prescribe was the entry to 3.2% of them.
+An instruction that names `srs-dd/tools/srs_view.py --cite` teaches the shape the command was built to replace, and keeps the reader choosing between nine scripts for as long as anybody reads it.
+So the saving is not in the command existing; it is in every instruction naming it.
+
+It is an invariant rather than a requirement of the procedures, because it binds everything the framework writes to a reader: the agent guide and the seventeen procedures, the three standards, the documents under `docs/`, the starter pipelines and the hook.
+Nothing else makes them say the same thing: the lists in `tests/skill-instructions/` hold each procedure to the commands it names, and before this they were nine paths in seventeen files that nothing compared with the command's own set of operations.
+
+What it does not reach: the framework's own commands that the command does not perform — the installer, the release cutter and the three evaluations, which `FR-DB-020` leaves outside the set because they are not in a target at all. Those are named as themselves.
+Nor does it reach the specification: a statement about `srs-dd/tools/srs_check.py`, or a `code` field naming it, names a file as its subject and instructs nobody.

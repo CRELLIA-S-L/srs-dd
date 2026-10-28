@@ -32,7 +32,7 @@ This procedure is everything that has to be true before it: that the work was re
 3. **Put the generated files in the index.**
 
    ```
-   python3 srs-dd/tools/srs_gate.py
+   srs-dd/spec gate
    ```
 
    It runs what the hook runs, and it compares every generated file with what git holds rather than with the working tree: `specs/90-traceability.md`, and `arch/90-map.md` and `grounds/90-dashboard.md` where the project carries those layers.

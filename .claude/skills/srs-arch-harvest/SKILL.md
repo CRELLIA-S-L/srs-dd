@@ -11,25 +11,25 @@ Read first: `srs-dd/arch.md`, whole, in one call.
 
 The layer is installed and `arch/00-elements.md` is empty or describes less than the project is.
 This procedure turns what exists into records — always as proposals, never as decisions.
-Every record named to a person is cited at its first mention, as `AGENTS.md` asks: `python3 srs-dd/tools/srs_arch.py --cite <ID>…` for an element, `python3 srs-dd/tools/srs_view.py --cite <ID>…` for a requirement.
+Every record named to a person is cited at its first mention, as `AGENTS.md` asks: `srs-dd/spec arch --cite <ID>…` for an element, `srs-dd/spec cite <ID>…` for a requirement.
 
 **A project made of documents is out of scope.** The readings here are written for code — the dependencies the checker computes from imports, the draft it offers over files — and a specification of documents gets no architecture layer at this stage.
 
 ## Procedure
 
-1. **Start from what the specification already answers.** `python3 srs-dd/tools/srs_arch.py --draft` prints one candidate record per directory holding files no part carries, each with the files and the requirements that name them. That is a join, not a cut: it knows nothing about responsibility.
+1. **Start from what the specification already answers.** `srs-dd/spec arch --draft` prints one candidate record per directory holding files no part carries, each with the files and the requirements that name them. That is a join, not a cut: it knows nothing about responsibility.
 2. **Read what the project already says about itself**, where it says anything: an architecture document, a README's layout section, a diagram's source. A claim it makes that the code contradicts is the code's, and the contradiction goes to the user — not into a record.
 3. **One batch per candidate**, in the order the draft prints them. For each, read the files themselves — the imports, what calls what, what each module is for — and then write the record as *Naming a part* in `srs-dd/arch.md` says: one sentence of responsibility with no "and" in it, the files, the obligations, the dependencies that are real, the interface it is reached by, and `protects` where the two or three it was cut to keep are clear.
 4. **Judge the batch before showing it.** Against the readings `.claude/skills/srs-arch/SKILL.md` carries: a part whose sentence needs an "and" is two, a part nobody can name is a directory rather than a part, and a part that protects nothing in particular is one to merge into its neighbour. Say which reading each record failed and what you did about it.
 5. **Show the batch, then write it.** The records go into `arch/00-elements.md` only after the maintainer has seen them — the whole batch, as it would be written, in the message that asks.
-6. **Run the checker after every batch**: `python3 srs-dd/tools/srs_arch.py --no-write`. The three readings it prints — a carrier no part claims, a realized requirement no part carries, a part answering to nothing — are the remaining work, and the dependency findings say where the cut you proposed disagrees with the imports.
+6. **Run the checker after every batch**: `srs-dd/spec arch --no-write`. The three readings it prints — a carrier no part claims, a realized requirement no part carries, a part answering to nothing — are the remaining work, and the dependency findings say where the cut you proposed disagrees with the imports.
 7. **Repeat** until no carrier is unclaimed and no realized requirement is uncarried. Then write the decision: why this cut and not the neighbouring one, in `specs/adr/`.
 
 ## Recovering the forms inside a part
 
 Only where the project is adopting that grain, and one part at a time: a part holding no form is silent, and a part holding one is held to every obligation it carries — so a batch covers one part whole or it leaves the project worse off than before.
 
-1. **Take the part first.** `python3 srs-dd/tools/srs_arch.py --drivers E-NNN` says what its obligations most constrain, which is what the forms have to answer for between them.
+1. **Take the part first.** `srs-dd/spec arch --drivers E-NNN` says what its obligations most constrain, which is what the forms have to answer for between them.
 2. **Read what the code declares** — the types, the operations they answer to, the state they own — and group them by the obligations they answer for rather than by file. This is the one place the code-first direction is the right one, and `srs-dd/arch.md` says so.
 3. **Show the batch, then write it.** The forms go into `arch/20-shapes.md` only after the maintainer has seen them, as a cut's batches are shown.
 4. **Run the checker after every part.** A built form naming a symbol nothing declares, a type no form claims, and an obligation no form answers for are the remaining work.

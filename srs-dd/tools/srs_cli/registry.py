@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """Where operations are found and how they are held.
 
 The forms here are `S-220` the register and `S-230` the operations
@@ -89,7 +92,7 @@ class Loader:
             # that broke, and a report nobody can read names no module.
             try:
                 found = [cls() for cls in self._operations(self._import(path))]
-            except Exception as exc:  # noqa: BLE001 — FR-DB-060: one module may not take the rest down
+            except Exception as exc:  # noqa: BLE001 — one module may not take the rest down
                 registry.problems.append(f"{path.name} was not loaded: {exc}")
                 continue
             if not found:

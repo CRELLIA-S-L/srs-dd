@@ -20,10 +20,11 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-870, FR-SKILL-880
 # file verifies: FR-SKILL-890, FR-SKILL-900, FR-SKILL-910
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
-# token per line, `#` for a comment. A command token is `tools/x.py` or
-# `tools/x.py --flag`; the second holds when some invocation of the tool
-# in the text carries that flag, whatever else it carries. Every other
-# token is a substring the text must contain as written.
+# token per line, `#` for a comment. A command token is `srs-dd/spec <op>`,
+# `tools/x.py`, or either of those with a flag; with a flag it holds when
+# some invocation of that command in the text carries it, whatever else it
+# carries. Every other token is a substring the text must contain as
+# written.
 python3 - <<'PY'
 import glob, os, re, sys
 
@@ -43,12 +44,24 @@ def invocations(text, tool):
     return runs
 
 
+def split(token):
+    """(the command named, its flags) — the flags are what follows the first
+    of them, so `srs-dd/spec list --code` names an operation and not a tool
+    called `srs-dd/spec`."""
+    words = token.split()
+    for index, word in enumerate(words):
+        if word.startswith("-"):
+            return " ".join(words[:index]), words[index:]
+    return token, []
+
+
 def missing(text, wanted):
     lost = []
     for token in wanted:
-        if token.startswith(("tools/", "srs-dd/tools/")) and " " in token:
-            tool, flag = token.split(" ", 1)
-            if not any(flag in flags for flags in invocations(text, tool)):
+        command, flags = split(token)
+        if flags and command.startswith(("tools/", "srs-dd/tools/", "srs-dd/spec")):
+            runs = invocations(text, command)
+            if not all(any(flag in carried for carried in runs) for flag in flags):
                 lost.append(token)
         elif token not in text:
             lost.append(token)
@@ -83,19 +96,19 @@ lab = tempfile.mkdtemp()
 for name in ("kept", "cut", "empty", "unlisted"):
     os.makedirs(os.path.join(lab, ".claude/skills", name))
 os.makedirs(os.path.join(lab, "tests/skill-instructions"))
-original = ("# Kept\n\nRun `python3 srs-dd/tools/srs_view.py --code <path>` first; then `python3 srs-dd/tools/srs_view.py --list --area X`.\n"
+original = ("# Kept\n\nRun `srs-dd/spec list --code <path>` first; then `srs-dd/spec list --area X`.\n"
             "Never without confirmation (SRS-DD-ART-030). Then `srs-new`.\n")
 open(os.path.join(lab, ".claude/skills/kept/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/cut/SKILL.md"), "w").write(original.replace("--code <path>", "<path>"))
 open(os.path.join(lab, ".claude/skills/empty/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/unlisted/SKILL.md"), "w").write(original)
-wanted = "# list\nsrs-dd/tools/srs_view.py\nsrs-dd/tools/srs_view.py --code\nsrs-dd/tools/srs_view.py --area\nSRS-DD-ART-030\nsrs-new\n"
+wanted = "# list\nsrs-dd/spec list\nsrs-dd/spec list --code\nsrs-dd/spec list --area\nSRS-DD-ART-030\nsrs-new\n"
 for name in ("kept", "cut", "stale"):
     open(os.path.join(lab, "tests/skill-instructions", name + ".txt"), "w").write(wanted)
 open(os.path.join(lab, "tests/skill-instructions/empty.txt"), "w").write("# nothing\n")
 found = check(lab)
-assert ("cut", "no longer names `srs-dd/tools/srs_view.py --code`") in found, found
-assert not any(name == "kept" for name, _ in found), found       # --area is found inside `--list --area X`
+assert ("cut", "no longer names `srs-dd/spec list --code`") in found, found
+assert not any(name == "kept" for name, _ in found), found       # --area is found in the second invocation
 assert any(name == "stale" and "no procedure" in why for name, why in found), found
 assert any(name == "unlisted" and "no list" in why for name, why in found), found
 assert any(name == "empty" and "empty list" in why for name, why in found), found

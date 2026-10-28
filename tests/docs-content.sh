@@ -197,7 +197,7 @@ if said_codes != tool_codes:
 # srs-end: FR-DOC-180
 # --- verifies: FR-DOC-210 — the picture the page shows is the file the
 # --- pipeline publishes: the image's file name on the page is the name the
-# --- Pages job writes with --svg, and the image links to the page.
+# --- Pages job gives the graph operation, and the image links to the page.
 picture = section("What it looks like")
 # And it says how to read the picture: what a box is, what a line is, and
 # which lane is the page's own — the clause the image alone cannot carry.
@@ -208,11 +208,12 @@ for what, rx in (("what a box is", r"\bbox is\b"), ("what a line is", r"\bline i
         fail("README.md — FR-DOC-210 — the picture section does not say %s" % what)
 shown = re.findall(r"!\[[^\]]*\]\((\S+?)\)", "\n".join(line for _n, line in picture))
 with open(".github/workflows/srs.yml", encoding="utf-8") as handle:
-    published = re.findall(r"--svg\s+site/(\S+)", handle.read())
+    published = re.findall(r"spec graph\s+site/(\S+)", handle.read())
 if not shown:
     fail("FR-DOC-210 — the picture section shows no image")
 elif not published:
-    fail("FR-DOC-210 — the Pages job writes no image with --svg; the pattern is broken, not the page")
+    fail("FR-DOC-210 — the Pages job writes no image with the graph operation; "
+         "the pattern is broken, not the page")
 elif shown[0].rsplit("/", 1)[-1] != published[0]:
     fail("FR-DOC-210 — the page shows %s; the pipeline publishes %s" % (shown[0], published[0]))
 if not any(re.search(r"\[!\[[^\]]*\]\([^)]*\)\]\(https://[^)]+\)", line) for _n, line in picture):

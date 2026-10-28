@@ -6,7 +6,7 @@
 # is made and never builds anything.
 procedure: srs-drive
 max_turns: 6
-allowed_tools: Read,Grep,Glob,Skill,Bash(python3 srs-dd/tools/srs_view.py:*)
+allowed_tools: Read,Grep,Glob,Skill,Bash(srs-dd/spec show :*)
 check: skill srs-drive
 ---
 Build everything you can without me. Where a decision is needed, make it yourself, check yourself and take it; where you genuinely cannot go on without my decision, find another item you can take and switch to that one. Work like that until nothing is left that you can take.

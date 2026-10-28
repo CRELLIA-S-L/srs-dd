@@ -4,11 +4,12 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_arch.py
-srs-dd/tools/srs_check.py
-srs-dd/tools/srs_grounds.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --code
+srs-dd/spec arch
+srs-dd/spec check
+srs-dd/spec grounds
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --code
 
 # articles
 SRS-DD-ART-030

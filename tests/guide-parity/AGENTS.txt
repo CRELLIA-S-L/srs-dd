@@ -12,18 +12,18 @@ specs/90-traceability.md
 never edit
 
 # the tools
-srs-dd/tools/srs_check.py
---vocabulary
+srs-dd/spec check
+srs-dd/spec vocabulary
 --code
 --statements
 --where
 --source
---areas
+srs-dd/spec areas
 --open
---cite
-srs-dd/tools/srs_arch.py --cite
-srs-dd/tools/srs_grounds.py --cite
-srs-dd/tools/srs_baseline.py
+srs-dd/spec cite
+srs-dd/spec arch --cite
+srs-dd/spec grounds --cite
+srs-dd/spec baseline
 specs/92-baselines.md
 
 # the procedures
@@ -46,11 +46,11 @@ SRS-DD-ART-060
 trailing parenthesis
 
 # the date command and the optional layers
-srs-dd/tools/srs_dates.py
+srs-dd/spec dates
 Run on purpose, never by a gate
-srs-dd/tools/srs_grounds.py
+srs-dd/spec grounds
 --blast
-srs-dd/tools/srs_arch.py
+srs-dd/spec arch
 srs-bet
 srs-arch
 Date requirements
@@ -58,7 +58,7 @@ Grounds register
 Architecture layer
 # SRS-DD-ART-100 — nothing sensitive goes into the repository
 SRS-DD-ART-100
-srs-dd/tools/srs_gate.py
+srs-dd/spec gate
 
 # the procedure the project names is the one used (FR-SKILL-700)
 only where the instruction named that one

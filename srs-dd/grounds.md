@@ -454,11 +454,11 @@ The dashboard names the unit it used in the section itself, so nobody has to loo
 ## Checking
 
 ```
-python3 srs-dd/tools/srs_grounds.py            check, and rewrite the dashboard where there is no error
-python3 srs-dd/tools/srs_grounds.py --no-write check only
-python3 srs-dd/tools/srs_grounds.py --strict   treat warnings as errors
-python3 srs-dd/tools/srs_grounds.py --blast PATH…  what the requirements behind these files stand on
-python3 srs-dd/tools/srs_grounds.py --cite ID… name records to a person: identifier, title, file, status
+srs-dd/spec grounds            check, and rewrite the dashboard where there is no error
+srs-dd/spec grounds --no-write check only
+srs-dd/spec grounds --strict   treat warnings as errors
+srs-dd/spec grounds --blast PATH…  what the requirements behind these files stand on
+srs-dd/spec grounds --cite ID… name records to a person: identifier, title, file, status
 ```
 
 Exit 0 where nothing was found and, under `--strict`, no warning either; 1 on errors, or on warnings under `--strict`; 2 where it could not run at all. `--cite` exits 1 where an identifier names no record, and `--blast` reports and exits 0 — a report, never a verdict.

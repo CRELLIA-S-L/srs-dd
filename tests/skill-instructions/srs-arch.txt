@@ -4,14 +4,15 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_arch.py
-srs-dd/tools/srs_arch.py --cite
-srs-dd/tools/srs_arch.py --no-write
-srs-dd/tools/srs_arch.py --drivers
-srs-dd/tools/srs_arch.py --plan
-srs-dd/tools/srs_arch_doc.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --code
+srs-dd/spec arch
+srs-dd/spec arch --cite
+srs-dd/spec arch --no-write
+srs-dd/spec arch --drivers
+srs-dd/spec arch --plan
+srs-dd/spec arch-doc
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --code
 
 # decisions — none since 2026-09-25: a decision's number points at nothing,
 # or at the project's own decision, in a project the procedure is installed

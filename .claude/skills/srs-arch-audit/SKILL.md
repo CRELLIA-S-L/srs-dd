@@ -9,14 +9,14 @@ description: Audit the architecture of a project that has one — the cut and th
 The format lives in `srs-dd/arch.md` and is not restated here.
 This audit reports; it changes no record. What to do about a finding is the maintainer's, and a record edited "while we were in there" is a decision nobody took.
 
-Every element and requirement named to a person is cited at its first mention, as `AGENTS.md` asks: `python3 srs-dd/tools/srs_arch.py --cite <ID>…`, `python3 srs-dd/tools/srs_view.py --cite <ID>…`.
+Every element and requirement named to a person is cited at its first mention, as `AGENTS.md` asks: `srs-dd/spec arch --cite <ID>…`, `srs-dd/spec cite <ID>…`.
 
 ## What to read, in this order
 
-1. **The mechanical state.** `python3 srs-dd/tools/srs_arch.py --no-write`. Do not re-report what it reports: a carrier no part claims, a realized requirement no part carries, a part answering to nothing, an undeclared or forbidden dependency, a circle, a part entered by a name its interface does not state, a part standing on refuted ground. These are the checker's findings and they are already said.
-2. **The document.** `python3 srs-dd/tools/srs_arch_doc.py` — its two readings nothing else gives you: where the code disagrees with the model, and what the layer leaves unsaid.
-3. **What the cut costs.** `python3 srs-dd/tools/srs_arch.py --price parts`, then `--price areas` and `--price proposed`. Links inside a group against links crossing it: a part with few inside and many crossing is a line drawn through the middle of something, and a part whose numbers are far worse than what the areas or the proposal would give is the one to argue about.
-4. **What it drives.** `python3 srs-dd/tools/srs_arch.py --drivers` — the requirements that constrain structure. A driver spread across four parts is a finding; so is a part that answers to no driver at all.
+1. **The mechanical state.** `srs-dd/spec arch --no-write`. Do not re-report what it reports: a carrier no part claims, a realized requirement no part carries, a part answering to nothing, an undeclared or forbidden dependency, a circle, a part entered by a name its interface does not state, a part standing on refuted ground. These are the checker's findings and they are already said.
+2. **The document.** `srs-dd/spec arch-doc` — its two readings nothing else gives you: where the code disagrees with the model, and what the layer leaves unsaid.
+3. **What the cut costs.** `srs-dd/spec arch --price parts`, then `--price areas` and `--price proposed`. Links inside a group against links crossing it: a part with few inside and many crossing is a line drawn through the middle of something, and a part whose numbers are far worse than what the areas or the proposal would give is the one to argue about.
+4. **What it drives.** `srs-dd/spec arch --drivers` — the requirements that constrain structure. A driver spread across four parts is a finding; so is a part that answers to no driver at all.
 5. **What it stands on**, where the project keeps a register: the document's section on the ground under each part. A part whose protected obligations rest on something `assumed` is a part to redraw gently; one on `refuted` ground is the checker's finding already.
 
 ## The five readings

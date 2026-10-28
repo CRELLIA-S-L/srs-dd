@@ -243,3 +243,18 @@ For the architecture layer both halves are held — FR-ARCH-035 states the readi
 **Why it is recorded rather than fixed:** an identifier written and then not wanted stays dead for good, so the numbers are not spent before the maintainer wants the requirements, and the behaviour has been right since the checker's first version, so nothing ships broken while this waits.
 
 **Decision needed:** whether the two readings get a requirement each in the CHK area, the mirror of FR-ARCH-035 and written through the authoring procedure; whether FR-SPEC-070 is widened to name the specification's own statuses, which costs one clause there and one comparison in the suite; or whether both stay as they are, on the ground that a list this old has not drifted yet.
+
+## Whether a project is told to put the command on its PATH
+
+**Found:** 2026-10-28, while the shipped guides and procedures were being switched from the tools to the command.
+
+**What is being asked:** the command is reached as `srs-dd/spec <operation>` — a path, from the root of the project — and every instruction the framework ships names it that way.
+A name on `PATH` would make it `spec <operation>` instead, which is what a person types twenty times a day.
+
+`NFR-DB-010` is the constraint, and it does not forbid this: it refuses an installation step — a console script, a package manager, metadata — and says in as many words that a name on `PATH` is a convenience somebody may add, never the way the command is reached.
+So the question is not whether it is allowed but who does it and where it is written: a line in `docs/` showing an alias or a symlink the reader may make themselves; an offer in the installer's report, which then names something it did not do; or nothing at all, on the ground that an instruction naming `spec` would be wrong for every reader who did not take the offer.
+
+**Why it is recorded rather than decided:** the shipped prose has to name one spelling, and the migration that is naming it is the moment the question arises — but an instruction that works only after a step the framework cannot verify is the failure the `PATH` idea is supposed to spare anybody.
+Nothing is blocked: the prose names the path, which works in every project on the day it arrives.
+
+**Decision needed:** whether `docs/install.md` gains a line about an alias of the reader's own, and whether the installer's report mentions it; or whether the framework says nothing and the path is the only spelling it ever writes.

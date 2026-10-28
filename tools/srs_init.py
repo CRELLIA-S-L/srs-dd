@@ -85,6 +85,15 @@ SKELETON_SUFFIXES = (".md", ".json", ".gitkeep")
 # the source the installer copies (ADR-0039).
 SRS_DIR = "srs-dd"
 SRS_TOOLS = os.path.join(SRS_DIR, "tools")
+# implements: FR-INIT-420
+# The command and the package behind it. Read as a directory rather than
+# listed by name: the set of operations is written in that directory and
+# nowhere else, so a list here would be a second place for the same fact,
+# and the day it drifted an operation would stop arriving with nothing
+# anywhere to say so.
+COMMAND = os.path.join(SRS_DIR, "spec")
+ENGINE = os.path.join(SRS_TOOLS, "srs_cli")
+# srs-end: FR-INIT-420
 SPEC_STANDARD = os.path.join(SRS_DIR, "standard.md")
 METHOD = os.path.join(SRS_DIR, "method.md")
 GUIDE_SOURCE = os.path.join(SRS_DIR, "guide.md")
@@ -179,7 +188,7 @@ HOOK_MANAGERS = (
     ("lefthook", "lefthook.yml", "lefthook.yml", "lefthook install"),
     ("lefthook", ".lefthook.yml", ".lefthook.yml", "lefthook install"),
 )
-GATE_CALL = "python3 srs-dd/tools/srs_gate.py --staged"
+GATE_CALL = "srs-dd/spec gate --staged"
 GATE_LINES = {
     ".pre-commit-config.yaml": (
         "Add to its repos: list",
@@ -325,6 +334,19 @@ def is_inside(path, ancestor):
 # srs-end: FR-INIT-100
 
 
+# implements: FR-INIT-420
+def engine_files():
+    """Every module of the engine, relative to this repository and in a fixed order.
+    What an import left beside them is not a module and does not travel."""
+    found = []
+    for root, dirs, names in os.walk(os.path.join(ROOT, ENGINE)):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        found += [os.path.relpath(os.path.join(root, name), ROOT)
+                  for name in sorted(names) if name.endswith(".py")]
+    return found
+# srs-end: FR-INIT-420
+
+
 # implements: FR-INIT-190
 def outbound(raw, rel):
     """The bytes a file leaves this repository as — every path that puts one of our files
@@ -341,7 +363,11 @@ def outbound(raw, rel):
     # our requirements resolves to *their* requirement under that number.
     # Stripped here rather than in the source, because the two-way check
     # those lines exist for is checked in this repository.
-    if rel.endswith(".py") and rel.startswith(SRS_TOOLS + os.sep):
+    # Everything under the tools' directory is code of ours, the engine's
+    # package included, and so is the command beside it — which has no
+    # extension, and was the one file of the tooling a test on the suffix
+    # did not reach.
+    if rel.startswith(SRS_TOOLS + os.sep) or rel == COMMAND:
         raw = strip_decisions(strip_annotations(raw.decode("utf-8"))).encode("utf-8")
     # srs-end: FR-INIT-180
     return raw
@@ -630,6 +656,14 @@ def install_tools(installer, skip=()):
         installer.copy(rel, rel, tooling=True)
     for rel in DIR_FILES:
         installer.copy(rel, rel, tooling=True)
+    # implements: FR-INIT-420, FR-INIT-430
+    # The engine travels with the tools, and the command keeps the mode it
+    # has here: it is reached by its own shebang as well as through the
+    # interpreter, and a copy without the bit works one way only.
+    for rel in engine_files():
+        installer.copy(rel, rel, tooling=True)
+    installer.copy(COMMAND, COMMAND, tooling=True, executable=True)
+    # srs-end: FR-INIT-420, FR-INIT-430
 # srs-end: FR-INIT-320
 
 
@@ -713,9 +747,8 @@ def undated_hint(target):
     sys.stdout.write(
         "\n%d of %d requirements carry no `created` date. One command "
         "writes\nthe date each first appeared, read from this repository's "
-        "own history:\n  python3 srs-dd/tools/srs_dates.py --dry-run   to see what "
-        "it would write\n  python3 srs-dd/tools/srs_dates.py             to write "
-        "it\n" % (undated, seen))
+        "own history:\n  srs-dd/spec dates --dry-run   to see what it would "
+        "write\n  srs-dd/spec dates             to write it\n" % (undated, seen))
 # srs-end: FR-INIT-170
 
 
@@ -848,12 +881,17 @@ def install_hook(installer, hooks):
 
 
 def calls_gate(target, rel):
-    """Whether a file names the gate tool at all: the one line that a hook,
-    a manager's configuration or a pipeline holds of ours."""
+    """Whether a file calls the gate at all: the one line that a hook, a
+    manager's configuration or a pipeline holds of ours.
+
+    Either spelling counts. A project installed before the command existed
+    calls the tool by its path, and that hook runs the same gate — told to
+    add a step it already has, somebody adds a second one."""
     try:
         with open(os.path.join(target, rel), "r", encoding="utf-8",
                   errors="replace") as handle:
-            return "srs-dd/tools/srs_gate.py" in handle.read()
+            text = handle.read()
+            return "srs-dd/spec gate" in text or "srs-dd/tools/srs_gate.py" in text
     except OSError:
         return False
 
@@ -884,13 +922,13 @@ def report_hook(installer, hooks):
                          "    git config core.hooksPath .githooks" % HOOK_DST)
     if read:
         if calls_gate(target, read):
-            lines.append("  %s calls srs-dd/tools/srs_gate.py." % read)
+            lines.append("  %s calls the gate." % read)
         elif read in GATE_LINES:
             intro, block = GATE_LINES[read]
-            lines.append("  %s does not call srs-dd/tools/srs_gate.py. %s:\n%s"
+            lines.append("  %s does not call the gate. %s:\n%s"
                          % (read, intro, block.rstrip("\n")))
         else:
-            lines.append("  %s does not call srs-dd/tools/srs_gate.py. Add to it:\n"
+            lines.append("  %s does not call the gate. Add to it:\n"
                          "    %s" % (read, GATE_CALL))
     if active and active != HOOK_DST and not hooks["framework"]:
         lines.append("  Pointing core.hooksPath at .githooks would disable it, "
@@ -912,22 +950,22 @@ def report_pipelines(target):
     lines = ["\nPipeline gate:"]
     if not workflows and not gitlab:
         lines.append("  no pipeline for GitHub or GitLab was found; one on another "
-                     "service is yours to read for a step that runs: python3 srs-dd/tools/srs_gate.py")
+                     "service is yours to read for a step that runs: srs-dd/spec gate")
     if workflows:
         calling = [w for w in workflows if calls_gate(target, w)]
         if calling:
-            lines.append("  %s calls srs-dd/tools/srs_gate.py." % calling[0])
+            lines.append("  %s calls the gate." % calling[0])
         else:
-            lines.append("  no workflow under .github/workflows/ calls srs-dd/tools/srs_gate.py. "
+            lines.append("  no workflow under .github/workflows/ calls the gate. "
                          "Add a step to one of them, after checkout and setup-python:\n"
-                         "    - run: python3 srs-dd/tools/srs_gate.py")
+                         "    - run: srs-dd/spec gate")
     if gitlab:
         if calls_gate(target, gitlab):
-            lines.append("  %s calls srs-dd/tools/srs_gate.py." % gitlab)
+            lines.append("  %s calls the gate." % gitlab)
         else:
-            lines.append("  %s does not call srs-dd/tools/srs_gate.py. Add a job:\n"
+            lines.append("  %s does not call the gate. Add a job:\n"
                          "    srs-gate:\n      image: python:3.14\n      script:\n"
-                         "        - python3 srs-dd/tools/srs_gate.py" % gitlab)
+                         "        - srs-dd/spec gate" % gitlab)
     sys.stdout.write("\n".join(lines) + "\n")
 # srs-end: FR-INIT-310
 
@@ -1507,13 +1545,10 @@ def run_fresh(args, target, batch):
             "  2. Replace the placeholder requirement in "
             "specs/10-fr-%s.md; the\n"
             "     rules are in srs-dd/standard.md.\n"
-            "  3. python3 srs-dd/tools/srs_check.py — validates the "
-            "specification and\n"
+            "  3. srs-dd/spec check — validates the specification and\n"
             "     regenerates the traceability matrix.\n"
-            "  4. python3 srs-dd/tools/srs_view.py --html — the same thing as "
-            "a page.\n"
-            "  For a new framework version: python3 "
-            "srs-dd/tools/srs_upgrade.py\n"
+            "  4. srs-dd/spec page — the same thing as a page.\n"
+            "  For a new framework version: srs-dd/spec upgrade\n"
             % area.lower())
         report_wiring(installer, target)
     return result

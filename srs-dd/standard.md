@@ -40,7 +40,7 @@ A `README.md` inside such a directory is for people and is never read as require
 This standard is `srs-dd/standard.md`, beside `specs/` and not inside it: `srs-dd/` is the framework's directory in a project — the tools under `srs-dd/tools/`, this standard and the standards of the layers the project keeps, the method's articles in `srs-dd/method.md`, the framework's guide in `srs-dd/guide.md` and the licence — copied whole at install, and every upgrade rewrites the files the framework owns there and names any other path it finds under the directory. Nothing of the project's goes there.
 Two things of the framework's live outside it, because the client looks for them there: the procedures under `.claude/skills/srs-*`, refreshed with the tooling and edited only under another name, and the region of `AGENTS.md` between `<!-- srs-dd -->` and `<!-- /srs-dd -->`, which the upgrade rewrites in place with `srs-dd/guide.md` and which holds the framework's rules so that an agent reading the file as plain text has them.
 Everything else in a project is the project's: the hook, the pipelines, `AGENTS.md` outside the region, `CLAUDE.md`, `.gitattributes`, and every file under `specs/`, `grounds/` and `arch/`.
-A file may also be cut by subject and its pieces named as the project likes; `python3 srs-dd/tools/srs_view.py --diff HEAD` after any move names a requirement the move lost, because it compares by identifier and never by file.
+A file may also be cut by subject and its pieces named as the project likes; `srs-dd/spec diff HEAD` after any move names a requirement the move lost, because it compares by identifier and never by file.
 Areas may be grouped for a reader in folders of any name under `specs/` — `specs/MAPS/10-fr-map_iland.md` and `specs/MAPS/10-fr-map_space_ship.md` beside `specs/10-fr-maps.md` — an area's file or its directory alike.
 The folder means nothing to the tools or to an identifier, so a file moves between folders and no requirement is renamed; `adr` and `archive` are the two names a folder cannot take, because nothing under them is read.
 
@@ -126,7 +126,7 @@ undo history noisy.
 | `code` | no | list of paths | Where it is realized. Mandatory for `implemented` and `partial` |
 | `tests` | no | list of paths | What verifies it |
 | `exempt` | no | list of rule names | Rules this requirement is excused from — see *Configuration* |
-| `created` | **yes** | `YYYY-MM-DD` | The date the requirement was written, written when it is written. `srs-dd/tools/srs_dates.py` dates a specification that predates the key being required, from its own history |
+| `created` | **yes** | `YYYY-MM-DD` | The date the requirement was written, written when it is written. `srs-dd/spec dates` dates a specification that predates the key being required, from its own history |
 
 A required key that is absent is an error naming the key.
 An optional one may be left out entirely; the checker reads it as empty. **A key that is neither is not an error** — it is reported as unknown, and only a project running `--strict` fails on it.
@@ -271,7 +271,7 @@ The `code` and `tests` fields and the annotations are two claims about one link 
 It errors on an annotation naming a nonexistent requirement in a declared area, and warns on an unknown type or area (`annotation-unknown-area`, likely an example), an annotation naming a cancelled requirement (`annotation-superseded`), a file naming a requirement that does not list it (`annotation-unlisted`), a file the checker scans that a realized requirement lists and that does not name it back (`annotation-unpaired`), a file under the code or test roots that neither end claims (`annotation-absent`), and an `srs-end:` that ends no block (`annotation-end-unmatched`), and a block whose region holds nothing (`annotation-empty`); it reports, without failing, a block that no `srs-end:` ends (`annotation-unended`), unless the project sets that rule's cost higher.
 
 **Where an annotation stands.** Directly above what carries out the requirement — the declaration or the statement whose deletion would break it — and above everything that belongs to it: its doc comment, its attributes or decorators; where a language takes the comment directly above a declaration for its documentation, a blank line keeps the annotation out of it.
-`srs_view.py <ID> --where --source` prints the region each annotation marks, so its place is what a reader is shown; every line of the file it prints carries its number, and a line without one — the header naming the region above all — is the viewer's.
+`srs-dd/spec show <ID> --where --source` prints the region each annotation marks, so its place is what a reader is shown; every line of the file it prints carries its number, and a line without one — the header naming the region above all — is the viewer's.
 Several annotations over one thing stand on consecutive lines and are one block.
 A block marks the lines down to the first `srs-end:` below it that names one of its requirements (`srs-end: FR-CORE-020`), a block inside it included: what is nested belongs to what encloses it. An `srs-end:` stands on a line of its own; one sharing a line with an annotation ends nothing. A region holds something besides blank lines, annotations and end markers — a comment counts, a blank line does not.
 Without an `srs-end:` a reader is shown the lines down to the next block, or a bounded number of them, and told the region may be incomplete; an agent reads a region as the requirement's whole extent, so a block that another block follows before what it marks has ended — an enclosing block above all — should end with one.
@@ -290,14 +290,14 @@ A baseline freezes the specification at a milestone.
 It is a row in `92-baselines.md`, and the commit that adds that row is the baseline:
 
 ```
-python3 srs-dd/tools/srs_baseline.py X.Y.Z
+srs-dd/spec baseline X.Y.Z
 ```
 
 The command writes the row — version, date, and what changed since the previous baseline — beside the matrix its checker run regenerates, and stops there.
 Commit it with whatever git client the project uses.
 `--dry-run` prints the row first and writes nothing; the command refuses a malformed version, a missing log or one with no table, an error the checker reports, and a version the log already records.
 A warning does not stop it: a project part-way through describing itself carries warnings, and a baseline is the record of where it stands.
-By hand it is the same act: `srs_view.py --baseline X.Y.Z` prints the row ready to paste.
+By hand it is the same act: `srs-dd/spec baseline X.Y.Z --row` prints the row ready to paste.
 
 **Numbering.** A baseline numbers the specification, not the product.
 Raise the last part for wording, status, links and field changes; the middle part when requirements were added; the first when one was removed or superseded, or restated so that something conforming to the previous baseline no longer conforms.
@@ -325,9 +325,9 @@ Where those pages are published together they are named by one set, and nothing 
 
 | File | Holds | Printed by |
 |---|---|---|
-| `index.html` | the specification | `srs-dd/tools/srs_view.py --html` |
-| `arch.html` | the architecture document | `srs-dd/tools/srs_arch_doc.py --html` |
-| `grounds.html` | the grounds dashboard | `srs-dd/tools/srs_grounds.py --html` |
+| `index.html` | the specification | `srs-dd/spec page` |
+| `arch.html` | the architecture document | `srs-dd/spec arch-doc --html` |
+| `grounds.html` | the grounds dashboard | `srs-dd/spec grounds --html` |
 
 The names are fixed: the pages link each other by them, a pipeline writes them and a reader bookmarks them, so a name that moved would break all three at once.
 A page carries a link to exactly the pages of this set its caller named — a link exists because somebody said that file will be there, and never because the repository holds a layer.
@@ -396,7 +396,7 @@ The framework's own text is not the project's writing either — `srs-dd/`, the 
 ## Checking
 
 ```
-python3 srs-dd/tools/srs_check.py
+srs-dd/spec check
 ```
 
 The script catches uniqueness and well-formedness of identifiers, dangling references, a link naming its own requirement, cycles in the derivation links (`derives_from`, `refines`) and in the dependency links (`depends_on`), an empty `code` field with status `implemented` or `partial`, nonexistent paths, `superseded` without a replacement and a replacement named by anything but a `superseded` requirement, two requirements glued into one sentence, a missing required key, a status or verification value outside the vocabulary, a requirement with no title, statement or bolded modal verb, a field of the wrong shape, a key the format retired, an `exempt` naming no rule, and annotation drift (see *Annotations*).
@@ -405,8 +405,8 @@ As a side effect, where it finds no error and `--strict` finds no warning, it re
 The `--no-write` flag — check only, generate nothing.
 The `--strict` flag turns warnings into a failing exit code — for CI, when warnings must not accumulate.
 
-Reading the same specification — one requirement with its links resolved, the requirements covering a file, a page for a reviewer who does not grep — is `srs-dd/tools/srs_view.py`; it validates nothing and writes nothing into `specs/`.
-Its modes are listed by `srs_view.py --help`.
+Reading the same specification — one requirement with its links resolved, the requirements covering a file, a page for a reviewer who does not grep — is `srs-dd/spec show`, `srs-dd/spec list` and `srs-dd/spec page`; none of them validates anything or writes into `specs/`.
+Every operation the command performs is listed by `srs-dd/spec --help`.
 
 Parser notes: fenced code blocks are opaque — headings, modal verbs, and rationale markers inside them are ignored.
 Backtick fences follow the CommonMark length rule (a block opened with N backticks closes only on a run of at least N); tilde fences (`~~~`) are not recognized — use backticks in specification files.

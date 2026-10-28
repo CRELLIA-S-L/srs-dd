@@ -20,7 +20,7 @@ tools/srs_init.py
 srs-harvest
 
 # wiring the gate (FR-SKILL-410, FR-SKILL-420)
-srs-dd/tools/srs_gate.py
+srs-dd/spec gate
 .pre-commit-config.yaml
 .husky/pre-commit
 lefthook.yml

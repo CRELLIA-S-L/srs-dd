@@ -4,10 +4,11 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_baseline.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --cite
-srs-dd/tools/srs_view.py --diff
+srs-dd/spec baseline
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec cite
+srs-dd/spec diff
 
 # files
 AGENTS.md

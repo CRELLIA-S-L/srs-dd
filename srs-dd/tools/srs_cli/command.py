@@ -1,4 +1,7 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
 """What a call becomes: one operation, and the number its caller branches on.
 
 The form here is `S-240` the call; the operation and its answer are
@@ -9,9 +12,9 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.output import PROGRAM, REFUSED, Output
+from srs_cli.output import PROGRAM, Output
 from srs_cli.registry import Loader, Registry
-from srs_cli.surface import Answer
+from srs_cli.surface import REFUSED, Answer
 
 
 class RefusalError(Exception):

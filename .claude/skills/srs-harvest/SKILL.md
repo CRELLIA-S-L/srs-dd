@@ -9,7 +9,7 @@ description: Mine (extract) a specification from an existing codebase — for pr
 The project is initialized (there is a `specs/srs-config.json`) but the code holds behavior the specification does not describe.
 This skill turns that behavior into requirements — always as proposals, never as decisions.
 
-The rules live in `srs-dd/standard.md` — *Requirement block*, *Lifecycle* and *How to phrase* are the sections this procedure uses; `python3 srs-dd/tools/srs_view.py --vocabulary` prints the words a block may use.
+The rules live in `srs-dd/standard.md` — *Requirement block*, *Lifecycle* and *How to phrase* are the sections this procedure uses; `srs-dd/spec vocabulary` prints the words a block may use.
 Read first: `specs/srs-config.json` — the `areas` partition the work, `code_roots` say where to look, and the lexicon defines the modal verbs and the **language the requirements must be written in**.
 
 ## Procedure
@@ -33,17 +33,17 @@ Read first: `specs/srs-config.json` — the `areas` partition the work, `code_ro
     The words of the statement are the only sweep that reaches outside both, which is where the duplicate hides that carries another area's number or names a file the draft does not:
 
    ```
-   python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements
-   python3 srs-dd/tools/srs_view.py --code <path the draft names> --statements
-   python3 srs-dd/tools/srs_view.py --grep <word from the drafted statement>
+   srs-dd/spec list --area <AREA> --statements
+   srs-dd/spec list --code <path the draft names> --statements
+   srs-dd/spec list --grep <word from the drafted statement>
    ```
 
    Say what each overlap is — the same behaviour under another number, or a neighbour worth a link — and let the maintainer settle it before the batch is written.
    Say what the three sweeps were given, too, not only what they returned: the areas, the paths, the words.
    A batch reporting no overlaps is the one claim here nobody can check without them — and the word a draft was searched under is where this goes wrong, because a mined statement carries the vocabulary of the code rather than of the specification.
-   Each one named as `AGENTS.md` asks at its first mention, from `--cite`: a batch is read at speed, and a bare number in it is a lookup the maintainer has to make before they can judge anything.
+   Each one named as `AGENTS.md` asks at its first mention, from `srs-dd/spec cite`: a batch is read at speed, and a bare number in it is a lookup the maintainer has to make before they can judge anything.
    What the draft would disturb rather than repeat is the other half of the same sweep: what points at the requirements you found is what a new obligation lands on top of.
-4. After writing an approved batch, run `python3 srs-dd/tools/srs_check.py` and show the result.
+4. After writing an approved batch, run `srs-dd/spec check` and show the result.
 5. Repeat per area.
    Track what remains uncovered; finish with a summary of areas done, requirements proposed, and gaps.
 

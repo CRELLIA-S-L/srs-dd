@@ -15,7 +15,7 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-540, FR-SKILL-550, FR-SKILL-570, FR-SKILL-590, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720
 # file verifies: FR-SKILL-750, FR-SKILL-760, FR-SKILL-790, FR-SKILL-810
 python3 - <<'PY'
-import glob, os, re, sys
+import glob, os, re, subprocess, sys
 
 # (this repository's counterpart, the shipped file, the token list)
 PAIRS = (("AGENTS.md", "skeleton/AGENTS.md", "AGENTS.txt"),
@@ -114,26 +114,30 @@ if (template, template) not in srs_init.collect_spec_skeleton():
 if os.path.exists(os.path.join("skeleton", template)):
     found.append((os.path.join("skeleton", template), "is a second copy of %s" % template))
 
-# The shipped guide names every command the installer ships: a layer or a
-# tool added later reaches a project's agents only through the guide they
-# read in every session. Three of the shipped files are modules nobody runs,
-# and a guide that named them would send an agent to a file with no usage.
-NOT_COMMANDS = {"srs_parse.py": "a module the checkers import, not a command",
-                "srs_view_model.py": "a module the viewer imports, not a command",
-                "srs_view_page.py": "a module the viewer imports, not a command"}
+# The shipped guide names every operation the command performs: an answer
+# the tooling gained reaches a project's agents only through the guide they
+# read in every session, and a guide that leaves one out costs its reader
+# the round trip of asking the command what it does (FR-SKILL-380).
+# The set is the command's own, asked of it rather than listed here.
+def operations():
+    run = subprocess.run(["srs-dd/spec", "--help"], capture_output=True, text=True)
+    listed = re.search(r"\{([a-z0-9,-]+)\}", run.stdout)
+    if not listed:
+        sys.exit("guide-parity: the command listed no operations; it is broken, not the guide")
+    return listed.group(1).split(",")
 
 
-def unnamed(text, commands):
-    return ["srs-dd/tools/%s" % name for name in commands
-            if name not in NOT_COMMANDS and "srs-dd/tools/%s" % name not in text]
+def unnamed(text, names):
+    return ["srs-dd/spec %s" % name for name in names if "srs-dd/spec %s" % name not in text]
 
 
-assert unnamed("run `python3 srs-dd/tools/srs_check.py`", ("srs_check.py", "srs_parse.py", "srs_dates.py")) \
-    == ["srs-dd/tools/srs_dates.py"], "a command the guide leaves out must be reported"
-shipped = srs_init.TOOLS + srs_init.GROUNDS_TOOLS + srs_init.ARCH_TOOLS
+assert unnamed("run `srs-dd/spec check`", ("check", "dates")) == ["srs-dd/spec dates"], \
+    "an operation the guide leaves out must be reported"
+performed = operations()
+assert len(performed) > 10, performed
 with open("srs-dd/guide.md", encoding="utf-8") as handle:
-    for command in unnamed(handle.read(), shipped):
-        found.append(("srs-dd/guide.md", "does not name %s, which the installer ships" % command))
+    for operation in unnamed(handle.read(), performed):
+        found.append(("srs-dd/guide.md", "does not name %s, which the command performs" % operation))
 
 # The framework's guide is one text: the region of this repository's
 # AGENTS.md and of the shipped starter each carry srs-dd/guide.md verbatim.

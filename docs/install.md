@@ -59,7 +59,7 @@ The installer looks at what the repository actually does on commit — `core.hoo
 No hook is written then — not beside yours either — and your hook calls the gate itself:
 
 ```
-python3 srs-dd/tools/srs_gate.py --staged
+srs-dd/spec gate --staged
 ```
 
 The same holds for a hook manager: the line goes into the pre-commit framework's, husky's or lefthook's configuration, and the installer's report says whether it is there.

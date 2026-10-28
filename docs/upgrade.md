@@ -3,7 +3,7 @@
 One command, run inside the project:
 
 ```
-python3 srs-dd/tools/srs_upgrade.py
+srs-dd/spec upgrade
 ```
 
 It fetches the framework this project was installed from, prints the version transition, the upgrade notes for the versions being crossed and the exact created / refreshed / skipped list — and only then asks.
@@ -13,9 +13,9 @@ There is no framework clone to keep around and no address to look up: the one th
 An agent working in the project follows `.claude/skills/srs-upgrade/SKILL.md`, which is the same procedure written for it.
 
 ```
-python3 srs-dd/tools/srs_upgrade.py --yes            apply without the prompt
-python3 srs-dd/tools/srs_upgrade.py --ref v1.2.0     fetch a specific release
-python3 srs-dd/tools/srs_upgrade.py --from ../srs-dd use a clone already on disk
+srs-dd/spec upgrade --yes            apply without the prompt
+srs-dd/spec upgrade --ref v1.2.0     fetch a specific release
+srs-dd/spec upgrade --from ../srs-dd use a clone already on disk
 ```
 
 Without a terminal to confirm at — a script, an agent session — the command refuses unless `--yes` is given, and says so.
