@@ -221,3 +221,5 @@ grep -qF 'Об этой папке' "$OWN/specs/10-fr-app/README.md" \
 grep -q "Files scanned: 2\." /tmp/own-check.log \
     || { echo "FAIL FR-INIT-040 — the target's checker read a README as requirements"; cat /tmp/own-check.log; exit 1; }
 # srs-end: FR-INIT-040, FR-INIT-320
+
+echo "adopt-smoke: a specification of somebody else's is adopted without being rewritten, in either language, and what the installer refuses it refuses before touching anything"

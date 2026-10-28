@@ -531,13 +531,13 @@ The thirty-three suites written before this are not moved. They install the fram
 ### FR-CI-230 — The gate refuses a suite that passes without saying so
 
 ```yaml
-status: deferred
+status: implemented
 verification: I
 derives_from: [FR-CI-030]
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
+code: [tools/ci_selftest.sh]
 tests: []
 created: 2026-10-27
 ```
@@ -548,3 +548,6 @@ After each suite, the local gate **shall** fail where a suite that exited 0 did 
 On 2026-10-26 three suites were silent — `baseline-smoke`, `cli-smoke`, `release-smoke` — and three more spoke only in the words of the tool they call, so a reader of `lint`, `engine` and `spec-check` learned that ruff, pytest and the checker had run and not what the suite had established.
 The other twenty-eight already ended with such a line, which is why this is written as a rule rather than as a convention somebody remembers.
 Checked around each suite rather than once, as `FR-CI-160` is, so the message names the one that said nothing; and the line's name is compared, not its content, because what a suite proved is not something a gate can read.
+
+**Built on 2026-10-28**, and it caught four on the first run: the adoption smoke ended with a message from the installer it had just asked to refuse, and the three measurements' smokes each ended in the voice of the command they drive — `cite-eval`, `proc-eval`, `report-eval` — which is a name a reader cannot tell from the suite's.
+There is no suite of its own because the gate is what this is about: a suite that checked it would have to be run by the gate it was checking.

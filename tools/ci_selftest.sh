@@ -85,6 +85,18 @@ for suite in tests/*.sh; do
         fi
     fi
     # srs-end: FR-CI-090
+    # implements: FR-CI-230
+    # A suite that exits 0 and says nothing looks exactly like one whose
+    # filter matched nothing, and the reader of a green run cannot tell them
+    # apart. The name is compared and not the content: what a suite proved is
+    # not something a gate can read.
+    if ! tail -1 "$tmpdir/$name.log" | grep -q "^$name"; then
+        echo "ci-selftest: $name passed without saying what it established" >&2
+        echo "ci-selftest: its last line has to begin with '$name'; it was:" >&2
+        tail -1 "$tmpdir/$name.log" >&2
+        exit 1
+    fi
+    # srs-end: FR-CI-230
     # implements: FR-CI-160
     # A suite that imports a tool without sys.dont_write_bytecode leaves that
     # tool's __pycache__ beside it, in either tree the tooling lives in; taken

@@ -45,3 +45,4 @@ PATH=/usr/bin:/bin python3 tools/srs_cite_eval.py > /tmp/srs-cite-eval-none.out 
 grep -q "no \`claude\` on the path" /tmp/srs-cite-eval-none.out \
     || { echo "cite-eval: the command did not say why it did not run"; cat /tmp/srs-cite-eval-none.out; exit 1; }
 echo "cite-eval: with no agent to ask the command refuses and says so"
+echo "cite-eval-smoke: the citation measurement scores canned answers exactly and runs nothing without an agent"

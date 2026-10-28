@@ -91,3 +91,4 @@ PATH=/usr/bin:/bin python3 tools/srs_report_eval.py > /tmp/srs-report-none.out 2
 grep -q "no \`claude\` on the path" /tmp/srs-report-none.out \
     || { echo "report-eval: the command did not say why it did not run"; cat /tmp/srs-report-none.out; exit 1; }
 echo "report-eval: with no agent to ask the command refuses and says so"
+echo "report-eval-smoke: the report measurement totals canned verdicts as they say and refuses to run with nobody to ask"

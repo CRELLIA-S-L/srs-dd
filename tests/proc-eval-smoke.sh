@@ -228,6 +228,7 @@ set -e
 [ "$status" -eq 2 ] && grep -q 'no `claude` on the path' /tmp/srs-proc-eval-noclient.out \
     || { echo "proc-eval: without a client the command did not stop with exit 2 (got $status)"; cat /tmp/srs-proc-eval-noclient.out; exit 1; }
 echo "proc-eval: without an agent client the command stops and says so"
+echo "proc-eval-smoke: the procedure measurement reads every shipped scenario, accounts a trace exactly, and asks nobody"
 
 # verifies: INV-SPEC-140
 # --- The traces go where nobody has to ignore them: the default directory

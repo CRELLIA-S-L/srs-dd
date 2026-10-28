@@ -8,9 +8,9 @@ Total requirements: 504.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 6 |
+| `deferred` | 5 |
 | `partial` | 0 |
-| `implemented` | 494 |
+| `implemented` | 495 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -185,7 +185,7 @@ Total requirements: 504.
 | **FR-CI-200** The gate refuses Python the project's lint rules reject | `implemented` | T | `ruff.toml`<br>`tests/lint.sh` | `tests/lint.sh` |
 | **FR-CI-210** The gate runs the tooling on the lowest Python the project supports | `implemented` | T | `tests/floor.sh` | `tests/floor.sh` |
 | **FR-CI-220** The gate exercises the engine through its own objects | `implemented` | T | `tests/engine.sh`<br>`tests/engine` | `tests/engine.sh`<br>`tests/engine/conftest.py` |
-| **FR-CI-230** The gate refuses a suite that passes without saying so | `deferred` | I | — | — |
+| **FR-CI-230** The gate refuses a suite that passes without saying so | `implemented` | I | `tools/ci_selftest.sh` | — |
 | **FR-DB-010** One command, and the first argument names the operation | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/tools.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py` |
 | **FR-DB-020** The command reaches every operation | `implemented` | T | `srs-dd/tools/srs_cli/surface.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_reading.py`<br>`tests/engine/test_delegation.py`<br>`tests/engine/test_rendering.py`<br>`tests/engine/test_checking.py`<br>`tests/engine/test_acts.py` |
 | **FR-DB-030** The command names its operations | `implemented` | T | `srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_registry.py` |
@@ -827,6 +827,7 @@ Verified by means other than testing — or the check has not been set up yet.
 - **FR-CI-110** (`implemented`, method `I`) — The graph image is published beside the page
 - **FR-CI-160** (`implemented`, method `I`) — The local gate refuses a suite that leaves bytecode behind
 - **FR-CI-190** (`implemented`, method `I`) — The pages of the layers the project keeps are published beside the specification
+- **FR-CI-230** (`implemented`, method `I`) — The gate refuses a suite that passes without saying so
 - **FR-DOC-010** (`implemented`, method `I`) — The landing page consists of eleven sections, in the order a reader's questions arise
 - **FR-DOC-030** (`implemented`, method `I`) — The opening says what the framework is, for whom, and what it costs
 - **FR-DOC-040** (`implemented`, method `I`) — The problem section names what agents broke and what a lookup repairs
