@@ -270,7 +270,9 @@ A project that installed the framework before the command has the tool's own pat
 The upgrade notes of 0.26.0 promise, in writing, that every command already written into a project's files keeps working.
 Three answers: the paths stay as shims and the promise holds for good; they stay for one release and go with an upgrade note that says so, which is a deprecation with a date; or they go at once, and the note that promises otherwise is rewritten before the release carries it.
 
-**Why it is recorded rather than decided:** it is outward-facing and it cannot be taken back for whoever has already upgraded — a project whose hook stopped working finds out at its next commit, and the framework is the thing that broke it.
-Nothing is blocked: ADR-0078 moves no file, and every tool can be made callable where it stands.
+**Why it was recorded rather than decided:** it is outward-facing and it cannot be taken back for whoever has already upgraded — a project whose hook stopped working finds out at its next commit, and the framework is the thing that broke it.
 
-**Decision needed:** whether the tools' paths survive the move as shims, survive one release, or go with the move; and where the note that says so is written.
+**Decided:** 2026-10-28, by the maintainer — the paths go with the move and nothing is left behind at them.
+There is no installation of this framework that its own maintainer did not make, and an upgrade in one of those is carried out by an agent that can open a hook and rewrite the line; a file kept at the old path for a reader who does not exist would keep the old spelling working, and a spelling that works is a spelling somebody writes, which is the half of `INV-SPEC-180` no checker reaches.
+
+**What is left to do, before the release that carries the move:** the upgrade note promising that every command already written into a project's files keeps working says instead that a call by a tool's own path becomes a call of the operation, and names the installer's report as what says so per project.
