@@ -26,14 +26,14 @@ It is also the surface the tooling is replaced behind: the callers name one comm
 ### FR-DB-020 — The command reaches every operation
 
 ```yaml
-status: deferred
+status: partial
 verification: T
 derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/diff.py]
+tests: [tests/engine/test_reading.py]
 created: 2026-10-26
 ```
 
@@ -75,7 +75,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
+code: [srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/diff.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_discovery.py]
 created: 2026-10-26
 ```

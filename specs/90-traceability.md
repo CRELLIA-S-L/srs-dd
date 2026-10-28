@@ -8,8 +8,8 @@ Total requirements: 501.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 7 |
-| `partial` | 1 |
+| `deferred` | 6 |
+| `partial` | 2 |
 | `implemented` | 489 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
@@ -187,9 +187,9 @@ Total requirements: 501.
 | **FR-CI-220** The gate exercises the engine through its own objects | `implemented` | T | `tests/engine.sh`<br>`tests/engine` | `tests/engine.sh`<br>`tests/engine/conftest.py` |
 | **FR-CI-230** The gate refuses a suite that passes without saying so | `deferred` | I | — | — |
 | **FR-DB-010** One command, and the first argument names the operation | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/tools.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py` |
-| **FR-DB-020** The command reaches every operation | `deferred` | T | — | — |
+| **FR-DB-020** The command reaches every operation | `partial` | T | `srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/diff.py` | `tests/engine/test_reading.py` |
 | **FR-DB-030** The command names its operations | `implemented` | T | `srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_registry.py` |
-| **FR-DB-040** An operation arrives as a module in the operations directory | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
+| **FR-DB-040** An operation arrives as a module in the operations directory | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/diff.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
 | **FR-DB-050** A module that yields no operation is reported | `implemented` | T | `srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/output.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
 | **FR-DB-060** A module that failed takes no other operation with it | `implemented` | T | `srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_discovery.py` |
 | **FR-DB-070** The command leaves no bytecode behind | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/tools.py`<br>`srs-dd/tools/srs_cli/registry.py` | `tests/cli-smoke.sh` |
@@ -897,6 +897,6 @@ Verified by means other than testing — or the check has not been set up yet.
 
 ## Code files outside the specification
 
-No requirement references them: 0 of 28.
+No requirement references them: 0 of 31.
 
 
