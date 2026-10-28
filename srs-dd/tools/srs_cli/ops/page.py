@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -35,16 +35,15 @@ class Page:
 
     def run(self, args: argparse.Namespace) -> Answer:
         """Hand the viewer the page's path and what belongs around it."""
-        call = ["--html", *([args.path] if args.path else [])]
-        if args.diff:
-            call += ["--diff", args.diff]
-        if args.open:
-            call.append("--open")
-        if args.link:
-            call += ["--link", args.link]
-        if args.repo_url:
-            call += ["--repo-url", args.repo_url]
-        return delegate("srs_view", call)
+        return computed(
+            "srs_view",
+            "site",
+            path=args.path,
+            diff=args.diff,
+            link=args.link,
+            repo_url=args.repo_url,
+            open_page=args.open,
+        )
 
 
 # srs-end: FR-DB-020, FR-DB-040

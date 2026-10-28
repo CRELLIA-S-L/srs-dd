@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -26,8 +26,8 @@ class Cite:
         parser.add_argument("ids", nargs="+", metavar="ID", help="a requirement, decision or record")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the identifiers to the viewer and keep what it printed."""
-        return delegate("srs_view", ["--cite", *args.ids])
+        """Hand the identifiers to the viewer and answer with the citations it computed."""
+        return computed("srs_view", "citations", ids=args.ids)
 
 
 # srs-end: FR-DB-020, FR-DB-040

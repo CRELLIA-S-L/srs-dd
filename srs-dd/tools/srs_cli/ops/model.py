@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -29,10 +29,7 @@ class Model:
 
     def run(self, args: argparse.Namespace) -> Answer:
         """Hand the viewer the path to write the model to, and the revision to carry."""
-        call = ["--json", *([args.path] if args.path else [])]
-        if args.diff:
-            call += ["--diff", args.diff]
-        return delegate("srs_view", call)
+        return computed("srs_view", "model", path=args.path, diff=args.diff)
 
 
 # srs-end: FR-DB-020, FR-DB-040

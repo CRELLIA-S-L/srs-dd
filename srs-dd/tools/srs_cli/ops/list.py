@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 # What the call may narrow by, declared once: the name is the viewer's own
 # flag, so a filter is added here and passed through without a branch of its
@@ -42,15 +42,12 @@ class List:
         )
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the filters the call carried and keep what it printed."""
-        call = ["--list"]
-        for name, *_ in FILTERS:
-            value = getattr(args, name)
-            if value is not None:
-                call += [f"--{name}", value]
-        if args.statements:
-            call.append("--statements")
-        return delegate("srs_view", call)
+        """Hand the viewer the filters the call carried and answer with the listing it computed."""
+        # A filter nobody gave is its own absence: the reading takes all six
+        # and narrows by the ones that are there, which is what it did when
+        # they were flags.
+        narrowed = {name: getattr(args, name) for name, *_ in FILTERS}
+        return computed("srs_view", "listing", statements=args.statements, **narrowed)
 
 
 # srs-end: FR-DB-020, FR-DB-040

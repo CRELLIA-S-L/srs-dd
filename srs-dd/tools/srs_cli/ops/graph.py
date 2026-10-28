@@ -9,7 +9,7 @@ from __future__ import annotations
 import argparse
 
 from srs_cli.ops.list import FILTERS
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -34,14 +34,8 @@ class Graph:
 
     def run(self, args: argparse.Namespace) -> Answer:
         """Hand the viewer the image's path and the selection to draw."""
-        call = ["--svg", args.path]
-        for name, *_ in FILTERS:
-            value = getattr(args, name)
-            if value is not None:
-                call += [f"--{name}", value]
-        if args.around:
-            call.append("--around")
-        return delegate("srs_view", call)
+        narrowed = {name: getattr(args, name) for name, *_ in FILTERS}
+        return computed("srs_view", "image", path=args.path, around=args.around, **narrowed)
 
 
 # srs-end: FR-DB-020, FR-DB-040

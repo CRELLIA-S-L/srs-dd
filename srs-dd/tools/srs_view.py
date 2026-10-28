@@ -76,8 +76,8 @@ def page_module():
     try:
         import srs_view_page
     except ImportError:
-        sys.stderr.write("srs-dd/tools/srs_view_page.py is not beside this file; the page "
-                         "and the graph are rendered there\n")
+        warn("srs-dd/tools/srs_view_page.py is not beside this file; the page "
+             "and the graph are rendered there\n")
         raise SystemExit(2)
     return srs_view_page
 
@@ -109,15 +109,40 @@ class Style(object):
         return "%s%s%s" % (self.dim, text, self.off)
 
 
+# Every line of an answer leaves through one of these three. While `_SINK`
+# is None — which is every run of `main` — they write where this tool has
+# always written; collecting instead is what lets a caller inside the
+# repository ask for a reading and be handed it, rather than hold a stream
+# while this writes to it.
+_SINK = None
+
+
+def emit(text):
+    """Part of the answer, exactly as given."""
+    if _SINK is None:
+        sys.stdout.write(text)
+    else:
+        _SINK[0].append(text)
+
+
 def out(text=""):
-    sys.stdout.write(text + "\n")
+    """One line of the answer."""
+    emit(text + "\n")
+
+
+def warn(text):
+    """A line that belongs beside the answer rather than in it."""
+    if _SINK is None:
+        sys.stderr.write(text)
+    else:
+        _SINK[1].append(text)
 
 
 def print_problems(model, style):
     if not model["problems"]:
         return
     out(style.b("%d problem(s) in the specification — run "
-                "srs-dd/tools/srs_check.py for the full report:"
+                "srs-dd/spec check for the full report:"
                 % len(model["problems"])))
     for text in model["problems"][:10]:
         out("  %s" % text)
@@ -797,13 +822,22 @@ def main(argv=None):
         # A specification may be written in any language; a C locale
         # must not turn reading it into a UnicodeEncodeError.
         sys.stdout.reconfigure(errors="replace")
-    args = parse_args(argv)
+    return _answer(parse_args(argv))
+
+
+def _answer(args):
+    """Perform the reading this call asks for, and answer with its exit code.
+
+    What it printed went to the two streams or into the sink, depending on
+    who asked: `main` writes as this tool always has, and a caller inside
+    the repository collects it through one of the readings below.
+    """
     if args.open and args.html is None:
         args.html = os.path.join(DEFAULT_SITE, "index.html")
-    style = Style(sys.stdout)
+    style = Style(sys.stdout if _SINK is None else None)
 
     if not os.path.isdir(SPECS):
-        sys.stderr.write("specs/ directory not found: %s\n" % SPECS)
+        warn("specs/ directory not found: %s\n" % SPECS)
         return 2
 
     model = load_current()
@@ -820,26 +854,26 @@ def main(argv=None):
         missing = [rid for rid in args.cite if rid not in known]
         for rid in args.cite:
             if rid in known:
-                sys.stdout.write("%s\n" % citation(known[rid]))
+                out(citation(known[rid]))
         for rid in missing:
-            sys.stderr.write("no %s %s\n"
-                             % ("decision" if RE_ADR_ID.match(rid)
-                                else "requirement", rid))
+            warn("no %s %s\n"
+                 % ("decision" if RE_ADR_ID.match(rid)
+                    else "requirement", rid))
         return 1 if missing else 0
 
     if args.baseline:
         # implements: FR-VIEW-120
         try:
-            sys.stdout.write("%s\n" % baseline_row(args.baseline, args.date))
+            out(baseline_row(args.baseline, args.date))
         except ViewError as exc:
-            sys.stderr.write("%s\n" % exc)
+            warn("%s\n" % exc)
             return 2
         return 0
         # srs-end: FR-VIEW-120
 
     # implements: INV-SPEC-130
     if args.link and args.html is None:
-        sys.stderr.write("--link belongs to --html: there is no page to link from\n")
+        warn("--link belongs to --html: there is no page to link from\n")
         return 2
     # srs-end: INV-SPEC-130
 
@@ -855,14 +889,14 @@ def main(argv=None):
                 # The row is written and the commit carrying it is not made yet, or the
                 # history holding it is not in this checkout. Git's own message for the
                 # bare version says none of that.
-                sys.stderr.write("baseline %s is in the log and nothing in git history "
-                                 "holds it — no tag, and no commit that added its row\n"
-                                 % args.diff)
+                warn("baseline %s is in the log and nothing in git history "
+                     "holds it — no tag, and no commit that added its row\n"
+                     % args.diff)
                 return 2
         try:
             diff = compute_diff(load_revision(revision), model)
         except ViewError as exc:
-            sys.stderr.write("%s\n" % exc)
+            warn("%s\n" % exc)
             return 2
         diff["rev"] = args.diff
 
@@ -877,8 +911,8 @@ def main(argv=None):
                 chosen = page.neighbourhood(model, chosen)
             image = page.graph_image(dict(model, requirements=chosen))
             if not image:
-                sys.stderr.write("nothing to draw: %d requirement(s) selected and no "
-                                 "link among them\n" % len(chosen))
+                warn("nothing to draw: %d requirement(s) selected and no "
+                     "link among them\n" % len(chosen))
                 return 1
             ensure_parent(args.svg)
             with open(args.svg, "w", encoding="utf-8", newline="\n") as handle:
@@ -894,7 +928,7 @@ def main(argv=None):
             text = json.dumps(payload, ensure_ascii=False, indent=2,
                               sort_keys=True) + "\n"
             if args.json == "-":
-                sys.stdout.write(text)
+                emit(text)
             else:
                 ensure_parent(args.json)
                 with open(args.json, "w", encoding="utf-8",
@@ -909,7 +943,7 @@ def main(argv=None):
             if args.link:
                 named, problem = page_module().read_links(args.link)
                 if problem:
-                    sys.stderr.write("%s\n" % problem)
+                    warn("%s\n" % problem)
                     return 2
             # srs-end: INV-SPEC-130
             written = write_site(model, args.html, diff, named)
@@ -924,7 +958,7 @@ def main(argv=None):
         if args.json is not None or args.html is not None:
             return 0
     except OSError as exc:
-        sys.stderr.write("cannot write the output: %s\n" % exc)
+        warn("cannot write the output: %s\n" % exc)
         return 2
 
     print_problems(model, style)
@@ -932,7 +966,7 @@ def main(argv=None):
     if args.requirement:
         entry = by_id(model).get(args.requirement)
         if entry is None:
-            sys.stderr.write("no requirement %s\n" % args.requirement)
+            warn("no requirement %s\n" % args.requirement)
             return 1
         if args.where:
             print_where(entry, style, args.source)
@@ -942,7 +976,7 @@ def main(argv=None):
 
     if args.tree:
         if not print_tree(model, args.tree, args.up, style):
-            sys.stderr.write("no requirement %s\n" % args.tree)
+            warn("no requirement %s\n" % args.tree)
             return 1
         return 0
 
@@ -989,6 +1023,109 @@ def main(argv=None):
     print_list(entries, style, args.statements)
     print_prose(model, args, style)
     return 0
+
+
+# --------------------------------------------------------------------
+# The readings, as calls
+
+
+def _called(**fields):
+    """A reading of the specification as a value: the answer, what belongs beside it, and an exit code.
+
+    The call named below says which reading it wants by the fields it sets;
+    everything else is what this command's own parser would have defaulted
+    them to, so a reading asked for here and the same reading asked for on
+    the command line are the one dispatch over the one set of arguments.
+
+    The window is the whole call: the renderer is imported lazily, deep
+    inside a page, and a line written after it closed would land on a stream
+    the caller is not reading.
+    """
+    global _SINK
+    args = parse_args([])
+    for name, value in fields.items():
+        setattr(args, name, value)
+    _SINK = ([], [])
+    try:
+        code = _answer(args)
+    except SystemExit as stop:
+        # A tool's own exit, which would otherwise travel past the answer and
+        # decide the exit code of whatever called this.
+        code = stop.code if isinstance(stop.code, int) else 2
+    finally:
+        text, aside = "".join(_SINK[0]), "".join(_SINK[1])
+        _SINK = None
+    return text.rstrip("\n"), aside.rstrip("\n"), code
+
+
+def areas():
+    """The areas this specification is divided into, with how many requirements each holds."""
+    return _called(areas=True)
+
+
+def vocabulary():
+    """The words a requirement block may use."""
+    return _called(vocabulary=True)
+
+
+def coverage():
+    """The gaps: realized with no tests, built against a draft, code no requirement describes."""
+    return _called(coverage=True)
+
+
+def summary():
+    """The specification at a glance: the counts, the areas and every requirement."""
+    return _called()
+
+
+def citations(ids):
+    """The citation of each identifier named, and a line beside the answer for each one nothing holds."""
+    return _called(cite=list(ids))
+
+
+def comparison(revision):
+    """What the specification gained, lost and changed since a revision or a baseline."""
+    return _called(diff=revision)
+
+
+def listing(area=None, status=None, type=None, verification=None, grep=None,
+            code=None, statements=False):
+    """The requirements every filter given selects together."""
+    return _called(list=True, area=area, status=status, type=type,
+                   verification=verification, grep=grep, code=code,
+                   statements=statements)
+
+
+def card(identifier, where=False, source=False, tree=False, up=False):
+    """One requirement: in full, where it is realized, the region behind each of those places, or its tree."""
+    if tree:
+        return _called(tree=identifier, up=up)
+    # The region comes with the places it marks, which is why one field
+    # brings the other; a caller asking for the source alone means both.
+    return _called(requirement=identifier, where=where or source, source=source)
+
+
+def model(path=None, diff=None):
+    """The published model as JSON: in the answer, or written to a path."""
+    return _called(json=path if path else "-", diff=diff)
+
+
+def site(path=None, diff=None, link=None, repo_url=None, open_page=False):
+    """The specification as one self-contained page, written where it was asked for."""
+    return _called(html=path if path else os.path.join(DEFAULT_SITE, "index.html"),
+                   diff=diff, link=link, repo_url=repo_url, open=open_page)
+
+
+def image(path, around=False, area=None, status=None, type=None,
+          verification=None, grep=None, code=None):
+    """The links between the selected requirements, drawn and written to a path."""
+    return _called(svg=path, around=around, area=area, status=status, type=type,
+                   verification=verification, grep=grep, code=code)
+
+
+def baseline(version, date=None):
+    """The row a baseline of this version would carry, computed against the previous one."""
+    return _called(baseline=version, date=date)
 
 
 if __name__ == "__main__":

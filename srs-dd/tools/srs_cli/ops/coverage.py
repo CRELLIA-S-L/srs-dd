@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -23,7 +23,7 @@ class Coverage:
 
     def run(self, args: argparse.Namespace) -> Answer:
         """Ask the viewer for the coverage report; this operation takes no arguments."""
-        return delegate("srs_view", ["--coverage"])
+        return computed("srs_view", "coverage")
 
 
 # srs-end: FR-DB-020, FR-DB-040

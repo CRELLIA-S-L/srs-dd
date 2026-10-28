@@ -79,6 +79,19 @@ def test_a_computing_tool_this_project_does_not_have_is_refused() -> None:
     assert "is not in this project" in answer.text
 
 
+def test_a_reading_is_what_that_readings_own_command_line_printed() -> None:
+    called = computed("srs_view", "listing", area="DB", statements=True)
+    spelled = delegate("srs_view", ["--list", "--area", "DB", "--statements"])
+
+    # The equivalence a reading rests on, and the only form of it that can
+    # fail: a call with a signature against the flags that used to spell it,
+    # which is what every suite outside this package still holds the viewer
+    # to. Comparing the call with itself through `computed` proves nothing,
+    # because `computed` is the call. This case goes when the last tool
+    # stops having a command line to compare against.
+    assert (called.text, called.aside, called.severity) == (spelled.text, spelled.aside, spelled.severity)
+
+
 def test_a_tools_own_call_and_the_operation_answer_the_same() -> None:
     invented = "99.9.9"
 

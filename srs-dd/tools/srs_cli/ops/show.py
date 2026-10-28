@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -40,16 +40,19 @@ class Show:
         parser.add_argument("--up", action="store_true", help="with --tree: walk to the ancestors instead")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the reading the call asked for and keep what it printed."""
-        # The identifier is the value of `--tree` rather than a word of its
-        # own there, which is why the two readings build the call differently.
-        # `--up` outside a tree is dropped, as the viewer drops it.
-        if args.tree:
-            return delegate("srs_view", ["--tree", args.identifier, *(["--up"] if args.up else [])])
-        flags = ["--where"] if args.where or args.source else []
-        if args.source:
-            flags.append("--source")
-        return delegate("srs_view", [args.identifier, *flags])
+        """Hand the viewer the identifier and which reading of it the call asked for."""
+        # All four readings are one call, because the reading chooses between
+        # them on the same fields this parser already made exclusive; `--up`
+        # outside a tree is dropped there, as the viewer drops it.
+        return computed(
+            "srs_view",
+            "card",
+            identifier=args.identifier,
+            where=args.where,
+            source=args.source,
+            tree=args.tree,
+            up=args.up,
+        )
 
 
 # srs-end: FR-DB-020, FR-DB-040

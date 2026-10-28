@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -26,8 +26,8 @@ class Diff:
         parser.add_argument("revision", metavar="REV", help="a git revision, or a baseline by version (1.2.0)")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the revision and keep the comparison it printed."""
-        return delegate("srs_view", ["--diff", args.revision])
+        """Hand the viewer the revision and answer with the comparison it computed."""
+        return computed("srs_view", "comparison", revision=args.revision)
 
 
 # srs-end: FR-DB-020, FR-DB-040
