@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -27,8 +27,8 @@ class Check:
         parser.add_argument("--strict", action="store_true", help="a warning fails the check as an error does")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the checker the two switches and keep its report."""
-        return delegate("srs_check", switches(args, "no-write", "strict"))
+        """Ask the checker for its report, with the two switches as arguments."""
+        return computed("srs_check", "report", write=not args.no_write, strict=args.strict)
 
 
 # srs-end: FR-DB-020, FR-DB-040

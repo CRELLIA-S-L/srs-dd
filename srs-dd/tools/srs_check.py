@@ -1156,19 +1156,16 @@ def build_traceability(requirements):
 
 
 # implements: IF-CI-020, FR-CHK-120
-def main():
-    args = sys.argv[1:]
-    unknown = [a for a in args if a not in ("--no-write", "--strict")]
-    if unknown:
-        sys.stderr.write("unknown flag(s): %s\nusage: srs_check.py "
-                         "[--no-write] [--strict]\n" % ", ".join(unknown))
-        return 2
-    write = "--no-write" not in args
-    strict = "--strict" in args
+def report(write=True, strict=False):
+    """What the check found, as the text of its report and an exit code.
 
+    Returned rather than written, so the command's operation answers with a
+    value and the gate reads a number it did not have to parse out of text;
+    `main` is the same report written to the stream each of its three
+    outcomes has always gone to.
+    """
     if not os.path.isdir(SPECS):
-        sys.stderr.write("specs/ directory not found: %s\n" % SPECS)
-        return 2
+        return "specs/ directory not found: %s" % SPECS, 2
 
     parse_errors = []
     requirements = []
@@ -1189,39 +1186,51 @@ def main():
     check_decisions(by_id, warnings, reports)
     errors = parse_errors + errors
 
-    for text in warnings:
-        sys.stdout.write("warning: %s\n" % text)
+    lines = ["warning: %s" % text for text in warnings]
     # Lowered rules are still said out loud; what they no longer do is fail
     # a --strict run, which is the whole difference the project asked for.
-    for text in reports:
-        sys.stdout.write("note: %s\n" % text)
+    lines += ["note: %s" % text for text in reports]
 
     if errors:
-        sys.stdout.write("\n")
-        for text in errors:
-            sys.stdout.write("error: %s\n" % text)
-        sys.stdout.write("\nFiles scanned: %d. Requirements: %d. Errors: %d. "
-                         "(srs_check %s)\n"
-                         % (len(files), len(requirements), len(errors),
-                            __version__))
-        return 1
+        lines.append("")
+        lines += ["error: %s" % text for text in errors]
+        lines.append("")
+        lines.append("Files scanned: %d. Requirements: %d. Errors: %d. "
+                     "(srs_check %s)"
+                     % (len(files), len(requirements), len(errors),
+                        __version__))
+        return "\n".join(lines), 1
 
     if strict and warnings:
-        sys.stdout.write("\nstrict mode: %d warning(s) treated as errors. "
-                         "(srs_check %s)\n" % (len(warnings), __version__))
-        return 1
+        lines.append("")
+        lines.append("strict mode: %d warning(s) treated as errors. "
+                     "(srs_check %s)" % (len(warnings), __version__))
+        return "\n".join(lines), 1
 
-    sys.stdout.write("Files scanned: %d. Requirements: %d. No errors. "
-                     "(srs_check %s)\n"
-                     % (len(files), len(requirements), __version__))
+    lines.append("Files scanned: %d. Requirements: %d. No errors. "
+                 "(srs_check %s)" % (len(files), len(requirements), __version__))
 
     if write:
         with open(TRACE, "w", encoding="utf-8") as handle:
             handle.write(build_traceability(requirements))
-        sys.stdout.write("Traceability matrix rewritten: %s\n"
-                         % os.path.relpath(TRACE, ROOT))
+        lines.append("Traceability matrix rewritten: %s"
+                     % os.path.relpath(TRACE, ROOT))
 
-    return 0
+    return "\n".join(lines), 0
+
+
+def main():
+    args = sys.argv[1:]
+    unknown = [a for a in args if a not in ("--no-write", "--strict")]
+    if unknown:
+        sys.stderr.write("unknown flag(s): %s\nusage: srs_check.py "
+                         "[--no-write] [--strict]\n" % ", ".join(unknown))
+        return 2
+    text, code = report(write="--no-write" not in args, strict="--strict" in args)
+    # The findings have always gone to the stream a reader reads, errors
+    # included: only a run that could not start at all goes to the other.
+    (sys.stderr if code == 2 else sys.stdout).write(text + "\n")
+    return code
 # srs-end: IF-CI-020, FR-CHK-120
 
 
