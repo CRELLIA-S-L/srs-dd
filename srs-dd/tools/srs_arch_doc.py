@@ -779,59 +779,72 @@ def to_html(document, drawings=(), named=()):
 
 
 # implements: FR-ARCH-410
-def main(argv=None):
-    args = list(sys.argv[1:] if argv is None else argv)
-    # implements: FR-ARCH-520
-    as_page = False
-    if args and args[0] == "--html":
-        as_page = True
-        args = args[1:]
-    # srs-end: FR-ARCH-520
+def report(html=False, link=None):
+    """The layer as a document: what a caller redirects, what belongs beside it,
+    and the number the run ends on.
+
+    The document is the first of the three on its own, in either form, so
+    that redirecting it gives the document and not the document with a note
+    in its head.
+    """
     # implements: INV-SPEC-130
     named = []
-    if args and args[0] == "--link":
-        if len(args) < 2:
-            sys.stderr.write("--link needs the page(s) to link: %s\n"
-                             % ", ".join(n for n, _l in PAGES if n != OWN))
-            return 2
-        named, problem = read_links(args[1])
+    if link is not None:
+        if not link:
+            return "", ("--link needs the page(s) to link: %s"
+                        % ", ".join(n for n, _l in PAGES if n != OWN)), 2
+        named, problem = read_links(link)
         if problem:
-            sys.stderr.write("%s\n" % problem)
-            return 2
-        args = args[2:]
+            return "", problem, 2
+        if not html:
+            return "", "--link belongs to --html: the markdown form links nothing", 2
     # srs-end: INV-SPEC-130
+    if not os.path.isdir(srs_arch.ARCH):
+        return "", ("arch/ directory not found: %s\nThe architecture layer is optional; "
+                    "install it with tools/srs_init.py --arch yes." % srs_arch.ARCH), 2
+    cfg, problem = srs_arch.load_config()
+    if problem:
+        return "", problem, 2
+    model, problem = srs_arch.read_model()
+    if problem:
+        return "", problem, 2
+    edges, problem = srs_arch.load_edges()
+    if problem:
+        return "", problem, 2
+    unread = []
+    elements, moves, shapes = srs_arch.partition(srs_arch.read_records(unread), unread)
+    aside = ""
+    if unread:
+        aside = ("%d record(s) could not be read and are not in this document; the "
+                 "checker names them." % len(unread))
+    document = render(elements, moves, model, edges, cfg, srs_arch.read_grounds(), shapes)
+    # implements: FR-ARCH-520
+    if html:
+        return to_html(document, [graph_svg(elements, cfg), composition_svg(shapes)], named).rstrip("\n"), aside, 0
+    # srs-end: FR-ARCH-520
+    return document, aside, 0
+
+
+def main(argv=None):
+    args = list(sys.argv[1:] if argv is None else argv)
+    html = False
+    if args and args[0] == "--html":
+        html = True
+        args = args[1:]
+    link = None
+    if args and args[0] == "--link":
+        link = args[1] if len(args) > 1 else ""
+        args = args[2:] if len(args) > 1 else args[1:]
     if args:
         sys.stderr.write("unknown flag(s): %s\nusage: srs_arch_doc.py [--html] "
                          "[--link PAGE,…]   (the document goes to stdout)\n" % " ".join(args))
         return 2
-    if named and not as_page:
-        sys.stderr.write("--link belongs to --html: the markdown form links nothing\n")
-        return 2
-    if not os.path.isdir(srs_arch.ARCH):
-        sys.stderr.write("arch/ directory not found: %s\nThe architecture layer is optional; "
-                         "install it with tools/srs_init.py --arch yes.\n" % srs_arch.ARCH)
-        return 2
-    cfg, problem = srs_arch.load_config()
-    if problem:
-        sys.stderr.write("%s\n" % problem)
-        return 2
-    model, problem = srs_arch.read_model()
-    if problem:
-        sys.stderr.write("%s\n" % problem)
-        return 2
-    edges, problem = srs_arch.load_edges()
-    if problem:
-        sys.stderr.write("%s\n" % problem)
-        return 2
-    unread = []
-    elements, moves, shapes = srs_arch.partition(srs_arch.read_records(unread), unread)
-    if unread:
-        sys.stderr.write("%d record(s) could not be read and are not in this document; the "
-                         "checker names them.\n" % len(unread))
-    document = render(elements, moves, model, edges, cfg, srs_arch.read_grounds(), shapes)
-    sys.stdout.write(to_html(document, [graph_svg(elements, cfg), composition_svg(shapes)], named)
-                     if as_page else document + "\n")
-    return 0
+    text, aside, code = report(html=html, link=link)
+    if aside:
+        sys.stderr.write(aside + "\n")
+    if text:
+        sys.stdout.write(text + "\n")
+    return code
 # srs-end: FR-ARCH-410
 
 

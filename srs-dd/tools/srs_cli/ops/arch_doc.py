@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, delegate, operation, switches
+from srs_cli.surface import Answer, computed, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -29,11 +29,8 @@ class ArchDoc:
         parser.add_argument("--link", metavar="PAGE,…", help="with --html: the published pages beside it")
 
     def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the document's tool the form asked for; it writes nowhere itself."""
-        call = switches(args, "html")
-        if args.link:
-            call += ["--link", args.link]
-        return delegate("srs_arch_doc", call)
+        """Ask the document's tool for the form asked for; it writes nowhere itself."""
+        return computed("srs_arch_doc", "report", html=args.html, link=args.link)
 
 
 # srs-end: FR-DB-020, FR-DB-040
