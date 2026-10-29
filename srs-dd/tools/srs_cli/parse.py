@@ -124,67 +124,112 @@ class Entry:
         return f"{self.path}:{self.line}"
 
 
-def _skip_to_metadata(lines: list[str], index: int) -> int:
-    """From just after a record's heading to its metadata fence, or to what ended the search.
+class Reader:
+    """A reading of one file's records: where it has got to, and what it has found.
 
-    A fenced block of some other kind standing before it is skipped whole, as
-    is any ordinary line. The index comes back at the opening fence, at the
-    next heading, or at the end of the file.
+    The cursor is the state, so that the walk is one object moving through the
+    lines rather than an index handed back and forth. Nothing of what a record
+    means is decided here (ADR-0015, ADR-0019).
     """
-    total = len(lines)
-    while index < total:
-        if RE_ANY_HEADING.match(lines[index]) or RE_FENCE_OPEN.match(lines[index]):
-            return index
-        if RE_FENCE.match(lines[index]):
-            index = skip_fence(lines, index)
-            continue
-        index += 1
-    return index
 
+    def __init__(self, text: str, path: str, errors: list[str], heading: re.Pattern[str]) -> None:
+        """A file's text, the path findings about it name, where they go, and what a heading looks like."""
+        self.lines = text.split("\n")
+        self.path = path
+        self.errors = errors
+        self.heading = heading
+        self.index = 0
+        self.found: list[Entry] = []
 
-def _read_metadata(lines: list[str], index: int, heading: re.Pattern[str]) -> tuple[list[str], int, int, bool]:
-    """The metadata lines of the record whose opening fence is at `index`.
+    def records(self) -> list[Entry]:
+        """Every record in the file, read from the top."""
+        while self.index < len(self.lines):
+            # Fenced code blocks may contain example headings and example
+            # statements; they never contribute records.
+            if RE_FENCE.match(self.lines[self.index]):
+                self.index = skip_fence(self.lines, self.index)
+                continue
+            match = self.heading.match(self.lines[self.index])
+            if not match:
+                self.index += 1
+                continue
+            self._record(Entry(match.group(1), match.group(2).strip(), self.path, self.index + 1))
+        return self.found
 
-    Four things come back: those lines, the 1-based number of the first of
-    them, the index just past the closing fence — or past where the block
-    stopped without one — and whether it was closed at all.
-    """
-    opener = fence_len(lines[index])
-    index += 1
-    start = index + 1
-    total = len(lines)
-    meta: list[str] = []
-    while (
-        index < total
-        and not (RE_FENCE_CLOSE.match(lines[index]) and fence_len(lines[index]) >= opener)
-        and not heading.match(lines[index])
-    ):
-        meta.append(lines[index])
-        index += 1
-    closed = index < total and RE_FENCE_CLOSE.match(lines[index]) is not None and fence_len(lines[index]) >= opener
-    if closed:
-        index += 1
-    return meta, start, index, closed
+    def _record(self, entry: Entry) -> None:
+        """One record, from its heading to the line the next one starts at."""
+        self.index += 1
+        self._to_metadata()
+        if self.index < len(self.lines) and RE_FENCE_OPEN.match(self.lines[self.index]):
+            entry.has_metadata = True
+            entry.fields = self._metadata(entry)
+        if not entry.has_metadata:
+            self.errors.append(f"{entry.where} — no metadata block")
+            self.found.append(entry)
+            return
+        entry.body = self._body()
+        self.found.append(entry)
 
+    def _to_metadata(self) -> None:
+        """Forward to this record's metadata fence, or to whatever ended the search.
 
-def _read_body(lines: list[str], index: int) -> tuple[list[str], int]:
-    """Everything from here to the next heading, fenced blocks kept whole and unread.
+        A fenced block of some other kind standing before it is stepped over
+        whole, as is any ordinary line. The cursor stops at the opening fence,
+        at the next heading, or at the end of the file.
+        """
+        while self.index < len(self.lines):
+            if RE_ANY_HEADING.match(self.lines[self.index]) or RE_FENCE_OPEN.match(self.lines[self.index]):
+                return
+            if RE_FENCE.match(self.lines[self.index]):
+                self.index = skip_fence(self.lines, self.index)
+                continue
+            self.index += 1
 
-    A `###` inside an example would otherwise mint a phantom record.
-    """
-    total = len(lines)
-    body: list[str] = []
-    while index < total:
-        if RE_FENCE.match(lines[index]):
-            opener = index
-            index = skip_fence(lines, index)
-            body.extend(lines[opener:index])
-            continue
-        if RE_ANY_HEADING.match(lines[index]):
-            break
-        body.append(lines[index])
-        index += 1
-    return body, index
+    def _metadata(self, entry: Entry) -> dict[str, str | list[str]]:
+        """The fields of the block the cursor stands at the opening fence of.
+
+        A block the file never closes is reported at the record rather than at
+        the fence, because what follows an unclosed one is read as that
+        record's and the record is what a reader goes to.
+        """
+        opener = fence_len(self.lines[self.index])
+        self.index += 1
+        start = self.index + 1
+        meta: list[str] = []
+        while self.index < len(self.lines) and not self._closes(opener) and not self._next_record():
+            meta.append(self.lines[self.index])
+            self.index += 1
+        if self.index < len(self.lines) and self._closes(opener):
+            self.index += 1
+        else:
+            self.errors.append(f"{entry.where} — unterminated metadata fence")
+        return split_fields(meta, self.path, start, self.errors)
+
+    def _closes(self, opener: int) -> bool:
+        """Whether the line the cursor stands on closes a fence that long."""
+        return RE_FENCE_CLOSE.match(self.lines[self.index]) is not None and fence_len(self.lines[self.index]) >= opener
+
+    def _next_record(self) -> bool:
+        """Whether the line the cursor stands on begins the next record."""
+        return self.heading.match(self.lines[self.index]) is not None
+
+    def _body(self) -> list[str]:
+        """Everything to the next heading, fenced blocks kept whole and unread.
+
+        A `###` inside an example would otherwise mint a phantom record.
+        """
+        body: list[str] = []
+        while self.index < len(self.lines):
+            if RE_FENCE.match(self.lines[self.index]):
+                opener = self.index
+                self.index = skip_fence(self.lines, self.index)
+                body.extend(self.lines[opener : self.index])
+                continue
+            if RE_ANY_HEADING.match(self.lines[self.index]):
+                break
+            body.append(self.lines[self.index])
+            self.index += 1
+        return body
 
 
 def parse_entries(text: str, path: str, errors: list[str], heading: re.Pattern[str]) -> list[Entry]:
@@ -195,42 +240,7 @@ def parse_entries(text: str, path: str, errors: list[str], heading: re.Pattern[s
     `heading` captures the identifier and the title, and is meant to be a
     broad net: anything ID-shaped is captured for the caller to judge loudly.
     """
-    lines = text.split("\n")
-    entries: list[Entry] = []
-    index = 0
-    total = len(lines)
-
-    while index < total:
-        # Fenced code blocks may contain example headings and example
-        # statements; they never contribute records.
-        if RE_FENCE.match(lines[index]):
-            index = skip_fence(lines, index)
-            continue
-
-        match = heading.match(lines[index])
-        if not match:
-            index += 1
-            continue
-
-        entry = Entry(match.group(1), match.group(2).strip(), path, index + 1)
-        # The metadata block is the first ```yaml fence before the next heading.
-        index = _skip_to_metadata(lines, index + 1)
-        if index < total and RE_FENCE_OPEN.match(lines[index]):
-            entry.has_metadata = True
-            meta, start, index, closed = _read_metadata(lines, index, heading)
-            if not closed:
-                errors.append(f"{entry.where} — unterminated metadata fence")
-            entry.fields = split_fields(meta, path, start, errors)
-
-        if not entry.has_metadata:
-            errors.append(f"{entry.where} — no metadata block")
-            entries.append(entry)
-            continue
-
-        entry.body, index = _read_body(lines, index)
-        entries.append(entry)
-
-    return entries
+    return Reader(text, path, errors, heading).records()
 
 
 # implements: IF-SPEC-030

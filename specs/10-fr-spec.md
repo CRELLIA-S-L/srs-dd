@@ -12,7 +12,7 @@ derives_from: [INV-SPEC-030]
 depends_on: [FR-VIEW-120, CON-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/baseline.py]
+code: [srs-dd/tools/srs_cli/ops/baseline.py]
 tests: [tests/baseline-smoke.sh]
 created: 2026-08-09
 ```
@@ -37,7 +37,7 @@ derives_from: []
 depends_on: [FR-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/dates.py]
+code: [srs-dd/tools/srs_cli/ops/dates.py]
 tests: [tests/dates-smoke.sh]
 created: 2026-08-21
 ```
@@ -135,7 +135,7 @@ derives_from: [FR-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/baseline.py]
+code: [srs-dd/tools/srs_cli/ops/baseline.py]
 tests: [tests/baseline-smoke.sh]
 created: 2026-09-24
 ```

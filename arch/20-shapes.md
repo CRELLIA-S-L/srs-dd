@@ -357,3 +357,39 @@ Where the answer and the problems of a run are written, and the only form here t
 
 **Rationale.** Everything else in this part answers with a value, which is what lets a caller inside the repository ask the command for an answer and a test read it without capturing a stream.
 Writing is a separate act with a separate reason — which stream a kind of text belongs on — and keeping it in one form is also what makes the lint rule against printing enforceable: it is lifted for this one file, so a `print` anywhere else in the part is an error rather than a matter of taste.
+
+### S-260 — The baseline a version freezes
+
+```yaml
+status: built
+inside: E-140
+requirements: [FR-SPEC-010, FR-SPEC-060, INV-SPEC-030, INV-SPEC-040]
+names: [Baseline, Freeze, Log, spec_model, refused]
+shape: [run]
+owns: [Log.text]
+holds: [S-200]
+```
+
+The row that freezes a specification at a version: the log it goes into, the check that has to pass before it is written, and the refusals that stand before either.
+
+**Rationale.** A form of this part rather than of the one that cuts releases, because the code is the operation's now (`ADR-0082`, `M-010`) and an operation is entered only by the command.
+Two types rather than one: the log is a file with a table and rules of its own — where a row goes, what the placeholder is, which versions it already holds — and the act that writes into it is the version, the date and the order the three refusals come in.
+The check it runs is the specification checker's own call, and this form does not own it: what it keeps is the reading of that report as one text, because a refusal here carries the reasons.
+
+### S-270 — The dates a history gives a specification
+
+```yaml
+status: built
+inside: E-140
+requirements: [FR-SPEC-020, IF-SPEC-040, INV-SPEC-090]
+names: [Dates, Dating, History, Written, spec_checker, RE_ADDED]
+shape: [run]
+owns: [History.born, Dating.out, Dating.dated]
+holds: [S-200, S-090]
+```
+
+What git remembers of when each identifier first appeared, written into the block that carries none.
+
+**Rationale.** Three types, because the three things are of different kinds: what the history holds is read once for the whole specification, the rewriting of one file is a cursor with its own output, and what a run dated is the report.
+The cursor is state rather than an index handed back and forth: the walk steps over a fenced block at both levels, and the file is rewritten from what it collected rather than edited in place.
+It holds the record shape (`S-090`) for the one thing it must not re-derive — where a fence begins and ends — and nothing else of it.

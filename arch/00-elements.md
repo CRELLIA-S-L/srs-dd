@@ -53,20 +53,23 @@ Moves the payload into somebody else's repository and refreshes it later, decidi
 **Rationale.** The one part that writes outside its own directory, and the only one that runs in a repository this framework does not own.
 Upgrade lives with install because the two share the rules about what is precious and what is ours.
 
-### E-040 — The release and baseline commands
+### E-040 — The release command
 
 ```yaml
 status: built
-carries: [srs-dd/tools/srs_cli/baseline.py, tools/srs_release.py, srs-dd/tools/srs_cli/dates.py, CHANGELOG.md]
-requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040]
-protects: [INV-SPEC-030, INV-SPEC-040]
+carries: [tools/srs_release.py, CHANGELOG.md]
+requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, NFR-SPEC-010, FR-CI-140]
+protects: []
 depends_on: [E-010, E-110]
-interface: three commands a maintainer runs by hand, each writing files and stopping before the commit (`CON-SPEC-030`); and the changelog's section format, which the installer reads to print a project's upgrade notes
+decisions: [ADR-0082]
+interface: one command a maintainer runs by hand, writing files and stopping before the commit (`CON-SPEC-030`); and the changelog's section format, which the installer reads to print a project's upgrade notes
 ```
 
-Freezes the specification at a milestone, cuts a release of the framework, and dates a specification from its own history.
+Cuts a release of the framework.
 
-**Rationale.** Three small commands rather than three parts: each is a step a maintainer takes by hand, each stops before the commit, and none of them is worth a boundary of its own.
+**Rationale.** One small command rather than a part of its own for each step a maintainer takes by hand; it stops before the commit, and that is the whole of what it answers for.
+
+Two of the three it held — freezing the specification at a milestone and dating one from its own history — became operations of the command on 2026-10-29, and their code went with them (`M-010`, `ADR-0082`).
 
 ### E-050 — The grounds layer
 
@@ -217,11 +220,11 @@ Projects the layer as a document a person reads, and as a page beside the specif
 ```yaml
 status: built
 carries: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/ops]
-requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010]
-protects: [IF-DB-010, IF-DB-020, IF-DB-030]
+requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010, FR-SPEC-010, FR-SPEC-020, FR-SPEC-060, INV-SPEC-030, INV-SPEC-040, IF-SPEC-040, INV-SPEC-090]
+protects: [IF-DB-010, IF-DB-020, IF-DB-030, INV-SPEC-030, INV-SPEC-040]
 depends_on: [E-010, E-020, E-030, E-040, E-050, E-060, E-090, E-110, E-130]
 interface: one executable, `srs-dd/spec <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through `srs_cli.surface` alone — the published type `Operation`, the decorator `operation`, the `Answer`, and `computed`, `delegate`, `spawn` and `switches` — and reached by a path rather than by a name on `PATH`
-decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080, ADR-0081]
+decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080, ADR-0081, ADR-0082]
 ```
 
 Turns a call into one operation and one exit code.

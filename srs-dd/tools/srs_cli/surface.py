@@ -31,7 +31,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 
-from srs_cli.tools import TOOLS, moved, quietly, tool
+from srs_cli.tools import TOOLS, quietly, tool
 
 MARK = "__srs_operation__"
 REQUIRED = ("name", "run")
@@ -144,10 +144,7 @@ def _absent(name: str) -> Answer | None:
     third of the published exit codes, where the import's own
     `ModuleNotFoundError` would be a traceback and a code nobody published.
     """
-    # Either layout counts while the migration has both: a tool of an
-    # optional layer is absent at the path that layer would have installed it
-    # to, which is the one named below until those tools are modules too.
-    if moved(name).is_file() or (TOOLS / f"{name}.py").is_file():
+    if (TOOLS / f"{name}.py").is_file():
         return None
     return Answer(
         text=f"{TOOLS.parent.name}/{TOOLS.name}/{name}.py is not in this project, so this operation has "

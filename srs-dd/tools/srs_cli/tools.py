@@ -37,18 +37,6 @@ from types import ModuleType
 # How a call reaches an answer that an older tool still computes: by the
 # directory this package ships in, never by whatever the path holds.
 TOOLS = Path(__file__).resolve().parent.parent
-HERE = Path(__file__).resolve().parent
-
-
-def moved(name: str) -> Path:
-    """Where a tool's code is once it is a module of this package.
-
-    The name an operation asks for is the tool's own — `srs_dates` — and the
-    module it becomes drops the prefix every file in that directory carried
-    to tell them apart from a stranger's. Both layouts exist while the
-    migration does, and this is the first of the two that is looked in.
-    """
-    return HERE / f"{name.removeprefix('srs_')}.py"
 
 
 class ShippedTools(MetaPathFinder):
@@ -108,20 +96,13 @@ def quietly() -> Iterator[None]:
 
 
 def tool(name: str) -> ModuleType:
-    """The tool of that name — a module of this package, or a file in the directory beside it.
+    """The tool of that name, loaded from this repository's own directory.
 
-    A tool that has moved is an ordinary import of this package and needs no
-    finder: nothing on the path can shadow a dotted name.
-
-    One that has not is loaded from this repository's own directory. What such
-    a tool imports of its own, one level down, is imported inside the same
-    window; what stays afterwards is the module in `sys.modules` under its
-    plain name, which those tools' own imports require and which ends with the
-    migration.
+    What a tool imports of its own, one level down, is imported inside the
+    same window. What stays afterwards is the module in `sys.modules` under
+    its plain name, which these tools' own imports require and which ends
+    with the migration that moves them into this package.
     """
-    if moved(name).is_file():
-        with quietly():
-            return importlib.import_module(f"{__package__}.{moved(name).stem}")
     if name in sys.modules:
         return sys.modules[name]
     with installed():

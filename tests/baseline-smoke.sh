@@ -29,7 +29,7 @@ FRAMEWORK=$(pwd)
 rm -rf /tmp/srs-base-target
 python3 tools/srs_init.py /tmp/srs-base-target --defaults --ci none >/dev/null
 cd /tmp/srs-base-target
-test -f srs-dd/tools/srs_cli/baseline.py
+test -f srs-dd/tools/srs_cli/ops/baseline.py
 git init -q .
 git config user.email ci@example.com
 git config user.name CI

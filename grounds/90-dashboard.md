@@ -92,10 +92,10 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-090 | 24 | 1 | 25 |
 | FR-VIEW-060 | 23 | 1 | 24 |
 | FR-SKILL-020 | 1 | 21 | 22 |
-| NFR-SPEC-010 | 4 | 17 | 21 |
 | IF-SPEC-010 | 18 | 2 | 20 |
-| CON-SPEC-030 | 2 | 17 | 19 |
 | FR-ARCH-780 | 17 | 2 | 19 |
+| NFR-SPEC-010 | 4 | 15 | 19 |
+| CON-SPEC-030 | 2 | 15 | 17 |
 | INV-SPEC-180 | 0 | 17 | 17 |
 | IF-ARCH-010 | 13 | 1 | 14 |
 | FR-ARCH-410 | 12 | 1 | 13 |

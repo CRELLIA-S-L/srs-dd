@@ -431,8 +431,8 @@ python3 tools/srs_init.py "$PT" --defaults --name "Acme Widgets" \
     --line-width 100 --ci github --grounds yes --arch yes >/dev/null
 cp -R "$PT" /tmp/srs-pristine
 for f in tools/srs_check.py tools/srs_cli/parse.py tools/srs_view.py tools/srs_view_model.py \
-         tools/srs_view_page.py tools/srs_upgrade.py tools/srs_cli/baseline.py \
-         tools/srs_cli/dates.py tools/srs_gate.py tools/srs_grounds.py tools/srs_arch.py \
+         tools/srs_view_page.py tools/srs_upgrade.py tools/srs_cli/ops/baseline.py \
+         tools/srs_cli/ops/dates.py tools/srs_gate.py tools/srs_grounds.py tools/srs_arch.py \
          standard.md grounds.md arch.md method.md guide.md LICENSE README.md; do
     test -f "$PT/srs-dd/$f" || { echo "FAIL FR-INIT-320 — srs-dd/$f was not installed"; exit 1; }
 done
@@ -1136,7 +1136,7 @@ grep -qF "made a required key" /tmp/und-dates.log \
     || { echo "FAIL FR-INIT-410 — the install went through without saying why"
          echo "the errors were not refusals"; tail -8 /tmp/und-dates.log; exit 1; }
 absent "created:" "$DT/specs/10-fr-app.md"
-test -f "$DT/srs-dd/tools/srs_cli/dates.py" \
+test -f "$DT/srs-dd/tools/srs_cli/ops/dates.py" \
     || { echo "FAIL FR-INIT-410 — the install was refused for want of the"
          echo "dates it had just offered to write"; exit 1; }
 rm -rf "$DT"

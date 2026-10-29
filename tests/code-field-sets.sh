@@ -80,10 +80,14 @@ CLAIMS = (
     # and the local gate.
     ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_cli/parse.py"}) | {"tools/ci_selftest.sh"}),
     # Every tool that reads an identifier's number, and every one that
-    # orders identifiers: the grammar and the order are the parser's, and a
-    # tool that uses them is one the invariant binds.
-    ("INV-SPEC-080", r"^(srs-dd/)?tools/", {p for p in tools_py if "NUMBER" in open(p, encoding="utf-8").read()}),
-    ("INV-SPEC-090", r"^(srs-dd/)?tools/", {p for p in tools_py if "id_key" in open(p, encoding="utf-8").read()}),
+    # orders identifiers: the grammar and the order are the parser's, and
+    # whatever uses them is bound by the invariant — a plugin that holds a
+    # command's code among them, which is why these two read the operations
+    # as well as the tools.
+    ("INV-SPEC-080", r"^(srs-dd/)?tools/",
+     {p for p in tools_py | operations if "NUMBER" in open(p, encoding="utf-8").read()}),
+    ("INV-SPEC-090", r"^(srs-dd/)?tools/",
+     {p for p in tools_py | operations if "id_key" in open(p, encoding="utf-8").read()}),
     # Every file of the framework's own directory the installer copies: the
     # tools of the core and of both layers, the standards and the documents.
     # The source of the guide is excused by name — its text lands inside the

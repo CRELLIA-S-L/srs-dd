@@ -17,7 +17,6 @@ import json
 import sys
 
 from srs_cli.surface import computed, delegate, spawn
-from srs_cli.tools import tool
 
 REFUSED = 2
 
@@ -63,10 +62,10 @@ def test_a_tool_that_converses_keeps_the_terminal_and_answers_with_its_code() ->
 
 
 def test_a_tool_that_computes_its_report_answers_with_what_it_returned(capsys) -> None:
-    answer = computed("srs_dates", "report", dry_run=True)
+    answer = computed("srs_check", "report", write=False)
 
     assert answer.severity == 0
-    assert "requirement(s) would be dated" in answer.text
+    assert "Files scanned" in answer.text
     # Nothing was written on the way: the text is what the call returned, so
     # no stream had to be held to collect it.
     assert capsys.readouterr().out == ""
@@ -101,14 +100,3 @@ def test_the_layers_check_is_what_its_own_command_line_printed() -> None:
     # are what the flags produced.
     assert (called.text, called.aside, called.severity) == (spelled.text, spelled.aside, spelled.severity)
 
-
-def test_a_tools_own_call_and_the_operation_answer_the_same() -> None:
-    invented = "99.9.9"
-
-    text, aside, code = tool("srs_baseline").report(invented, dry_run=True)
-    answer = computed("srs_baseline", "report", version=invented, dry_run=True)
-
-    # The equivalence the port rests on: what the tool computes is what the
-    # command answers, stream for stream, so the suite that holds the tool
-    # to its own output holds the operation to it too.
-    assert (answer.text, answer.aside, answer.severity) == (text, aside, code)
