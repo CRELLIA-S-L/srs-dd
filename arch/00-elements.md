@@ -53,23 +53,23 @@ Moves the payload into somebody else's repository and refreshes it later, decidi
 **Rationale.** The one part that writes outside its own directory, and the only one that runs in a repository this framework does not own.
 Upgrade lives with install because the two share the rules about what is precious and what is ours.
 
-### E-040 — The release command
+### E-040 — The release and baseline commands
 
 ```yaml
 status: built
-carries: [tools/srs_release.py, CHANGELOG.md]
-requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, NFR-SPEC-010, FR-CI-140]
-protects: []
+carries: [srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/dates.py, tools/srs_release.py, CHANGELOG.md]
+requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040]
+protects: [INV-SPEC-030, INV-SPEC-040]
 depends_on: [E-010, E-110]
-decisions: [ADR-0082]
-interface: one command a maintainer runs by hand, writing files and stopping before the commit (`CON-SPEC-030`); and the changelog's section format, which the installer reads to print a project's upgrade notes
+decisions: [ADR-0082, ADR-0083]
+interface: three commands a maintainer runs by hand — two of them operations of `srs-dd/spec` and one a tool of this repository — each writing files and stopping before the commit (`CON-SPEC-030`); and the changelog's section format, which the installer reads to print a project's upgrade notes
 ```
 
-Cuts a release of the framework.
+Freezes the specification at a milestone, cuts a release of the framework, and dates a specification from its own history.
 
-**Rationale.** One small command rather than a part of its own for each step a maintainer takes by hand; it stops before the commit, and that is the whole of what it answers for.
+**Rationale.** Three small commands rather than three parts: each is a step a maintainer takes by hand, each stops before the commit, and none of them is worth a boundary of its own.
 
-Two of the three it held — freezing the specification at a milestone and dating one from its own history — became operations of the command on 2026-10-29, and their code went with them (`M-010`, `ADR-0082`).
+Two of the three are plugins of the engine since 2026-10-29, and their code is inside those plugins (`ADR-0082`); they are carried here because what a part of this layer describes is a responsibility and not a directory (`ADR-0083`).
 
 ### E-050 — The grounds layer
 
@@ -186,12 +186,12 @@ The normative document on the specification format, and the starter files copied
 
 ```yaml
 status: built
-carries: [ci, .github/workflows/srs.yml, .githooks, tools/ci_selftest.sh, tools/test_lib.sh, tests, specs/50-verification.md, ruff.toml]
+carries: [ci, .github/workflows/srs.yml, .githooks, srs-dd/tools/srs_cli/ops/gate.py, tools/ci_selftest.sh, tools/test_lib.sh, tests, specs/50-verification.md, ruff.toml]
 requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, INV-SPEC-180]
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: one operation the hook and the pipelines call — `srs-dd/spec gate [--staged] [--strict]` — whose exit code is the commit's verdict
-decisions: [ADR-0037, ADR-0081]
+decisions: [ADR-0037, ADR-0081, ADR-0083]
 ```
 
 What makes the rules binding: the suites, the local pre-commit gate, this repository's pipeline and the templates a target installs.
@@ -219,12 +219,12 @@ Projects the layer as a document a person reads, and as a page beside the specif
 
 ```yaml
 status: built
-carries: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/ops]
-requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010, FR-SPEC-010, FR-SPEC-020, FR-SPEC-060, INV-SPEC-030, INV-SPEC-040, IF-SPEC-040, INV-SPEC-090]
-protects: [IF-DB-010, IF-DB-020, IF-DB-030, INV-SPEC-030, INV-SPEC-040]
+carries: [srs-dd/spec, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
+requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, IF-DB-010, IF-DB-020, IF-DB-030, NFR-DB-010]
+protects: [IF-DB-010, IF-DB-020, IF-DB-030]
 depends_on: [E-010, E-020, E-030, E-040, E-050, E-060, E-090, E-110, E-130]
 interface: one executable, `srs-dd/spec <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through `srs_cli.surface` alone — the published type `Operation`, the decorator `operation`, the `Answer`, and `computed`, `delegate`, `spawn` and `switches` — and reached by a path rather than by a name on `PATH`
-decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080, ADR-0081, ADR-0082]
+decisions: [ADR-0066, ADR-0067, ADR-0071, ADR-0075, ADR-0076, ADR-0077, ADR-0078, ADR-0079, ADR-0080, ADR-0081, ADR-0082, ADR-0083]
 ```
 
 Turns a call into one operation and one exit code.

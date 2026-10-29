@@ -361,7 +361,7 @@ Writing is a separate act with a separate reason — which stream a kind of text
 ### S-260 — The baseline a version freezes
 
 ```yaml
-status: built
+status: withdrawn
 inside: E-140
 requirements: [FR-SPEC-010, FR-SPEC-060, INV-SPEC-030, INV-SPEC-040]
 names: [Baseline, Freeze, Log, spec_model, refused]
@@ -372,6 +372,9 @@ holds: [S-200]
 
 The row that freezes a specification at a version: the log it goes into, the check that has to pass before it is written, and the refusals that stand before either.
 
+**Withdrawn, 2026-10-29.** Written because the command's part was carrying obligations no form of it answered for, and it does not carry them: a plugin belongs to the part that answers for its command (`ADR-0083`).
+Describing what one plugin is made of inside, while the part holding it has no form for its other command, would be a form written for a checker rather than for a reader.
+
 **Rationale.** A form of this part rather than of the one that cuts releases, because the code is the operation's now (`ADR-0082`, `M-010`) and an operation is entered only by the command.
 Two types rather than one: the log is a file with a table and rules of its own — where a row goes, what the placeholder is, which versions it already holds — and the act that writes into it is the version, the date and the order the three refusals come in.
 The check it runs is the specification checker's own call, and this form does not own it: what it keeps is the reading of that report as one text, because a refusal here carries the reasons.
@@ -379,7 +382,7 @@ The check it runs is the specification checker's own call, and this form does no
 ### S-270 — The dates a history gives a specification
 
 ```yaml
-status: built
+status: withdrawn
 inside: E-140
 requirements: [FR-SPEC-020, IF-SPEC-040, INV-SPEC-090]
 names: [Dates, Dating, History, Written, spec_checker, RE_ADDED]
@@ -389,6 +392,8 @@ holds: [S-200, S-090]
 ```
 
 What git remembers of when each identifier first appeared, written into the block that carries none.
+
+**Withdrawn, 2026-10-29.** With `S-260`, and for the same reason (`ADR-0083`).
 
 **Rationale.** Three types, because the three things are of different kinds: what the history holds is read once for the whole specification, the rewriting of one file is a cursor with its own output, and what a run dated is the report.
 The cursor is state rather than an index handed back and forth: the walk steps over a fenced block at both levels, and the file is rewritten from what it collected rather than edited in place.
