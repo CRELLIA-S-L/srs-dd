@@ -27,7 +27,7 @@ Total requirements: 504.
 | **CON-GND-030** Records are authored, never written | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-check.sh` |
 | **CON-SPEC-010** The traceability matrix is generated | `implemented` | T | `srs-dd/tools/srs_check.py`<br>`specs/90-traceability.md` | `tests/spec-check.sh` |
 | **CON-SPEC-020** Nothing of the framework travels into a target | `implemented` | T | `tools/srs_init.py`<br>`skeleton` | `tests/installer-smoke.sh` |
-| **CON-SPEC-030** The tooling does not write git history | `implemented` | T | `tools/srs_release.py`<br>`srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_grounds.py`<br>`tools/srs_init.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py`<br>`srs-dd/tools/srs_arch.py`<br>`tools/srs_cite_eval.py`<br>`tools/srs_proc_eval.py`<br>`tools/srs_report_eval.py`<br>`tools/ci_selftest.sh`<br>`srs-dd/tools/srs_gate.py`<br>`srs-dd/tools/srs_arch_doc.py` | `tests/baseline-smoke.sh`<br>`tests/release-smoke.sh` |
+| **CON-SPEC-030** The tooling does not write git history | `implemented` | T | `tools/srs_release.py`<br>`srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_grounds.py`<br>`tools/srs_init.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py`<br>`srs-dd/tools/srs_arch.py`<br>`tools/srs_cite_eval.py`<br>`tools/srs_proc_eval.py`<br>`tools/srs_report_eval.py`<br>`tools/ci_selftest.sh`<br>`srs-dd/tools/srs_arch_doc.py` | `tests/baseline-smoke.sh`<br>`tests/release-smoke.sh` |
 | **CON-SPEC-040** What the framework asks of a project's files means the same for every kind of them | `implemented` | I | `srs-dd/standard.md` | — |
 | **FR-ARCH-010** The layer is read and reported on | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh`<br>`tests/arch-check.sh` |
 | **FR-ARCH-020** Well-formed and unique identifiers | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
@@ -46,7 +46,7 @@ Total requirements: 504.
 | **FR-ARCH-140** A fresh layer is one its own checker accepts | `implemented` | T | `tools/srs_init.py`<br>`skeleton/arch` | `tests/installer-smoke.sh` |
 | **FR-ARCH-150** The architecture procedure travels with the project | `implemented` | T | `tools/srs_init.py`<br>`.claude/skills/srs-arch/SKILL.md` | `tests/installer-smoke.sh` |
 | **FR-ARCH-160** What carries a file is read before the file is changed | `implemented` | I | `.claude/skills/srs/SKILL.md` | — |
-| **FR-ARCH-170** The map is compared, not trusted | `implemented` | T | `ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`.github/workflows/srs.yml`<br>`srs-dd/tools/srs_gate.py` | `tests/arch-check.sh`<br>`tests/installer-smoke.sh` |
+| **FR-ARCH-170** The map is compared, not trusted | `implemented` | T | `ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`.github/workflows/srs.yml`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/arch-check.sh`<br>`tests/installer-smoke.sh` |
 | **FR-ARCH-200** A dependency the model does not declare is reported | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
 | **FR-ARCH-210** The drivers are computed, not chosen by taste | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
 | **FR-ARCH-220** Elements that depend on each other in a circle are reported | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
@@ -57,7 +57,7 @@ Total requirements: 504.
 | **FR-ARCH-270** An element is cited like a requirement | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
 | **FR-ARCH-280** A path an element carries and nobody has is reported | `implemented` | T | `srs-dd/tools/srs_arch.py` | `tests/arch-rules.sh` |
 | **FR-ARCH-290** The layer's standard names every rule its checker reports | `implemented` | T | `srs-dd/arch.md` | `tests/standard-rules.sh` |
-| **FR-ARCH-300** The hook refuses a stale map | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_gate.py` | `tests/installer-smoke.sh` |
+| **FR-ARCH-300** The hook refuses a stale map | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/installer-smoke.sh` |
 | **FR-ARCH-310** A designed part's carriers need not exist yet | `implemented` | T | `srs-dd/tools/srs_arch.py`<br>`srs-dd/arch.md` | `tests/arch-rules.sh` |
 | **FR-ARCH-315** A part partly built owns what it carries | `implemented` | T | `srs-dd/tools/srs_arch.py`<br>`srs-dd/arch.md` | `tests/arch-rules.sh` |
 | **FR-ARCH-320** An approved requirement no part answers for is reported | `implemented` | T | `srs-dd/tools/srs_arch.py`<br>`srs-dd/arch.md` | `tests/arch-rules.sh` |
@@ -163,8 +163,8 @@ Total requirements: 504.
 | **FR-CHK-290** An annotation that marks nothing is reported | `implemented` | T | `srs-dd/tools/srs_check.py` | `tests/checker-rules.sh` |
 | **FR-CHK-300** An area named like a directory the checker skips is reported | `implemented` | T | `srs-dd/tools/srs_check.py` | `tests/checker-rules.sh` |
 | **FR-CHK-310** A requirement a decision names exists | `implemented` | T | `srs-dd/tools/srs_check.py`<br>`srs-dd/standard.md` | `tests/checker-rules.sh` |
-| **FR-CI-010** The matrix is compared, not trusted | `implemented` | T | `ci/gitlab-ci.yml`<br>`ci/github-workflow.yml`<br>`.github/workflows/srs.yml`<br>`srs-dd/tools/srs_gate.py` | `tests/spec-check.sh`<br>`tests/installer-smoke.sh` |
-| **FR-CI-020** The same gate runs before a commit | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`tools/ci_selftest.sh`<br>`srs-dd/tools/srs_gate.py` | `tests/installer-smoke.sh` |
+| **FR-CI-010** The matrix is compared, not trusted | `implemented` | T | `ci/gitlab-ci.yml`<br>`ci/github-workflow.yml`<br>`.github/workflows/srs.yml`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/spec-check.sh`<br>`tests/installer-smoke.sh` |
+| **FR-CI-020** The same gate runs before a commit | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`tools/ci_selftest.sh`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/installer-smoke.sh` |
 | **FR-CI-030** The local self-test runs the real pipeline | `implemented` | I | `tools/ci_selftest.sh` | — |
 | **FR-CI-040** The rendered specification is published from the default branch | `implemented` | I | `ci/gitlab-ci.yml`<br>`ci/github-workflow.yml`<br>`.github/workflows/srs.yml` | — |
 | **FR-CI-050** A target gets a pipeline, not our pipeline | `implemented` | T | `ci/gitlab-ci.yml`<br>`ci/github-workflow.yml`<br>`tools/srs_init.py` | `tests/installer-smoke.sh` |
@@ -180,7 +180,7 @@ Total requirements: 504.
 | **FR-CI-150** A file a shipped gate compares byte for byte is pinned to LF | `implemented` | T | `.gitattributes` | `tests/pipeline-suites.sh` |
 | **FR-CI-160** The local gate refuses a suite that leaves bytecode behind | `implemented` | I | `tools/ci_selftest.sh` | — |
 | **FR-CI-170** The gate refuses code that does not say whose it is | `implemented` | T | `tests/notice.sh` | `tests/notice.sh` |
-| **FR-CI-180** The hook and pipeline starters run one gate, shipped as a tool | `implemented` | T | `srs-dd/tools/srs_gate.py`<br>`ci/pre-commit`<br>`.githooks/pre-commit`<br>`ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`tools/srs_init.py` | `tests/installer-smoke.sh` |
+| **FR-CI-180** The hook and pipeline starters run one gate, shipped as a tool | `implemented` | T | `srs-dd/tools/srs_cli/ops/gate.py`<br>`ci/pre-commit`<br>`.githooks/pre-commit`<br>`ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`tools/srs_init.py` | `tests/installer-smoke.sh` |
 | **FR-CI-190** The pages of the layers the project keeps are published beside the specification | `implemented` | I | `ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`.github/workflows/srs.yml` | — |
 | **FR-CI-200** The gate refuses Python the project's lint rules reject | `implemented` | T | `ruff.toml`<br>`tests/lint.sh` | `tests/lint.sh` |
 | **FR-CI-210** The gate runs the tooling on the lowest Python the project supports | `implemented` | T | `tests/floor.sh` | `tests/floor.sh` |
@@ -246,13 +246,13 @@ Total requirements: 504.
 | **FR-GND-280** The register is a choice at install | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
 | **FR-GND-290** The register is added deliberately, never silently | `implemented` | T | `tools/srs_init.py`<br>`srs-dd/tools/srs_upgrade.py` | `tests/installer-smoke.sh`<br>`tests/upgrade-smoke.sh` |
 | **FR-GND-300** A fresh register is one its own checker accepts | `implemented` | T | `tools/srs_init.py`<br>`skeleton/grounds` | `tests/installer-smoke.sh` |
-| **FR-GND-310** The hook says which bets the commit touches | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_gate.py` | `tests/installer-smoke.sh` |
+| **FR-GND-310** The hook says which bets the commit touches | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/installer-smoke.sh` |
 | **FR-GND-320** The register procedure travels with the project | `implemented` | T | `tools/srs_init.py`<br>`.claude/skills/srs-bet/SKILL.md` | `tests/installer-smoke.sh` |
 | **FR-GND-330** Whoever writes a hypothesis judges what no checker reaches | `implemented` | I | `.claude/skills/srs-bet/SKILL.md` | — |
 | **FR-GND-340** The class is checked against the measurement | `implemented` | I | `.claude/skills/srs-bet/SKILL.md` | — |
 | **FR-GND-350** A refutation opens a decommissioning, not a deletion | `implemented` | I | `.claude/skills/srs-bet/SKILL.md` | — |
 | **FR-GND-360** Admission to the core is its own act | `implemented` | I | `.claude/skills/srs-bet/SKILL.md` | — |
-| **FR-GND-370** The dashboard is compared, not trusted | `implemented` | T | `.github/workflows/srs.yml`<br>`ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`srs-dd/tools/srs_gate.py` | `tests/grounds-check.sh`<br>`tests/installer-smoke.sh` |
+| **FR-GND-370** The dashboard is compared, not trusted | `implemented` | T | `.github/workflows/srs.yml`<br>`ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/grounds-check.sh`<br>`tests/installer-smoke.sh` |
 | **FR-GND-380** An instrument outlives what it measures | `implemented` | I | `.claude/skills/srs-bet/SKILL.md` | — |
 | **FR-GND-390** A value outside the format's vocabulary is reported | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-rules.sh` |
 | **FR-GND-400** A bet names a hypothesis that exists | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-rules.sh` |
@@ -272,7 +272,7 @@ Total requirements: 504.
 | **FR-GND-540** A record is cited like a requirement | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-rules.sh` |
 | **FR-GND-550** A class III verdict is the reader's, not the arithmetic's | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-rules.sh` |
 | **FR-GND-560** The register's standard names every rule its checker reports | `implemented` | T | `srs-dd/grounds.md` | `tests/standard-rules.sh` |
-| **FR-GND-570** The hook refuses a stale dashboard | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_gate.py` | `tests/installer-smoke.sh` |
+| **FR-GND-570** The hook refuses a stale dashboard | `implemented` | T | `ci/pre-commit`<br>`.githooks/pre-commit`<br>`srs-dd/tools/srs_cli/ops/gate.py` | `tests/installer-smoke.sh` |
 | **FR-GND-580** The dashboard can be read as a page | `implemented` | T | `srs-dd/tools/srs_grounds.py` | `tests/grounds-rules.sh` |
 | **FR-INIT-010** Three modes, detected from the target | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh`<br>`tests/adopt-smoke.sh` |
 | **FR-INIT-020** Fresh install leaves a target its checker accepts | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
@@ -301,7 +301,7 @@ Total requirements: 504.
 | **FR-INIT-250** Every account of what an upgrade leaves alone names each kind | `superseded` | T | `docs/install.md`<br>`docs/upgrade.md`<br>`tools/srs_init.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`.claude/skills/srs-init/SKILL.md`<br>`.claude/skills/srs-upgrade/SKILL.md` | `tests/standard-vocabulary.sh` |
 | **FR-INIT-260** The tooling arrives without this framework's decision numbers | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
 | **FR-INIT-270** An upgrade refreshes the tooling and the skills without a flag | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
-| **FR-INIT-280** What stays the framework's says whose it is | `implemented` | T | `.claude/skills`<br>`srs-dd/LICENSE`<br>`srs-dd/README.md`<br>`srs-dd/arch.md`<br>`srs-dd/grounds.md`<br>`srs-dd/method.md`<br>`srs-dd/spec`<br>`srs-dd/standard.md`<br>`srs-dd/tools/srs_arch.py`<br>`srs-dd/tools/srs_arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py`<br>`srs-dd/tools/srs_cli/output.py`<br>`srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/surface.py`<br>`srs-dd/tools/srs_cli/tools.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_gate.py`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_cli/parse.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py` | `tests/installer-smoke.sh` |
+| **FR-INIT-280** What stays the framework's says whose it is | `implemented` | T | `.claude/skills`<br>`srs-dd/LICENSE`<br>`srs-dd/README.md`<br>`srs-dd/arch.md`<br>`srs-dd/grounds.md`<br>`srs-dd/method.md`<br>`srs-dd/spec`<br>`srs-dd/standard.md`<br>`srs-dd/tools/srs_arch.py`<br>`srs-dd/tools/srs_arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/command.py`<br>`srs-dd/tools/srs_cli/ops/__init__.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py`<br>`srs-dd/tools/srs_cli/output.py`<br>`srs-dd/tools/srs_cli/registry.py`<br>`srs-dd/tools/srs_cli/surface.py`<br>`srs-dd/tools/srs_cli/tools.py`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_cli/parse.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py` | `tests/installer-smoke.sh` |
 | **FR-INIT-290** The hook and the pipelines are the project's files | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
 | **FR-INIT-300** The installer says whether the hook runs the gate | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
 | **FR-INIT-310** The installer says whether a pipeline runs the gate | `implemented` | T | `tools/srs_init.py` | `tests/installer-smoke.sh` |
@@ -519,7 +519,7 @@ Total requirements: 504.
 | **NFR-DB-010** The command needs no installation | `implemented` | T | `srs-dd/spec` | `tests/cli-smoke.sh` |
 | **NFR-SKILL-010** A procedure needs no skill system | `implemented` | I | `.claude/skills`<br>`AGENTS.md`<br>`skeleton/AGENTS.md` | — |
 | **NFR-SKILL-020** A procedure fits a budget | `implemented` | T | `.claude/skills`<br>`AGENTS.md`<br>`skeleton/AGENTS.md` | `tests/skill-budget.sh` |
-| **NFR-SPEC-010** Nothing to install | `implemented` | I | `srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_cli/parse.py`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py`<br>`tools/srs_init.py`<br>`tools/srs_release.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_arch.py`<br>`tools/srs_cite_eval.py`<br>`tools/srs_proc_eval.py`<br>`tools/srs_report_eval.py`<br>`srs-dd/tools/srs_gate.py`<br>`srs-dd/tools/srs_arch_doc.py` | — |
+| **NFR-SPEC-010** Nothing to install | `implemented` | I | `srs-dd/tools/srs_check.py`<br>`srs-dd/tools/srs_cli/parse.py`<br>`srs-dd/tools/srs_grounds.py`<br>`srs-dd/tools/srs_view.py`<br>`srs-dd/tools/srs_view_model.py`<br>`srs-dd/tools/srs_view_page.py`<br>`tools/srs_init.py`<br>`tools/srs_release.py`<br>`srs-dd/tools/srs_upgrade.py`<br>`srs-dd/tools/srs_arch.py`<br>`tools/srs_cite_eval.py`<br>`tools/srs_proc_eval.py`<br>`tools/srs_report_eval.py`<br>`srs-dd/tools/srs_arch_doc.py` | — |
 | **NFR-SPEC-020** Plain text all the way down | `implemented` | I | `srs-dd/standard.md` | — |
 | **NFR-VIEW-010** The page stays readable at scale | `implemented` | I | `srs-dd/tools/srs_view_page.py` | — |
 
@@ -903,6 +903,6 @@ Verified by means other than testing — or the check has not been set up yet.
 
 ## Code files outside the specification
 
-No requirement references them: 0 of 43.
+No requirement references them: 0 of 42.
 
 

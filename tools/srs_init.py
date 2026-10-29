@@ -148,7 +148,7 @@ RE_MARKER = re.compile(r"SRS-DD-\d+\.\d+\.\d+")
 # tool that moves with the framework.
 # implements: FR-CI-180
 TOOLS = ("srs_check.py", "srs_view.py", "srs_view_model.py",
-         "srs_view_page.py", "srs_upgrade.py", "srs_gate.py")
+         "srs_view_page.py", "srs_upgrade.py")
 # srs-end: FR-CI-180
 
 # Skills shipped to targets; srs-init and srs-release stay framework-only, and this

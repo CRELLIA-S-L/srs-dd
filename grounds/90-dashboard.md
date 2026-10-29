@@ -85,7 +85,7 @@ requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
 |---|---|---|---|
-| FR-INIT-280 | 1 | 46 | 47 |
+| FR-INIT-280 | 1 | 43 | 44 |
 | FR-SKILL-200 | 8 | 19 | 27 |
 | FR-DB-040 | 5 | 21 | 26 |
 | FR-ARCH-010 | 24 | 1 | 25 |
@@ -94,9 +94,9 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-020 | 1 | 21 | 22 |
 | IF-SPEC-010 | 18 | 2 | 20 |
 | FR-ARCH-780 | 17 | 2 | 19 |
-| NFR-SPEC-010 | 4 | 15 | 19 |
-| CON-SPEC-030 | 2 | 15 | 17 |
+| NFR-SPEC-010 | 4 | 14 | 18 |
 | INV-SPEC-180 | 0 | 17 | 17 |
+| CON-SPEC-030 | 2 | 14 | 16 |
 | IF-ARCH-010 | 13 | 1 | 14 |
 | FR-ARCH-410 | 12 | 1 | 13 |
 | FR-CI-020 | 9 | 4 | 13 |

@@ -181,10 +181,12 @@ cp -R srs-dd "$NOLAYER/srs-dd"
 cp -R specs "$NOLAYER/specs"
 find "$NOLAYER" -name '__pycache__' -type d -exec rm -rf {} +
 rm -f "$NOLAYER/srs-dd/tools/srs_grounds.py" "$NOLAYER/srs-dd/tools/srs_arch.py" \
-      "$NOLAYER/srs-dd/tools/srs_arch_doc.py" "$NOLAYER/srs-dd/tools/srs_gate.py"
-for op in "grounds --no-write" "arch --no-write" "arch-doc" "gate"; do
-    # Both ways of reaching a tool: the three above are delegated in this
-    # process, and the gate is run as a child of its own.
+      "$NOLAYER/srs-dd/tools/srs_arch_doc.py"
+for op in "grounds --no-write" "arch --no-write" "arch-doc"; do
+    # The operations of the two optional layers, each reaching a tool this
+    # project does not have. The gate is not among them: it is a plugin that
+    # every project has, and it skips a layer whose configuration is absent —
+    # which `tests/installer-smoke.sh` holds it to in a target without them.
     SAID=$(cd "$NOLAYER" && python3 srs-dd/spec $op 2>&1) || true
     printf '%s\n' "$SAID" | grep -q "is not in this project"
     if printf '%s\n' "$SAID" | grep -q "Traceback"; then

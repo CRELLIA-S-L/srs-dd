@@ -364,7 +364,7 @@ derives_from: []
 depends_on: [CON-ARCH-020]
 refines: []
 conflicts_with: []
-code: [ci/github-workflow.yml, ci/gitlab-ci.yml, .github/workflows/srs.yml, srs-dd/tools/srs_gate.py]
+code: [ci/github-workflow.yml, ci/gitlab-ci.yml, .github/workflows/srs.yml, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/arch-check.sh, tests/installer-smoke.sh]
 created: 2026-09-08
 ```
@@ -653,7 +653,7 @@ derives_from: [FR-ARCH-170]
 depends_on: [FR-CI-020]
 refines: []
 conflicts_with: []
-code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_gate.py]
+code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-29
 ```

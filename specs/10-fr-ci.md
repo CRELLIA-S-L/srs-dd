@@ -11,7 +11,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [ci/gitlab-ci.yml, ci/github-workflow.yml, .github/workflows/srs.yml, srs-dd/tools/srs_gate.py]
+code: [ci/gitlab-ci.yml, ci/github-workflow.yml, .github/workflows/srs.yml, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/spec-check.sh, tests/installer-smoke.sh]
 created: 2026-08-07
 ```
@@ -33,7 +33,7 @@ derives_from: [FR-CI-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [ci/pre-commit, .githooks/pre-commit, tools/ci_selftest.sh, srs-dd/tools/srs_gate.py]
+code: [ci/pre-commit, .githooks/pre-commit, tools/ci_selftest.sh, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-08-07
 ```
@@ -376,7 +376,7 @@ created: 2026-09-24
 The `.gitattributes` the framework ships **shall** pin to LF endings every file a shipped gate compares byte for byte.
 
 **Rationale.** The gates compare a generated file with what the checker writes now, and a checkout that converted its line endings makes that file stale without anything having changed; the pin existed for the matrix and not for the register's dashboard or the architecture map, which the CI templates compare the same way since those layers shipped.
-The list of files is read off the gate itself — the list `srs-dd/tools/srs_gate.py` compares, and any `git diff --exit-code -- <path>` a template still holds — so a file the gate starts comparing asks for its pin on the day it is written.
+The list of files is read off the gate itself — the list the gate's own operation compares, and any `git diff --exit-code -- <path>` a template still holds — so a file the gate starts comparing asks for its pin on the day it is written.
 
 ### FR-CI-160 — The local gate refuses a suite that leaves bytecode behind
 
@@ -433,7 +433,7 @@ derives_from: []
 depends_on: [FR-INIT-270, FR-CI-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_gate.py, ci/pre-commit, .githooks/pre-commit, ci/github-workflow.yml, ci/gitlab-ci.yml, tools/srs_init.py]
+code: [srs-dd/tools/srs_cli/ops/gate.py, ci/pre-commit, .githooks/pre-commit, ci/github-workflow.yml, ci/gitlab-ci.yml, tools/srs_init.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```

@@ -47,3 +47,6 @@ A change to the gate reaches every project with the next upgrade, without `--for
 The installer never rewrites what a project added to its hook or its pipeline.
 A project installed before keeps its hook, its pipelines and any `.githooks/pre-commit.srs-dd`, which still work — they call the checkers the tool calls — and are no longer refreshed even with `--force`; the report names them as not calling the gate, and replacing their steps with the call is the agent's, through the procedure.
 Whether the gate runs now rests on a line the project keeps, which is why the report is made on every install and upgrade rather than once.
+
+**Note, 2026-10-29.** The gate is an operation of the command now, and its code is that plugin's (`ADR-0082`, `M-020`): what a hook and a pipeline call is `srs-dd/spec gate`, and `srs-dd/tools/srs_gate.py` is gone from the tooling that ships.
+Everything above holds as it was written — one gate, shipped with the framework, refreshed by an upgrade, and a project's own hook never rewritten — with the file it was a file of now a module among the operations.

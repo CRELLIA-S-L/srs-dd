@@ -236,7 +236,7 @@ wired
 said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that their hook now calls the gate"
 # A hook written before the command existed calls the tool by its path, and
 # runs the same gate: told it lacks the call, somebody adds a second one.
-printf '#!/bin/sh\necho mine\npython3 srs-dd/tools/srs_gate.py --staged\n' > "$W/.git/hooks/pre-commit"
+printf '#!/bin/sh\necho mine\nsrs-dd/spec gate --staged\n' > "$W/.git/hooks/pre-commit"
 wired
 said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that the tool's own path is a call too"
 rm -f "$W/.git/hooks/pre-commit"
@@ -432,7 +432,7 @@ python3 tools/srs_init.py "$PT" --defaults --name "Acme Widgets" \
 cp -R "$PT" /tmp/srs-pristine
 for f in tools/srs_check.py tools/srs_cli/parse.py tools/srs_view.py tools/srs_view_model.py \
          tools/srs_view_page.py tools/srs_upgrade.py tools/srs_cli/ops/baseline.py \
-         tools/srs_cli/ops/dates.py tools/srs_gate.py tools/srs_grounds.py tools/srs_arch.py \
+         tools/srs_cli/ops/dates.py tools/srs_cli/ops/gate.py tools/srs_grounds.py tools/srs_arch.py \
          standard.md grounds.md arch.md method.md guide.md LICENSE README.md; do
     test -f "$PT/srs-dd/$f" || { echo "FAIL FR-INIT-320 — srs-dd/$f was not installed"; exit 1; }
 done
@@ -1188,13 +1188,13 @@ for f in .github/workflows/srs.yml .gitlab-ci.yml .githooks/pre-commit; do
 done
 ( cd "$GT2" && git init -q . && git add -A \
   && git -c user.email=t@t -c user.name=t commit -qm base )
-rc=0; ( cd "$GT2" && python3 srs-dd/tools/srs_gate.py ) > /tmp/gate-fresh.log 2>&1 || rc=$?
+rc=0; ( cd "$GT2" && srs-dd/spec gate ) > /tmp/gate-fresh.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-CI-180 — the gate refused a project just installed"; cat /tmp/gate-fresh.log; exit 1; }
 for generated in specs/90-traceability.md grounds/90-dashboard.md arch/90-map.md; do
     printf '\nedited by hand\n' >> "$GT2/$generated"
     ( cd "$GT2" && git add -A && git -c user.email=t@t -c user.name=t commit -qm "stale $generated" )
-    rc=0; ( cd "$GT2" && python3 srs-dd/tools/srs_gate.py ) > /tmp/gate-stale.log 2>&1 || rc=$?
-    [ "$rc" = 1 ] && grep -qF "srs_gate.py: $generated was regenerated and differs from what git holds" /tmp/gate-stale.log \
+    rc=0; ( cd "$GT2" && srs-dd/spec gate ) > /tmp/gate-stale.log 2>&1 || rc=$?
+    [ "$rc" = 1 ] && grep -qF "spec gate: $generated was regenerated and differs from what git holds" /tmp/gate-stale.log \
         || { echo "FAIL — the installed pipeline's gate passed a committed $generated that is stale (exit $rc)"
              cat /tmp/gate-stale.log; exit 1; }
     ( cd "$GT2" && git checkout -q -- "$generated" && git reset -q --hard HEAD~1 )
@@ -1204,7 +1204,7 @@ NT2=/tmp/srs-gate-nolayers
 rm -rf "$NT2"
 python3 tools/srs_init.py "$NT2" --defaults --areas APP --ci github > /dev/null 2>&1
 ( cd "$NT2" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm base )
-rc=0; ( cd "$NT2" && python3 srs-dd/tools/srs_gate.py ) > /tmp/gate-nolayers.log 2>&1 || rc=$?
+rc=0; ( cd "$NT2" && srs-dd/spec gate ) > /tmp/gate-nolayers.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-ARCH-170 — the gate refused a project that keeps no layer"; cat /tmp/gate-nolayers.log; exit 1; }
 absent "arch/90-map.md" /tmp/gate-nolayers.log
 absent "grounds/90-dashboard.md" /tmp/gate-nolayers.log
@@ -1273,7 +1273,7 @@ hook_in() {
     ( cd "$1" && sh .githooks/pre-commit ) > /tmp/hook-layers.log 2>&1 || rc=$?
 }
 refused() {
-    [ "$rc" = 1 ] && grep -qF "srs_gate.py: $1 was regenerated and differs from what git holds — stage it and commit again." /tmp/hook-layers.log \
+    [ "$rc" = 1 ] && grep -qF "spec gate: $1 was regenerated and differs from what git holds — stage it and commit again." /tmp/hook-layers.log \
         || { echo "FAIL $2 — the hook did not refuse over $1 ($3)"; cat /tmp/hook-layers.log; exit 1; }
 }
 passed() {

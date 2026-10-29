@@ -186,11 +186,11 @@ The normative document on the specification format, and the starter files copied
 
 ```yaml
 status: built
-carries: [ci, .github/workflows/srs.yml, .githooks, tools/ci_selftest.sh, tools/test_lib.sh, srs-dd/tools/srs_gate.py, tests, specs/50-verification.md, ruff.toml]
+carries: [ci, .github/workflows/srs.yml, .githooks, tools/ci_selftest.sh, tools/test_lib.sh, tests, specs/50-verification.md, ruff.toml]
 requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, INV-SPEC-180]
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
-interface: one command the hook and the pipelines call — `srs_gate.py [--staged|--strict]` — whose exit code is the commit's verdict
+interface: one operation the hook and the pipelines call — `srs-dd/spec gate [--staged] [--strict]` — whose exit code is the commit's verdict
 decisions: [ADR-0037, ADR-0081]
 ```
 

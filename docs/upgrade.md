@@ -27,7 +27,7 @@ Rewritten whole, without a flag: `srs-dd/` — the tools, the standard of the sp
 Tooling has to move with the framework or a project drifts away from the standard it says it follows.
 Inside `AGENTS.md`, only the region between `<!-- srs-dd -->` and `<!-- /srs-dd -->` is rewritten, with the current `srs-dd/guide.md`; everything around it stays as you wrote it.
 
-Left alone: `AGENTS.md` outside the region, `CLAUDE.md`, `.gitattributes`, the pre-commit hook, the pipelines — the project's files, written once as starters; what they hold of the framework is a call to `srs-dd/tools/srs_gate.py` or the region.
+Left alone: `AGENTS.md` outside the region, `CLAUDE.md`, `.gitattributes`, the pre-commit hook, the pipelines — the project's files, written once as starters; what they hold of the framework is a call to `srs-dd/spec gate` or the region.
 
 A project installed before 0.22.0 is moved into the directory: the tools leave `tools/`, the standards leave `specs/`, `grounds/` and `arch/`, the copies are deleted, and the report after the upgrade says what the hook, the pipelines and the guide now have to call.
 The articles of the method that the shipped constitution carried until then — ART-010 to ART-060 and ART-100 — are `SRS-DD-ART-*` in `srs-dd/method.md` now; the copies in your `specs/constitution.md` may be deleted.

@@ -693,7 +693,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_gate.py]
+code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-08-20
 ```
@@ -835,7 +835,7 @@ derives_from: []
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [.github/workflows/srs.yml, ci/github-workflow.yml, ci/gitlab-ci.yml, srs-dd/tools/srs_gate.py]
+code: [.github/workflows/srs.yml, ci/github-workflow.yml, ci/gitlab-ci.yml, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/grounds-check.sh, tests/installer-smoke.sh]
 created: 2026-08-20
 ```
@@ -1361,7 +1361,7 @@ derives_from: [FR-GND-370]
 depends_on: [FR-CI-020]
 refines: []
 conflicts_with: []
-code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_gate.py]
+code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-29
 ```
