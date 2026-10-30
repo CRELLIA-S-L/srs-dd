@@ -2,111 +2,118 @@
 # implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 # srs-end: FR-INIT-280
-"""The tools shipped beside this package, reached by their own paths.
+"""Where this installation sits, and the one switch every import of it is made under.
 
-An operation that still answers through one of the older tools does not
-import it: the names of this repository's tools are plain top-level names,
-and a file called `srs_view.py` in whatever directory a caller happened to
-stand in would win an ordinary import — measured, and it answered a citation
-with a stranger's module.
+`Shipped` is the tooling directory this package was installed into: where the
+project itself begins, which is what an operation naming a path relative to it
+asks for, and which of the two optional layers' own modules travelled with it,
+which is what the gate asks before it runs a layer's checker.
 
-So the names are resolved here, by a finder that knows one directory and
-answers for nothing else. It is consulted before `sys.path`, which is why
-nothing on the path can shadow a tool, and it is narrow by construction: a
-name it has no file for is not its business, and a dotted name never is.
-Those tools import each other by name too, one level down, and the same
-finder answers for them.
+A layer's module is asked for rather than imported, and only here: a project
+that declined a layer carries neither its operation nor the module that
+operation reads through (ADR-0093), while the gate is a plugin every project
+has. Everything else in the engine imports what it needs at the top.
 
-This file exists for as long as the migration does. When an operation's
-answer is computed in this package rather than delegated, nothing here has a
-caller left.
+This file used to resolve the names of the tools shipped beside the package,
+by a finder that knew one directory, because an operation that still answered
+through one of them could not import it by name: a file called `srs_grounds.py`
+in whatever directory a caller happened to stand in would win an ordinary
+import — measured, and it answered a citation with a stranger's module. There
+are no such tools left; every answer is computed in this package (ADR-0094).
 """
 
 from __future__ import annotations
 
-import importlib.util
+import importlib
 import sys
-from collections.abc import Iterator, Sequence
+from collections.abc import Iterator
 from contextlib import contextmanager
-from importlib.abc import MetaPathFinder
-from importlib.machinery import ModuleSpec
 from pathlib import Path
 from types import ModuleType
 
 # implements: FR-DB-010
-# How a call reaches an answer that an older tool still computes: by the
-# directory this package ships in, never by whatever the path holds.
+# Where this package is installed, and so where the project it was installed
+# into begins: read off this file and never off whatever directory a caller
+# happened to stand in.
 TOOLS = Path(__file__).resolve().parent.parent
 
 
-class ShippedTools(MetaPathFinder):
-    """Finds this repository's own tools, in their own directory, and nothing else."""
+class Shipped:
+    """The tooling one project was installed with: where the project begins, and which layers travelled.
 
-    def find_spec(
-        self,
-        fullname: str,
-        path: Sequence[str] | None = None,
-        target: ModuleType | None = None,  # noqa: ARG002 — the signature is the finder protocol's
-    ) -> ModuleSpec | None:
-        """A spec for a tool of this repository, or nothing at all."""
-        if path is not None or "." in fullname:
+    One object because every question is about one directory, which is its
+    state. Those were a module constant, a free call and three wrappers in
+    three plugins, and two of them asked the same question in different words
+    — the surface asked whether a tool was there to compose a refusal, a
+    plugin asked whether to skip a layer.
+    """
+
+    def __init__(self, directory: Path) -> None:
+        """The tooling in that directory."""
+        self.directory = directory
+
+    def __repr__(self) -> str:
+        """The directory, so a failure in a lab says which tooling was being read."""
+        return f"Shipped({self.directory})"
+
+    @property
+    def project(self) -> Path:
+        """The project these tools were installed into: the directory `srs-dd/` sits in."""
+        return self.directory.parent.parent
+
+    @property
+    def package(self) -> Path:
+        """The engine's own package, which is where a layer's module would be."""
+        return self.directory / "srs_cli"
+
+    # implements: FR-DB-070
+    def layer(self, name: str) -> ModuleType | None:
+        """The engine's module of that optional layer, or nothing where this project has none.
+
+        Keyed on the module's own path before anything is imported, because
+        that is the fact being asked about: the installer copies a layer's
+        module only where the project keeps the layer, and a configuration
+        that says the project keeps one with no module of it beside the
+        package is a half install rather than a finding of anybody's, so the
+        caller is told nothing is there and says so itself.
+
+        Bytecode is off for the import: the command may not write into the
+        repository it was run in, and this is one of the imports that happen
+        after the executable's own switch has been put back.
+        """
+        if not (self.package / f"{name}.py").is_file():
             return None
-        file = TOOLS / f"{fullname}.py"
-        if not file.is_file():
+        try:
+            with quietly():
+                return importlib.import_module(f"srs_cli.{name}")
+        except ImportError:
             return None
-        return importlib.util.spec_from_file_location(fullname, file)
+
+    # srs-end: FR-DB-070
+
+
+# The tooling of the project this package was installed into. One instance,
+# because there is one such directory per installation and every caller means
+# that one.
+SHIPPED = Shipped(TOOLS)
 
 
 # implements: FR-DB-070
-# Both switches are flipped for the window of one import and put back: the
-# finder, so that it answers for no name a host imports afterwards, and
-# bytecode, because an import writes `__pycache__` beside the file and the
-# command may not write into the repository it was run in. The executable
-# switches bytecode off before it imports anything, so a run through it
-# writes none at all; a caller that imports this package instead has already
-# written the package's own by the time any of this executes, and what is
-# left to keep is everything the command imports afterwards — the operations
-# and the older tools.
 @contextmanager
-def installed() -> Iterator[None]:
-    """Put the finder ahead of every other, and stop bytecode, for one import."""
-    finder = ShippedTools()
+def quietly() -> Iterator[None]:
+    """Run without leaving bytecode in the repository this was run in.
+
+    The window is the call and not the import alone: a reading reaches
+    another module of the engine while it works, and a switch set for one
+    import would have been put back by then.
+    """
     writing = sys.dont_write_bytecode
     sys.dont_write_bytecode = True
-    sys.meta_path.insert(0, finder)
     try:
         yield
     finally:
-        sys.meta_path.remove(finder)
         sys.dont_write_bytecode = writing
 
 
 # srs-end: FR-DB-070
-
-
-@contextmanager
-def quietly() -> Iterator[None]:
-    """Import without leaving bytecode in the repository this was run in."""
-    writing = sys.dont_write_bytecode
-    sys.dont_write_bytecode = True
-    try:
-        yield
-    finally:
-        sys.dont_write_bytecode = writing
-
-
-def tool(name: str) -> ModuleType:
-    """The tool of that name, loaded from this repository's own directory.
-
-    What a tool imports of its own, one level down, is imported inside the
-    same window. What stays afterwards is the module in `sys.modules` under
-    its plain name, which these tools' own imports require and which ends
-    with the migration that moves them into this package.
-    """
-    if name in sys.modules:
-        return sys.modules[name]
-    with installed():
-        return importlib.import_module(name)
-
-
 # srs-end: FR-DB-010

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import arch_doc
+from srs_cli.surface import Answer, operation, reported
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -17,20 +18,27 @@ from srs_cli.surface import Answer, computed, operation
 # layer and this says what the layer holds. The file is named for the
 # operation with the hyphen written as an underscore, which is what an
 # import needs and what the directory's own suite asserts.
+#
+# What the document is made of is `srs_cli.arch_doc`, a module of the engine
+# rather than of this plugin, imported at the top for the reason
+# `ops/grounds.py` gives: the two travel together or neither travels
+# (ADR-0093, ADR-0094).
 @operation
 class ArchDoc:
     """Print the architecture layer as a document, or as one self-contained page."""
 
     name = "arch-doc"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Whether the document comes back as a page, and what is published beside it."""
         parser.add_argument("--html", action="store_true", help="the same document as one self-contained page")
         parser.add_argument("--link", metavar="PAGE,…", help="with --html: the published pages beside it")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Ask the document's tool for the form asked for; it writes nowhere itself."""
-        return computed("srs_arch_doc", "report", html=args.html, link=args.link)
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """The form of the document the call asked for; it writes nowhere itself."""
+        return reported(arch_doc.ArchDoc().report(html=args.html, link=args.link))
 
 
 # srs-end: FR-DB-020, FR-DB-040

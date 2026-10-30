@@ -52,7 +52,7 @@ done
 # refuses on a matrix that is not fresh. The output is kept — a suite that
 # discards it reports a dead hook and no reason, which is exactly what the
 # commands were taught not to do.
-python3 srs-dd/tools/srs_check.py > /tmp/rel-precheck.log 2>&1 || {
+srs-dd/spec check > /tmp/rel-precheck.log 2>&1 || {
     echo "the clone does not pass its own checker:"; cat /tmp/rel-precheck.log
     exit 1
 }
@@ -124,9 +124,9 @@ grep -q "Commit CHANGELOG.md, srs-dd/tools/srs_cli/parse.py" /tmp/rel-run.log
 # One home and two re-exports: a bump that reaches the file but not
 # the tools reading it announces the old version to everybody who
 # runs them, which is the bug this arrangement replaced (ADR-0021).
-python3 srs-dd/tools/srs_check.py --no-write > /tmp/rel-ver-spec.log 2>&1
+srs-dd/spec check --no-write > /tmp/rel-ver-spec.log 2>&1
 grep -q "(srs_check 9.9.9)" /tmp/rel-ver-spec.log
-python3 srs-dd/tools/srs_grounds.py --no-write > /tmp/rel-ver-gnd.log 2>&1
+./srs-dd/spec grounds --no-write > /tmp/rel-ver-gnd.log 2>&1
 grep -q "(srs_grounds 9.9.9)" /tmp/rel-ver-gnd.log
 
 # A release is not a baseline: it freezes nothing and leaves the log and
@@ -137,7 +137,7 @@ git diff --quiet -- specs/92-baselines.md
 # Committed with an ordinary client, it is a release like any other.
 git add -A
 git commit -qm "SRS-DD 9.9.9"
-python3 srs-dd/tools/srs_check.py --strict --no-write >/dev/null
+srs-dd/spec check --strict --no-write >/dev/null
 
 # Preparing the same release twice is refused, and the dated section is
 # what says so — no git client had to be asked.
@@ -179,14 +179,14 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: []
 created: 2026-01-05
 ```
 
 The checker **shall** be pointed at by a requirement nobody has approved.
 REQ
-python3 srs-dd/tools/srs_check.py --no-write > /tmp/rel-warn-check.log 2>&1
+srs-dd/spec check --no-write > /tmp/rel-warn-check.log 2>&1
 grep -q "is draft but the code field is not empty" /tmp/rel-warn-check.log
 grep -q "No errors" /tmp/rel-warn-check.log
 rc=0; python3 tools/srs_release.py 9.9.10 > /tmp/rel-warn.log 2>&1 || rc=$?
@@ -200,7 +200,8 @@ git checkout -- specs/10-fr-chk.md specs/90-traceability.md
 # verifies: CON-SPEC-030
 # The statement binds every command this repository ships, not only the two
 # that prepare a release and a baseline, and until now only those two were
-# proved: a `git commit` added to srs_view.py passed the whole gate.
+# proved: a `git commit` added to srs_view.py passed the whole gate. The
+# engine's package is read too, for the reason stated where it is globbed.
 #
 # Scanned against $FRAMEWORK rather than this clone, so the answer is about
 # the working tree under test whatever the suite has done to the clone by
@@ -213,7 +214,7 @@ git checkout -- specs/10-fr-chk.md specs/90-traceability.md
 # would be asserting something CON-SPEC-030 does not say.
 #
 # What it cannot see: a subcommand assembled a piece at a time
-# (`cmd.append("commit")`). srs_upgrade.py builds its argv that way but
+# (`cmd.append("commit")`). The upgrade builds its argv that way but
 # names `clone` in the literal, so it stays visible; chasing the general
 # case is dataflow analysis, and it does not pay for itself against the
 # threat the statement describes — somebody adding a commit to a command
@@ -253,8 +254,16 @@ def argv(node):
 
 
 found = []
+ENGINE = os.path.join(sys.argv[1], "srs-dd", "tools", "srs_cli")
+# The engine's package and its operations as well as the tools: a command's
+# code moves into a plugin as the migration reaches it, and `NFR-SPEC-010`
+# and this constraint name the tools rather than the modules of the engine,
+# so a scan reading only the fields would stop covering a command the day it
+# moved. Wider than the field is the safe direction.
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "tools", "*.py"))
-                   + glob.glob(os.path.join(sys.argv[1], "srs-dd", "tools", "*.py"))):
+                   + glob.glob(os.path.join(sys.argv[1], "srs-dd", "tools", "*.py"))
+                   + glob.glob(os.path.join(ENGINE, "*.py"))
+                   + glob.glob(os.path.join(ENGINE, "ops", "*.py"))):
     with open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read(), path)
     for node in ast.walk(tree):

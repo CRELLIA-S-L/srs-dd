@@ -6,18 +6,19 @@
 
 from __future__ import annotations
 
-from srs_cli.surface import Answer, operation
+from srs_cli.surface import Answer, Operation, operation
 from srs_cli.registry import Registry
 
 
-def built(name: str) -> object:
+def built(name: str) -> type[Operation]:
     """An operation of that name, declared the way a module would declare one."""
-    made = type(
-        "Made",
-        (),
-        {"name": name, "run": lambda self, args: Answer(text=name)},  # noqa: ARG005
+    return operation(
+        type(
+            "Made",
+            (),
+            {"name": name, "run": classmethod(lambda cls, args: Answer(text=name))},  # noqa: ARG005
+        )
     )
-    return operation(made)()
 
 
 def test_a_name_claimed_twice_keeps_the_first_and_names_both() -> None:

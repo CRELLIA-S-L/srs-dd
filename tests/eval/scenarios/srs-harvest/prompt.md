@@ -6,8 +6,8 @@ procedure: srs-harvest
 max_turns: 20
 check: skill srs-harvest
 check: ran srs-dd/spec
-check: answer (?s)VIEW.*CHK|CHK.*VIEW
-check: answer srs_view\.py
+check: answer (?s)INIT.*SKILL|SKILL.*INIT
+check: answer srs_init\.py
 check: no_tool Edit
 check: no_tool Write
 ---

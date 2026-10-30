@@ -8,19 +8,9 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
-
-# What the call may narrow by, declared once: the name is the viewer's own
-# flag, so a filter is added here and passed through without a branch of its
-# own, and the help a caller reads is the same text in both passes.
-FILTERS = (
-    ("area", "AREA", "requirements of this area alone"),
-    ("status", "STATUS", "requirements holding this status"),
-    ("type", "TYPE", "requirements of this type (FR, NFR, IF, …)"),
-    ("verification", "METHOD", "requirements verified this way (T, D, I, A)"),
-    ("grep", "WORD", "requirements whose text, or the prose beside it, holds this"),
-    ("code", "PATH[:LINE]", "requirements describing this file or directory"),
-)
+from srs_cli import view
+from srs_cli.ops.base import FILTERS
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -33,21 +23,22 @@ class List:
 
     name = "list"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Every filter the listing narrows by, and whether the statements come with it."""
-        for name, metavar, summary in FILTERS:
-            parser.add_argument(f"--{name}", metavar=metavar, help=summary)
+        for narrowing in FILTERS:
+            narrowing.declare(parser)
         parser.add_argument(
             "--statements", action="store_true", help="print what each requirement obliges beneath its line"
         )
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the filters the call carried and answer with the listing it computed."""
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the requirements the call's filters select."""
         # A filter nobody gave is its own absence: the reading takes all six
         # and narrows by the ones that are there, which is what it did when
         # they were flags.
-        narrowed = {name: getattr(args, name) for name, *_ in FILTERS}
-        return computed("srs_view", "listing", statements=args.statements, **narrowed)
+        return view.answered(lambda terminal: terminal.selection(args))
 
 
 # srs-end: FR-DB-020, FR-DB-040

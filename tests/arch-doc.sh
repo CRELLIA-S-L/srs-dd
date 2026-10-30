@@ -20,9 +20,7 @@ cd "$(dirname "$0")/.."
 LAB=/tmp/srs-arch-doc
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/arch" "$LAB/src"
-cp srs-dd/tools/srs_arch_doc.py srs-dd/tools/srs_arch.py \
-   srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
-   "$LAB/srs-dd/tools/"
+command_into "$LAB/srs-dd"
 engine_into "$LAB/srs-dd/tools"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
@@ -94,7 +92,7 @@ printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
 # elements <<'MD' — the layer under test, replaced by every fixture.
 elements() { cat > "$LAB/arch/00-elements.md"; }
 moves() { cat > "$LAB/arch/10-moves.md"; }
-doc() { ( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py ) > /tmp/srs-arch-doc.out 2>/tmp/srs-arch-doc.err; }
+doc() { ( cd "$LAB" && ./srs-dd/spec arch-doc ) > /tmp/srs-arch-doc.out 2>/tmp/srs-arch-doc.err; }
 
 passes=0
 
@@ -277,7 +275,7 @@ says "FR-ARCH-450 the file no part carries" "- **Files of a realized requirement
 # --- the setup fault the checkers publish, not a finding.
 rm -rf "$LAB/arch"
 rc=0
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py ) >/dev/null 2>/tmp/srs-arch-doc.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc ) >/dev/null 2>/tmp/srs-arch-doc.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL FR-ARCH-410 — no arch/ and the exit code is $rc, expected 2"; exit 1
 fi
@@ -347,7 +345,7 @@ silent "FR-ARCH-510 absent where the record names none" "Exists to protect"
 
 # --- verifies: FR-ARCH-520 — the same document as one page: every section a
 # --- reader of the markdown gets, nothing fetched, and nothing written.
-page() { ( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html ) > /tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err; }
+page() { ( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err; }
 
 # shows <name> <fragment that must appear on the page>
 shows() {
@@ -491,12 +489,13 @@ hides "FR-ARCH-520 and no markdown is left raw" "_No part is written down yet"
 
 # --- A stray flag beside --html is refused as any other is.
 rc=0
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html --nope ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc --html --nope ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL FR-ARCH-520 — a stray flag beside --html exited $rc, expected 2"; exit 1
 fi
-if ! grep -qF -- "--html" /tmp/srs-arch-page.err; then
-    echo "FAIL FR-ARCH-520 — the usage line does not name --html"; cat /tmp/srs-arch-page.err; exit 1
+if ! grep -qF -- "--nope" /tmp/srs-arch-page.err; then
+    echo "FAIL FR-ARCH-520 — the refusal does not name the flag it did not recognise"
+    cat /tmp/srs-arch-page.err; exit 1
 fi
 passes=$((passes + 2))
 
@@ -654,7 +653,7 @@ page
 hides "INV-SPEC-130 nothing named, nothing linked" "<nav class=\"pages\">"
 
 linked() {
-    ( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html --link "$1" ) \
+    ( cd "$LAB" && ./srs-dd/spec arch-doc --html --link "$1" ) \
         > /tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err
 }
 linked index.html
@@ -677,7 +676,7 @@ passes=$((passes + 2))
 
 for bad in nope.html arch.html; do
     rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html --link "$bad" ) \
+    ( cd "$LAB" && ./srs-dd/spec arch-doc --html --link "$bad" ) \
         >/tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err || rc=$?
     if [ "$rc" != "2" ]; then
         echo "FAIL INV-SPEC-130 — --link $bad exited $rc, expected 2"; exit 1
@@ -692,7 +691,7 @@ for bad in nope.html arch.html; do
 done
 
 rc=0
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --link index.html ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc --link index.html ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL INV-SPEC-130 — --link without --html exited $rc, expected 2"; exit 1
 fi
@@ -720,7 +719,6 @@ MD
 doc
 silent "FR-ARCH-550 no register, no section" "What the parts stand on"
 
-cp srs-dd/tools/srs_grounds.py "$LAB/srs-dd/tools/"
 mkdir -p "$LAB/grounds"
 printf '{\n  "rules": {}\n}\n' > "$LAB/grounds/grounds-config.json"
 cat > "$LAB/grounds/10-h-test.md" <<'MD'
@@ -828,7 +826,7 @@ says "FR-ARCH-660 a part the order does not place is said out loud" "Outside the
 # --- first group sits above the part in the second however the dependencies
 # --- happen to run.
 printf '{"rules": {}, "layers": [["E-020"], ["E-010"]]}\n' > "$LAB/arch/arch-config.json"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html ) > /tmp/srs-arch-doc.svg 2>&1
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.svg 2>&1
 python3 - <<'PYSVG'
 import re, sys
 page = open("/tmp/srs-arch-doc.svg", encoding="utf-8").read()
@@ -1018,7 +1016,7 @@ says "FR-ARCH-910 the edge between the forms" "    S_010 --> S_020"
 says "FR-ARCH-910 what it counted" "2 form(s), 1 composition(s)."
 
 # The page lays both drawings out, each in its own place.
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html ) > /tmp/srs-arch-doc.page 2>/dev/null
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.page 2>/dev/null
 if [ "$(grep -c '<svg' /tmp/srs-arch-doc.page)" != "2" ]; then
     echo "FAIL FR-ARCH-920 — the page does not carry both drawings as SVG"; exit 1
 fi
@@ -1044,7 +1042,7 @@ MD
 doc
 silent "FR-ARCH-910 no composition, no drawing" "## How the forms are composed"
 says "FR-ARCH-880 a form with nothing but its obligations" "  - **S-010** A query (\`proposed\`) — answers for FR-CORE-010"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch_doc.py --html ) > /tmp/srs-arch-doc.page 2>/dev/null
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.page 2>/dev/null
 if [ "$(grep -c '<svg' /tmp/srs-arch-doc.page)" != "1" ]; then
     echo "FAIL FR-ARCH-920 — the page draws a composition nobody wrote"; exit 1
 fi

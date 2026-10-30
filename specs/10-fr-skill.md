@@ -499,7 +499,7 @@ The same title repeated down a page is the noise this exists to remove, and afte
 
 **The file, and not the line.** A line number is right for the minute it is written and wrong after the next edit above it — six of this project's requirements moved in the single ordinary commit before this was reworded, and the same decay is what FR-CHK-070 gives as its reason for keeping identifiers in a warning line.
 A citation is read at the speed of a sentence and checked long afterwards, so it carries the parts that keep.
-Nothing is lost: the current line is never further away than `srs_view.py <ID>`, which prints it beside everything else the reader came for.
+Nothing is lost: the current line is never further away than `srs-dd/spec show <ID>`, which prints it beside everything else the reader came for.
 Where it is written rather than a URL, for the same reason it is not a line: `specs/10-fr-ci.md` is followed by one keystroke wherever the reader already is, and a link that leaves the repository is a separate question — for a rendered page, a review comment, somebody who will not clone — that this does not settle.
 
 **The status is the half that catches a plan.** A `superseded` or `withdrawn` requirement named as though it were live is an error the `srs` procedure already calls one, and neither the identifier nor the title shows it.
@@ -507,7 +507,7 @@ Three words where the citation is read, and dull in almost every one of them —
 They earn their place in the case the procedure cannot afford:
 work planned against a requirement that was cancelled while nobody was looking, in a project far enough along to have cancelled some.
 
-**Not typed by hand.** The whole citation is what `srs_view.py --cite` prints, for the reason the annotation warnings print theirs: what a person retypes from memory is what gets invented, and this project shipped an invented one — a title and a file that were never anybody's — inside this very rule's example, until a review caught it.
+**Not typed by hand.** The whole citation is what `srs-dd/spec cite` prints, for the reason the annotation warnings print theirs: what a person retypes from memory is what gets invented, and this project shipped an invented one — a title and a file that were never anybody's — inside this very rule's example, until a review caught it.
 
 **Any record, and each tool cites its own.** This said "requirement" while a procedure names elements, hypotheses, bets and decisions to the same reader for the same reasons, and `--cite` reached one register: an element named in a report was a bare `E-040` or a form invented on the spot, and neither of those was a violation of a rule written for requirements.
 The form is one; the resolvers are three, because the viewer reads the specification and nothing else — a layer reads the model through the published JSON, never the other way round, so that deleting a layer leaves the specification as it was.
@@ -984,7 +984,7 @@ When a change is built, the build procedure **shall** end by handing it to the c
 **Rationale.** The checker proves the specification's form; it runs no suite and inspects nothing, and a requirement verified by inspection is verified only once a person has looked (`FR-SKILL-100`).
 The `srs` procedure ended its build at `python3 srs-dd/tools/srs_check.py`, and its plan's last step at "run the checker", and named `srs-check` nowhere.
 On 2026-09-23 and 24 a build under it, and the reviews that followed, ran the checker and every suite, called the result clean, and never produced the list of what a person had to inspect — four of the requirements it touched are verified by inspection; the agent that did it named three causes, and the first was that the procedure it followed ended where it stopped.
-The names help the confusion along — `srs_check.py` is a tool, `srs-check` a procedure — and renaming either would break every project that calls it (ADR-0009); naming the procedure in the step leaves no room to mistake one for the other.
+The names helped the confusion along — `srs_check.py` was a tool then, `srs-check` a procedure — and renaming either would have broken every project that called it (ADR-0009); naming the procedure in the step leaves no room to mistake one for the other.
 
 Handing over is not running: the check procedure offers and waits (SRS-DD-ART-030), so the build ends at an offer.
 What holds the step against a later shortening is the list `FR-SKILL-300` binds, and the name alone would not: the procedure is named in the build step and in the plan's last step, so the list carries each of the two phrases, and losing either one is red.
@@ -1509,13 +1509,13 @@ This is why the figures in `FR-SKILL-540`, `FR-SKILL-550`, `FR-SKILL-570` and `F
 ### FR-SKILL-620 — The release procedure offers to tighten the budgets
 
 ```yaml
-status: deferred
+status: implemented
 verification: I
 derives_from: [INV-SKILL-020]
 depends_on: [FR-SKILL-070, NFR-SKILL-020]
 refines: []
 conflicts_with: []
-code: []
+code: [.claude/skills/srs-release/SKILL.md]
 tests: []
 created: 2026-10-11
 ```
@@ -2220,14 +2220,14 @@ Written as what the tooling and the open questions report rather than as a list 
 ### FR-SKILL-920 — A resumed run reads from the repository what it already did
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [FR-SKILL-820]
 depends_on: [FR-SKILL-840, FR-SKILL-850, FR-SKILL-860, FR-SKILL-910]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
 created: 2026-10-19
 ```
 
@@ -2240,14 +2240,14 @@ The one thing deliberately not carried across is the authorisation. `SRS-DD-ART-
 ### FR-SKILL-940 — A run that stops for want of work shows what it counted
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [FR-SKILL-890]
 depends_on: [FR-SKILL-910]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
 created: 2026-10-19
 ```
 
@@ -2260,14 +2260,14 @@ Verified as every statement in this area is — the procedure is held to saying 
 ### FR-SKILL-950 — A block names the kind that reserves it
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [FR-SKILL-830]
 depends_on: [FR-SKILL-850, FR-SKILL-900]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [.claude/skills/srs-drive/SKILL.md]
+tests: [tests/skill-instructions.sh]
 created: 2026-10-19
 ```
 
@@ -2297,3 +2297,25 @@ The authoring procedure **shall** have the agent write the date of writing into 
 It is the one field whose value nothing can recover later: a status is read off the lifecycle, a link off the requirement at the other end, and the day a requirement was written leaves no trace at all once the commit's date is the only one left (`FR-SPEC-020`).
 
 Written rather than asked about. The value is today's date, the dialog has nine steps already, and a question whose only answer is something the agent can read for itself is the step that teaches its reader to skip steps.
+
+### FR-SKILL-970 — The region names no operation the project cannot run
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-380, FR-SKILL-440, FR-INIT-370, FR-INIT-420]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py, srs-dd/guide.md]
+tests: [tests/installer-smoke.sh, tests/upgrade-smoke.sh, tests/docs-content.sh]
+created: 2026-10-29
+```
+
+The region the installer writes into a project's guide **shall not** name an operation that project's command cannot perform.
+
+**Rationale.** `FR-SKILL-380` is the other direction and says the shipped guide names every operation the command performs; together they make the region what it is read as — the list of what can be run here. Until now only the first held, and the second was false the moment `FR-INIT-420` stopped shipping an operation of a layer the project declined: the guide went on describing `srs-dd/spec grounds`, `spec arch` and `spec arch-doc` to a project where none of the three exists.
+
+An agent is the reader this region exists for, and it has no cheap way to find out that a line of its own guide is wrong. It reads the guide, runs what the guide names, and gets a refusal about a missing file — then has to decide whether the layer is absent, broken or half-installed, which is three readings of one sentence that should never have been there.
+
+The lines are fenced in `srs-dd/guide.md` itself, in comments that name the layer, and the installer drops the fenced lines of a layer the target does not keep. The prose stays where it is written rather than moving into the installer, and a line reworded by somebody who never heard of this rule stays inside its fence. `FR-INIT-370` refreshes the region on every run, so a layer taken later brings its lines back in the same run that brings its operation.

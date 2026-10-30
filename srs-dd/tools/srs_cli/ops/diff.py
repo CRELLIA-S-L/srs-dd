@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -21,13 +22,22 @@ class Diff:
 
     name = "diff"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The revision to compare against; a baseline version is one."""
         parser.add_argument("revision", metavar="REV", help="a git revision, or a baseline by version (1.2.0)")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the revision and answer with the comparison it computed."""
-        return computed("srs_view", "comparison", revision=args.revision)
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Compare the working tree against the revision the call named."""
+        return view.answered(lambda terminal: cls.shown(terminal, args.revision))
+
+    @staticmethod
+    def shown(terminal: view.Terminal, revision: str) -> None:
+        """The comparison, computed before anything is said: a revision nothing holds is a refusal."""
+        difference = view.compared(terminal.reading, revision)
+        terminal.problems()
+        terminal.comparison(difference)
 
 
 # srs-end: FR-DB-020, FR-DB-040

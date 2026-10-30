@@ -5,7 +5,7 @@
 # The other suites prove that the checker accepts a valid specification and
 # that the tools behave. None of them proved that a broken specification is
 # *rejected*: a duplicate identifier, a dangling link, a cycle, a second
-# modal verb could each have been deleted from srs_check.py and the pipeline
+# modal verb could each have been deleted from the checker and the pipeline
 # would have stayed green. SRS-DD-ART-050 does not allow a `verification: T`
 # requirement to sit with an empty `tests` field, and ten FR-CHK-* did.
 #
@@ -28,8 +28,8 @@ cd "$(dirname "$0")/.."
 LAB=/tmp/srs-rules
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/src" "$LAB/t"
-cp srs-dd/tools/srs_check.py "$LAB/srs-dd/tools/"
 engine_into "$LAB/srs-dd/tools"
+command_into "$LAB/srs-dd"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
@@ -70,7 +70,7 @@ passes=0
 rule() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write "$@" ) \
+    ( cd "$LAB" && srs-dd/spec check --no-write "$@" ) \
         > /tmp/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
         echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
@@ -97,7 +97,7 @@ as_warning() {
 
 silent() {
     local name=$1 want=$2 msg=$3 rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write ) \
+    ( cd "$LAB" && srs-dd/spec check --no-write ) \
         > /tmp/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
         echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
@@ -526,10 +526,10 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
-srs_check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
-sys.exit(srs_check.main())
-" --no-write ) > /tmp/srs-rules.log 2>&1 || rc=$?
+from srs_cli import Command, check
+check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
+sys.exit(Command().run(['check', '--no-write']))
+" ) > /tmp/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CHK-180 — exit $rc, expected 1"
                       cat /tmp/srs-rules.log; exit 1; }
 grep -qF "key 'depends' was renamed to 'depends_on' in 9.9.9" \
@@ -548,10 +548,10 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
-srs_check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
-sys.exit(srs_check.main())
-" --no-write ) > /tmp/srs-rules.log 2>&1 || rc=$?
+from srs_cli import Command, check
+check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
+sys.exit(Command().run(['check', '--no-write']))
+" ) > /tmp/srs-rules.log 2>&1 || rc=$?
 grep -qF "key 'depends' was withdrawn in 9.9.9" /tmp/srs-rules.log \
     || { echo "FAIL FR-CHK-180 withdrawn — wrong message"
          cat /tmp/srs-rules.log; exit 1; }
@@ -752,8 +752,6 @@ config "{$BASE}"
 # --- used to be told that something was wrong and never what.
 LAB2=/tmp/srs-refusal
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs"
-cp srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
-   srs-dd/tools/srs_check.py "$LAB2/srs-dd/tools/"
 engine_into "$LAB2/srs-dd/tools"
 command_into "$LAB2/srs-dd"
 cp "$LAB/specs/srs-config.json" "$LAB2/specs/"
@@ -852,7 +850,7 @@ rule "FR-CHK-210 a file only a withdrawn requirement names" 0 \
 # --- one place nothing looked. Counted from every requirement, the withdrawn
 # --- one above covered src/dropped.py and the matrix called it referenced
 # --- while the rule above called it unclaimed, in the same run.
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
     || { echo "FAIL FR-CHK-230 — the checker refused the fixture, so no"
          echo "matrix was written and the assertions below have nothing to"
          echo "read"; cat /tmp/srs-rules.log; exit 1; }
@@ -1027,7 +1025,7 @@ spec < <(block FR-CORE-010 "Names nothing" "$META" 'The system **shall** act.')
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
+from srs_cli import check
 
 published = (
     'unknown-key', 'draft-with-code', 'rests-on-draft', 'rests-on-withdrawn',
@@ -1036,7 +1034,7 @@ published = (
     'annotation-absent', 'baseline-without-row', 'file-range',
     'annotation-end-unmatched', 'annotation-unended', 'annotation-empty',
 )
-gone = [name for name in published if name not in srs_check.RULES]
+gone = [name for name in published if name not in check.RULES]
 if gone:
     sys.stderr.write('rule names withdrawn or renamed: %s\n' % ', '.join(gone))
     sys.exit(1)
@@ -1050,17 +1048,17 @@ passes=$((passes + 1))
 # --- what nothing proved is the two refusals that happen before one ever is.
 # The flag is judged before the configuration and before any file, so
 # whatever the lab holds at this point is beside the point.
-rule "IF-CI-020 unknown flag" 2 "unknown flag(s): --bogus" --bogus
+rule "IF-CI-020 unknown flag" 2 "error: unrecognized arguments: --bogus" --bogus
 
 # And a checker started where there is no specification to read. Its own
 # directory: the lab above has a specs/ by construction, and the helper
 # always runs inside it.
 LAB3=/tmp/srs-nospecs
 rm -rf "$LAB3"; mkdir -p "$LAB3/srs-dd/tools"
-cp srs-dd/tools/srs_check.py "$LAB3/srs-dd/tools/"
 engine_into "$LAB3/srs-dd/tools"
+command_into "$LAB3/srs-dd"
 rc=0
-( cd "$LAB3" && python3 srs-dd/tools/srs_check.py --no-write ) \
+( cd "$LAB3" && srs-dd/spec check --no-write ) \
     > /tmp/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 2 || { echo "FAIL IF-CI-020 no specs — exit $rc, expected 2"
                       cat /tmp/srs-rules.log; exit 1; }
@@ -1239,7 +1237,7 @@ rule "FR-CHK-220 unreadable history is said to be unread" 0 \
 
 # A note and not a warning: --strict must not fail for want of git, which
 # this framework does not require of a project.
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write --strict ) \
+( cd "$LAB" && srs-dd/spec check --no-write --strict ) \
     > /tmp/srs-rules-nogit.log 2>&1
 grep -q "no readable history" /tmp/srs-rules-nogit.log \
     || { echo "FAIL FR-CHK-220 — --strict lost the note"; exit 1; }
@@ -1303,8 +1301,8 @@ python3 - "$LAB" <<'PY' || { echo "FAIL INV-SPEC-080 — the annotation grammar 
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(sys.argv[1], "srs-dd", "tools"))
-import srs_check
-found = srs_check.read_annotations(os.path.join(sys.argv[1], "src/wide.py"))
+from srs_cli import check
+found = check.Annotated(os.path.join(sys.argv[1], "src/wide.py")).annotations()
 assert found == [(1, "implements", "FR-CORE-1000")], found
 PY
 rm -f "$LAB/src/wide.py"
@@ -1327,7 +1325,7 @@ verification: T
 created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** c.')
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
     || { echo "FAIL INV-SPEC-090 — the fixture does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
 python3 - "$LAB/specs/90-traceability.md" <<'PY' || { echo "FAIL INV-SPEC-090 — the matrix orders identifiers as strings"; exit 1; }
 import re, sys
@@ -1362,7 +1360,7 @@ created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** c.'; } > "$LAB/specs/10-fr-core/deeper/notes.md"
 { printf '# About this directory\n\n'
   block FR-CORE-030 "Must not be read" "$PARTNER" 'The system **shall** hide.'; } > "$LAB/specs/10-fr-core/README.md"
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
     || { echo "FAIL FR-CHK-250 — a directory area does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
 grep -q "Requirements: 3\." /tmp/srs-rules.log \
     || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat /tmp/srs-rules.log; exit 1; }
@@ -1370,12 +1368,10 @@ grep -q "FR-CORE-030" "$LAB/specs/90-traceability.md" \
     && { echo "FAIL FR-CHK-250 — a README.md inside the area was read as requirements"; exit 1; }
 # The file each requirement is written in is the viewer's to print (FR-VIEW-320);
 # the viewer is copied in for this one fixture.
-cp srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$LAB/srs-dd/tools/"
-( cd "$LAB" && python3 srs-dd/tools/srs_view.py --list ) > /tmp/srs-rules-list.log 2>&1
+( cd "$LAB" && ./srs-dd/spec list ) > /tmp/srs-rules-list.log 2>&1
 grep -q "FR-CORE-1000 .*specs/10-fr-core/1000-1999.md" /tmp/srs-rules-list.log \
     && grep -q "FR-CORE-020 .*specs/10-fr-core/deeper/notes.md" /tmp/srs-rules-list.log \
     || { echo "FAIL FR-CHK-250 — the listing does not name the files of a directory area"; cat /tmp/srs-rules-list.log; exit 1; }
-rm -f "$LAB/srs-dd/tools/srs_view.py" "$LAB/srs-dd/tools/srs_view_model.py"
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-250
@@ -1443,7 +1439,7 @@ printf '# implements: FR-MAP_ILAND-010\nISLAND = 1\n# srs-end: FR-MAP_ILAND-010\
 silent "IF-SPEC-040 a two-word area is a requirement" 0 "identifier does not match"
 silent "IF-SPEC-040 its annotation is read" 0 "does not carry"
 silent "IF-SPEC-040 its end marker is read" 0 "ends nothing"
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/srs-rules.log 2>&1 || true
+( cd "$LAB" && srs-dd/spec check --no-write ) > /tmp/srs-rules.log 2>&1 || true
 grep -q "Requirements: 2\." /tmp/srs-rules.log \
     || { echo "FAIL IF-SPEC-040 — the requirement in the area of two words was not counted"; cat /tmp/srs-rules.log; exit 1; }
 passes=$((passes + 1))
@@ -1507,12 +1503,15 @@ rm -rf "$LAB/specs/adr"
 
 # srs-end: FR-CHK-310
 # verifies: IF-CI-020
-# The fourth way the checker cannot run: its parser is not beside it, as a
-# copy by hand leaves it. Exit 2 and the file named, not a traceback.
+# The fourth way the checker cannot run: the record shape is not in the
+# package beside it, as a copy by hand leaves it. Exit 2 and the file named,
+# not a traceback.
 NOPARSE=/tmp/srs-no-parser
 rm -rf "$NOPARSE"; mkdir -p "$NOPARSE/srs-dd/tools" "$NOPARSE/specs"
-cp srs-dd/tools/srs_check.py "$NOPARSE/srs-dd/tools/"
-rc=0; ( cd "$NOPARSE" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
+engine_into "$NOPARSE/srs-dd/tools"
+command_into "$NOPARSE/srs-dd"
+rm -f "$NOPARSE/srs-dd/tools/srs_cli/parse.py"
+rc=0; ( cd "$NOPARSE" && srs-dd/spec check --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat /tmp/srs-noparse.log; exit 1; }
 grep -qF "srs-dd/tools/srs_cli/parse.py: missing" /tmp/srs-noparse.log \
     || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat /tmp/srs-noparse.log; exit 1; }

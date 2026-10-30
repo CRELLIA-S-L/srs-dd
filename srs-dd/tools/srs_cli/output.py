@@ -17,9 +17,7 @@ from __future__ import annotations
 import sys
 from typing import TextIO
 
-from srs_cli.surface import REFUSED, Answer
-
-PROGRAM = "spec"
+from srs_cli.surface import PROGRAM, REFUSED, Answer
 
 
 class Output:
@@ -29,6 +27,27 @@ class Output:
         """Write to these two streams, the process's own by default."""
         self.out = out if out is not None else sys.stdout
         self.err = err if err is not None else sys.stderr
+
+    # implements: FR-INIT-130, FR-INIT-440
+    # The two calls the upgrade shows its change and asks with, here because
+    # this is the file that writes: it is the one operation that has to put
+    # something in front of the person before its answer exists, and the
+    # terminal a question needs is read for here rather than by it (ADR-0095).
+    def say(self, text: str) -> None:
+        """Put a line in front of the person now, rather than with the answer."""
+        print(text, file=self.out, flush=True)
+
+    def ask(self, question: str) -> str | None:
+        """Put a question to the person and read the answer; nothing where there is no terminal to read."""
+        if not sys.stdin.isatty():
+            return None
+        print(question, end="", file=self.out, flush=True)
+        try:
+            return input()
+        except EOFError:
+            return None
+
+    # srs-end: FR-INIT-130, FR-INIT-440
 
     # implements: FR-DB-050
     # Prefixed with the program's name because a problem is the command

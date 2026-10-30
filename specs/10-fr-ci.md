@@ -11,7 +11,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [ci/gitlab-ci.yml, ci/github-workflow.yml, .github/workflows/srs.yml, srs-dd/tools/srs_cli/ops/gate.py]
+code: [ci/gitlab-ci.yml, ci/github-workflow.yml, .github/workflows/srs.yml, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/base/repository.py]
 tests: [tests/spec-check.sh, tests/installer-smoke.sh]
 created: 2026-08-07
 ```
@@ -262,7 +262,7 @@ What settles it is neither: both JSON files here are written by `tools/srs_init.
 Where JSON does get a width elsewhere it comes from a formatter, and no formatter of this project touches it: `ruff.toml` governs Python under `FR-CI-200` and nothing else, and there is no `.editorconfig` here.
 
 Markdown is not looked at, in this repository or in any target.
-A line break inside a paragraph renders as a space — `srs-dd/tools/srs_view.py` joins them with `p.replace("\n", " ")` — so where a line ends is invisible to every reader and matters only to `git diff`.
+A line break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/view_page.py` joins them with `p.replace("\n", " ")` — so where a line ends is invisible to every reader and matters only to `git diff`.
 Where a markdown line may break at all is INV-SPEC-070's question rather than this rule's: this one refuses a long line of code, and that one refuses a break nobody meant.
 
 **And neither is what the tools print.** The limit governs code.

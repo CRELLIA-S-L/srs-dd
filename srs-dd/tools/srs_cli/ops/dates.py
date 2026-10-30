@@ -19,25 +19,16 @@ from __future__ import annotations
 
 import argparse
 import re
-import subprocess
 from pathlib import Path
-from types import ModuleType
 
-from srs_cli import parse
-from srs_cli.surface import REFUSED, Answer, operation
-from srs_cli.tools import tool
+from srs_cli import check, parse
+from srs_cli.ops.base import Repository, Voice
+from srs_cli.surface import Answer, operation
+
+SAYS = Voice("dates")
 
 RE_ADDED = re.compile(r"^\+### ([A-Za-z][A-Za-z0-9]*-[A-Za-z][A-Za-z0-9_]*-\d+)\s")  # implements: IF-SPEC-040
 RE_CREATED = re.compile(r"^\s*created\s*:")
-
-
-def spec_checker() -> ModuleType:
-    """The specification checker, which says which files are the specification and what is in them.
-
-    Reached by name rather than imported, for the reason `srs_cli.tools`
-    gives, and when it is wanted rather than when this module is discovered.
-    """
-    return tool("srs_check")
 
 
 class History:
@@ -54,27 +45,23 @@ class History:
         """Read the first appearance of every identifier in those files, or why it could not be read."""
         self.born: dict[str, str] = {}
         self.problem: str | None = None
+        self.repository = Repository()
         self._read(paths)
 
-    @staticmethod
-    def _git(*args: str) -> str:
-        """One git command, its output as text."""
-        return subprocess.check_output(  # noqa: S603 — git, by name, with no shell
-            ["git", "-C", str(spec_checker().ROOT), *args],  # noqa: S607 — on the path, as every tool here finds it
-            stderr=subprocess.DEVNULL,
-        ).decode("utf-8", "replace")
+    UNREADABLE = "this is not a repository, or git could not read it"
 
     def _read(self, paths: list[str]) -> None:
         """One log, read as a stream: a date, then the identifiers that revision added."""
-        try:
-            if self._git("rev-parse", "--is-shallow-repository").strip() == "true":
-                self.problem = "the clone is shallow, so the earlier revisions are absent"
-                return
-            stream = self._git(
-                "log", "--reverse", "--format=%x00%ad", "--date=short", "-p", "--diff-filter=AM", "--", *paths
-            )
-        except (OSError, subprocess.CalledProcessError):
-            self.problem = "this is not a repository, or git could not read it"
+        shallow = self.repository.is_shallow()
+        if shallow is None:
+            self.problem = self.UNREADABLE
+            return
+        if shallow:
+            self.problem = "the clone is shallow, so the earlier revisions are absent"
+            return
+        stream = self.repository.history(paths)
+        if stream is None:
+            self.problem = self.UNREADABLE
             return
 
         date = ""
@@ -110,7 +97,7 @@ class Dating:
         """The file at that path, dated from that history."""
         self.path = Path(path)
         self.history = history
-        self.heading = spec_checker().RE_HEADING
+        self.heading = check.RE_HEADING
         self.lines: list[str] = []
         self.out: list[str] = []
         self.dated: list[tuple[str, str]] = []
@@ -194,23 +181,21 @@ class Written:
     def __init__(self, *, dry_run: bool = False) -> None:
         """A run that writes, or one that only says what it would write."""
         self.dry_run = dry_run
-        self.files = spec_checker().collect_spec_files()
+        self.specification = check.Specification()
+        self.files = self.specification.files()
         self.dated: list[tuple[str, str, str]] = []
 
     def answer(self) -> Answer:
         """The dates written, or the reason none could be."""
         if not self.files:
-            return Answer(aside="no specification files under specs/.", severity=REFUSED)
+            return SAYS.refuses("no specification files under specs/.")
 
         history = History([rel for _full, rel in self.files])
         if history.problem:
-            return Answer(
-                aside=(
-                    f"the history could not be read ({history.problem}), and a date invented from today "
-                    "would be wrong in the direction that makes every requirement look new. "
-                    "Nothing was written."
-                ),
-                severity=REFUSED,
+            return SAYS.refuses(
+                f"the history could not be read ({history.problem}), and a date invented from today "
+                "would be wrong in the direction that makes every requirement look new. "
+                "Nothing was written.",
             )
 
         lines: list[str] = []
@@ -224,13 +209,15 @@ class Written:
         lines.append("")
         # The tool's own name, which is what every one of these reports
         # carries and what a reader comparing two runs matches on.
-        lines.append(f"{len(self.dated)} requirement(s) {verb}. (srs_dates {spec_checker().__version__})")
+        lines.append(f"{len(self.dated)} requirement(s) {verb}. (srs_dates {check.__version__})")
         return Answer(text="\n".join(lines))
 
     def _undated(self, history: History) -> list[str]:
         """What the history does not hold, named in the order of their numbers."""
         # implements: INV-SPEC-090
-        undated = history.never([r.id for full, rel in self.files for r in spec_checker().parse_file(full, rel, [])])
+        undated = history.never(
+            [r.id for full, rel in self.files for r in self.specification.parse_file(full, rel, [])]
+        )
         if not undated:
             return []
         named = ", ".join(sorted(set(undated), key=parse.id_key))
@@ -254,13 +241,22 @@ class Dates:
 
     name = "dates"
 
-    def arguments(self, parser_: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser_: argparse.ArgumentParser) -> None:
         """Whether the dates are written or only said."""
         parser_.add_argument("--dry-run", action="store_true", help="say what would be written and write nothing")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Date what is undated, or say what dating would write."""
-        return Written(dry_run=args.dry_run).answer()
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Date what is undated, or say what dating would write.
+
+        A configuration the checker cannot work with is a call that could not
+        run: this operation reads the specification through that reading.
+        """
+        try:
+            return Written(dry_run=args.dry_run).answer()
+        except check.ConfigurationError as exc:
+            return SAYS.refuses(str(exc))
 
 
 # srs-end: FR-DB-020, FR-DB-040

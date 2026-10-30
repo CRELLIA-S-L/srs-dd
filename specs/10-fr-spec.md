@@ -37,7 +37,7 @@ derives_from: []
 depends_on: [FR-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/dates.py]
+code: [srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/base/repository.py]
 tests: [tests/dates-smoke.sh]
 created: 2026-08-21
 ```
@@ -124,7 +124,7 @@ The standard **shall** name every rule the checker reports by name, with what it
 
 **Rationale.** A project sets what a rule costs in `rules` and excuses a requirement from one in `exempt`, and both take the rule's name; the standard named one rule of thirteen, pointed `exempt` at a section that never mentioned it, and said of annotations that "unannotated files are never reported" while two rules reported exactly that.
 The names are a published contract (`IF-SPEC-020`) that a project could learn only by getting one wrong and reading the checker's refusal.
-A list of names kept by hand beside a tuple in code is the list that falls behind — the third found in a week, after the pipeline's steps and the table of suites — so a suite holds the table to `RULES` in `srs-dd/tools/srs_check.py`, both ways, and holds the *Annotations* section to every rule it restates.
+A list of names kept by hand beside a tuple in code is the list that falls behind — the third found in a week, after the pipeline's steps and the table of suites — so a suite holds the table to `RULES` in `srs-dd/tools/srs_cli/check.py`, both ways, and holds the *Annotations* section to every rule it restates.
 
 ### FR-SPEC-060 — A dry run of the baseline command writes nothing
 

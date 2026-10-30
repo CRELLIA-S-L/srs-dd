@@ -27,7 +27,7 @@ rm -rf /tmp/srs-target
 # verifies: FR-INIT-070
 # --dry-run must list the whole install and create nothing at all.
 python3 tools/srs_init.py /tmp/srs-target --defaults --ci both --dry-run | tee /tmp/dry.log
-grep -q "srs-dd/tools/srs_view.py" /tmp/dry.log
+grep -q "srs-dd/tools/srs_cli/view.py" /tmp/dry.log
 grep -q "nothing was written" /tmp/dry.log
 test ! -e /tmp/srs-target
 
@@ -39,7 +39,7 @@ test ! -e /tmp/srs-target
 # theirs rather than this repository's own pipeline — the `.gitlab-ci.yml`
 # checked further down is one of the two.
 python3 tools/srs_init.py /tmp/srs-target --defaults --ci both | tee /tmp/fresh.log
-python3 /tmp/srs-target/srs-dd/tools/srs_check.py --strict
+(cd /tmp/srs-target && srs-dd/spec check --strict)
 
 # srs-end: FR-INIT-010, FR-INIT-020, FR-CI-050
 # verifies: FR-INIT-150
@@ -102,10 +102,19 @@ T=/tmp/srs-target
 test -x "$T/srs-dd/spec"
 test -f "$T/srs-dd/tools/srs_cli/surface.py"
 test -f "$T/srs-dd/tools/srs_cli/ops/show.py"
-# every module of the engine, counted against what this repository holds
-ours=$(find srs-dd/tools/srs_cli -name '*.py' | wc -l | tr -d ' ')
-theirs=$(find "$T/srs-dd/tools/srs_cli" -name '*.py' | wc -l | tr -d ' ')
-test "$ours" = "$theirs"
+# Every module of the engine, named rather than counted, and less the two
+# layers this target declined: what is a layer's own — its operation, and the
+# module that operation reads through — travels with the layer, and everything
+# else of the engine, the library the operations share included, travels whole
+# (FR-INIT-420).
+ours=$(cd srs-dd/tools/srs_cli && find . -name '*.py' | sort)
+theirs=$(cd "$T/srs-dd/tools/srs_cli" && find . -name '*.py' | sort)
+expected=$(printf '%s\n' "$ours" | grep -vE '^\./((grounds|arch|arch_doc)\.py|ops/(grounds|arch|arch_doc)\.py)$')
+if [ "$expected" != "$theirs" ]; then
+    echo "FAIL FR-INIT-420 — the engine a target holds is not this engine less the layers it declined"
+    diff <(printf '%s\n' "$expected") <(printf '%s\n' "$theirs") || true
+    exit 1
+fi
 # and nothing an import left beside them
 test -z "$(find "$T/srs-dd/tools/srs_cli" -name '__pycache__' -o -name '*.pyc')"
 if grep -rqE '^# ?(implements|verifies|srs-end):' "$T/srs-dd/spec" "$T/srs-dd/tools/srs_cli"; then
@@ -127,7 +136,7 @@ grep -q "SRS-DD-[0-9]" "$T/srs-dd/tools/srs_cli/ops/show.py"
 # The stub proves upgrades deliver skill content (the fresh install above
 # already wrote the real file — a bare grep would prove nothing).
 printf 'stub\n' > /tmp/srs-target/.claude/skills/srs/SKILL.md
-printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_view.py
+printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/view.py
 # The engine is under srs-dd/ too, and "whole" includes a directory.
 printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 
@@ -135,15 +144,15 @@ printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 # nothing — checked byte-for-byte, not by eye.
 find /tmp/srs-target -type f | sort | xargs cksum > /tmp/before.dry
 python3 tools/srs_init.py /tmp/srs-target --defaults --dry-run > /tmp/upgrade-dry.log
-grep -q "srs-dd/tools/srs_view.py" /tmp/upgrade-dry.log
+grep -q "srs-dd/tools/srs_cli/view.py" /tmp/upgrade-dry.log
 find /tmp/srs-target -type f | sort | xargs cksum > /tmp/after.dry
 diff /tmp/before.dry /tmp/after.dry
 
 python3 tools/srs_init.py /tmp/srs-target --defaults | tee /tmp/upgrade.log
 grep -q "refreshed:" /tmp/upgrade.log
-grep -q "srs-dd/tools/srs_check.py" /tmp/upgrade.log
+grep -q "srs-dd/tools/srs_cli/check.py" /tmp/upgrade.log
 grep -q "Planning multi-requirement work" /tmp/srs-target/.claude/skills/srs/SKILL.md
-grep -q "self-contained HTML site" /tmp/srs-target/srs-dd/tools/srs_view.py
+grep -q "projected into it" /tmp/srs-target/srs-dd/tools/srs_cli/view.py
 grep -q "where it is realized" /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 test -f /tmp/srs-target/.gitlab-ci.yml   # a starter, never rewritten
 
@@ -330,7 +339,7 @@ printf 'stray\n' > skeleton/specs/stray.html
 rm -rf /tmp/srs-clean
 # With the register and with both pipelines, because this target is what the
 # leak check and the annotation check below walk, and they see only what is
-# installed. Without the register they never saw srs-dd/tools/srs_grounds.py or
+# installed. Without the register they never saw srs-dd/tools/srs_cli/grounds.py or
 # srs-dd/grounds.md, so the whole register payload shipped unexamined — and
 # did ship a citation of this framework's own requirements. Without a CI
 # config the same hole stood open at ci/: those templates become a target's
@@ -349,7 +358,10 @@ test ! -e /tmp/srs-clean/specs/stray.html
 # carries none, because a line of ours there would claim their file.
 NOTICE="Copyright (c) 2026 CRELLIA S.L."
 carrying=0
-for f in /tmp/srs-clean/srs-dd/tools/*.py /tmp/srs-clean/.claude/skills/*/SKILL.md \
+for f in /tmp/srs-clean/srs-dd/tools/srs_cli/*.py \
+         /tmp/srs-clean/srs-dd/tools/srs_cli/ops/*.py \
+         /tmp/srs-clean/srs-dd/tools/srs_cli/ops/base/*.py \
+         /tmp/srs-clean/.claude/skills/*/SKILL.md \
          /tmp/srs-clean/srs-dd/standard.md /tmp/srs-clean/srs-dd/grounds.md /tmp/srs-clean/srs-dd/arch.md \
          /tmp/srs-clean/srs-dd/method.md /tmp/srs-clean/srs-dd/README.md /tmp/srs-clean/srs-dd/LICENSE; do
     grep -qF "$NOTICE" "$f" && grep -q "MIT License" "$f" \
@@ -392,8 +404,8 @@ python3 tools/srs_init.py /tmp/srs-base --defaults --ci none >/dev/null
     git add -A
     git -c user.email=ci@example.com -c user.name=CI commit -qm base
     git tag spec/v0.1.0
-    python3 srs-dd/tools/srs_check.py --no-write 2>&1 | grep -q "no row for baseline tag spec/v0.1.0"
-    rc=0; python3 srs-dd/tools/srs_check.py --no-write --strict >/dev/null 2>&1 || rc=$?
+    srs-dd/spec check --no-write 2>&1 | grep -q "no row for baseline tag spec/v0.1.0"
+    rc=0; srs-dd/spec check --no-write --strict >/dev/null 2>&1 || rc=$?
     test "$rc" -eq 1
     python3 - <<'PY2'
 path = 'specs/92-baselines.md'
@@ -402,7 +414,7 @@ open(path, 'w', encoding='utf-8').write(text.replace(
     '*No baselines yet.*',
     '| 0.1.0 | 2026-01-01 | `spec/v0.1.0` | First freeze. |'))
 PY2
-    python3 srs-dd/tools/srs_check.py --no-write --strict >/dev/null
+    srs-dd/spec check --no-write --strict >/dev/null
 )
 
 # srs-end: FR-CHK-130
@@ -430,9 +442,11 @@ rm -rf "$PT" /tmp/srs-pristine
 python3 tools/srs_init.py "$PT" --defaults --name "Acme Widgets" \
     --line-width 100 --ci github --grounds yes --arch yes >/dev/null
 cp -R "$PT" /tmp/srs-pristine
-for f in tools/srs_check.py tools/srs_cli/parse.py tools/srs_view.py tools/srs_view_model.py \
-         tools/srs_view_page.py tools/srs_upgrade.py tools/srs_cli/ops/baseline.py \
-         tools/srs_cli/ops/dates.py tools/srs_cli/ops/gate.py tools/srs_grounds.py tools/srs_arch.py \
+for f in tools/srs_cli/check.py tools/srs_cli/parse.py tools/srs_cli/view_model.py \
+         tools/srs_cli/view_page.py tools/srs_cli/view.py tools/srs_cli/ops/upgrade.py \
+         tools/srs_cli/ops/baseline.py \
+         tools/srs_cli/ops/dates.py tools/srs_cli/ops/gate.py tools/srs_cli/grounds.py \
+         tools/srs_cli/arch.py tools/srs_cli/arch_doc.py \
          standard.md grounds.md arch.md method.md guide.md LICENSE README.md; do
     test -f "$PT/srs-dd/$f" || { echo "FAIL FR-INIT-320 — srs-dd/$f was not installed"; exit 1; }
 done
@@ -443,11 +457,44 @@ done
 # Without the layers, their standards and tools stay home with them.
 rm -rf /tmp/srs-bare
 python3 tools/srs_init.py /tmp/srs-bare --defaults --ci none >/dev/null
-for f in grounds.md arch.md tools/srs_grounds.py tools/srs_arch.py; do
+for f in grounds.md arch.md tools/srs_cli/grounds.py tools/srs_cli/arch.py \
+         tools/srs_cli/arch_doc.py tools/srs_cli/ops/grounds.py \
+         tools/srs_cli/ops/arch.py tools/srs_cli/ops/arch_doc.py; do
     if [ -e "/tmp/srs-bare/srs-dd/$f" ]; then echo "FAIL FR-INIT-320 — srs-dd/$f was installed without its layer"; exit 1; fi
 done
+# An operation of a layer travels with the layer, and the library the
+# operations share travels whole: a project is never told it can perform an
+# operation it has not got, which is the half of this a reader of the
+# command sees (FR-INIT-420, FR-GND-280, FR-ARCH-120).
+for f in tools/srs_cli/ops/base/__init__.py tools/srs_cli/ops/base/repository.py \
+         tools/srs_cli/ops/base/voice.py tools/srs_cli/ops/base/filters.py; do
+    test -f "/tmp/srs-bare/srs-dd/$f" \
+        || { echo "FAIL FR-INIT-420 — srs-dd/$f did not reach a project without layers"; exit 1; }
+done
+LISTED=$( cd /tmp/srs-bare && python3 srs-dd/spec 2>&1 ) || true
+for op in grounds arch arch-doc; do
+    if printf '%s\n' "$LISTED" | grep -q "[{,]$op[,}]"; then
+        echo "FAIL FR-INIT-420 — the command offers $op to a project that declined its layer"
+        printf '%s\n' "$LISTED"; exit 1
+    fi
+done
+printf '%s\n' "$LISTED" | grep -q "[{,]check[,}]" \
+    || { echo "FAIL FR-INIT-420 — the command lists no operation at all"; printf '%s\n' "$LISTED"; exit 1; }
 test -f /tmp/srs-bare/srs-dd/method.md && test -f /tmp/srs-bare/srs-dd/guide.md \
     || { echo "FAIL FR-INIT-320 — the method and the guide did not reach a project without layers"; exit 1; }
+# And the guide that reached it says the same as the command: the lines of a
+# layer it declined are not in the region, and our own marks never travel.
+python3 - /tmp/srs-bare/AGENTS.md <<'PY2'
+import io, sys
+text = io.open(sys.argv[1], encoding="utf-8").read()
+begin = text.index("<!-- srs-dd -->") + len("<!-- srs-dd -->")
+region = text[begin:text.index("<!-- /srs-dd -->")]
+for named in ("srs-dd/spec grounds", "srs-dd/spec arch", "srs-dd/spec arch-doc", "srs-bet", "srs-arch"):
+    assert named not in region, \
+        "FAIL FR-SKILL-970 — the region offers %s to a project that declined its layer" % named
+assert "<!-- srs-dd:" not in text, "FAIL FR-SKILL-970 — a mark of ours travelled into a project"
+assert "srs-dd/spec check" in region, "FAIL FR-SKILL-970 — the region lost the operations the project does have"
+PY2
 echo "installer-smoke: everything of the framework's is under srs-dd/, and nothing else is"
 
 # srs-end: FR-INIT-320
@@ -462,8 +509,11 @@ grep -q "carries no marker" /tmp/foreign.log || { echo "FAIL FR-INIT-330 — the
 # Ours — marked — is upgraded, not refused.
 rc=0; python3 tools/srs_init.py "$PT" --defaults > /dev/null 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-INIT-330 — our own srs-dd/ was refused"; exit 1; }
-# What a crashed adopt leaves — the directory with nothing but its temporary
-# checker — is ours too: the next adopt removes the file and carries on.
+# What an adopt that crashed under an earlier version left — the directory
+# with nothing but the checker it had copied in to validate the existing
+# specification — is ours too: the next adopt removes the file and carries
+# on. Nothing writes that file now, and a target of somebody who ran the
+# older installer still has it.
 rm -rf /tmp/srs-leftover && mkdir -p /tmp/srs-leftover/srs-dd/tools /tmp/srs-leftover/specs
 printf 'crashed\n' > /tmp/srs-leftover/srs-dd/tools/.srs_check_adopt.py
 printf '### FR-APP-010 — Starts\n\n```yaml\nstatus: deferred\nverification: I\nderives_from: []\ndepends_on: []\n' \
@@ -506,24 +556,27 @@ rm -rf /tmp/srs-foreign
 
 # srs-end: FR-INIT-380
 # verifies: FR-INIT-340
-# A project installed before the directory: the tools under tools/ and the
-# standards beside what they govern, each with the marker. The upgrade moves
-# them, deletes the copies, and the dry run only lists the move.
+# A project installed before the directory: the standards beside what they
+# govern, each with the marker. The upgrade moves them, deletes the copies,
+# and the dry run only lists the move. The tools are not in this fixture
+# because this version ships no loose file under srs-dd/tools/ — every one of
+# them is a module of the engine's package, which no old layout ever held, and
+# which `old_layout_files` therefore cannot look for under tools/.
 OLD=/tmp/srs-oldlayout
 rm -rf "$OLD"; cp -R /tmp/srs-pristine "$OLD"
-( cd "$OLD" && mkdir -p tools && mv srs-dd/tools/*.py tools/ && mv srs-dd/standard.md specs/README.md \
+( cd "$OLD" && mkdir -p tools && mv srs-dd/standard.md specs/README.md \
   && mv srs-dd/grounds.md grounds/README.md && mv srs-dd/arch.md arch/README.md && rm -rf srs-dd )
 printf '# mine\n' > "$OLD/tools/mine.py"     # a tool of the project's, no marker
 python3 tools/srs_init.py "$OLD" --defaults --dry-run > /tmp/old-dry.log
-grep -q "tools/srs_check.py -> srs-dd/tools/srs_check.py" /tmp/old-dry.log \
+grep -q "specs/README.md -> srs-dd/standard.md" /tmp/old-dry.log \
     || { echo "FAIL FR-INIT-340 — the dry run does not list the move"; cat /tmp/old-dry.log; exit 1; }
-test -f "$OLD/tools/srs_check.py" && test -f "$OLD/specs/README.md" \
+test -f "$OLD/specs/README.md" \
     || { echo "FAIL FR-INIT-340 — the dry run moved files"; exit 1; }
 python3 tools/srs_init.py "$OLD" --defaults > /tmp/old-up.log
-for f in tools/srs_check.py tools/srs_grounds.py specs/README.md grounds/README.md arch/README.md; do
+for f in specs/README.md grounds/README.md arch/README.md; do
     if [ -e "$OLD/$f" ]; then echo "FAIL FR-INIT-340 — $f was left behind after the move"; exit 1; fi
 done
-for f in tools/srs_check.py tools/srs_grounds.py standard.md grounds.md arch.md; do
+for f in standard.md grounds.md arch.md; do
     test -f "$OLD/srs-dd/$f" || { echo "FAIL FR-INIT-340 — srs-dd/$f is missing after the move"; exit 1; }
 done
 test -f "$OLD/tools/mine.py" || { echo "FAIL FR-INIT-340 — the project's own tool was removed"; exit 1; }
@@ -546,7 +599,17 @@ for area in ADR ARCHIVE; do
 done
 
 # srs-end: FR-INIT-350
-# verifies: FR-INIT-360, FR-INIT-370, FR-INIT-200, FR-SKILL-440
+# verifies: FR-INIT-360, FR-INIT-370, FR-INIT-200, FR-SKILL-440, FR-SKILL-970
+# What the region holds for a project that keeps both layers: the guide with
+# no line dropped and the marks taken off, which is what the comparisons
+# below are against (FR-SKILL-970).
+python3 - srs-dd/guide.md /tmp/srs-region-expected.txt <<'PY2'
+import io, re, sys
+guide = io.open(sys.argv[1], encoding="utf-8").read().strip("\n")
+MARK = re.compile(r" <!-- srs-dd:[a-z-]+ -->$", re.M)
+assert MARK.search(guide), "FAIL FR-SKILL-970 — the guide marks no line for a layer"
+io.open(sys.argv[2], "w", encoding="utf-8").write(MARK.sub("", guide))
+PY2
 # The guides and .gitattributes are the project's: an edit outside the
 # region survives every upgrade, the region alone is rewritten, and a guide
 # without the region is reported with what to add.
@@ -573,7 +636,7 @@ python3 tools/srs_init.py "$PT" --defaults > /tmp/region.log
 if grep -q "^stale rules$" "$PT/AGENTS.md"; then echo "FAIL FR-INIT-370 — the region was not refreshed"; exit 1; fi
 grep -qF 'theirs, edited' "$PT/AGENTS.md" && grep -q "Acme Widgets" "$PT/AGENTS.md" \
     || { echo "FAIL FR-INIT-370 — text outside the region was lost"; exit 1; }
-python3 - "$PT/AGENTS.md" srs-dd/guide.md <<'PY2'
+python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
 import sys
 s = open(sys.argv[1], encoding='utf-8').read(); g = open(sys.argv[2], encoding='utf-8').read()
 body = g.strip('\n')
@@ -621,7 +684,7 @@ io.open(sys.argv[1], "w", encoding="utf-8").write(
     "<!-- srs-dd -->\nstale\n<!-- /srs-dd -->\n\nbelow\n")
 PY2
 python3 tools/srs_init.py "$PT" --defaults > /tmp/region-prose.log
-python3 - "$PT/AGENTS.md" srs-dd/guide.md <<'PY2'
+python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
 import io, sys
 text = io.open(sys.argv[1], encoding="utf-8").read()
 guide = io.open(sys.argv[2], encoding="utf-8").read().strip("\n")
@@ -641,7 +704,7 @@ body = ("# Theirs\n\nabove\n\n<!-- srs-dd -->\nstale\n<!-- /srs-dd -->\n\nbelow\
 io.open(sys.argv[1], "w", encoding="utf-8", newline="").write(body.replace("\n", "\r\n"))
 PY2
 python3 tools/srs_init.py "$PT" --defaults > /tmp/region-crlf.log
-python3 - "$PT/AGENTS.md" srs-dd/guide.md <<'PY2'
+python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
 import io, sys
 raw = io.open(sys.argv[1], "rb").read()
 guide = io.open(sys.argv[2], encoding="utf-8").read().strip("\n")
@@ -659,7 +722,7 @@ cp /tmp/srs-pristine/specs/srs-config.json "$PT/specs/srs-config.json"
 cp /tmp/srs-pristine/AGENTS.md "$PT/AGENTS.md"; cp /tmp/srs-pristine/CLAUDE.md "$PT/CLAUDE.md"; cp /tmp/srs-pristine/.gitattributes "$PT/.gitattributes"
 echo "installer-smoke: the guides and .gitattributes are the project's, and the region is the framework's"
 
-# srs-end: FR-INIT-360, FR-INIT-370, FR-INIT-200, FR-SKILL-440
+# srs-end: FR-INIT-360, FR-INIT-370, FR-INIT-200, FR-SKILL-440, FR-SKILL-970
 # verifies: FR-INIT-290
 # The hook and the pipelines are the project's files: a starter is written
 # where the file is absent and never again — edited, marked, or
@@ -738,7 +801,7 @@ fi
 # A fresh target must hold exactly one requirement — the generated
 # placeholder — and nothing of ours. Asked through the parser rather than
 # grep: the standard itself carries example identifiers in prose.
-python3 /tmp/srs-clean/srs-dd/tools/srs_view.py --json /tmp/target.json >/dev/null
+( cd /tmp/srs-clean && ./srs-dd/spec model /tmp/target.json ) >/dev/null
 python3 - <<'PY'
 import json
 ids = [r['id'] for r in json.load(open('/tmp/target.json'))['requirements']]
@@ -882,10 +945,10 @@ PY3
 # The example annotations are what a target reads the format from, so they
 # survive — and `srs-ignore` is what says they are examples rather than
 # claims.
-grep -q 'implements: FR-CORE-010' /tmp/srs-clean/srs-dd/tools/srs_check.py  # srs-ignore
+grep -q 'implements: FR-CORE-010' /tmp/srs-clean/srs-dd/tools/srs_cli/check.py  # srs-ignore
 # End markers name this framework's requirements as annotations do, and go
 # the same way: none reaches a target's tooling.
-if grep -n -E 'srs-end: *[A-Z]+-[A-Z0-9]+-[0-9]' /tmp/srs-clean/srs-dd/tools/*.py | grep -v 'srs-ignore'; then
+if grep -rn -E 'srs-end: *[A-Z]+-[A-Z0-9]+-[0-9]' /tmp/srs-clean/srs-dd/tools/ | grep -v 'srs-ignore'; then
     echo "FAIL FR-INIT-180 — an end marker naming a requirement of ours reached the target"; exit 1
 fi
 
@@ -901,13 +964,13 @@ python3 tools/srs_init.py "$GT" --defaults --areas APP --ci github \
 # the procedure only make sense together.
 for f in srs-dd/grounds.md grounds/grounds-config.json grounds/00-ideology.md \
          grounds/01-frames.md grounds/02-unclaimed.md grounds/03-bets.md \
-         srs-dd/tools/srs_grounds.py .claude/skills/srs-bet/SKILL.md; do
+         srs-dd/tools/srs_cli/grounds.py .claude/skills/srs-bet/SKILL.md; do
     [ -f "$GT/$f" ] || { echo "FAIL FR-GND-280/320 — $f did not travel"; exit 1; }
 done
 
 # What was installed passes the target's own checker strictly, so a project's
 # first red run means something the project did.
-( cd "$GT" && python3 srs-dd/tools/srs_grounds.py --no-write --strict ) \
+( cd "$GT" && ./srs-dd/spec grounds --no-write --strict ) \
     > /tmp/grounds-strict.log 2>&1 \
     || { echo "FAIL FR-GND-300 — a fresh register does not pass strictly"
          cat /tmp/grounds-strict.log; exit 1; }
@@ -922,7 +985,7 @@ done
 rm -rf /tmp/srs-nogrounds
 python3 tools/srs_init.py /tmp/srs-nogrounds --defaults --areas APP \
     --ci none --grounds no > /dev/null 2>&1
-for f in grounds srs-dd/tools/srs_grounds.py .claude/skills/srs-bet; do
+for f in grounds srs-dd/tools/srs_cli/grounds.py .claude/skills/srs-bet; do
     [ -e "/tmp/srs-nogrounds/$f" ] \
         && { echo "FAIL FR-GND-280 — $f arrived at a target that declined"
              exit 1; }
@@ -981,7 +1044,7 @@ rc=0
 # The dashboard is regenerated before anything is staged: the hook refuses
 # a commit whose dashboard is not the checker's (FR-GND-570), and this
 # fixture asks about the report, not that.
-( cd "$GT" && git init -q . && python3 srs-dd/tools/srs_grounds.py > /dev/null && git add -A \
+( cd "$GT" && git init -q . && ./srs-dd/spec grounds > /dev/null && git add -A \
   && sh .githooks/pre-commit ) > /tmp/grounds-hook.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-GND-310 — the hook failed the commit over a"
                    echo "refuted hypothesis"; cat /tmp/grounds-hook.log; exit 1; }
@@ -1010,7 +1073,7 @@ PY2
 # before it ever reaches the register — so it is regenerated and staged here.
 # The requirement's own file is deliberately left unstaged: it is what makes
 # this fixture able to fail.
-( cd "$GT" && python3 srs-dd/tools/srs_check.py >/dev/null \
+( cd "$GT" && srs-dd/spec check >/dev/null \
   && git add src/thing.py specs/90-traceability.md )
 ( cd "$GT" && git diff --cached --name-only ) > /tmp/grounds-staged.log
 absent 'specs/10-fr-app.md' /tmp/grounds-staged.log
@@ -1050,7 +1113,7 @@ MD
 # Any warning serves: what the next assertion needs is a register that
 # warns at all, not one that warns by a particular rule. Naming the rule
 # here couples this fixture to which of them happens to speak.
-( cd "$GT" && python3 srs-dd/tools/srs_grounds.py --no-write 2>&1 | grep -q "^warning:" ) \
+( cd "$GT" && ./srs-dd/spec grounds --no-write 2>&1 | grep -q "^warning:" ) \
     || { echo "FAIL — the fixture register does not warn, so the next"
          echo "assertion would hold for any register at all"; exit 1; }
 python3 tools/srs_init.py "$GT" --defaults > /tmp/grounds-warn.log 2>&1 \
@@ -1151,11 +1214,11 @@ rm -rf "$AT"
 python3 tools/srs_init.py "$AT" --defaults --name "Arch target" \
     --areas APP --ci github --arch yes > /tmp/arch-fresh.log 2>&1
 for f in srs-dd/arch.md arch/arch-config.json arch/00-elements.md \
-         srs-dd/tools/srs_arch.py .claude/skills/srs-arch/SKILL.md; do
+         srs-dd/tools/srs_cli/arch.py .claude/skills/srs-arch/SKILL.md; do
     [ -f "$AT/$f" ] || { echo "FAIL FR-ARCH-120 — the layer arrived without $f"
                          exit 1; }
 done
-( cd "$AT" && python3 srs-dd/tools/srs_arch.py --no-write --strict ) \
+( cd "$AT" && ./srs-dd/spec arch --no-write --strict ) \
     > /tmp/arch-strict.log 2>&1 \
     || { echo "FAIL FR-ARCH-140 — a fresh layer does not pass its own checker"
          cat /tmp/arch-strict.log; exit 1; }
@@ -1215,7 +1278,7 @@ echo "installer-smoke: the installed gate compares every generated file the proj
 rm -rf /tmp/srs-noarch
 python3 tools/srs_init.py /tmp/srs-noarch --defaults --areas APP \
     --ci none --arch no > /dev/null 2>&1
-for f in arch srs-dd/tools/srs_arch.py .claude/skills/srs-arch; do
+for f in arch srs-dd/tools/srs_cli/arch.py .claude/skills/srs-arch; do
     [ -e "/tmp/srs-noarch/$f" ] \
         && { echo "FAIL FR-ARCH-120 — --arch no still installed $f"; exit 1; }
 done
@@ -1280,8 +1343,8 @@ passed() {
     [ "$rc" = 0 ] || { echo "FAIL $1 — the hook refused a commit it should pass ($2)"
                        cat /tmp/hook-layers.log; exit 1; }
 }
-( cd "$HT" && git init -q . && python3 srs-dd/tools/srs_check.py > /dev/null \
-  && python3 srs-dd/tools/srs_grounds.py > /dev/null && python3 srs-dd/tools/srs_arch.py > /dev/null && git add -A )
+( cd "$HT" && git init -q . && srs-dd/spec check > /dev/null \
+  && ./srs-dd/spec grounds > /dev/null && ./srs-dd/spec arch > /dev/null && git add -A )
 hook_in "$HT"; passed "FR-GND-570/FR-ARCH-300" "every generated file current and staged"
 
 # A copy edited by hand is not the checker's.
@@ -1321,7 +1384,7 @@ hook_in "$HT"; passed "FR-GND-570/FR-ARCH-300" "everything the one refusal named
 NT=/tmp/srs-hook-nolayers
 rm -rf "$NT"
 python3 tools/srs_init.py "$NT" --defaults --areas APP > /dev/null 2>&1
-( cd "$NT" && git init -q . && python3 srs-dd/tools/srs_check.py > /dev/null && git add -A )
+( cd "$NT" && git init -q . && srs-dd/spec check > /dev/null && git add -A )
 hook_in "$NT"; passed "FR-GND-570/FR-ARCH-300" "a project keeping neither layer"
 absent "Dashboard rewritten" /tmp/hook-layers.log
 absent "Map rewritten" /tmp/hook-layers.log
@@ -1347,7 +1410,7 @@ python3 tools/srs_init.py "$UT" --defaults --areas MAP_ILAND,APP --ci none > /tm
     || { echo "FAIL IF-SPEC-040 — a fresh install refused an area of two words"; cat /tmp/und-fresh.log; exit 1; }
 grep -q "^### FR-MAP_ILAND-010 " "$UT/specs/10-fr-map_iland.md" \
     || { echo "FAIL IF-SPEC-040 — the placeholder of an area of two words was not written"; exit 1; }
-( cd "$UT" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/und-check.log 2>&1 \
+( cd "$UT" && srs-dd/spec check --no-write ) > /tmp/und-check.log 2>&1 \
     || { echo "FAIL IF-SPEC-040 — the installed project's checker refuses its own area"; cat /tmp/und-check.log; exit 1; }
 rm -rf "$UT"
 for bad in MAP_ MAP__ILAND map_iland; do

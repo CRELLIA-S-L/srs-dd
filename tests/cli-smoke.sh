@@ -17,7 +17,7 @@ python3 srs-dd/spec cite FR-DB-010 | grep -q "FR-DB-010 — One command, and the
 python3 srs-dd/spec vocabulary | grep -q "modal verbs"
 # srs-end: FR-DB-010
 
-# verifies: FR-DB-040, IF-DB-030
+# verifies: FR-DB-040, IF-DB-030, FR-DB-100
 COPY=/tmp/srs-cli
 rm -rf "$COPY"
 mkdir -p "$COPY"
@@ -30,7 +30,8 @@ from srs_cli.surface import Answer, operation
 class Hello:
     name = "hello"
 
-    def run(self, args):
+    @classmethod
+    def run(cls, args):
         return Answer(text="hello from a module nobody listed")
 PY
 python3 "$COPY/srs-dd/spec" hello | grep -q "hello from a module nobody listed"
@@ -45,14 +46,15 @@ from ..surface import Answer, operation
 class Relative:
     name = "relative"
 
-    def run(self, args):
+    @classmethod
+    def run(cls, args):
         return Answer(text="a relative import worked")
 REL
 python3 "$COPY/srs-dd/spec" relative | grep -q "a relative import worked"
-# The point of the decorator: the published type holds for a class that
-# inherits from nothing, so a module declares an operation and never
-# subclasses one. Asserted both ways round — the type holds, and the base
-# is not in the class's ancestry.
+# The word above the class is the whole declaration: the module writes no
+# base list, and the type is the class's ancestor all the same. Asserted
+# three ways — the register holds a class, that class is of the type, and the
+# type is in its ancestry rather than registered beside it.
 OPS="$COPY/srs-dd/tools" python3 -c '
 import os, sys
 from pathlib import Path
@@ -64,11 +66,12 @@ import srs_cli
 import srs_cli.surface
 
 hello = srs_cli.Command().registry.lookup("hello")
-assert isinstance(hello, srs_cli.surface.Operation), type(hello).__mro__
-assert srs_cli.surface.Operation not in type(hello).__mro__, type(hello).__mro__
+assert isinstance(hello, type), hello
+assert issubclass(hello, srs_cli.surface.Operation), hello.__mro__
+assert srs_cli.surface.Operation in hello.__mro__, hello.__mro__
 '
-# and a declaration missing one of the three members is refused where it
-# stands rather than where somebody runs it
+# and a declaration missing one of the three members is refused as the
+# module is read rather than where somebody runs it (FR-DB-100)
 cat > "$COPY/srs-dd/tools/srs_cli/ops/half.py" <<'HALF'
 from srs_cli.surface import operation
 
@@ -80,8 +83,38 @@ HALF
 REFUSED=$(python3 "$COPY/srs-dd/spec" hello 2>&1 >/dev/null) || true
 printf '%s\n' "$REFUSED" | grep -q "half.py was not loaded"
 printf '%s\n' "$REFUSED" | grep -q "declares no run"
+# A family of operations may share a reading through a base of its own: a
+# plain class nobody declared, which is therefore no operation at all, so
+# the register holds the leaf and nothing of the family.
+cat > "$COPY/srs-dd/tools/srs_cli/ops/family.py" <<'FAM'
+from srs_cli.surface import Answer, operation
+
+
+class Shared:
+    @classmethod
+    def arguments(cls, parser):
+        parser.add_argument("--loud", action="store_true")
+
+
+@operation
+class Quiet(Shared):
+    name = "quiet"
+
+    @classmethod
+    def run(cls, args):
+        return Answer(text="loud" if args.loud else "quiet")
+FAM
+rm -f "$COPY/srs-dd/tools/srs_cli/ops/half.py"
+python3 "$COPY/srs-dd/spec" quiet | grep -q "^quiet$"
+python3 "$COPY/srs-dd/spec" quiet --loud | grep -q "^loud$"
+LISTED=$(python3 "$COPY/srs-dd/spec" 2>&1) || true
+printf '%s\n' "$LISTED" | grep -q "quiet"
+if printf '%s\n' "$LISTED" | grep -q "Shared"; then
+    echo "FAIL IF-DB-030 — a family's own base was registered as an operation"
+    exit 1
+fi
 rm -rf "$COPY"
-# srs-end: FR-DB-040, IF-DB-030
+# srs-end: FR-DB-040, IF-DB-030, FR-DB-100
 
 # verifies: FR-DB-030
 # Both ways in: no operation named, and a name that is not one of its own.
@@ -169,26 +202,28 @@ rm -rf "$STRICT"
 # srs-end: FR-DB-020
 
 # verifies: IF-DB-010
-# An operation whose tool this project does not keep. The checkers of the two
-# optional layers are installed only where the project keeps them, and a
-# command that answers such a call with the import's own traceback has told
-# the caller nothing and exited 1, where the contract publishes 2 for a call
-# that could not run at all.
+# An operation whose layer this project does not keep. A layer's own module of
+# the engine is installed only where the project keeps the layer, and its
+# plugin imports it: a refresh that left the two apart is a module that will
+# not load, which the loader says out loud and the contract prices at 2 — a
+# call that could not run at all — where the import's own traceback would tell
+# the caller nothing and exit 1.
 NOLAYER=/tmp/srs-cli-nolayer
 rm -rf "$NOLAYER"
 mkdir -p "$NOLAYER"
 cp -R srs-dd "$NOLAYER/srs-dd"
 cp -R specs "$NOLAYER/specs"
 find "$NOLAYER" -name '__pycache__' -type d -exec rm -rf {} +
-rm -f "$NOLAYER/srs-dd/tools/srs_grounds.py" "$NOLAYER/srs-dd/tools/srs_arch.py" \
-      "$NOLAYER/srs-dd/tools/srs_arch_doc.py"
+rm -f "$NOLAYER/srs-dd/tools/srs_cli/grounds.py" "$NOLAYER/srs-dd/tools/srs_cli/arch.py" \
+      "$NOLAYER/srs-dd/tools/srs_cli/arch_doc.py"
 for op in "grounds --no-write" "arch --no-write" "arch-doc"; do
-    # The operations of the two optional layers, each reaching a tool this
-    # project does not have. The gate is not among them: it is a plugin that
-    # every project has, and it skips a layer whose configuration is absent —
-    # which `tests/installer-smoke.sh` holds it to in a target without them.
+    # The operations of the two optional layers, each reading through a module
+    # this project does not have. The gate is not among them: it is a plugin
+    # that every project has, and it skips a layer whose configuration is
+    # absent — which `tests/installer-smoke.sh` holds it to in a target
+    # without them.
     SAID=$(cd "$NOLAYER" && python3 srs-dd/spec $op 2>&1) || true
-    printf '%s\n' "$SAID" | grep -q "is not in this project"
+    printf '%s\n' "$SAID" | grep -q "was not loaded"
     if printf '%s\n' "$SAID" | grep -q "Traceback"; then
         echo "FAIL: $op answered with a traceback where the tool is not installed" >&2
         exit 1
@@ -245,7 +280,8 @@ from srs_cli.surface import Answer, operation
 class Twice:
     name = "vocabulary"
 
-    def run(self, args):
+    @classmethod
+    def run(cls, args):
         return Answer(text="the second claim on a name")
 PY
 REPORT=$(python3 "$COPY/srs-dd/spec" vocabulary 2>&1 >/dev/null) || true
@@ -320,21 +356,23 @@ assert any("FR-NOPE-999" in line for line in answer["aside"]), answer
 # verifies: FR-DB-010
 # The engine answers a caller inside the repository as well as a shell, and a
 # library's imports must not depend on where its caller happened to stand: a
-# module of the same name as one of this repository's tools, sitting in the
-# directory the call is made from, must not be the one an operation reaches.
+# module named like the one an operation reads through, sitting in the
+# directory the call is made from, must not be the one that operation reaches.
+# It cannot be while every such import is `from srs_cli import …`, and this is
+# what would fail the day one of them is written bare.
 SHADOW=$(mktemp -d)
-cat > "$SHADOW/srs_view.py" <<'FAKE'
-def main(argv):
-    print("a module that is not the viewer")
-    return 0
+cat > "$SHADOW/grounds.py" <<'FAKE'
+class Grounds:
+    def citations(self, wanted):
+        return ("a module that is not the register", "", 0)
 FAKE
 ASKED=$(cd "$SHADOW" && PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="$OLDPWD/srs-dd/tools" python3 -c "
 import srs_cli
 
-print(srs_cli.Command().perform(['cite', 'FR-DB-010']).text)
+print(srs_cli.Command().perform(['grounds', '--cite', 'H-030']).text)
 ") || true
-printf '%s\n' "$ASKED" | grep -q "One command, and the first argument names the operation"
-if printf '%s\n' "$ASKED" | grep -q "not the viewer"; then
+printf '%s\n' "$ASKED" | grep -q "H-030 —"
+if printf '%s\n' "$ASKED" | grep -q "not the register"; then
     echo "FAIL: an operation reached a module from the caller's directory" >&2
     exit 1
 fi

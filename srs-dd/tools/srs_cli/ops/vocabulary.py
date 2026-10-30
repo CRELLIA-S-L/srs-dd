@@ -8,22 +8,31 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
 # One of the two modules the directory is read for: nothing else makes an
-# operation exist to be performed. No base class anywhere — the decorator is
-# what makes a plain class an operation of the published type.
+# operation exist to be performed. No base list in the module — the decorator
+# is what gives a plain class the published type, so there is no ancestry
+# here for anybody to edit (ADR-0086).
 @operation
 class Vocabulary:
     """Print the words a requirement block may use."""
 
     name = "vocabulary"
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Ask the viewer for the vocabulary; this operation takes no arguments."""
-        return computed("srs_view", "vocabulary")
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the vocabulary; this operation takes no arguments."""
+        return view.answered(cls.shown)
+
+    @staticmethod
+    def shown(terminal: view.Terminal) -> None:
+        """A problem in the specification first, then the words a block may be written in."""
+        terminal.problems()
+        terminal.vocabulary()
 
 
 # srs-end: FR-DB-020, FR-DB-040

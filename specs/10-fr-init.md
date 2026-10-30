@@ -241,7 +241,7 @@ derives_from: [FR-INIT-270]
 depends_on: [FR-INIT-140]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_upgrade.py]
+code: [srs-dd/tools/srs_cli/ops/upgrade.py]
 tests: [tests/upgrade-smoke.sh]
 created: 2026-08-08
 ```
@@ -262,8 +262,8 @@ derives_from: [FR-INIT-070]
 depends_on: [FR-INIT-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_upgrade.py, tools/srs_init.py]
-tests: [tests/upgrade-smoke.sh]
+code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/output.py, tools/srs_init.py]
+tests: [tests/upgrade-smoke.sh, tests/upgrade-ask.py]
 created: 2026-08-08
 ```
 
@@ -551,7 +551,7 @@ derives_from: [FR-INIT-060]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [docs/install.md, docs/upgrade.md, tools/srs_init.py, srs-dd/tools/srs_upgrade.py, .claude/skills/srs-init/SKILL.md, .claude/skills/srs-upgrade/SKILL.md]
+code: [docs/install.md, docs/upgrade.md, tools/srs_init.py, srs-dd/tools/srs_cli/ops/upgrade.py, .claude/skills/srs-init/SKILL.md, .claude/skills/srs-upgrade/SKILL.md]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-09-25
 ```
@@ -612,7 +612,7 @@ derives_from: []
 depends_on: [FR-INIT-270]
 refines: []
 conflicts_with: []
-code: [.claude/skills, srs-dd/LICENSE, srs-dd/README.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, srs-dd/spec, srs-dd/standard.md, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_arch_doc.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_upgrade.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [.claude/skills, srs-dd/LICENSE, srs-dd/README.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, srs-dd/spec, srs-dd/standard.md, srs-dd/tools/srs_cli/arch.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/grounds.py, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/ops/base/__init__.py, srs-dd/tools/srs_cli/ops/base/voice.py, srs-dd/tools/srs_cli/ops/base/filters.py, srs-dd/tools/srs_cli/ops/base/repository.py, srs-dd/tools/srs_cli/view.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```
@@ -745,7 +745,7 @@ created: 2026-10-01
 
 On upgrading a target installed before the directory existed, the installer **shall** move into `srs-dd/` each file an earlier version wrote under `tools/` or as a standard under `specs/`, `grounds/` or `arch/`, delete the copy it leaves behind, and report the new path every hook, pipeline and guide has to call.
 
-**Rationale.** A project installed before 0.22.0 has the tools under `tools/` and the standards beside what they govern, and its hook, pipeline and guide call them there. The upgrade is the one moment both layouts are in front of the installer, so it is the one that moves the files; the hook and the pipeline are the project's (`FR-INIT-290`) and the report that already says whether they call the gate (`FR-INIT-300`, `FR-INIT-310`) now says the path they have to call. Deleting the old copies matters: a stale `srs-dd/tools/srs_check.py` beside a current `srs-dd/tools/srs_check.py` is two checkers, and the project's gate would run whichever its pipeline still names.
+**Rationale.** A project installed before 0.22.0 has the tools under `tools/` and the standards beside what they govern, and its hook, pipeline and guide call them there. The upgrade is the one moment both layouts are in front of the installer, so it is the one that moves the files; the hook and the pipeline are the project's (`FR-INIT-290`) and the report that already says whether they call the gate (`FR-INIT-300`, `FR-INIT-310`) now says the path they have to call. Deleting the old copies matters: a stale copy of a tool under `tools/` beside the current one under `srs-dd/tools/` is two of that tool, and the project's gate or pipeline would run whichever it still names.
 
 ### FR-INIT-350 — The installer refuses an area named like a directory the checker skips
 
@@ -893,7 +893,7 @@ Only where that is the whole of it. Any other error still refuses the install, b
 
 What the install does not do is pretend the specification is valid: the target's own checker runs at the end of the install as it always has, reports the missing dates, and the installer leaves with its exit code. The install stands, and the exit says there is one command still to run — which is also why `FR-INIT-170` names it on every run and not only on a clean one.
 
-The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.
+The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_cli/check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.
 
 ### FR-INIT-420 — The command arrives with the tooling
 
@@ -901,7 +901,7 @@ The installer reads the checker's own error lines for it, which is a copy of a m
 status: implemented
 verification: T
 derives_from: []
-depends_on: [FR-DB-010, FR-INIT-320]
+depends_on: [FR-DB-010, FR-INIT-320, FR-GND-280, FR-ARCH-120]
 refines: []
 conflicts_with: []
 code: [tools/srs_init.py]
@@ -909,11 +909,15 @@ tests: [tests/installer-smoke.sh]
 created: 2026-10-28
 ```
 
-The installer **shall** copy into a target the command and every module of the engine behind it, whatever modules that engine holds when the copy is made.
+The installer **shall** copy into a target the command and every module of the engine behind it, whatever modules that engine holds when the copy is made, except a module that performs an operation of an optional layer the target does not keep.
 
 **Rationale.** `FR-DB-010` put one command in front of the tooling so that a caller names one thing instead of choosing between nine scripts, and until it is installed that saving belongs to this repository alone: a project gets the nine scripts and the command it reads about in the guides is not there.
 
 "Whatever modules it holds" rather than the names of them: the engine is a directory with one module per operation and `FR-DB-040` keeps the set written there and nowhere else, so a list of names in the installer would be a second place for the same fact — `INV-SPEC-110`'s shape — and the day it drifts is the day an operation stops arriving with no error anywhere. What is copied is what the directory holds as modules; the bytecode an import left beside them is not a module and does not travel, which `FR-DB-070` says of this repository and `FR-CI-160` of the suites.
+
+**The exception, since 2026-10-29.** An operation of an optional layer is of that layer, and `FR-GND-280` and `FR-ARCH-120` say that declining one installs nothing of it — so the two statements contradicted each other from the day the engine held such a module, and the engine won: a project declining both layers was measured carrying three operations of them.
+Carrying the code was the smaller half. The command lists the operations it performs, so that project was told it had `grounds`, `arch` and `arch-doc`, each of which refuses with the file it has not got — and an agent reading the command for what it can do is the reader that list exists for.
+The fact of which module belongs to which layer lives in the installer's own tuples of that layer's tools, which is where it already lived, so the walk reads them and this is not a second place for it. The library the operations share travels whole either way: it is the engine's, not a layer's. What stays behind is what is a layer's own — its operation, and, since the layers' checkers are modules of the engine themselves, the module that operation performs its reading through (`ADR-0093`).
 
 The rest of the directory's rules already reach it, which is why this is one statement and not five: `FR-INIT-180` takes the annotations off every file of the tooling on the way out, `FR-INIT-190` stamps each with the release it came from, `FR-INIT-280` asks each for the notice whose text stays ours, and `FR-INIT-270` refreshes `srs-dd/` whole, so the upgrade side needs nothing of its own. A module somebody put into the installed directory is reported and left where it is (`FR-INIT-380`).
 
@@ -936,3 +940,24 @@ The installer **shall** leave the command it copies executable.
 **Rationale.** `NFR-DB-010` makes the command a file at a path with nothing installed, and such a file is reached two ways — by the interpreter and by its own shebang. A copy that arrived without the mode works the first way and fails the second, which is the way a person types it.
 
 Its own number because it is its own failure: a command that did not arrive and a command that arrived unrunnable are two different reports, and a statement obliging both would be met by half.
+
+### FR-INIT-440 — A confirmation nobody can give is refused, not waited for
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-INIT-130]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/output.py]
+tests: [tests/upgrade-smoke.sh]
+created: 2026-10-30
+```
+
+Where there is no terminal to read a confirmation from, the upgrader **shall** refuse the run before writing anything, naming how a run without one proceeds.
+
+**Rationale.** `FR-INIT-130` asks for a confirmation and is silent on the case where nobody can give one, which is every run in a pipeline, a hook or a redirected shell.
+A question written into a stream nobody is typing into is a run that hangs with an empty screen, and the two readings a wait would merge are the ones the person running it needs apart: nobody answered, and somebody said no.
+So the absent terminal is a refusal of its own, and it carries what to do instead — otherwise the reader of a pipeline's log is told only that the upgrade did not happen.
+Its own number because `FR-INIT-130` is met in full by a run that asks and waits: the behaviour here is what that statement does not describe, and a statement obliging both would be green while the wait stood.

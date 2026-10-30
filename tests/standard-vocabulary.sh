@@ -20,13 +20,10 @@ import re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
-import srs_arch
-import srs_check
-import srs_grounds
-import srs_arch_doc
-import srs_grounds
-import srs_view_model
-import srs_view_page
+from srs_cli import arch as srs_arch
+from srs_cli import arch_doc
+from srs_cli import check, view_model, view_page
+from srs_cli import grounds as srs_grounds
 
 
 def read(path):
@@ -75,18 +72,18 @@ spec = read("srs-dd/standard.md")
 
 # The requirement types, on the one line that lists them.
 types_line = next((line for line in spec.splitlines() if line.startswith("**Types:**")), "")
-found += both_ways("srs-dd/standard.md, the Types line", backticked(types_line), srs_check.TYPES)
+found += both_ways("srs-dd/standard.md, the Types line", backticked(types_line), check.TYPES)
 
 # The files and directories the checker reads no requirement from, in the map.
 the_map = "\n".join(line for line in section(spec, "Map").splitlines() if line.startswith("|"))
 found += mentioned("srs-dd/standard.md's map", the_map,
-                   sorted(srs_check.SKIP_FILES) + ["%s/" % name for name in sorted(srs_check.SKIP_DIRS)])
+                   sorted(check.SKIP_FILES) + ["%s/" % name for name in sorted(check.SKIP_DIRS)])
 
 # The verification methods, one row each in the verification document.
 verification = read("specs/50-verification.md")
 methods = [value for value in table_keys(section(verification, "Verification") or verification)
            if len(value) == 1]
-found += both_ways("specs/50-verification.md, the table of methods", methods, srs_check.VERIFICATIONS)
+found += both_ways("specs/50-verification.md, the table of methods", methods, check.VERIFICATIONS)
 
 # The register: a heading per kind, and every key, status, grade, class,
 # period and confidence level named where a reader looks for it.
@@ -140,17 +137,17 @@ found += both_ways("srs-dd/arch.md, every shape key", table_keys(shape), srs_arc
 # or a field the comparison between two revisions skips is the viewer
 # falling behind the checker. The three tables sit where they are read —
 # the page's two on the page, the label both projections use in the model.
-found += both_ways("srs_view_page.py METHODS", [key for key, _label in srs_view_page.METHODS],
-                   srs_check.VERIFICATIONS)
-found += both_ways("srs_view_model.py INCOMING_LABEL", srs_view_model.INCOMING_LABEL,
-                   srs_check.LINK_FIELDS + ("superseded_by",))
-page_css = read("srs-dd/tools/srs_view_page.py")
-found += ["srs_view_page.py has no colour for the status `%s`" % status for status in srs_check.STATUSES
+found += both_ways("view_page.py METHODS", [key for key, _label in view_page.METHODS],
+                   check.VERIFICATIONS)
+found += both_ways("view_model.py INCOMING_LABEL", view_model.INCOMING_LABEL,
+                   check.LINK_FIELDS + ("superseded_by",))
+page_css = read("srs-dd/tools/srs_cli/view_page.py")
+found += ["view_page.py has no colour for the status `%s`" % status for status in check.STATUSES
           if ".st-%s {" % status not in page_css]
 # The fields two revisions are compared on: every field but `created`,
 # which is written once and never changes, and the title.
-found += both_ways("srs_view_model.py DIFF_FIELDS", srs_view_model.DIFF_FIELDS,
-                   (srs_check.KNOWN_FIELDS - {"created"}) | {"title"})
+found += both_ways("view_model.py DIFF_FIELDS", view_model.DIFF_FIELDS,
+                   (check.KNOWN_FIELDS - {"created"}) | {"title"})
 
 # --- The published pages: the standard defines the set, each renderer carries a
 # --- copy of it, and a copy is only safe while something holds it to the table
@@ -162,14 +159,14 @@ defined = [(re.search(r"^\| `([^`]+)` \| (.+?) \|", row).group(1),
            for row in table]
 if not defined:
     found.append("srs-dd/standard.md has no Published pages table, which three renderers copy")
-for module, where in (("srs_view_page", "srs-dd/tools/srs_view_page.py"),
-                      ("srs_arch_doc", "srs-dd/tools/srs_arch_doc.py"),
-                      ("srs_grounds", "srs-dd/tools/srs_grounds.py")):
-    carried = list(__import__(module).PAGES)
+for module, where in ((view_page, "srs-dd/tools/srs_cli/view_page.py"),
+                      (arch_doc, "srs-dd/tools/srs_cli/arch_doc.py"),
+                      (srs_grounds, "srs-dd/tools/srs_cli/grounds.py")):
+    carried = list(module.PAGES)
     if carried != defined:
         found.append("%s carries %s and the standard's table defines %s"
                      % (where, carried, defined))
-    own = __import__(module).OWN
+    own = module.OWN
     if own not in [name for name, _label in defined]:
         found.append("%s calls itself %s, which the standard's table does not name"
                      % (where, own))
@@ -184,8 +181,8 @@ for phrase in ("`srs-dd/`", "`.claude/skills/srs-*`", "<!-- srs-dd -->", "edited
 # --- The specification's configuration: the keys the tools read, both ways.
 # The checker's defaults name most; five more are read by one tool each, and
 # each is asked of the tool that reads it, so this is no list kept by hand.
-READ_ELSEWHERE = {"rules": "srs-dd/tools/srs_check.py", "repo_url": "srs-dd/tools/srs_view_model.py",
-                  "framework_url": "srs-dd/tools/srs_upgrade.py", "line_width": "tools/srs_init.py",
+READ_ELSEWHERE = {"rules": "srs-dd/tools/srs_cli/check.py", "repo_url": "srs-dd/tools/srs_cli/view_model.py",
+                  "framework_url": "srs-dd/tools/srs_cli/ops/upgrade.py", "line_width": "tools/srs_init.py",
                   "project_name": "tools/srs_init.py"}
 for key, tool in sorted(READ_ELSEWHERE.items()):
     if '"%s"' % key not in read(tool):
@@ -193,7 +190,7 @@ for key, tool in sorted(READ_ELSEWHERE.items()):
 spec_config = section(spec, "Configuration")
 spec_config = spec_config[:spec_config.find("**Rules.**")] if "**Rules.**" in spec_config else spec_config
 found += both_ways("srs-dd/standard.md, the configuration table", table_keys(spec_config),
-                   set(srs_check.DEFAULTS) | set(READ_ELSEWHERE))
+                   set(check.DEFAULTS) | set(READ_ELSEWHERE))
 
 # --- A flag an element's `interface` names is a copy of what the tool it
 # --- carries defines (INV-SPEC-110): the field is prose a person reads, and a
@@ -238,7 +235,7 @@ if os.path.exists(elements):
                              "specification does not carry it" % (eid, rid))
 
 # --- What a rule can cost, in each standard beside its checker.
-for path, module in (("srs-dd/standard.md", srs_check), ("srs-dd/grounds.md", srs_grounds), ("srs-dd/arch.md", srs_arch)):
+for path, module in (("srs-dd/standard.md", check), ("srs-dd/grounds.md", srs_grounds), ("srs-dd/arch.md", srs_arch)):
     found += mentioned(path, read(path), module.SEVERITIES)
 
 # --- The glossary's rows that list a tool's set.
@@ -254,23 +251,27 @@ found += ["specs/00-glossary.md, the Lexicon row, does not name the %s" % key.re
 
 # --- INV-SPEC-110: a copy of a tool's list, in another file, held to it.
 import os
-generated = [os.path.relpath(p, os.getcwd()) for p in (srs_check.TRACE, srs_grounds.DASHBOARD, srs_arch.MAP)]
+generated = [os.path.relpath(p, os.getcwd())
+             for p in (check.TRACE, srs_grounds.Register().dashboard, srs_arch.Layer().map)]
 guide_generated = next((line for line in read("AGENTS.md").splitlines() if line.startswith("- **Generated files**")), "")
 found += ["AGENTS.md, Generated files, does not name %s" % path for path in generated if path not in guide_generated]
 map_rows = the_map
-found += ["srs_view_model.py expects %s as prose and the standard's map has no row for it" % name
-          for name in srs_view_model.PROSE_EXPECTED if "`%s`" % name not in map_rows]
-found += ["srs_view_model.py excludes %s from prose, and the checker reads requirements from it" % name
-          for name in srs_view_model.PROSE_EXCLUDED if name not in srs_check.SKIP_FILES]
-for tool in ("tools/srs_init.py", "srs-dd/tools/srs_upgrade.py"):
-    choices = re.search(r'"--period", choices=\(([^)]*)\)', read(tool))
+found += ["view_model.py expects %s as prose and the standard's map has no row for it" % name
+          for name in view_model.PROSE_EXPECTED if "`%s`" % name not in map_rows]
+found += ["view_model.py excludes %s from prose, and the checker reads requirements from it" % name
+          for name in view_model.PROSE_EXCLUDED if name not in check.SKIP_FILES]
+for tool in ("tools/srs_init.py", "srs-dd/tools/srs_cli/ops/upgrade.py"):
+    # The two files declare the same flag and wrap it differently, so the
+    # pattern spans the break between the name and the choices.
+    choices = re.search(r'"--period",\s*choices=\(([^)]*)\)', read(tool))
     offered = re.findall(r'"([a-z]+)"', choices.group(1)) if choices else []
     found += both_ways("%s --period" % tool, offered, srs_grounds.PERIODS)
 import srs_cite_eval
-kinds = {kind: "srs_grounds.py" for kind in srs_grounds.KINDS}
-kinds["E"] = "srs_arch.py"
-if srs_cite_eval.TOOLS != kinds:
-    found.append("srs_cite_eval.py TOOLS does not map each record kind to the tool that cites it: %s" % srs_cite_eval.TOOLS)
+kinds = {kind: "grounds" for kind in srs_grounds.KINDS}
+kinds["E"] = "arch"
+if srs_cite_eval.LAYERS != kinds:
+    found.append("srs_cite_eval.py LAYERS does not map each record kind to the operation that cites it: %s"
+                 % srs_cite_eval.LAYERS)
 import srs_release
 release_line = next((line for line in read(".claude/skills/srs-release/SKILL.md").splitlines() if "The command edits" in line), "")
 for path in srs_release.TOUCHED:
@@ -283,20 +284,6 @@ if "the matrix" not in release_line:
     found.append("the srs-release procedure does not say the command edits the matrix")
 import srs_proc_eval
 found += mentioned("srs_proc_eval.py's docstring", srs_proc_eval.__doc__.replace("check: ", "check: `").replace(" NAME", "` NAME").replace(" REGEX", "` REGEX"), srs_proc_eval.CHECK_KINDS)
-# The hand-written usage of the tools that parse their own flags: every flag
-# main() accepts is in the usage it prints on a flag it does not.
-import ast, subprocess
-for name in ("srs_check.py", "srs_grounds.py", "srs_arch.py"):
-    source = read("srs-dd/tools/" + name)
-    main = next(node for node in ast.parse(source).body if isinstance(node, ast.FunctionDef) and node.name == "main")
-    accepted = {node.value for node in ast.walk(main)
-                if isinstance(node, ast.Constant) and isinstance(node.value, str) and re.fullmatch(r"--[a-z][a-z-]*", node.value)}
-    run = subprocess.run([sys.executable, "srs-dd/tools/" + name, "--no-such-flag"], capture_output=True, text=True,
-                         env=dict(os.environ, PYTHONDONTWRITEBYTECODE="1"))
-    usage = run.stderr + run.stdout
-    found += ["tools/%s accepts %s and its usage does not say so" % (name, flag) for flag in sorted(accepted) if flag not in usage]
-    found += ["tools/%s accepts %s and its docstring does not say so" % (name, flag) for flag in sorted(accepted)
-              if flag not in (ast.get_docstring(ast.parse(source)) or "")]
 
 for line in found:
     print("  " + line)

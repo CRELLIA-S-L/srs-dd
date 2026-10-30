@@ -13,7 +13,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh, tests/grounds-check.sh]
 created: 2026-08-20
 ```
@@ -38,7 +38,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -59,7 +59,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -78,7 +78,7 @@ derives_from: []
 depends_on: [INV-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -103,7 +103,7 @@ derives_from: []
 depends_on: [INV-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -122,7 +122,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -142,7 +142,7 @@ derives_from: []
 depends_on: [INV-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -170,7 +170,7 @@ derives_from: []
 depends_on: [INV-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -190,7 +190,7 @@ derives_from: []
 depends_on: [INV-GND-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -214,7 +214,7 @@ derives_from: []
 depends_on: [INV-GND-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -236,7 +236,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -258,7 +258,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -279,7 +279,7 @@ derives_from: []
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -304,7 +304,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -332,7 +332,7 @@ derives_from: []
 depends_on: [FR-GND-140]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -357,7 +357,7 @@ derives_from: []
 depends_on: [FR-GND-140]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -379,7 +379,7 @@ derives_from: []
 depends_on: [FR-GND-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -401,7 +401,7 @@ derives_from: []
 depends_on: [INV-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -420,7 +420,7 @@ derives_from: []
 depends_on: [FR-GND-140]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -441,7 +441,7 @@ derives_from: []
 depends_on: [CON-GND-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -464,7 +464,7 @@ derives_from: []
 depends_on: [FR-GND-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -483,7 +483,7 @@ derives_from: []
 depends_on: [INV-GND-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -510,7 +510,7 @@ derives_from: []
 depends_on: [FR-GND-220]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -541,7 +541,7 @@ derives_from: []
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -560,7 +560,7 @@ derives_from: []
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -579,7 +579,7 @@ derives_from: []
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -598,7 +598,7 @@ derives_from: []
 depends_on: [FR-GND-190]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -647,7 +647,7 @@ derives_from: []
 depends_on: [FR-GND-280]
 refines: []
 conflicts_with: []
-code: [tools/srs_init.py, srs-dd/tools/srs_upgrade.py]
+code: [tools/srs_init.py, srs-dd/tools/srs_cli/ops/upgrade.py]
 tests: [tests/installer-smoke.sh, tests/upgrade-smoke.sh]
 created: 2026-08-20
 ```
@@ -658,7 +658,7 @@ An upgrade **shall** refresh the grounds register's tooling only where the regis
 The ones it would surprise are exactly the ones the scope note excludes: they did not decline the register, they never heard of it.
 
 Asking has to be possible with the command a project actually has.
-`srs-dd/tools/srs_upgrade.py` is the one command a target runs to pick up a new framework version, and a register that could only be added by reaching for the framework's own installer would be a register most projects never add.
+`srs-dd/spec upgrade` is the one command a target runs to pick up a new framework version, and a register that could only be added by reaching for the framework's own installer would be a register most projects never add.
 
 Presence is read from the register itself rather than from a setting, so there is nothing to disagree with what is on disk.
 The same reading the installer already makes when it decides between a fresh install and an upgrade.
@@ -693,7 +693,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_cli/ops/gate.py]
+code: [ci/pre-commit, .githooks/pre-commit, srs-dd/tools/srs_cli/grounds.py, srs-dd/tools/srs_cli/ops/gate.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-08-20
 ```
@@ -889,7 +889,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -917,7 +917,7 @@ derives_from: []
 depends_on: [FR-GND-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -939,7 +939,7 @@ derives_from: []
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -967,7 +967,7 @@ derives_from: []
 depends_on: [FR-GND-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -993,7 +993,7 @@ derives_from: []
 depends_on: [FR-GND-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -1048,7 +1048,7 @@ derives_from: []
 depends_on: [FR-GND-410]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -1078,7 +1078,7 @@ derives_from: []
 depends_on: [FR-GND-180]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -1103,7 +1103,7 @@ derives_from: []
 depends_on: [FR-GND-170]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -1125,7 +1125,7 @@ derives_from: [FR-GND-230]
 depends_on: [FR-GND-280]
 refines: []
 conflicts_with: []
-code: [tools/srs_init.py, srs-dd/tools/srs_upgrade.py]
+code: [tools/srs_init.py, srs-dd/tools/srs_cli/ops/upgrade.py]
 tests: [tests/installer-smoke.sh, tests/upgrade-smoke.sh, tests/adopt-smoke.sh]
 created: 2026-08-21
 ```
@@ -1150,7 +1150,7 @@ derives_from: []
 depends_on: [FR-GND-150]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-21
 ```
@@ -1209,7 +1209,7 @@ derives_from: []
 depends_on: [FR-GND-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-23
 ```
@@ -1240,7 +1240,7 @@ derives_from: []
 depends_on: [FR-GND-510]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-23
 ```
@@ -1295,7 +1295,7 @@ derives_from: []
 depends_on: [FR-GND-010, FR-SKILL-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-09-17
 ```
@@ -1317,7 +1317,7 @@ derives_from: [FR-GND-160]
 depends_on: []
 refines: [FR-GND-140]
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-09-21
 ```
@@ -1350,7 +1350,7 @@ created: 2026-09-24
 The register's standard **shall** name every rule its checker reports by name, with what it reports.
 
 **Rationale.** A project sets what a finding costs in `rules` by the finding's name (`FR-GND-110`), and the names are a published contract (`IF-GND-030`); on 2026-09-24 the standard named none of the fifteen, and said only that the checker lists them when given one it does not know.
-The same gap `FR-SPEC-050` closed in the specification's standard, found by looking for it in the other two standards the day that one was closed; the suite that holds that table holds this one against `RULES` in `srs-dd/tools/srs_grounds.py`.
+The same gap `FR-SPEC-050` closed in the specification's standard, found by looking for it in the other two standards the day that one was closed; the suite that holds that table holds this one against `RULES` in `srs-dd/tools/srs_cli/grounds.py`.
 
 ### FR-GND-570 — The hook refuses a stale dashboard
 
@@ -1382,7 +1382,7 @@ derives_from: [FR-GND-010]
 depends_on: [CON-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-10-06
 ```

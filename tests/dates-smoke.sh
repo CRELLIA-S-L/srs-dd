@@ -22,7 +22,6 @@ cd "$(dirname "$0")/.."
 
 LAB=/tmp/srs-dates
 rm -rf "$LAB"; mkdir -p "$LAB/srs-dd/tools" "$LAB/specs"
-cp srs-dd/tools/srs_check.py "$LAB/srs-dd/tools/"
 engine_into "$LAB/srs-dd/tools"
 command_into "$LAB/srs-dd"
 printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]}\n' \
@@ -62,7 +61,7 @@ grep -qF "created: 2026-06-20" "$LAB/specs/10-fr-core.md" \
 absent "created: $(date +%Y-%m-%d)" "$LAB/specs/10-fr-core.md"
 
 # And the specification still parses.
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/dates-check.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check --no-write ) > /tmp/dates-check.log 2>&1 \
     || { echo "FAIL FR-SPEC-020 — the dated specification does not parse"
          cat /tmp/dates-check.log; exit 1; }
 
@@ -113,7 +112,6 @@ PY
 # requirement look new.
 NOGIT=/tmp/srs-dates-nogit
 rm -rf "$NOGIT"; mkdir -p "$NOGIT/srs-dd/tools" "$NOGIT/specs"
-cp srs-dd/tools/srs_check.py "$NOGIT/srs-dd/tools/"
 engine_into "$NOGIT/srs-dd/tools"
 command_into "$NOGIT/srs-dd"
 cp "$LAB/specs/srs-config.json" "$NOGIT/specs/"
@@ -123,6 +121,22 @@ rc=0
 [ "$rc" = 2 ] || { echo "FAIL FR-SPEC-020 — no history, exit $rc, expected 2"
                    cat /tmp/dates-nogit.log; exit 1; }
 absent "created:" "$NOGIT/specs/10-fr-core.md"
+
+# And where there is no git on the path at all: the same refusal and not a
+# traceback. A PATH holding one empty directory, so the only thing missing
+# is git — the dating used to guard this itself and the gate did not, and
+# both read one call now.
+NOPATH=/tmp/srs-dates-nopath
+rm -rf "$NOPATH"; mkdir -p "$NOPATH"
+rc=0
+( cd "$NOGIT" && PATH="$NOPATH" "$(command -v python3)" srs-dd/spec dates ) \
+    > /tmp/dates-nopath.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "FAIL FR-SPEC-020 — no git, exit $rc, expected 2"
+                   cat /tmp/dates-nopath.log; exit 1; }
+absent "Traceback" /tmp/dates-nopath.log
+grep -q "the history could not be read" /tmp/dates-nopath.log
+absent "created:" "$NOGIT/specs/10-fr-core.md"
+rm -rf "$NOPATH"
 
 # srs-end: FR-CI-090
 # --- verifies: INV-SPEC-090 — what has never been committed is named in the

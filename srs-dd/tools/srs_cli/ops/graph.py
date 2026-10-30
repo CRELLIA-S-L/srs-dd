@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.ops.list import FILTERS
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.ops.base import FILTERS
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -23,19 +24,20 @@ class Graph:
 
     name = "graph"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Where the image goes, which requirements are in it, and how far around them."""
         parser.add_argument("path", metavar="PATH", help="where to write the image")
-        for name, metavar, summary in FILTERS:
-            parser.add_argument(f"--{name}", metavar=metavar, help=summary)
+        for narrowing in FILTERS:
+            narrowing.declare(parser)
         parser.add_argument(
             "--around", action="store_true", help="widen the selection by one step, to what it links to and from"
         )
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the image's path and the selection to draw."""
-        narrowed = {name: getattr(args, name) for name, *_ in FILTERS}
-        return computed("srs_view", "image", path=args.path, around=args.around, **narrowed)
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Draw the selection the call carried, where it asked for it."""
+        return view.produced(lambda written: written.drawing(args.path, args))
 
 
 # srs-end: FR-DB-020, FR-DB-040

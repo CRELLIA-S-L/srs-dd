@@ -33,7 +33,7 @@ Two directories are easy to confuse, and the difference is the one rule ART-070 
   A requirement of ours landing here fails a stranger's checker on their first install, pointing at files that do not exist in their project.
   An identifier merely cited in the prose fails nothing, which is what makes it worse: in a project that declares that area it resolves, to their requirement, saying something else (CON-SPEC-020).
 
-The tooling that travels — the engine's package `srs_cli/`, with the record shape, the dating command, the baseline writer and the gate among its modules; `srs_check.py`, `srs_view.py`, `srs_view_model.py`, `srs_view_page.py` and `srs_upgrade.py` beside it; `srs_grounds.py` where a project keeps a register, and `srs_arch.py` with `srs_arch_doc.py` where it keeps an architecture layer — is annotated here like everything else and arrives without it: the installer replaces every `implements:`/ `verifies:` line and every `srs-end:` marker as it copies, leaving the line where it was (FR-INIT-180, ADR-0022).
+The tooling that travels — the engine's package `srs_cli/`, with the record shape, the specification's checker, the model behind every reading of it, the terminal every reading is projected into, the page it renders as, the dating command, the baseline writer, the gate and the upgrade among its modules; the register's own checker `srs_cli/grounds.py` with its operation `srs_cli/ops/grounds.py` where a project keeps a register, and the architecture layer's own checker `srs_cli/arch.py` and document `srs_cli/arch_doc.py` with their operations `srs_cli/ops/arch.py` and `srs_cli/ops/arch_doc.py` where it keeps an architecture layer — is annotated here like everything else and arrives without it: the installer replaces every `implements:`/ `verifies:` line and every `srs-end:` marker as it copies, leaving the line where it was (FR-INIT-180, ADR-0022).
 So annotate them freely: those lines are half of a two-way check, and it runs here, where the requirements are.
 What not to do is quiet one with `srs-ignore`, whose exemption is unconditional and would silence it here as well.
 `tools/srs_init.py`, `tools/srs_release.py`, `tools/srs_cite_eval.py`, `tools/srs_proc_eval.py`, `tools/srs_report_eval.py`, `tools/ci_selftest.sh`, `tools/test_lib.sh` and `tests/` never leave this repository.
@@ -54,12 +54,12 @@ Three things outside this repository depend on what is inside it, and all three 
   Do not rename or move it.
 - The clone URL and that raw URL live in `README.md`, each marked with an HTML comment: `grep -n canonical-url README.md`.
   They belong on the landing page, not in `docs/` — an agent given the repository URL reads the README.
-  Changing hosts also touches the other clone commands in `README.md` and `docs/install.md` and the default address in `tools/srs_init.py` and `srs-dd/tools/srs_upgrade.py` — `grep -rn CRELLIA-S-L` finds them all; make it in one commit.
+  Changing hosts also touches the other clone commands in `README.md` and `docs/install.md` and the default address in `tools/srs_init.py` and `srs-dd/tools/srs_cli/ops/upgrade.py` — `grep -rn CRELLIA-S-L` finds them all; make it in one commit.
 - The keys of the requirement metadata block (IF-SPEC-010).
   Adding one is compatible; **renaming or withdrawing one is not**, and the projects that break are not yours to fix (ADR-0009).
   **Making an optional key required is not compatible either**, and the format does not say so anywhere: every requirement written before the change is suddenly missing a required key, and every one of those projects is red on the first run after the upgrade.
   ADR-0073 did it to `created`, and what the upgrade note owes the reader there is the one command that fills the key.
-  When you do it, add the old name to `RETIRED_FIELDS` in `srs-dd/tools/srs_check.py` — `{old: (replacement or None, version)}` — so the checker says what to change instead of "unknown field", and put the instruction in that release's upgrade notes.
+  When you do it, add the old name to `RETIRED_FIELDS` in `srs-dd/tools/srs_cli/check.py` — `{old: (replacement or None, version)}` — so the checker says what to change instead of "unknown field", and put the instruction in that release's upgrade notes.
   A merge or a split of keys cannot be expressed as a replacement name, so there the note is all the reader gets.
 
 ## Ground rules
@@ -72,6 +72,8 @@ Three things outside this repository depend on what is inside it, and all three 
 - **Moving a file rewrites the paths that named it, and only those.** `grep -rn <the old path>` is the candidate list, not the edit: a sentence written releases ago may spell that path and mean another file — the one a project of its own keeps where the framework has a path of the same name, or a file since gone — so each hit is read in its sentence before it is changed.
   The rule, and why it is verified by inspection rather than by a gate, is in the Identifier section of `srs-dd/standard.md` (INV-SPEC-120).
 - The tooling stays standard-library-only Python ≥ 3.9 (ART-040).
+- **A budget of words in the way of an instruction rises; the room is never made by cutting one.**
+  The numbers are in `tests/skill-budget.sh`, each beside the reason for it, and the rule with them (INV-SKILL-020) — which also names the two other ways out of a full budget and why neither is cutting.
 - **Line width: 120 columns in code, none in markdown, none over what the tools print.**
   Python, shell and YAML wrap at 120 — the hooks included, which are shell without the extension to say so.
   JSON does not: the files of it here — the specification's configuration and each layer's — are written by `tools/srs_init.py`, so their width is the installer's output rather than anybody's choice, and JSON offers no continuation and no concatenation, so a long string value cannot be narrowed at all.

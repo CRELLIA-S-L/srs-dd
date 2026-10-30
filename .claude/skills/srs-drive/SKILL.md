@@ -32,6 +32,10 @@ An item no requirement describes starts at `.claude/skills/srs-new/SKILL.md`, an
 
 **Say what the run is worth** — in items, or in passes, or in whatever the maintainer bounded it by — before the first one, so that running out is a result and not a surprise.
 
+**If this run is resuming** — the conversation that carried it was lost or summarised — read what it already did out of the repository before any item is taken: `git log` for the commits it made, `specs/adr/` for the decisions it recorded, `specs/91-open-issues.md` for the questions it wrote.
+Then compute the queue again from the four sources above. None of this was ever state — the queue is computed, and the other three are what the run was obliged to make durable as it went — but unread it is lost all the same: a run that rebuilt its queue from one of the four reported no work left while seventy-seven approved and unbuilt requirements stood in that project's specification.
+Two things do not carry across. The authorisation: SRS-DD-ART-030 gives one run one confirmation, so a resumed run asks for it again rather than running on one nobody repeated. And the budget: say what the run is worth, again, as above.
+
 ## Each item
 
 1. **One item, whole**, through `srs-build`: the list of what has to exist, one requirement's worth per pass, the loop closed in the same set of edits.
@@ -53,6 +57,7 @@ Put it down rather than guessing past the maintainer.
 
 1. **Close the loop on what was built**: `partial` is a status, and a half-built item is never left saying `implemented`; the `code` and `tests` fields say what is true now.
 2. **Write what blocks it**, with the options and what each would cost, into `specs/91-open-issues.md` where the question is the project's, or into the report where it belongs to this run alone.
+   **Name which reserved kind the block is** — one of the kinds step 2 of *Each item* lists, by name. A block whose sentence ends in none of them is a judgement call, and that item is taken rather than put down: naming the kind either lands on one or shows that the decision was yours.
 3. **Take the next item.** Never two items open at once: the thing an unattended run leaves behind is a half-built item nobody else can finish.
 
 A block met twice from different items is a stop rather than a third attempt: the same decision is in the way of the queue, and the rest of the budget will not move it.
@@ -62,9 +67,12 @@ A block met twice from different items is a stop rather than a third attempt: th
 The recount adds nothing, the budget is spent, the same block came up twice, or the next item needs a run the authorisation does not cover.
 Then stop and report, and say which of the four it was: a list that ran out and work that ran out read the same in a report and are not the same thing. An unattended run that invents a way past its own stop condition is the failure this procedure exists to prevent.
 
+Where the stop is the recount adding nothing, **give what each of the four sources returned at that recount**, source by source.
+"The recount adds nothing" cannot be falsified on its own — a run that queried one source and a run that queried all four write it the same way — and they are four counts that cost the report nothing. A zero against a source the maintainer knows is not empty is the one reading that catches this from outside the run.
+
 ## Report
 
-What was built, each item naming its requirements as `AGENTS.md` asks at their first mention; every decision taken alone, with the alternative it beat and where it is recorded; every item put down, with what blocks it and where that question now lives; what ran and what it said, with anything skipped and why; what the authorisation did not cover; and how many items of how many the run was worth.
+What was built, each item naming its requirements as `AGENTS.md` asks at their first mention; every decision taken alone, with the alternative it beat and where it is recorded; every item put down, with what blocks it and where that question now lives; what ran and what it said, with anything skipped and why; what the authorisation did not cover; where the stop was the recount, what each source of the queue returned at it; and how many items of how many the run was worth.
 The decisions and the blocks come first: they are the two things only the maintainer can act on.
 
 ## What this procedure does not do

@@ -68,3 +68,19 @@ Read every item you put down against what has changed since
 only where you can name the change that makes it takeable
 does not become yours by being read a second time
 whether the item was blocked at all
+
+# what a resumed run reads out of the repository before taking anything
+# (FR-SKILL-920)
+If this run is resuming
+read what it already did out of the repository
+git log
+specs/adr/
+Two things do not carry across
+
+# the kind a block belongs to (FR-SKILL-950)
+Name which reserved kind the block is
+is a judgement call, and that item is taken rather than put down
+
+# what a stop for want of work shows (FR-SKILL-940)
+give what each of the four sources returned at that recount
+cannot be falsified on its own

@@ -205,7 +205,7 @@ It answers “why this way” about the statement — why this obligation, this 
 A line in markdown breaks where the meaning breaks and nowhere else.
 
 Width is not a meaning.
-A break inside a paragraph renders as a space — `srs-dd/tools/srs_view.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`, while the renderer and the terminal do the wrapping nobody asked the author to do in advance.
+A break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/view_page.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`, while the renderer and the terminal do the wrapping nobody asked the author to do in advance.
 
 Inside a sentence, never: a line that ends mid-sentence was ended by a ruler rather than by the text.
 Where the meaning does break — between sentences, between list items, between rows of a table, at the edge of a fenced block — the break is the author's, and this says nothing about it.
@@ -306,7 +306,7 @@ It is independent of any release number the project also keeps.
 While the first part is still zero the specification is finding its shape, and a change that would raise it raises the middle part instead; what stopped conforming is then said in the row's own words rather than by the number.
 The first baseline to carry a one is a claim that the shape has settled — worth making deliberately, and not by arithmetic.
 
-**The tag is optional.** `spec/vX.Y.Z` on that commit is a bookmark: it makes the baseline easy to name in git and in `srs_view.py --diff`, and nothing depends on it.
+**The tag is optional.** `spec/vX.Y.Z` on that commit is a bookmark: it makes the baseline easy to name in git and in `srs-dd/spec diff`, and nothing depends on it.
 Where there is none, the baseline is located by the commit that added its row.
 Make one where your git client makes it easy, skip it where it does not — the log is the record either way.
 
@@ -340,14 +340,14 @@ All project settings live in `specs/srs-config.json`; any key absent from the fi
 | Key | Default | Meaning |
 |---|---|---|
 | `areas` | `["CORE", "UI", "API", "DATA", "SEC"]` | Requirement areas — the middle segment of every ID. Uppercase letters and digits, words joined by single underscores: `[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*` |
-| `rules` | `{}` | What a rule costs: `warn` (the default for every rule the table of rules does not mark otherwise, and what `--strict` fails on), `report` (said but never fatal), `off` (not said at all). Keys are rule names; `srs_check.py` lists them when you name one it does not know |
+| `rules` | `{}` | What a rule costs: `warn` (the default for every rule the table of rules does not mark otherwise, and what `--strict` fails on), `report` (said but never fatal), `off` (not said at all). Keys are rule names; `srs-dd/spec check` lists them when you name one it does not know |
 | `project_name` | the target directory's name | The project's name, written at install and read back on upgrade, so that the agent guides can be filled in again without asking |
 | `line_width` | absent | The width this project's code follows, in columns. Written at install from what the project already states elsewhere; absent where it states nothing, and never guessed. Read by the agent guides, not by any gate — checking source formatting is a linter's job |
 | `code_roots` | `["src"]` | Where production code lives; used for orphan detection and annotation scanning |
 | `test_roots` | `["tests"]` | Additional roots scanned for annotations |
 | `code_extensions` | `[".py", ".ts", …]` | File extensions treated as source files |
-| `framework_url` | the framework's own address | Where `srs-dd/tools/srs_upgrade.py` fetches the framework from. Written at install time from the installing clone's remote; edit it if you install from a fork |
-| `repo_url` | `""` | Blob-URL prefix for links to code, e.g. `https://gitlab.com/acme/app/-/blob/main`. Read by `srs-dd/tools/srs_view.py` only — the checker ignores it |
+| `framework_url` | the framework's own address | Where `srs-dd/spec upgrade` fetches the framework from. Written at install time from the installing clone's remote; edit it if you install from a fork |
+| `repo_url` | `""` | Blob-URL prefix for links to code, e.g. `https://gitlab.com/acme/app/-/blob/main`. Read where a page is rendered, and overridden by `srs-dd/spec page --repo-url` — the checker ignores it |
 | `modal_verbs` | `["shall", "must", "should", "may"]` | Words accepted as the bolded modal verb |
 | `negation_words` | `["not"]` | Words allowed before or after the verb inside the bold |
 | `rationale_markers` | `["Rationale"]` | Words that open the rationale paragraph |

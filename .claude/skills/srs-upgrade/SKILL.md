@@ -6,7 +6,7 @@ description: Upgrade the SRS-DD framework installed in this project — the chec
 
 # Upgrading the framework in this project
 
-Everything needed is already here: `srs-dd/tools/srs_upgrade.py` fetches the framework this project was installed from, runs its installer against this repository, and removes what it fetched.
+Everything needed is already here: `srs-dd/spec upgrade` fetches the framework this project was installed from, runs its installer against this repository, and removes what it fetched.
 There is no clone to keep around and no address to look up.
 
 ## Procedure

@@ -98,7 +98,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
 from srs_cli.ops.gate import GENERATED
 assert GENERATED, "the gate compares nothing"
-gates.append("".join("git diff --exit-code -- %s\n" % written for _c, written, _cfg in GENERATED))
+gates.append("".join("git diff --exit-code -- %s\n" % item.written for item in GENERATED))
 with open(".gitattributes", encoding="utf-8") as handle:
     found += [".gitattributes does not pin %s to LF, and a shipped gate compares it byte for byte" % name
               for name in unpinned(gates, handle.read())]

@@ -27,8 +27,11 @@ from srs_cli import parse as srs_parse  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUESTIONS = os.path.join(ROOT, "tests", "eval", "citation-questions.txt")
-TOOLS = {"E": "srs_arch.py", "H": "srs_grounds.py", "B": "srs_grounds.py",
-         "U": "srs_grounds.py", "I": "srs_grounds.py", "F": "srs_grounds.py"}
+# Which operation names a record of each kind. A requirement and a decision are
+# the command's own `cite`; a layer's record is cited by that layer's operation.
+LAYERS = {"E": "arch", "H": "grounds", "B": "grounds",
+          "U": "grounds", "I": "grounds", "F": "grounds"}
+COMMAND = os.path.join("srs-dd", "spec")
 
 
 def read_questions(path):
@@ -57,15 +60,16 @@ def citations(ids):
     groups = {}
     for rid in ids:
         kind = rid.split("-")[0]
-        tool = "srs_view.py" if kind in ("FR", "NFR", "IF", "INV", "CON", "ADR") else TOOLS.get(kind)
-        if tool:
-            groups.setdefault(tool, []).append(rid)
-    for tool, wanted in groups.items():
-        path = os.path.join(ROOT, "srs-dd", "tools", tool)
-        if not os.path.exists(path):
-            continue
+        if kind in ("FR", "NFR", "IF", "INV", "CON", "ADR"):
+            groups.setdefault("cite", []).append(rid)
+        elif kind in LAYERS:
+            groups.setdefault(LAYERS[kind], []).append(rid)
+    for operation, wanted in groups.items():
+        call = [os.path.join(ROOT, COMMAND), operation]
+        if operation != "cite":
+            call.append("--cite")
         # implements: INV-SPEC-090
-        run = subprocess.run([sys.executable, path, "--cite"] + sorted(wanted, key=srs_parse.id_key),
+        run = subprocess.run(call + sorted(wanted, key=srs_parse.id_key),
                              capture_output=True, text=True, cwd=ROOT)
         # srs-end: INV-SPEC-090
         for line in run.stdout.splitlines():
@@ -133,12 +137,11 @@ def ask(question, max_turns):
     command = [
         "claude", "-p", question, "--output-format", "json",
         "--max-turns", str(max_turns), "--no-session-persistence",
-        # Both spellings the client documents for a command prefix, because a
+        # Both spellings the client documents for the command, because a
         # declined --cite is an instance citing by hand, which is the failure
         # this measures and must not be the harness's doing.
-        "--allowedTools", "Read,Grep,Glob,Bash(python3 tools/*),"
-                          "Bash(python3 srs-dd/tools/srs_view.py:*),Bash(python3 srs-dd/tools/srs_arch.py:*),"
-                          "Bash(python3 srs-dd/tools/srs_grounds.py:*)",
+        "--allowedTools", "Read,Grep,Glob,Bash(python3 tools/*),Bash(srs-dd/spec:*),"
+                          "Bash(python3 srs-dd/spec:*)",
     ]
     run = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
     if run.returncode != 0:
@@ -165,7 +168,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     model = json.loads(subprocess.run(
-        [sys.executable, os.path.join(ROOT, "srs-dd", "tools", "srs_view.py"), "--json"],
+        [os.path.join(ROOT, COMMAND), "model"],
         capture_output=True, text=True, cwd=ROOT, check=True).stdout)
     pattern = identifier_pattern(model["areas"])
 

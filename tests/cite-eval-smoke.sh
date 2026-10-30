@@ -11,20 +11,22 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-290
 # Three answers: a full citation and a bare key beside it; a register record
 # and a decision cited, a bet bare; a citation whose status is not what the
-# project prints. The tool must count exactly that, from what --cite prints.
+# project prints. The tool must count exactly that, from what the command prints.
 CANNED=/tmp/srs-cite-eval.jsonl
 python3 - > "$CANNED" <<'PY'
 import json, subprocess
-def cite(tool, rid):
-    return subprocess.check_output(["python3", "srs-dd/tools/" + tool, "--cite", rid], text=True).strip()
+def cite(operation, rid):
+    """The citation as the project prints it: `spec cite` for a requirement, the layer's own for its records."""
+    call = ["./srs-dd/spec", operation] + (["--cite"] if operation != "cite" else []) + [rid]
+    return subprocess.check_output(call, text=True).strip()
 rows = [
     {"question": "one", "answer": "Governed by %s; later FR-VIEW-240 again is fine. Also %s, while FR-CHK-010 is bare."
-                                   % (cite("srs_view.py", "FR-VIEW-240"), cite("srs_arch.py", "E-020"))},
-    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("srs_grounds.py", "H-030"), cite("srs_view.py", "ADR-0027"))},
-    {"question": "three", "answer": cite("srs_view.py", "FR-VIEW-240").replace("implemented", "deferred") + " has a status that moved."},
-    {"question": "four", "answer": "**" + cite("srs_view.py", "FR-VIEW-330").replace(" (specs/", "** (`specs/").replace(", implemented)", "`, implemented, created today)") + " is right in substance and retyped."},
-    {"question": "five", "answer": "The whole family, `FR-DOC-010` through `FR-DOC-210` and `B-010`–`B-210`, plus CON-GND-010…030, is a set and not a mention; but %s is singled out." % cite("srs_view.py", "FR-DOC-140")},
-    {"question": "six", "answer": "First as a span end, FR-DOC-020 through FR-DOC-060, and later on its own: %s." % cite("srs_view.py", "FR-DOC-020")},
+                                   % (cite("cite", "FR-VIEW-240"), cite("arch", "E-020"))},
+    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0027"))},
+    {"question": "three", "answer": cite("cite", "FR-VIEW-240").replace("implemented", "deferred") + " has a status that moved."},
+    {"question": "four", "answer": "**" + cite("cite", "FR-VIEW-330").replace(" (specs/", "** (`specs/").replace(", implemented)", "`, implemented, created today)") + " is right in substance and retyped."},
+    {"question": "five", "answer": "The whole family, `FR-DOC-010` through `FR-DOC-210` and `B-010`–`B-210`, plus CON-GND-010…030, is a set and not a mention; but %s is singled out." % cite("cite", "FR-DOC-140")},
+    {"question": "six", "answer": "First as a span end, FR-DOC-020 through FR-DOC-060, and later on its own: %s." % cite("cite", "FR-DOC-020")},
 ]
 for row in rows:
     print(json.dumps(row))

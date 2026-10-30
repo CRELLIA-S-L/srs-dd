@@ -30,7 +30,7 @@ sys.dont_write_bytecode = True                              # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 CHANGELOG = os.path.join(ROOT, "CHANGELOG.md")
-CHECKER = os.path.join(ROOT, "srs-dd", "tools", "srs_check.py")
+COMMAND = os.path.join(ROOT, "srs-dd", "spec")
 # The version is bumped where it lives, and that is not the checker:
 # both checkers re-export it from the parser they share (ADR-0021).
 VERSION_HOME = os.path.join(ROOT, "srs-dd", "tools", "srs_cli", "parse.py")
@@ -49,9 +49,9 @@ def fail(message):
 
 
 def run_checker(*flags):
-    """Runs the checker; returns None when it passes and its output when it does not,
-    captured so a refusal carries the reasons."""
-    probe = subprocess.Popen([sys.executable, CHECKER] + list(flags),
+    """Runs the checker through the command; returns None when it passes and its output
+    when it does not, captured so a refusal carries the reasons."""
+    probe = subprocess.Popen([sys.executable, COMMAND, "check"] + list(flags),
                              cwd=ROOT, stdout=subprocess.PIPE,
                              stderr=subprocess.STDOUT)
     output = probe.communicate()[0].decode("utf-8", "replace")

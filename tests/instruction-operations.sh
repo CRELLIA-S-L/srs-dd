@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
-# An instruction names the operation, not the tool behind it: nothing the
-# framework writes to a reader tells them to run a tool the command reaches.
+# An instruction names the operation, not the file behind it: nothing the
+# framework writes to a reader tells them to run a file the command reaches.
 #
 # file verifies: INV-SPEC-180
 #
-# Which tools the command reaches is read off the operations themselves, so
-# a tool that gains an operation is covered the day it does. A bare path is
+# Which files the command reaches is the tooling it is part of, read off the
+# directory, so a module added to it is covered the day it lands. A bare path is
 # not an instruction — a file inventory, a statement about what a tool
 # prints, a `code` field all name a file as their subject — so what is
 # refused is an invocation: the path with an interpreter or a shell in front
 # of it, or standing alone as a line of a script. The installer is read for
 # the same reason the documents are: what it prints after a run is read and
-# followed. The tools themselves are not: a usage line inside one describes
-# how that file is invoked, and a reader who got there is past the door.
+# followed. The tooling itself is not read: a comment inside a module
+# describing how something is invoked reaches nobody who is not there already.
 set -eo pipefail
 cd "${1:-$(dirname "$0")/..}"
 
@@ -25,17 +25,21 @@ import re
 import sys
 import tempfile
 
-ENGINE = "srs-dd/tools/srs_cli/ops"
-REACHED = re.compile(r"(?:delegate|spawn)\(\s*\"(srs_[a-z_]+)\"")
+TOOLING = os.path.join("srs-dd", "tools")
+# Every file of the framework's tooling in a project, which is now the engine's
+# package whole: the command reaches all of it, and there is no tool beside it
+# left for a plugin to name (ADR-0094). Read off the directory rather than off
+# the plugins, which is what the ways they used to reach a tool were read from;
+# the guard below is what says when this has fallen behind the engine rather
+# than when nothing is wrong.
 
 
 def reached(root):
-    """The tools the command performs an operation through."""
-    found = set()
-    for path in sorted(glob.glob(os.path.join(root, ENGINE, "*.py"))):
-        with io.open(path, encoding="utf-8") as handle:
-            found |= set(REACHED.findall(handle.read()))
-    return found
+    """The files of the tooling the command performs an operation through."""
+    here = os.path.join(root, TOOLING)
+    return {os.path.relpath(path, root).replace(os.sep, "/")
+            for path in glob.glob(os.path.join(here, "**", "*.py"), recursive=True)
+            if "__pycache__" not in path}
 
 
 def instructing(root):
@@ -65,25 +69,36 @@ def read(path):
     return text if second < 0 else text[:second]
 
 
-def told(text, tools):
-    """The lines that tell a reader to run one of these tools, each with the
+# A file that lists paths one per line, where a path alone on a line is an
+# inventory and not a command: the fixtures that hold a procedure to the files
+# it must name are written that way, under a heading that says so.
+INVENTORIES = (os.path.join("tests", "skill-instructions"),
+               os.path.join("tests", "guide-parity"))
+
+
+def told(text, tools, bare=True):
+    """The lines that tell a reader to run one of these files, each with the
     call that was written."""
-    # An invocation: an interpreter, a shell, `exec`, the start of a line, or
-    # the start of a step or a list item — and then the path.
-    call = re.compile(r"(?:python3?|sh|bash|exec|^|^\s*[-*]\s*|\|\s*)\s*"
-                      r"(srs-dd/tools/(%s)\.py)" % "|".join(sorted(tools)), re.M)
+    # An invocation: an interpreter, a shell, `exec`, the start of a step or a
+    # list item, and — outside an inventory — the start of a line.
+    ways = [r"python3?", r"sh", r"bash", r"exec", r"^\s*[-*]\s*", r"\|\s*"]
+    if bare:
+        ways.append(r"^")
+    call = re.compile(r"(?:%s)\s*(%s)(?![\w./-])"
+                      % ("|".join(ways), "|".join(re.escape(tool) for tool in sorted(tools))), re.M)
     return [(match.group(1), match.start()) for match in call.finditer(text)]
 
 
 def problems(root):
     tools = reached(root)
     if not tools:
-        sys.exit("instruction-operations: no tool found behind any operation; "
-                 "the engine moved, and this suite is reading nothing")
+        sys.exit("instruction-operations: no file of the tooling found under "
+                 "srs-dd/tools/; the engine moved, and this suite is reading nothing")
     found = []
     for path in instructing(root):
         text = read(path)
-        for call, at in told(text, tools):
+        bare = not any(os.path.dirname(os.path.relpath(path, root)) == where for where in INVENTORIES)
+        for call, at in told(text, tools, bare):
             line = text.count("\n", 0, at) + 1
             found.append((os.path.relpath(path, root), line, call))
     return found
@@ -93,22 +108,22 @@ def problems(root):
 # --- path as the subject of a sentence is not, and a tool no operation reaches
 # --- is nobody's business here.
 lab = tempfile.mkdtemp()
-os.makedirs(os.path.join(lab, ENGINE))
+os.makedirs(os.path.join(lab, TOOLING, "srs_cli"))
 os.makedirs(os.path.join(lab, "docs"))
-with io.open(os.path.join(lab, ENGINE, "check.py"), "w", encoding="utf-8") as handle:
-    handle.write('return delegate("srs_check", call)\n')
+with io.open(os.path.join(lab, TOOLING, "srs_cli", "check.py"), "w", encoding="utf-8") as handle:
+    handle.write("class Checker:\n    pass\n")
 with io.open(os.path.join(lab, "README.md"), "w", encoding="utf-8") as handle:
-    handle.write("Run `python3 srs-dd/tools/srs_check.py` first.\n")
+    handle.write("Run `python3 srs-dd/tools/srs_cli/check.py` first.\n")
 with io.open(os.path.join(lab, "docs", "install.md"), "w", encoding="utf-8") as handle:
-    handle.write("The installer copies `srs-dd/tools/srs_check.py` into the project,\n"
+    handle.write("The installer copies `srs-dd/tools/srs_cli/check.py` into the project,\n"
                  "and `python3 srs-dd/tools/srs_init.py path/to/project` puts it there.\n")
 with io.open(os.path.join(lab, "CHANGELOG.md"), "w", encoding="utf-8") as handle:
     handle.write("# Changelog\n\n## [0.2.0]\n\nAfter upgrading, run `srs-dd/spec check`.\n"
-                 "\n## [0.1.0]\n\nAfter upgrading, run `python3 srs-dd/tools/srs_check.py`.\n")
-assert reached(lab) == {"srs_check"}, reached(lab)
-assert problems(lab) == [("README.md", 1, "srs-dd/tools/srs_check.py")], problems(lab)
-print("instruction-operations: an instruction naming a tool is red, the same path as a "
-      "subject is not, and a tool no operation reaches is not looked at")
+                 "\n## [0.1.0]\n\nAfter upgrading, run `python3 srs-dd/tools/srs_cli/check.py`.\n")
+assert reached(lab) == {"srs-dd/tools/srs_cli/check.py"}, reached(lab)
+assert problems(lab) == [("README.md", 1, "srs-dd/tools/srs_cli/check.py")], problems(lab)
+print("instruction-operations: an instruction naming a file of the tooling is red, the same "
+      "path as a subject is not, and a release that shipped is not read again")
 
 # --- Then the repository.
 found = problems(".")
@@ -117,7 +132,7 @@ for path, line, call in found:
                      "command's operation instead (INV-SPEC-180)\n" % (path, line, call))
 if found:
     sys.exit(1)
-sys.stdout.write("instruction-operations: nothing the framework writes to a reader names a tool "
-                 "the command reaches (%d files, %d tools)\n"
+sys.stdout.write("instruction-operations: nothing the framework writes to a reader tells it to "
+                 "run a file the command reaches (%d files read, %d of the tooling)\n"
                  % (len(instructing(".")), len(reached("."))))
 PY

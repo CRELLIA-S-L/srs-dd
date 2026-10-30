@@ -16,6 +16,28 @@ cd "$(dirname "$0")/.."
 # one follows a procedure that was shortened, so that the floor stays
 # under the cost as it falls.
 #
+# implements: INV-SKILL-020
+# Which way to go when a number is in the way of an instruction: the number
+# rises, with the reason written beside it, and the room is never made by
+# cutting an instruction the file already carries. The budget is a floor
+# under what the procedures cost and not a design target, so a sentence
+# spent to make room is a loss nobody asked for — and invisible in a diff
+# that also adds a section. Measured once, on 2026-10-09: paying for the
+# guide's sixth rule out of `AGENTS.md` itself took out the line telling a
+# reader to open CONTRIBUTING.md before reformatting anything, the one
+# making the `srs-ignore` exemption unconditional, and the one saying this
+# repository lives by the framework it ships. All three went back and the
+# number rose instead, which is the reading every raise below records.
+#
+# Two other ways out, neither always available, and neither a reason to
+# cut: a rule belonging in a standard the procedure already tells its
+# reader to open is moved there and pointed at (FR-SKILL-020), and a
+# procedure that has grown slack is rewritten shorter, which is a pass of
+# its own and happens before a release (FR-SKILL-620). So the numbers do
+# not only ever rise: they rise while the work is going on and are read
+# back down before the words reach somebody else's repository.
+# srs-end: INV-SKILL-020
+#
 #   OWN         words of the file itself, frontmatter and description
 #               included — the description sits in the prompt of every
 #               session. 2 950 was where the longest procedure stood on

@@ -9,7 +9,7 @@ The format is `srs-dd/arch.md`; the map is generated into `90-map.md`.
 status: built
 inside: E-110
 requirements: [FR-VIEW-040, FR-VIEW-210, FR-VIEW-310, FR-VIEW-390, IF-VIEW-010, IF-VIEW-020, INV-SPEC-090]
-names: [build_model, _requirement_dict, outlived, by_id, load_current, read_repo_url, INCOMING_LABEL]
+names: [Model, by_id, INCOMING_LABEL]
 owns: [INCOMING_LABEL]
 holds: [S-040, S-050]
 ```
@@ -25,12 +25,13 @@ It holds `S-040` because the documents that state no requirement are a key of th
 status: built
 inside: E-110
 requirements: [FR-VIEW-220]
-names: [select]
+names: []
 ```
 
 What a set of filters selects from the model, over the metadata a requirement carries and over the words it is written in.
 
 **Rationale.** A form of its own because it is the one place that decides what a filter means; a caller that narrows the list itself is how two readers come to disagree about the same words.
+It names no symbol of its own: the question is asked of the reading it narrows, so it is `Model`'s to answer and the form is where that decision is read (ADR-0090).
 
 ### S-030 — What a path and a line answer for
 
@@ -38,7 +39,7 @@ What a set of filters selects from the model, over the metadata a requirement ca
 status: built
 inside: E-110
 requirements: [FR-VIEW-020, FR-VIEW-300]
-names: [requirements_for_path, requirements_for_line, split_line_spec, line_path, _matches_path]
+names: [Carried]
 ```
 
 The specification read from the other end: the obligations a file carries, and the obligations of the narrowest annotated region holding a line.
@@ -51,7 +52,7 @@ The specification read from the other end: the obligations a file carries, and t
 status: built
 inside: E-110
 requirements: [FR-VIEW-260, FR-VIEW-270, FR-VIEW-280]
-names: [collect_documents, collect_prose, grep_prose, PROSE_EXCLUDED, PROSE_EXPECTED]
+names: [Prose, PROSE_EXCLUDED, PROSE_EXPECTED]
 owns: [PROSE_EXCLUDED, PROSE_EXPECTED]
 ```
 
@@ -65,7 +66,7 @@ The documents in `specs/` that state no requirement: which of them a reader is o
 status: built
 inside: E-110
 requirements: [FR-VIEW-330, FR-VIEW-420, IF-SPEC-030, IF-VIEW-020]
-names: [decisions, decisions_for, RE_ADR_ID]
+names: [Decisions, RE_ADR_ID]
 ```
 
 A decision as the head its file carries, so it can be cited by its identifier like a requirement, and which decisions name a given requirement.
@@ -80,7 +81,7 @@ Which decisions name a requirement is computed here rather than stored anywhere,
 status: built
 inside: E-110
 requirements: [FR-VIEW-050, FR-VIEW-100, FR-VIEW-120, INV-SPEC-040]
-names: [load_revision, logged_baselines, baseline_revision, has_tag, introduces, fingerprint, baseline_snapshots, as_deltas, compute_diff, baseline_row, version_key, versions_in, statement_words, BASELINE_LOG, DIFF_FIELDS]
+names: [Revision, Baselines, Difference, BASELINE_LOG, DIFF_FIELDS, RE_LOGGED_VERSION, VERSION_PARTS]
 owns: [BASELINE_LOG, DIFF_FIELDS]
 holds: [S-070]
 ```
@@ -96,7 +97,7 @@ It holds `S-070` because every revision it reads goes out through that one call 
 status: built
 inside: E-110
 requirements: [CON-SPEC-030, FR-VIEW-080]
-names: [git, ViewError]
+names: [Git, ViewError]
 ```
 
 The one way out of this part to git, which reads and never commits, tags or pushes, and the error a failed read raises.
@@ -150,13 +151,14 @@ One identifier turned into what sorts it: its prefix, then its number compared a
 status: built
 inside: E-010
 requirements: [FR-CHK-090, FR-CHK-100, FR-CHK-160, FR-CHK-300, IF-SPEC-020, INV-SPEC-010, INV-SPEC-170]
-names: [load_config, _config_fail, rule_finding, _alternation, _modal_pattern, DEFAULTS, CFG, AREAS, CODE_ROOTS, TEST_ROOTS, CODE_EXTENSIONS, RULE_SEVERITY, TYPES, STATUSES, CANCELLED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_ID, RE_HEADING, RE_MODAL, RE_RATIONALE]
-owns: [DEFAULTS, CFG, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS]
+names: [Configuration, ConfigurationError, Findings, DEFAULTS, TYPES, STATUSES, CANCELLED, REALIZED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, GROUND_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_HEADING]
+owns: [DEFAULTS, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS]
 ```
 
 What words a block may use, where they come from, and what each rule costs the project that broke it.
 
-**Rationale.** The project's configuration and the checker's own vocabulary are one form because the second is built out of the first: the areas, the modal verbs and the negations come from the lexicon, and the patterns matched against a statement are compiled from them at import.
+**Rationale.** The project's configuration and the checker's own vocabulary are one form because the second is built out of the first: the areas, the modal verbs and the negations come from the lexicon, and the patterns matched against a statement are compiled from them beside it.
+The price of a rule is here too and not beside the rules: what a finding costs is read off the configuration, and a run holds its findings and that reading as one thing (ADR-0090).
 
 ### S-120 — A requirement as the checker holds it
 
@@ -164,14 +166,15 @@ What words a block may use, where they come from, and what each rule costs the p
 status: built
 inside: E-010
 requirements: [FR-CHK-170, FR-CHK-180, FR-CHK-250, FR-CHK-260]
-names: [Requirement, parse_text, parse_file, _split_body, normalize_meta, collect_spec_files, file_range_of, SKIP_FILES, SKIP_DIRS, RE_RANGE_NAME, RE_MAP_NAME]
-owns: [SKIP_FILES, SKIP_DIRS]
+names: [Requirement, Specification, Project, file_range_of, SKIP_FILES, SKIP_DIRS, RE_RANGE_NAME, RE_MAP_NAME, IN_SPECS, THOUSAND, HERE, ROOT, SPECS, CONFIG]
+owns: [SKIP_FILES, SKIP_DIRS, HERE, ROOT, SPECS, CONFIG]
 holds: [S-090]
 ```
 
 One requirement with its fields normalized, its place in the specification known, and the files it was read from decided.
 
 **Rationale.** Holds the record grammar rather than restating it: what a requirement adds to an entry is the meaning of its fields and the range of numbers its file may hold.
+The project being read is named here because that is what decides which files there are to read: a reading of a project other than the one the engine was installed in is what the installer validates an adopted specification with (ADR-0090).
 
 ### S-130 — The rules over the whole set
 
@@ -179,13 +182,13 @@ One requirement with its fields normalized, its place in the specification known
 status: built
 inside: E-010
 requirements: [FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-140, FR-CHK-150, FR-CHK-190, FR-CHK-240, INV-SPEC-050]
-names: [validate, find_cycles, CYCLE_FIELDS, DEPENDENCY_FIELDS]
+names: [Rules, Cycles, CYCLE_FIELDS, DEPENDENCY_FIELDS]
 owns: [CYCLE_FIELDS, DEPENDENCY_FIELDS]
 ```
 
 Every rule that needs more than one requirement to decide: the links, the cycles, the lifecycle and what rests on what.
 
-**Rationale.** One form and not one per rule, because what they share is the set they are decided over — a rule here is a paragraph, and a record for each would say nothing the function did not.
+**Rationale.** One form and not one per rule, because what they share is the set they are decided over — a rule here is a method, and a record for each would say nothing the method did not.
 
 ### S-140 — What the code says back
 
@@ -193,8 +196,8 @@ Every rule that needs more than one requirement to decide: the links, the cycles
 status: built
 inside: E-010
 requirements: [FR-CHK-055, FR-CHK-080, FR-CHK-200, FR-CHK-210, FR-CHK-270, FR-CHK-280, FR-CHK-290]
-names: [annotation_regions, _scan_marks, _match_ends, _fill_regions, read_annotations, read_lines, scan_annotations, check_pairing, check_unclaimed, iter_source_files, collect_code_files, RE_ANNOTATION, RE_END, RE_FILE_SCOPE, RE_CODE_BEFORE, REGION_BOUND, _ANNOT_ID]
-owns: [REGION_BOUND, _ANNOT_ID]
+names: [Annotated, Mirror, Claims, Sources, RE_ANNOTATION, RE_END, RE_FILE_SCOPE, RE_CODE_BEFORE, REGION_BOUND, ANNOTATED_ID, ID_SEGMENTS]
+owns: [REGION_BOUND, ANNOTATED_ID]
 ```
 
 The other half of the two-way check: the claims the files make about themselves, the region each claim covers, and the two directions in which a claim and a field can disagree.
@@ -207,12 +210,13 @@ The other half of the two-way check: the claims the files make about themselves,
 status: built
 inside: E-010
 requirements: [CON-SPEC-030, FR-CHK-130, FR-CHK-220]
-names: [check_baselines]
+names: [Baselines, Tagged]
 ```
 
 What the baseline log records against what the repository's tags hold, and what to say when the history cannot be read at all.
 
 **Rationale.** The only form of this part that goes outside the files it was given, which is the reason it is one: a run on a shallow clone or an archive has to say the history was unread rather than report a missing entry.
+What it reads the tags through is a protocol it publishes and not a repository it builds: the part that calls the checker has one, and a part reading a specification has no business starting git (ADR-0090).
 
 ### S-160 — The matrix
 
@@ -220,8 +224,7 @@ What the baseline log records against what the repository's tags hold, and what 
 status: built
 inside: E-010
 requirements: [CON-SPEC-010, FR-CHK-230, INV-SPEC-020]
-names: [build_traceability, _cell, TRACE]
-owns: [TRACE]
+names: [Matrix]
 ```
 
 The one file this part writes: every link in one direction, the incoming ones computed, and the counts taken from the same set the rules were decided over.
@@ -234,12 +237,13 @@ The one file this part writes: every link in one direction, the incoming ones co
 status: built
 inside: E-010
 requirements: [FR-CHK-120, IF-CI-020]
-names: [main]
+names: [Checker, Run]
 ```
 
 What a run is worth to whatever called it: the flags, the order of the readings, and the exit code.
 
 **Rationale.** A form of its own because the exit codes are a published interface, and a pipeline reads them and nothing else.
+What one run read is this form's state: the rules, the mirror and the matrix are questions about it, and the alternative was six parameters handed from one of them to the next (ADR-0090).
 
 ### S-180 — The two modules as files the framework ships
 
@@ -259,28 +263,28 @@ What both files must hold whatever they do: the standard library alone, and a ru
 status: built
 inside: E-010
 requirements: [FR-CHK-310]
-names: [check_decisions, RE_ID_IN_TEXT]
-owns: [RE_ID_IN_TEXT]
+names: [Decisions]
 ```
 
 Which requirements the decisions beside the specification name, and whether those identifiers are ones it carries.
 
 **Rationale.** A form of its own for the same reason `S-150` is one: it reads files the part was not given — `adr/` is a directory the walk skips by name, and a rule over what is in it goes looking rather than judging what was parsed.
-It owns the one grammar that finds an identifier inside prose, which the anchored one cannot, and which no other form may use to decide what a line means.
+The one grammar that finds an identifier inside prose, which the anchored one cannot, is the configuration's own and is built beside the anchored pattern: both are decided by the areas a project declares, and no other form may use the loose one to decide what a line means.
 
 ### S-200 — The operation
 
 ```yaml
 status: built
 inside: E-140
-requirements: [FR-DB-020, IF-DB-030]
+requirements: [FR-DB-020, IF-DB-030, FR-DB-100]
 names: [Operation, operation]
 shape: [name, arguments, run]
 ```
 
 One thing the tooling can be asked for: its name, what it accepts, and the call that produces its answer.
 
-**Rationale.** Abstract, so that the three members are refused where a module is written rather than where somebody runs it; the decorator is named here beside the type because a module reaches the command through it and through nothing else.
+**Rationale.** A type and the declaration that gives it, together, because neither answers for this alone: the type carries the three members and refuses a class that lacks one as `__init_subclass__` runs, and the declaration is what makes a plain class carry it — so a module holds no ancestry for anybody to edit and nothing becomes an operation by inheriting something (`ADR-0086`).
+Abstract, so the declaration says which member is the operation's own to supply. Nothing is constructed: an operation holds no state, and the state of a run belongs to the objects it makes for that run.
 
 ### S-210 — The answer
 
@@ -350,13 +354,14 @@ status: built
 inside: E-140
 requirements: [FR-DB-050]
 names: [Output]
-shape: [problem, answer]
+shape: [problem, answer, say, ask]
 ```
 
-Where the answer and the problems of a run are written, and the only form here that writes anything.
+Where the answer, the problems and the one question of a run are written, and the only form here that writes anything.
 
 **Rationale.** Everything else in this part answers with a value, which is what lets a caller inside the repository ask the command for an answer and a test read it without capturing a stream.
 Writing is a separate act with a separate reason — which stream a kind of text belongs on — and keeping it in one form is also what makes the lint rule against printing enforceable: it is lifted for this one file, so a `print` anywhere else in the part is an error rather than a matter of taste.
+The upgrade enters by `say` and `ask` because it is the one operation that puts something in front of the person before its answer exists; it holds no writing of its own, and a published reach was tried for this and reversed (`ADR-0095`).
 
 ### S-260 — The baseline a version freezes
 

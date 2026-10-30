@@ -32,8 +32,8 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
-tests: [tests/cli-smoke.sh, tests/engine/test_reading.py, tests/engine/test_delegation.py, tests/engine/test_rendering.py, tests/engine/test_checking.py, tests/engine/test_acts.py]
+code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/ops/base/filters.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_reading.py, tests/engine/test_rendering.py, tests/engine/test_checking.py, tests/engine/test_acts.py]
 created: 2026-10-26
 ```
 
@@ -133,7 +133,7 @@ derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py]
+code: [srs-dd/spec, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/registry.py]
 tests: [tests/cli-smoke.sh]
 created: 2026-10-26
 ```
@@ -162,3 +162,25 @@ Where two modules in the operations directory declare an operation of the same n
 
 **Rationale.** Discovery by directory makes the name the only thing that identifies an operation, and nothing else notices a collision: the registry is filled as a side effect of import, so the loser would be whichever module was read second and the caller would get an operation they did not write.
 Refusing rather than taking the first keeps the failure where it can be fixed, and naming both modules is the whole content of the report — which of the two is wrong is not the command's to decide.
+
+### FR-DB-100 — A class that is not an operation is refused where it is written
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-DB-030]
+depends_on: [FR-DB-040, FR-DB-050]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/surface.py]
+tests: [tests/engine/test_operation.py, tests/engine/test_discovery.py, tests/cli-smoke.sh]
+created: 2026-10-29
+```
+
+Where a module in the operations directory declares a class of the published type that does not carry the members that type requires, the command **shall** refuse that class as the module is read and name the class and what it does not carry.
+
+**Rationale.** This is what inheriting the type is for, and `IF-DB-030` records that for three releases nothing did it: the published type was reached by a decorator that registered a plain class as a virtual subclass, and a virtual subclass is exempt from every check `abc` makes — the abstract member is enforced at construction and at no other moment, and a virtual one is never constructed through the type.
+The decorator checked the three members itself, so the behaviour was right and the reason given for it was not.
+With a real ancestor the check belongs to `__init_subclass__`, which runs as the subclass is made — and every subclass of the type is made by the declaration a module writes above its class, so the refusal arrives at the module's import, the first moment anything reads the file, and names the class and the member rather than the operation somebody was trying to run.
+It reads the members and not the abstract set, because the metaclass computes `__abstractmethods__` after `__init_subclass__` has returned and it is empty while it would be read — measured on 2026-10-29.
+A module whose import raises is already reported by name with the reason and takes no other operation down (`FR-DB-050`, `FR-DB-060`), so the refusal reaches a person as the module's own failure and the rest of the command still answers.

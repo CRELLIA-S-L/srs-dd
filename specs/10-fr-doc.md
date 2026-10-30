@@ -46,7 +46,7 @@ created: 2026-09-18
 Where the landing page or a document in `docs/` names a tool of this repository together with a flag, the tool **shall** accept that flag.
 
 **Rationale.** Documentation restates what the specification obliges, and nothing compared the two: `docs/upgrade.md` said the architecture layer had one setting for a release after it had two, and passed every gate in between.
-Most of what a document claims about behaviour is prose no test can read, but a command is not — `srs_view.py --cite` is a string the page prints and a string the tool either accepts or refuses, and the pair can be checked without running anything for its effect.
+Most of what a document claims about behaviour is prose no test can read, but a command is not — `srs-dd/spec cite` is a string the page prints and a string the tool either accepts or refuses, and the pair can be checked without running anything for its effect.
 Each tool already says what it accepts: the ones built on `argparse` print it for `-h`, and the three that read their arguments by hand print their usage line on any flag they do not know.
 
 The check is over the pair — tool and flag on one line, or on the lines a command continues onto with a backslash — because a flag on its own belongs to nothing: `--strict` is accepted by three tools and `--cite` by three, two of them the same, and a document naming the wrong one for a flag is exactly the drift this exists to catch.

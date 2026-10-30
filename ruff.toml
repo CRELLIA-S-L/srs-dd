@@ -63,6 +63,9 @@ ignore = [
 "srs-dd/tools/srs_cli/ops/*" = [
     # An operation's `run` takes the parsed call the published type fixes, and
     # one that reads nothing out of it still answers to the same signature
-    # (IF-DB-030).
+    # (IF-DB-030). Both codes, for one reason: the member is the class's own
+    # call, so the unused argument is reported as a class method's; it was a
+    # method's while an operation was constructed (ADR-0086).
     "ARG002",
+    "ARG003",
 ]

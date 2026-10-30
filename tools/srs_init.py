@@ -44,9 +44,11 @@ import subprocess                                          # noqa: E402
 # this installer, which never ships.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 os.pardir, "srs-dd", "tools"))
-from srs_check import (DEFAULTS, __version__, parse_file,  # noqa: E402
-                       RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME, SKIP_FILES,
-                       SKIP_DIRS)
+from srs_cli.check import (DEFAULTS, __version__,           # noqa: E402
+                           Checker, Project, Specification,
+                           RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME,
+                           SKIP_FILES, SKIP_DIRS)
+from srs_cli.ops.base import Repository                    # noqa: E402
 from srs_cli import parse as srs_parse                     # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -54,17 +56,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PLACEHOLDER_NAME = "<Your Project Name>"
 # implements: IF-SPEC-040
 RE_AREA = RE_AREA_NAME
-# Composed from TYPES and the area grammar, not from srs_check.RE_ID, which is bound to
-# this repository's own areas.
+# Composed from TYPES and the area grammar, not from the pattern the checker
+# builds out of a configuration, which is bound to that project's own areas.
 RE_STRICT_ID = re.compile(r"^(?:%s)-%s-%s$"   # implements: INV-SPEC-080
                           % ("|".join(TYPES), srs_parse.AREA, srs_parse.NUMBER))
 # srs-end: IF-SPEC-040
 RE_VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 
-TEMP_CHECKER = ".srs_check_adopt.py"
+# What an adopt that crashed under 0.25.0 or earlier left in a target: the
+# checker it copied in to validate the existing specification before writing
+# anything. Nothing writes it now — the validation reads the target in this
+# process — and the name is kept because such a directory is still ours.
+ADOPT_LEFTOVER = ".srs_check_adopt.py"
 # The checker's wording for the one key a specification written before 0.26.0
-# cannot carry. Defined in srs-dd/tools/srs_check.py; what holds this copy to it
-# is the adopt in tests/installer-smoke.sh, which has nothing else wrong.
+# cannot carry. Defined in srs-dd/tools/srs_cli/check.py; what holds this copy
+# to it is the adopt in tests/installer-smoke.sh, which has nothing else wrong.
 MISSING_DATE = "required key 'created' is missing"
 
 # Starter files a target edits into its own specification. Deliberately not specs/,
@@ -118,14 +124,18 @@ ADR_TEMPLATE = os.path.join("specs", "adr", "template.md")
 # on disk — the only answer that cannot disagree with itself.
 GROUNDS_STANDARD = os.path.join(SRS_DIR, "grounds.md")
 GROUNDS_CONFIG = os.path.join("grounds", "grounds-config.json")
-GROUNDS_TOOLS = ("srs_grounds.py",)
+GROUNDS_TOOLS = (os.path.join("srs_cli", "grounds.py"),
+                 os.path.join("srs_cli", "ops", "grounds.py"))
 GROUNDS_SKILLS = ("srs-bet",)
 
 # The architecture layer: optional in the same way, its presence read from
 # its own configuration file for the same reason (ADR-0023).
 ARCH_STANDARD = os.path.join(SRS_DIR, "arch.md")
 ARCH_CONFIG = os.path.join("arch", "arch-config.json")
-ARCH_TOOLS = ("srs_arch.py", "srs_arch_doc.py")
+ARCH_TOOLS = (os.path.join("srs_cli", "arch.py"),
+              os.path.join("srs_cli", "arch_doc.py"),
+              os.path.join("srs_cli", "ops", "arch.py"),
+              os.path.join("srs_cli", "ops", "arch_doc.py"))
 ARCH_SKILLS = ("srs-arch", "srs-arch-harvest", "srs-arch-audit")
 
 # implements: FR-INIT-330, FR-INIT-340
@@ -144,12 +154,11 @@ ANNOTATION_REMOVED = "annotation removed on install"
 MARKER = "SRS-DD-" + __version__
 RE_MARKER = re.compile(r"SRS-DD-\d+\.\d+\.\d+")
 
-# Tooling copied into every target, the gate among it, so a project's own hook calls a
-# tool that moves with the framework.
-# implements: FR-CI-180
-TOOLS = ("srs_check.py", "srs_view.py", "srs_view_model.py",
-         "srs_view_page.py", "srs_upgrade.py")
-# srs-end: FR-CI-180
+# Nothing of the framework's travels outside the engine's package any more: the
+# viewer's flags were the last of it, and every reading they spelled is an
+# operation of the command. A layer's own tools are the two tuples above, until
+# they go the same way.
+TOOLS = ()
 
 # Skills shipped to targets; srs-init and srs-release stay framework-only, and this
 # tuple is where that is kept.
@@ -175,8 +184,12 @@ CI_TEMPLATES = {
 }
 # srs-end: FR-CI-050
 
+# implements: FR-CI-180
+# The starters this writes call the gate and hold none of its steps: the hook
+# here, and the pipelines in CI_FILES above.
 HOOK_SRC = os.path.join("ci", "pre-commit")
 HOOK_DST = os.path.join(".githooks", "pre-commit")
+# srs-end: FR-CI-180
 # implements: FR-INIT-300
 # The hook managers the report knows: what says one is in use, the configuration it
 # runs on commit, and the command that makes git run it. What to add is in GATE_LINES.
@@ -333,23 +346,37 @@ def is_inside(path, ancestor):
 # srs-end: FR-INIT-100
 
 
-# implements: FR-INIT-420
+# implements: FR-INIT-420, FR-GND-280, FR-ARCH-120
+# An operation of an optional layer is of that layer, so its module travels
+# with the layer and not with the engine: a project that declined one would
+# otherwise carry the code of a layer it said no to, and — worse — the
+# command would list it an operation it cannot perform, which is the one
+# thing an agent reading `srs-dd/spec` must not be told. The layers' own
+# tuples are where that fact already lives, so the walk reads them.
+LAYER_OPS = frozenset(os.path.join(SRS_TOOLS, name)
+                      for name in GROUNDS_TOOLS + ARCH_TOOLS)
+
+
 def engine_files():
-    """Every module of the engine, relative to this repository and in a fixed order.
-    What an import left beside them is not a module and does not travel."""
+    """Every module of the engine that travels with it, relative to this repository
+    and in a fixed order. What an import left beside them is not a module and does
+    not travel, and neither does an operation of a layer: that one is copied where
+    the layer is."""
     found = []
     for root, dirs, names in os.walk(os.path.join(ROOT, ENGINE)):
         dirs[:] = sorted(d for d in dirs if d != "__pycache__")
-        found += [os.path.relpath(os.path.join(root, name), ROOT)
-                  for name in sorted(names) if name.endswith(".py")]
+        found += [rel for rel in
+                  (os.path.relpath(os.path.join(root, name), ROOT)
+                   for name in sorted(names) if name.endswith(".py"))
+                  if rel not in LAYER_OPS]
     return found
-# srs-end: FR-INIT-420
+# srs-end: FR-INIT-420, FR-GND-280, FR-ARCH-120
 
 
 # implements: FR-INIT-190
 def outbound(raw, rel):
     """The bytes a file leaves this repository as — every path that puts one of our files
-    into a target goes through here, including adopt, which writes the checker itself."""
+    into a target goes through here."""
     # Stamped byte-level, so an unrelated file is never decoded; threading the version
     # through six substitution maps would leave the seventh unstamped.
     if MARKER_TOKEN.encode("utf-8") in raw:
@@ -430,6 +457,10 @@ class Installer(object):
         self.skipped = []
         self.moved = []
         self.notes = []
+        # The optional layers this run installs, which the disk does not
+        # answer for under --dry-run: nothing has been written yet, and the
+        # guide's region is computed from what the target will keep.
+        self.layers = set()
 
     # implements: FR-INIT-330, FR-INIT-340
     def carries_marker(self, dst_rel):
@@ -588,7 +619,7 @@ def scan_target_spec(target):
                 continue
             full = os.path.join(current, name)
             rel = os.path.relpath(full, target)
-            for req in parse_file(full, rel, []):
+            for req in Specification().parse_file(full, rel, []):
                 if RE_STRICT_ID.match(req.id):
                     strict.append(req)
     areas = sorted({req.id.split("-")[1] for req in strict})
@@ -644,13 +675,11 @@ def install_ci(installer, choice):
 
 
 # implements: FR-INIT-320
-def install_tools(installer, skip=()):
-    """The directory's constant part: the tools — the checker and the
-    viewer travel together, since the viewer imports the checker's parser
-    — and the files every project gets whatever layers it keeps."""
+def install_tools(installer):
+    """The directory's constant part: the tools that have not moved into the
+    engine yet, and the files every project gets whatever layers it keeps.
+    The engine travels with them, the checker among its modules."""
     for name in TOOLS:
-        if name in skip:
-            continue
         rel = os.path.join(SRS_TOOLS, name)
         installer.copy(rel, rel, tooling=True)
     for rel in DIR_FILES:
@@ -707,6 +736,7 @@ def grounds_config_json(period):
 def install_grounds(installer, substitute=None, period="quarter"):
     """The register, its checker and its procedure — all or none: declined, this writes
     nothing, so a target that said no is byte-for-byte one never asked."""
+    installer.layers.add("grounds")
     installer.put(GROUNDS_CONFIG, grounds_config_json(period), tooling=False)
     for src, dst in collect_grounds_skeleton():
         installer.copy(src, dst, tooling=dst == GROUNDS_STANDARD,
@@ -735,7 +765,7 @@ def undated_hint(target):
             if not name.endswith(".md") or name in SKIP_FILES:
                 continue
             full = os.path.join(current, name)
-            for req in parse_file(full, os.path.relpath(full, target), []):
+            for req in Specification().parse_file(full, os.path.relpath(full, target), []):
                 if not RE_STRICT_ID.match(req.id):
                     continue
                 seen += 1
@@ -782,6 +812,7 @@ def arch_config_json():
 def install_arch(installer, substitute=None):
     """The layer, its checker and its procedure — all or none: declined, this writes
     nothing at all."""
+    installer.layers.add("arch")
     installer.put(ARCH_CONFIG, arch_config_json(), tooling=False)
     for src, dst in collect_arch_skeleton():
         installer.copy(src, dst, tooling=dst == ARCH_STANDARD,
@@ -802,28 +833,33 @@ def run_target_arch(target):
     gate compares, and a first commit without one would fail that gate.
 
     Not `--strict`: a project that has just installed the layer owns no parts yet.
+
+    Keyed on the layer's own module of the engine, which travels only where the
+    project keeps the layer, and run through the target's own command: the
+    checker is a module now and the operation is how a project runs it.
     """
-    checker = os.path.join(target, SRS_TOOLS, "srs_arch.py")
-    if not os.path.exists(checker):
+    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "arch.py")):
         return 0
     sys.stdout.write("\nRunning the architecture checker in the target:\n")
     sys.stdout.flush()
-    return subprocess.call([sys.executable, checker])
+    return subprocess.call([sys.executable, os.path.join(target, COMMAND), "arch"])
 # srs-end: FR-ARCH-140
 
 
 # implements: FR-GND-300
 def run_target_grounds(target):
     """The target's own grounds checker, on what was just installed: it writes the dashboard
-    a gate compares, and a first commit without one would fail that gate."""
-    checker = os.path.join(target, SRS_TOOLS, "srs_grounds.py")
-    if not os.path.exists(checker):
+    a gate compares, and a first commit without one would fail that gate.
+
+    Keyed on the register's own module of the engine, for the reason the layer's
+    is, and run through the target's own command."""
+    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "grounds.py")):
         return 0
     sys.stdout.write("\nRunning the grounds checker in the target:\n")
     sys.stdout.flush()
     # Not `--strict`: an expired hypothesis is the most ordinary state a register can be in,
     # and an install reporting failure over one is an install nobody believes.
-    return subprocess.call([sys.executable, checker])
+    return subprocess.call([sys.executable, os.path.join(target, COMMAND), "grounds"])
 # srs-end: FR-GND-300
 
 
@@ -972,7 +1008,7 @@ def report_pipelines(target):
 # implements: FR-INIT-400
 def names_procedure(text, skill):
     """Whether a text names a procedure: the name not run into a longer token, so that
-    `srs-dd/tools/srs_view.py` is a path and `srs-build` is a name."""
+    `srs-dd/tools/srs_cli/grounds.py` is a path and `srs-build` is a name."""
     return re.search(r"(?<![\w/-])" + re.escape(skill) + r"(?![\w-])", text) is not None
 
 
@@ -1013,6 +1049,16 @@ def report_wiring(installer, target):
 def install_agent_docs(installer, substitute):
     """The target's agent guides come from skeleton/ and are the project's from the moment
     they exist: written where absent, never rewritten. The region is what stays current."""
+    # implements: FR-SKILL-970
+    # The starter's region is the guide verbatim (INV-SKILL-010), so the
+    # copy puts this target's region in its place as the file is written.
+    # Otherwise the refresh below would rewrite a file created a line ago,
+    # and a dry run — which cannot refresh a guide it has not written —
+    # would report a shorter list than the run it is predicting.
+    guide = Guide.shipped()
+    substitute = dict(substitute or {})
+    substitute[guide.text] = guide.for_installer(installer)
+    # srs-end: FR-SKILL-970
     for doc in ("CLAUDE.md", "AGENTS.md"):
         src = os.path.join(SKELETON, doc)
         if os.path.exists(os.path.join(ROOT, src)):
@@ -1020,6 +1066,66 @@ def install_agent_docs(installer, substitute):
                            starter=True)
     refresh_guide_region(installer)
 # srs-end: FR-INIT-360
+
+
+# implements: FR-SKILL-970
+# Which lines of the guide belong to an optional layer is written at the end
+# of the line, in the guide itself: the prose stays where it is written, and
+# a line reworded by somebody who never heard of this rule keeps its mark.
+# This is the one place that says how a project is asked whether it keeps a
+# layer, and `tests/docs-content.sh` holds the names here to the marks there.
+GUIDE_LAYERS = {"grounds": has_grounds, "arch": has_arch}
+
+
+class Guide:
+    """The framework's region of a project's guide.
+
+    The text is the state: read once, then asked for the region one target
+    gets. A line marked for a layer that target does not keep is left out,
+    because the region is read as the list of what can be run here and an
+    agent has no cheap way to find out that a line of its guide is wrong.
+    The mark itself never travels — a project reads prose, not bookkeeping.
+    """
+
+    MARK = "<!-- srs-dd:%s -->"
+
+    def __init__(self, text):
+        self.text = text
+
+    @classmethod
+    def shipped(cls):
+        """The guide as this repository holds it."""
+        with open(os.path.join(ROOT, GUIDE_SOURCE), "r",
+                  encoding="utf-8") as handle:
+            return cls(handle.read().strip("\n"))
+
+    def for_installer(self, installer):
+        """The region this run leaves in that target.
+
+        A layer is kept where the target already carries it or this run is
+        adding it; the second half is what --dry-run needs, since under it
+        the layer's own configuration file is never written.
+        """
+        return self.without(name for name, kept in GUIDE_LAYERS.items()
+                            if not kept(installer.target)
+                            and name not in installer.layers)
+
+    def without(self, layers):
+        """The text with every line of those layers gone and every mark taken off the rest.
+
+        No layer named — a project keeping both — drops nothing, and the
+        marks still come off: they are ours and no project reads them.
+        """
+        absent = [self.MARK % name for name in layers]
+        kept = []
+        for line in self.text.split("\n"):
+            if any(line.endswith(mark) for mark in absent):
+                continue
+            for name in GUIDE_LAYERS:
+                line = line.replace(" " + self.MARK % name, "")
+            kept.append(line)
+        return "\n".join(kept)
+# srs-end: FR-SKILL-970
 
 
 # implements: FR-INIT-370, FR-SKILL-440
@@ -1059,8 +1165,7 @@ def refresh_guide_region(installer):
             "rules should stand; the next run fills the region from %s."
             % (REGION_BEGIN, REGION_END, GUIDE_SOURCE))
         return
-    with open(os.path.join(ROOT, GUIDE_SOURCE), "r", encoding="utf-8") as handle:
-        guide = handle.read().strip("\n")
+    guide = Guide.shipped().for_installer(installer)
     # The region is written with the endings the file already uses, so the
     # guide does not arrive as the one block of LF in a CRLF document.
     eol = "\r\n" if "\r\n" in text else "\n"
@@ -1096,10 +1201,11 @@ def dry_run_notice(extra=""):
 
 
 def run_target_checker(target):
-    checker = os.path.join(target, SRS_TOOLS, "srs_check.py")
+    """The target's own command, on what was just installed: the checker is a module of
+    the engine now, and the operation is how a project runs it."""
     sys.stdout.write("\nRunning the checker in the target:\n")
     sys.stdout.flush()      # keep parent/child output ordered when piped
-    return subprocess.call([sys.executable, checker])
+    return subprocess.call([sys.executable, os.path.join(target, COMMAND), "check"])
 
 
 # implements: FR-INIT-200
@@ -1559,16 +1665,15 @@ def run_fresh(args, target, batch):
 
 
 # implements: FR-INIT-040
-def install_adopt_files(installer, settings, substitute, target,
-                        tools_skip=()):
-    """Everything adopt lays down beside the config and the checker, shared by the real run
-    and by --dry-run. A README the project keeps under specs/ is its own and stays."""
+def install_adopt_files(installer, settings, substitute, target):
+    """Everything adopt lays down beside the config, shared by the real run and by
+    --dry-run. A README the project keeps under specs/ is its own and stays."""
     for service in ADOPT_SERVICE_FILES:
         rel = os.path.join("specs", service)
         if not os.path.exists(os.path.join(target, rel)):
             installer.copy(skeleton_src(rel), rel, tooling=False,
                            substitute=substitute)
-    install_tools(installer, skip=tools_skip)
+    install_tools(installer)
     if settings["grounds"]:
         install_grounds(installer, substitute, settings["period"])
     if settings["arch"]:
@@ -1607,12 +1712,12 @@ def run_adopt(args, target, batch, found_areas):
     specs_dir = os.path.join(target, "specs")
     tools_dir = os.path.join(target, SRS_TOOLS)
     config_path = os.path.join(specs_dir, "srs-config.json")
-    temp_path = os.path.join(tools_dir, TEMP_CHECKER)
-    checker_dst = os.path.join(tools_dir, "srs_check.py")
+    leftover_path = os.path.join(tools_dir, ADOPT_LEFTOVER)
 
     if args.dry_run:
-        # Skipped whole under --dry-run: validating the existing spec needs the checker inside
-        # the target, and the real run validates before touching anything.
+        # Skipped whole under --dry-run: the checker reads the configuration out of the
+        # target, which only the real run writes, and that run validates before touching
+        # anything else.
         installer.created.append(os.path.join("specs", "srs-config.json"))
         install_adopt_files(installer, settings, substitute, target)
         sys.stdout.write("\n" + installer.summary() + "\n")
@@ -1623,52 +1728,38 @@ def run_adopt(args, target, batch, found_areas):
                        "untouched if it fails.")
         return 0
 
-    # A leftover from a previously crashed adopt run is ours to remove —
-    # the single documented exception to the byte-identical guarantee.
-    if os.path.exists(temp_path):
-        os.remove(temp_path)
+    # A leftover from an adopt that crashed under an earlier version is ours
+    # to remove — the single documented exception to the byte-identical
+    # guarantee.
+    if os.path.exists(leftover_path):
+        os.remove(leftover_path)
 
-    created_tools = not os.path.isdir(tools_dir)
     wrote_config = False
     committed = False       # flips True at the point of no return
     try:
-        if created_tools:
-            os.makedirs(tools_dir)
+        # The configuration is the one file written before the validation,
+        # and the only thing the rollback below has to undo: nothing of the
+        # tooling is copied until the specification has passed.
         with open(config_path, "w", encoding="utf-8") as handle:
             handle.write(config_json(settings, adopting=True, name=name))
         wrote_config = True
 
-        with open(os.path.join(ROOT, SRS_TOOLS, "srs_check.py"), "rb") as src:
-            checker_bytes = src.read()
-        # This becomes the target's checker without passing through the copier, so it is
-        # prepared the same way.
-        checker_bytes = outbound(checker_bytes,
-                                 os.path.join(SRS_TOOLS, "srs_check.py"))
-        with open(temp_path, "wb") as handle:
-            handle.write(checker_bytes)
-
         sys.stdout.write("Validating the existing specification against "
                          "the proposed configuration:\n")
         sys.stdout.flush()
-        # The checker reads the record shape through the engine's parser, and nothing of ours is
-        # in the target yet: lend it the framework's tooling directory rather than writing files
-        # the rollback must undo.
-        env = dict(os.environ)
-        env["PYTHONPATH"] = os.pathsep.join(
-            [os.path.join(ROOT, SRS_TOOLS)]
-            + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+        # The framework's own checker, over the target: nothing of ours is in
+        # that repository yet, and a reading that takes the project it is
+        # about writes no file the rollback would have to undo (ADR-0090).
         # implements: FR-INIT-410
-        # Captured rather than streamed, because the one error a specification
-        # written before 0.26.0 cannot help has to be told from the rest: the
-        # date became a required key then (ADR-0073), and the command that
-        # writes it is installed by the run being validated.
-        report = subprocess.run([sys.executable, temp_path, "--no-write"],
-                                env=env, stdout=subprocess.PIPE,
-                                stderr=subprocess.STDOUT)
-        output = report.stdout.decode("utf-8", "replace")
+        # Read as a value rather than streamed, because the one error a
+        # specification written before 0.26.0 cannot help has to be told from
+        # the rest: the date became a required key then (ADR-0073), and the
+        # command that writes it is installed by the run being validated.
+        text, aside, rc = Checker(Repository(target),
+                                  Project(target)).report(write=False)
+        output = ("%s\n" % aside if aside else "") + ("%s\n" % text if text else "")
         sys.stdout.write(output)
         sys.stdout.flush()
-        rc = report.returncode
         errors = [line for line in output.splitlines()
                   if line.startswith("error: ")]
         if rc != 0 and errors and all(line.endswith(MISSING_DATE)
@@ -1686,42 +1777,31 @@ def run_adopt(args, target, batch, found_areas):
                 "agent skill can derive the lexicon for you).\n")
             return 3
 
-        checker_existed = os.path.exists(checker_dst)
-        if checker_existed:
+        engine = os.path.join(target, ENGINE)
+        if os.path.isdir(engine):
             old_version = read_target_version(target)
             sys.stdout.write(
-                "\nAdopt will replace the existing srs-dd/tools/srs_check.py "
-                "(%s) with the framework checker %s; the old file remains "
-                "in your git history.\n"
-                % (old_version or "unversioned", __version__))
-            answer = ask("Replace srs-dd/tools/srs_check.py? (Y/n)", "Y", batch)
+                "\nAdopt will replace the existing %s/ (%s) with the "
+                "framework engine %s; the old files remain in your git "
+                "history.\n" % (ENGINE.replace(os.sep, "/"),
+                                old_version or "unversioned", __version__))
+            answer = ask("Replace %s/? (Y/n)" % ENGINE.replace(os.sep, "/"),
+                         "Y", batch)
             if answer.strip().lower() in ("n", "no"):
                 sys.stdout.write("Aborted by user; nothing was changed.\n")
                 return 3
-        os.replace(temp_path, checker_dst)      # the point of no return
-        committed = True
-        if checker_existed:
-            installer.refreshed.append(os.path.join(SRS_TOOLS, "srs_check.py"))
-        else:
-            installer.created.append(os.path.join(SRS_TOOLS, "srs_check.py"))
+        committed = True                        # the point of no return
         installer.created.append(os.path.join("specs", "srs-config.json"))
     finally:
         if not committed:
-            for path in (temp_path, config_path if wrote_config else None):
-                if path and os.path.exists(path):
-                    os.remove(path)
-            if created_tools:
-                for gone in (tools_dir, os.path.dirname(tools_dir)):
-                    try:
-                        os.rmdir(gone)
-                    except OSError:
-                        pass
+            if wrote_config and os.path.exists(config_path):
+                os.remove(config_path)
 
-    # Past the point of no return: failures below keep the config and the
-    # checker and report partial completion instead of rolling back.
+    # Past the point of no return: failures below keep the config and
+    # whatever was written and report partial completion instead of rolling
+    # back.
     try:
-        install_adopt_files(installer, settings, substitute, target,
-                            tools_skip=("srs_check.py",))  # already placed
+        install_adopt_files(installer, settings, substitute, target)
 
         sys.stdout.write("\n" + installer.summary() + "\n")
         installer.print_notes()
@@ -1731,9 +1811,9 @@ def run_adopt(args, target, batch, found_areas):
     except Exception as exc:            # noqa: BLE001 — report, don't roll back
         sys.stdout.write("\n" + installer.summary() + "\n")
         sys.stdout.write(
-            "\nPartial completion: the config and the checker are "
-            "installed, but a later step failed: %s\nRe-run to finish "
-            "(the target will be detected as initialized).\n" % exc)
+            "\nPartial completion: the config is installed, but a later "
+            "step failed: %s\nRe-run to finish (the target will be "
+            "detected as initialized).\n" % exc)
         return 1
 
     result = run_target_checker(target)
@@ -1756,9 +1836,14 @@ def run_adopt(args, target, batch, found_areas):
 # implements: FR-INIT-340
 def old_layout_files(target):
     """What an earlier version wrote outside srs-dd/ and this one moves — the tools and the
-    standards — only where the file is ours by its marker."""
+    standards — only where the file is ours by its marker.
+
+    A loose name only: `new_home` resolves one to srs-dd/tools/, and every tool
+    this version ships is a module inside the engine's package, which no layout
+    outside srs-dd/ ever held."""
     old = [os.path.join("tools", name)
-           for name in TOOLS + GROUNDS_TOOLS + ARCH_TOOLS]
+           for name in TOOLS + GROUNDS_TOOLS + ARCH_TOOLS
+           if os.sep not in name]
     old += [os.path.join("specs", "README.md"), os.path.join("grounds", "README.md"),
             os.path.join("arch", "README.md")]
     found = []
@@ -1843,8 +1928,11 @@ def run_upgrade(args, target):
             sys.stdout.write(
                 "Note: --grounds no does not remove a register that is "
                 "already there; it is refreshed like the rest of the "
-                "tooling. To be rid of it, delete grounds/, "
-                "srs-dd/tools/srs_grounds.py and the srs-bet skill.\n")
+                "tooling. To be rid of it, delete grounds/, the "
+                "register's checker and its operation — "
+                "srs-dd/tools/srs_cli/grounds.py and "
+                "srs-dd/tools/srs_cli/ops/grounds.py — and the srs-bet "
+                "skill.\n")
         if args.period:
             # Same silence the note above exists to break: the register's
             # configuration is the project's and an upgrade never edits it.
@@ -1869,9 +1957,13 @@ def run_upgrade(args, target):
             sys.stdout.write(
                 "Note: --arch no does not remove a layer that is already "
                 "there; it is refreshed like the rest of the tooling. To be "
-                "rid of it, delete arch/, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_arch_doc.py and "
-                "the srs-arch "
-                "skill.\n")
+                "rid of it, delete arch/, the layer's checker, its "
+                "document and their operations — "
+                "srs-dd/tools/srs_cli/arch.py, "
+                "srs-dd/tools/srs_cli/arch_doc.py, "
+                "srs-dd/tools/srs_cli/ops/arch.py and "
+                "srs-dd/tools/srs_cli/ops/arch_doc.py — and the srs-arch "
+                "skills.\n")
         install_arch(installer)
     elif args.arch == "yes":
         sys.stdout.write("Adding the architecture layer, as asked.\n")
@@ -1956,12 +2048,13 @@ def main():
                 ours = RE_MARKER.search(handle.read()) is not None
         except OSError:
             ours = False
-        # A directory holding nothing but the checker a crashed adopt left
-        # behind is ours too: adopt removes that file and carries on.
+        # A directory holding nothing, or nothing but the checker an adopt
+        # under an earlier version left behind, is ours too: adopt removes
+        # that file and carries on.
         leftover = {os.path.relpath(os.path.join(root, name), os.path.join(target, SRS_DIR))
                     for root, _dirs, names in os.walk(os.path.join(target, SRS_DIR))
                     for name in names}
-        if leftover <= {os.path.join("tools", TEMP_CHECKER)}:
+        if leftover <= {os.path.join("tools", ADOPT_LEFTOVER)}:
             ours = True
         if not ours:
             sys.stderr.write(

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -22,14 +23,16 @@ class Model:
 
     name = "model"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Where the model goes, and whether a comparison travels in it."""
         parser.add_argument("path", nargs="?", metavar="PATH", help="where to write it (default the answer itself)")
         parser.add_argument("--diff", metavar="REV", help="carry the comparison against this revision too")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the path to write the model to, and the revision to carry."""
-        return computed("srs_view", "model", path=args.path, diff=args.diff)
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Write the published model where the call asked for it."""
+        return view.produced(lambda written: written.published(args.path, args.diff))
 
 
 # srs-end: FR-DB-020, FR-DB-040

@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -22,9 +23,10 @@ class Summary:
 
     name = "summary"
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Ask the viewer for its default answer; this operation takes no arguments."""
-        return computed("srs_view", "summary")
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the whole reading; this operation takes no arguments."""
+        return view.answered(lambda terminal: terminal.summary())
 
 
 # srs-end: FR-DB-020, FR-DB-040

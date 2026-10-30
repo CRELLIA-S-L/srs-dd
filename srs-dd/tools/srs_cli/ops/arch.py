@@ -8,20 +8,26 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import arch
+from srs_cli.surface import Answer, operation, reported
 
 
 # implements: FR-DB-020, FR-DB-040
 # One verb for the layer's checker and the readings it answers beside the
 # check, as the register is one verb: all of them are of the same optional
 # layer, and a project without an `arch/` directory has none of them.
+#
+# What the layer is made of is `srs_cli.arch`, a module of the engine rather
+# than of this plugin, imported at the top for the reason `ops/grounds.py`
+# gives: the two travel together or neither travels (ADR-0093, ADR-0094).
 @operation
 class Arch:
     """Check the architecture layer, name its parts, or read what a cut would cost."""
 
     name = "arch"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The check, the three readings of a cut, and the citation."""
         parser.add_argument("--no-write", action="store_true", help="check only; the map is left as it is")
         parser.add_argument("--strict", action="store_true", help="a warning fails the check as an error does")
@@ -39,21 +45,23 @@ class Arch:
         )
         parser.add_argument("--cite", nargs="+", metavar="E-NNN", help="name these parts as a person is told them")
 
-    def run(self, args: argparse.Namespace) -> Answer:
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
         """Ask the layer's checker for the reading the call asked for."""
         # In the order the tool itself read the flags in, so that a call
         # naming two readings answers with the same one it always did.
+        layer = arch.Arch()
         if args.cite:
-            return computed("srs_arch", "citations", wanted=args.cite)
+            return reported(layer.citations(args.cite))
         if args.drivers is not None:
-            return computed("srs_arch", "drivers", element=args.drivers or None)
+            return reported(layer.drivers(args.drivers or None))
         if args.plan:
-            return computed("srs_arch", "plan")
+            return reported(layer.plan())
         if args.price:
-            return computed("srs_arch", "price", kind=args.price)
+            return reported(layer.price(args.price))
         if args.draft:
-            return computed("srs_arch", "draft")
-        return computed("srs_arch", "report", write=not args.no_write, strict=args.strict)
+            return reported(layer.draft())
+        return reported(layer.report(write=not args.no_write, strict=args.strict))
 
 
 # srs-end: FR-DB-020, FR-DB-040

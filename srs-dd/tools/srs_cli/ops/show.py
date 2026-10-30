@@ -7,8 +7,11 @@
 from __future__ import annotations
 
 import argparse
+import re
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import parse, view
+from srs_cli.ops.base import Voice
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -24,9 +27,16 @@ class Show:
 
     name = "show"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The identifier, and which of the readings of it is wanted."""
         parser.add_argument("identifier", metavar="ID", help="a requirement, e.g. FR-CORE-020")
+        # implements: FR-VIEW-010
+        # Two identifiers on the line are the commonest way of asking for more than this
+        # reading shows, so they are taken rather than refused by the parser, and answered
+        # with a sentence that names both and says what to type instead.
+        parser.add_argument("more", nargs="*", metavar="ID", help=argparse.SUPPRESS)
+        # srs-end: FR-VIEW-010
         reading = parser.add_mutually_exclusive_group()
         reading.add_argument(
             "--where",
@@ -39,20 +49,44 @@ class Show:
         reading.add_argument("--tree", action="store_true", help="what derives from it")
         parser.add_argument("--up", action="store_true", help="with --tree: walk to the ancestors instead")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the identifier and which reading of it the call asked for."""
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the reading of that identifier the call asked for."""
+        if args.more:
+            return cls.one_at_a_time(args)
         # All four readings are one call, because the reading chooses between
         # them on the same fields this parser already made exclusive; `--up`
-        # outside a tree is dropped there, as the viewer drops it.
-        return computed(
-            "srs_view",
-            "card",
-            identifier=args.identifier,
-            where=args.where,
-            source=args.source,
-            tree=args.tree,
-            up=args.up,
+        # outside a tree is dropped where it is read, as the viewer dropped it.
+        return view.answered(
+            lambda terminal: terminal.record(
+                args.identifier, where=args.where, source=args.source, tree=args.tree, up=args.up
+            )
         )
+
+    # implements: FR-VIEW-010
+    @classmethod
+    def one_at_a_time(cls, args: argparse.Namespace) -> Answer:
+        """The sentence a call naming more than one requirement is answered with.
+
+        Only where every extra word is an identifier: anything else on the
+        line is the stray argument the parser would have refused, and is
+        refused in those words rather than mistaken for a second record.
+        """
+        # implements: INV-SPEC-080, IF-SPEC-040
+        # The shape the format fixes, whatever an area is called: one joining two words
+        # with an underscore is one identifier, not two.
+        shaped = re.compile(rf"^[A-Z]+-{parse.AREA}-{parse.NUMBER}$")
+        stray = [word for word in args.more if not shaped.match(word)]
+        # srs-end: INV-SPEC-080, IF-SPEC-040
+        if stray:
+            return Voice(cls.name).refuses(f"unrecognized arguments: {' '.join(stray)}")
+        named = " ".join([args.identifier, *args.more])
+        return Voice(cls.name).refuses(
+            f"one requirement at a time — {named} is {1 + len(args.more)}; "
+            f"call it once per identifier, or spec cite {named} for the citations"
+        )
+
+    # srs-end: FR-VIEW-010
 
 
 # srs-end: FR-DB-020, FR-DB-040

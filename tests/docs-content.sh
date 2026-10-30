@@ -92,13 +92,13 @@ else:
     try:
         os.makedirs(os.path.join(lab, "srs-dd", "tools"))
         os.makedirs(os.path.join(lab, "specs"))
-        for tool in ("srs_check.py", "srs_view.py", "srs_view_model.py"):
-            shutil.copy(os.path.join("srs-dd", "tools", tool), os.path.join(lab, "srs-dd", "tools", tool))
         # The engine's package whole: each tool reads a record's shape through
         # it, and half a package does not import.
         shutil.copytree(os.path.join("srs-dd", "tools", "srs_cli"),
                         os.path.join(lab, "srs-dd", "tools", "srs_cli"),
                         ignore=shutil.ignore_patterns("__pycache__"))
+        # And the command the checker is reached through, with its mode.
+        shutil.copy(os.path.join("srs-dd", "spec"), os.path.join(lab, "srs-dd", "spec"))
         ids = set(re.findall(r"\b[A-Z]+-[A-Z]+-\d{3,}\b", example))
         own = re.search(r"^### ([A-Z]+-[A-Z]+-\d{3,})", example, re.M)
         own = own.group(1) if own else ""
@@ -118,7 +118,7 @@ else:
             full = os.path.join(lab, path)
             os.makedirs(os.path.dirname(full), exist_ok=True)
             open(full, "a").close()
-        run = subprocess.run(["python3", "srs-dd/tools/srs_check.py", "--no-write"], cwd=lab,
+        run = subprocess.run(["srs-dd/spec", "check", "--no-write"], cwd=lab,
                              capture_output=True, text=True)
         if run.returncode != 0:
             fail("FR-DOC-150 — the example requirement is refused by the checker:\n" + run.stdout + run.stderr)
@@ -248,16 +248,36 @@ for doc in ("README.md", "AGENTS.md"):
             if "`%s`" % name not in row:
                 fail("%s — FR-DOC-220 — the row for %s does not name %s" % (doc, prefix.strip("| `"), name))
 with open("docs/install.md", encoding="utf-8") as handle:
-    by_hand = next((line for line in handle if line.startswith("- `srs-dd/tools/srs_check.py`")), "")
+    by_hand = [line for line in handle if line.startswith("- `")]
+# The command and the package behind it, which every install copies whatever
+# the tuple of single-file tools holds: anchored on them rather than on one of
+# those names, so that an empty tuple leaves a check with something to prove.
+engine = next((line for line in by_hand if "`srs-dd/spec`" in line), "")
+if "`srs-dd/tools/srs_cli/`" not in engine:
+    fail("docs/install.md — FR-DOC-220 — the hand install does not name srs-dd/spec with the package behind it")
 for name in srs_init.TOOLS:
-    if "`srs-dd/tools/%s`" % name not in by_hand:
+    if not any("`srs-dd/tools/%s`" % name in line for line in by_hand):
         fail("docs/install.md — FR-DOC-220 — the hand install does not name srs-dd/tools/%s, which the installer copies" % name)
 # And each tool in the group it is said to be in, both ways: shipped with
 # every install, with a layer, or kept here. A name moved to the wrong group
 # passes a check that only asks whether it is named.
 kept_tools = set(in_tools)
-assert set(shipped_tools) == set(srs_init.TOOLS + srs_init.GROUNDS_TOOLS + srs_init.ARCH_TOOLS), \
+
+
+def loose(names):
+    """Those of a tuple that are files of `srs-dd/tools/` itself.
+
+    Nothing of the framework's is one any more — every tool is a module of the
+    engine's package (ADR-0094) — so both sides of the assertion below are
+    empty, and what it still guards is a loose file reappearing there unshipped."""
+    return tuple(name for name in names if os.sep not in name)
+
+
+assert set(shipped_tools) == set(loose(srs_init.TOOLS + srs_init.GROUNDS_TOOLS + srs_init.ARCH_TOOLS)), \
     "srs-dd/tools/ holds a tool the installer does not ship, or lacks one it does"
+# A layer's tuple carries that layer's checker and its operation, both modules
+# of the engine that travel with the layer rather than with the walk
+# (FR-INIT-420), and the rows name them as the installer writes them.
 GROUPS = {"README.md": {"| `srs-dd/` |": {"yours after install": srs_init.TOOLS,
                                            "yours if you keep a register": srs_init.GROUNDS_TOOLS,
                                            "yours if you keep an architecture layer": srs_init.ARCH_TOOLS},
@@ -274,6 +294,10 @@ for doc, rows in GROUPS.items():
         said = {label: set(re.findall(r"`([^`]+)`", names))
                 for names, label in re.findall(r"((?:`[^`]+`(?:, | and )?)+) \(([^)]*)\)", row)}
         for label, members in groups.items():
+            # A group the installer has nothing in is a group the row need not
+            # name at all; one it does name has to be all of it, and only it.
+            if not members and not said.get(label):
+                continue
             if said.get(label) != set(members):
                 fail("%s — FR-DOC-220 — the %s row says %r of %s, and it is %s"
                      % (doc, prefix.strip("| `"), label, sorted(said.get(label, ())), sorted(members)))
@@ -331,7 +355,34 @@ for layer, members in (("grounds", srs_init.GROUNDS_TOOLS + srs_init.GROUNDS_SKI
             fail("docs/upgrade.md — FR-DOC-220 — what to delete to be rid of %s/ does not name %s"
                  % (layer, name))
 
+# And what to copy by hand to keep a layer, read the same way: a reader
+# following that list leaves out whatever the sentence forgot, and an
+# operation left out makes the command offer what the project cannot run.
+with open("docs/install.md", encoding="utf-8") as handle:
+    by_hand_layers = handle.read()
+for opening, members in (("- to keep a grounds register as well", srs_init.GROUNDS_TOOLS),
+                         ("- to keep an architecture layer as well", srs_init.ARCH_TOOLS)):
+    line = next((l for l in by_hand_layers.splitlines() if l.startswith(opening)), "")
+    if not line:
+        fail("docs/install.md — FR-DOC-220 — nothing says what to copy for %r" % opening)
+        continue
+    for name in members:
+        if name.replace(".py", "") not in line:
+            fail("docs/install.md — FR-DOC-220 — %r does not name %s" % (opening, name))
+
 # srs-end: FR-DOC-220
+# --- verifies: FR-SKILL-970 — the marks in the guide and the layers the
+# --- installer knows are one list in two files: a mark naming a layer the
+# --- installer never asks about is a line that would travel into every
+# --- project, and a layer nothing marks is one whose lines always do.
+MARK = re.compile(r" <!-- srs-dd:([a-z-]+) -->$", re.M)
+with open("srs-dd/guide.md", encoding="utf-8") as handle:
+    marked = set(MARK.findall(handle.read()))
+if marked != set(srs_init.GUIDE_LAYERS):
+    fail("srs-dd/guide.md — FR-SKILL-970 — marks %s and the installer knows %s"
+         % (sorted(marked), sorted(srs_init.GUIDE_LAYERS)))
+
+# srs-end: FR-SKILL-970
 # --- verifies: FR-DOC-190 — a relative link leads to a file that exists.
 LINK = re.compile(r"\]\(([^)\s#]+)(?:#[^)]*)?\)")
 for path in ["README.md"] + sorted(glob.glob("docs/*.md")):

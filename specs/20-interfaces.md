@@ -30,7 +30,7 @@ derives_from: []
 depends_on: [FR-CHK-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -70,7 +70,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, INV-SPEC-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -99,7 +99,7 @@ derives_from: [NFR-SPEC-020]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py]
 tests: []
 created: 2026-08-07
 ```
@@ -117,7 +117,7 @@ derives_from: []
 depends_on: [FR-CHK-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -155,7 +155,7 @@ derives_from: []
 depends_on: [INV-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/grounds.md, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/grounds.py]
 tests: []
 created: 2026-08-20
 ```
@@ -179,7 +179,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -202,7 +202,7 @@ derives_from: []
 depends_on: [FR-GND-010, FR-GND-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -242,7 +242,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -261,7 +261,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -280,7 +280,7 @@ derives_from: []
 depends_on: [FR-ARCH-260]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -301,7 +301,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-04
 ```
@@ -324,7 +324,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_view_model.py, srs-dd/standard.md, specs/adr/template.md]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/standard.md, specs/adr/template.md]
 tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```
@@ -357,7 +357,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_cli/ops/dates.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/checker-rules.sh, tests/installer-smoke.sh, tests/view-smoke.sh, tests/dates-smoke.sh]
 created: 2026-09-29
 ```
@@ -379,7 +379,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -399,7 +399,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_arch_doc.py, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-10-06
 ```
@@ -419,7 +419,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -440,7 +440,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -461,7 +461,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -481,7 +481,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -503,7 +503,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-13
 ```
@@ -533,7 +533,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -554,7 +554,7 @@ derives_from: []
 depends_on: [IF-VIEW-010, IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-10-24
 ```
@@ -577,8 +577,8 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/surface.py]
-tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_delegation.py]
+code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
 created: 2026-10-26
 ```
 
@@ -598,7 +598,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/command.py]
+code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/base/voice.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_operation.py]
 created: 2026-10-26
 ```
@@ -608,7 +608,7 @@ The command **shall** offer the answer of every operation it performs as JSON.
 **Rationale.** Today one operation has a machine-readable form by accident of history and the rest are terminal text, so anything built on the tooling parses printed output or does without.
 This promises availability and not shape: what the model's JSON contains stays `IF-VIEW-010`'s and `IF-VIEW-020`'s, and this statement does not restate either.
 
-### IF-DB-030 — An operation is an object of the published type
+### IF-DB-030 — An operation is a class the declaration gives the published type
 
 ```yaml
 status: implemented
@@ -622,9 +622,16 @@ tests: [tests/cli-smoke.sh, tests/engine/test_operation.py]
 created: 2026-10-26
 ```
 
-An operation **shall** be an object of the abstract type the command publishes.
+An operation **shall** be a class carrying the abstract type the command publishes, given by the declaration a module writes above it rather than by an ancestor the module names, and performed without being constructed.
 
 **Rationale.** A contract written as text a module fills in is one every module fills in slightly differently, and the first wrong spelling is found at run time by whoever was running something else.
-An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — so that a module omitting what it must declare is refused where it is written rather than where it is called.
-The arguments are declared by filling the operation's own parser, which is the argument parser of the standard library, so that what a call may contain, the usage it prints and the refusal of a bad call are that parser's and not this engine's; an operation that accepts nothing declares nothing, and the published type's own is put on it.
+An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — and carrying that type is what makes those members the module's obligation rather than a convention: `FR-DB-100` is the refusal, and it happens as the declaration runs.
+The declaration gives the type rather than the module naming it, so a module holds no ancestry at all: there is no base list to forget, to reorder or to edit into something else, and nothing in a module becomes an operation because it happened to inherit something.
+The arguments are declared by filling the operation's own parser, which is the argument parser of the standard library, so that what a call may contain, the usage it prints and the refusal of a bad call are that parser's and not this engine's; an operation that accepts nothing declares nothing and inherits the published type's own.
 It is also the one name a module enters the command by, which is what the part's interface states and what the architecture layer compares with the code.
+
+**Constructed by nobody, since 2026-10-29.** The statement said *object*, and until that date it was one: the declaration registered a plain class as a virtual subclass of the type and the loader built one of each.
+No operation has ever had state or an `__init__` — the state of a run lives in the objects the operation makes for it — so the instance answered for nothing, and the virtual registration meant the abstract type validated nothing either, since the one point at which `abc` enforces an abstract member is construction.
+What the declaration gives is a real ancestor now, so the validation the type carries runs as the declaration does, and the two members are the class's own calls (`ADR-0086`).
+What it does not give is an ancestry the module writes: that spelling was weighed and refused, and the reason is in the decision.
+A family of operations may share a reading through a base of its own — a plain class nothing declared, which is therefore no operation and answers for none of the members, and which is how the loader tells a family's base from its leaves.

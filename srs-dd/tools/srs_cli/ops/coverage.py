@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -21,9 +22,16 @@ class Coverage:
 
     name = "coverage"
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Ask the viewer for the coverage report; this operation takes no arguments."""
-        return computed("srs_view", "coverage")
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the gaps; this operation takes no arguments."""
+        return view.answered(cls.shown)
+
+    @staticmethod
+    def shown(terminal: view.Terminal) -> None:
+        """A problem in the specification first, then every gap the reading holds."""
+        terminal.problems()
+        terminal.coverage()
 
 
 # srs-end: FR-DB-020, FR-DB-040

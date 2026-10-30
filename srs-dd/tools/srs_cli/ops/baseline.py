@@ -20,30 +20,16 @@ from __future__ import annotations
 import argparse
 import re
 from pathlib import Path
-from types import ModuleType
 
-from srs_cli.surface import REFUSED, Answer, computed, operation
-from srs_cli.tools import tool
+from srs_cli import check, view, view_model
+from srs_cli.ops.base import SHIPPED, Repository, Voice
+from srs_cli.surface import Answer, operation
+
+SAYS = Voice("baseline")
 
 EMPTY_NOTE = "*No baselines yet.*\n"
 RE_VERSION = re.compile(r"^\d+\.\d+\.\d+$")
 RE_TABLE_ANCHOR = re.compile(r"^\|---\|---\|---\|---\|$", re.MULTILINE)
-
-
-def spec_model() -> ModuleType:
-    """The specification's model, which computes the row and knows what is already logged.
-
-    Not the viewer: the page it would drag in has nothing to do with a
-    baseline. Reached by name rather than imported, for the reason
-    `srs_cli.tools` gives, and when it is wanted rather than when this module
-    is discovered.
-    """
-    return tool("srs_view_model")
-
-
-def refused(message: str) -> Answer:
-    """A refusal: nothing on the stream the row would have gone to, and the reason on the other."""
-    return Answer(aside=f"srs-baseline: {message}", severity=REFUSED)
 
 
 class Log:
@@ -54,13 +40,13 @@ class Log:
 
     def __init__(self) -> None:
         """The log where this project keeps it, nothing of it read yet."""
-        self.path = Path(spec_model().SPECS) / "92-baselines.md"
+        self.path = check.SPECS / "92-baselines.md"
         self.text = ""
 
     @property
     def name(self) -> str:
         """The log as this repository names it, from the root and with forward slashes."""
-        return self.path.relative_to(Path(spec_model().ROOT)).as_posix()
+        return self.path.relative_to(SHIPPED.project).as_posix()
 
     def read(self) -> None:
         """Hold the log as it stands; `OSError` where there is none to read."""
@@ -69,7 +55,7 @@ class Log:
 
     def holds(self, version: str) -> bool:
         """Whether that version already has a row here."""
-        return version in spec_model().logged_baselines()
+        return version in view_model.Baselines().logged()
 
     def add(self, row: str) -> bool:
         """Put the row at the top of the table, and say whether there was a table to put it in.
@@ -106,13 +92,13 @@ class Freeze:
         has regenerated nothing.
         """
         if not RE_VERSION.match(self.version):
-            return refused(f"{self.version} is not a version of the form X.Y.Z")
+            return SAYS.refuses(f"{self.version} is not a version of the form X.Y.Z")
         try:
             self.log.read()
         except OSError as exc:
-            return refused(f"there is no baseline log to write to: {exc}")
+            return SAYS.refuses(f"there is no baseline log to write to: {exc}")
         if self.log.holds(self.version):
-            return refused(f"{self.version} is already in {self.log.name}; there is nothing to write")
+            return SAYS.refuses(f"{self.version} is already in {self.log.name}; there is nothing to write")
         return None
 
     def checked(self, *, write_matrix: bool) -> tuple[str, int]:
@@ -125,7 +111,7 @@ class Freeze:
         # implements: FR-SPEC-060
         # It also regenerates the matrix, so both files go into one commit; a
         # dry run writes nothing, the matrix included.
-        text, aside, code = tool("srs_check").report(write=write_matrix)
+        text, aside, code = check.Checker(Repository()).report(write=write_matrix)
         said = (f"{aside}\n" if aside else "") + (f"{text}\n" if text else "")
         # srs-end: FR-SPEC-060
         return said, code
@@ -133,9 +119,9 @@ class Freeze:
     def committed(self) -> list[str]:
         """What the commit carrying this baseline has to hold: the log, and the matrix the check rewrote."""
         files = [self.log.name]
-        matrix = Path(spec_model().SPECS) / "90-traceability.md"
+        matrix = check.SPECS / "90-traceability.md"
         if matrix.exists():
-            files.append(matrix.relative_to(Path(spec_model().ROOT)).as_posix())
+            files.append(matrix.relative_to(SHIPPED.project).as_posix())
         return files
 
     def answer(self, *, dry_run: bool = False) -> Answer:
@@ -146,15 +132,15 @@ class Freeze:
 
         said, code = self.checked(write_matrix=not dry_run)
         if code != 0:
-            return refused(f"the checker does not pass; nothing was written\n{said.rstrip()}")
+            return SAYS.refuses(f"the checker does not pass; nothing was written\n{said.rstrip()}")
         lines = [said.rstrip("\n")]
 
         try:
-            row = spec_model().baseline_row(self.version, self.date)
-        except spec_model().ViewError as exc:
-            return refused(str(exc))
+            row = view_model.Baselines().row(self.version, self.date)
+        except view_model.ViewError as exc:
+            return SAYS.refuses(str(exc))
         if not self.log.add(row):
-            return refused(f"{self.log.name} has no table to add a row to")
+            return SAYS.refuses(f"{self.log.name} has no table to add a row to")
 
         lines.append(f"  {row.strip()}")
         # implements: FR-SPEC-060
@@ -182,7 +168,8 @@ class Baseline:
 
     name = "baseline"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The version, its date, and which of the two ways of not writing is wanted."""
         parser.add_argument("version", metavar="X.Y.Z", help="the baseline, e.g. 1.2.0")
         parser.add_argument("--date", metavar="YYYY-MM-DD", help="the baseline's date; today where it is left out")
@@ -190,14 +177,22 @@ class Baseline:
         quiet.add_argument("--dry-run", action="store_true", help="run the checker, print the row, write nothing")
         quiet.add_argument("--row", action="store_true", help="compute the row alone, without running the checker")
 
-    def run(self, args: argparse.Namespace) -> Answer:
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
         """Freeze the specification, or ask the viewer for the row alone."""
         if args.row:
-            # The row alone is the viewer's reading: it computes one from the
-            # specification in front of it and runs no checker to do it, and
-            # it stays a call of that tool until the viewer is a module here.
-            return computed("srs_view", "baseline", version=args.version, date=args.date)
+            # The row alone is the reading's: it is computed from the
+            # specification in front of it and runs no checker to do it.
+            return view.answered(lambda terminal: cls.row(terminal, args))
         return Freeze(args.version, args.date).answer(dry_run=args.dry_run)
+
+    # implements: FR-VIEW-120
+    @staticmethod
+    def row(terminal: view.Terminal, args: argparse.Namespace) -> None:
+        """The row this version would carry, computed against the one before it."""
+        terminal.writing.line(view_model.Baselines().row(args.version, args.date))
+
+    # srs-end: FR-VIEW-120
 
 
 # srs-end: FR-DB-020, FR-DB-040

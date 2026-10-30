@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -21,9 +22,16 @@ class Areas:
 
     name = "areas"
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Ask the viewer for the areas; this operation takes no arguments."""
-        return computed("srs_view", "areas")
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Project the areas of the reading; this operation takes no arguments."""
+        return view.answered(cls.shown)
+
+    @staticmethod
+    def shown(terminal: view.Terminal) -> None:
+        """A problem in the specification first, as every terminal reading says it, then the areas."""
+        terminal.problems()
+        terminal.areas()
 
 
 # srs-end: FR-DB-020, FR-DB-040

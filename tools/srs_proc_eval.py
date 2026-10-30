@@ -63,8 +63,7 @@ def ensure_save_dir(save):
 # Reading and the project's own tools, in both spellings the client documents: a
 # declined tool is an instance working by hand, which is the failure this measures.
 DEFAULT_TOOLS = ("Read,Grep,Glob,Skill,Bash(python3 tools/*),"
-                 "Bash(python3 srs-dd/tools/srs_view.py:*),Bash(python3 srs-dd/tools/srs_check.py:*),"
-                 "Bash(python3 srs-dd/tools/srs_arch.py:*),Bash(python3 srs-dd/tools/srs_grounds.py:*)")
+                 "Bash(srs-dd/spec:*),Bash(python3 srs-dd/spec:*)")
 CHECK_KINDS = ("skill", "ran", "not_ran", "no_tool", "answer", "no_answer")
 USAGE_KEYS = ("input_tokens", "cache_creation_input_tokens",
               "cache_read_input_tokens", "output_tokens")

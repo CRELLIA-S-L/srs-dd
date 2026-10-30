@@ -8,20 +8,30 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import grounds
+from srs_cli.surface import Answer, operation, reported
 
 
 # implements: FR-DB-020, FR-DB-040
 # The register is one verb and not four, because every reading here is of the
 # same optional layer: a project without a `grounds/` directory has none of
-# them, and the tool says so once.
+# them, and the `Register` says so once.
+#
+# What the register is made of is `srs_cli.grounds`, a module of the engine
+# rather than of this plugin, and it is imported at the top as the core's
+# plugins import theirs. A project that declined the register carries neither
+# this plugin nor that module (ADR-0093), so the two are never apart; where a
+# refresh left them apart, the import fails and the loader reports this module
+# as one that would not load, which is the third exit code and a sentence,
+# rather than a refusal this plugin composes (ADR-0094).
 @operation
 class Grounds:
     """Check the grounds register, name its records, or print its dashboard."""
 
     name = "grounds"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The check, the page, and the two readings that take a list."""
         parser.add_argument("--no-write", action="store_true", help="check only; the dashboard is left as it is")
         parser.add_argument("--strict", action="store_true", help="a warning fails the check as an error does")
@@ -36,20 +46,20 @@ class Grounds:
             "--blast", nargs="+", metavar="PATH", help="what the requirements behind these files are staked on"
         )
 
-    def run(self, args: argparse.Namespace) -> Answer:
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
         """Ask the register's checker for the reading the call asked for.
 
         One call per reading rather than one with every argument: the three
         answer different questions, and a citation does not read the
         configuration a check prices its findings by.
         """
+        register = grounds.Grounds()
         if args.cite:
-            return computed("srs_grounds", "citations", wanted=args.cite)
+            return reported(register.citations(args.cite))
         if args.blast:
-            return computed("srs_grounds", "staked", paths=args.blast)
-        return computed(
-            "srs_grounds", "report", write=not args.no_write, strict=args.strict, html=args.html, link=args.link
-        )
+            return reported(register.staked(args.blast))
+        return reported(register.report(write=not args.no_write, strict=args.strict, html=args.html, link=args.link))
 
 
 # srs-end: FR-DB-020, FR-DB-040

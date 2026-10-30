@@ -1,6 +1,6 @@
 # Functional requirements — chk
 
-The checker, `srs-dd/tools/srs_check.py`: what it validates, what it generates, and how it reports.
+The checker, `srs-dd/tools/srs_cli/check.py`: what it validates, what it generates, and how it reports.
 Everything here is observable from a single run.
 
 ### FR-CHK-010 — Well-formed and unique identifiers
@@ -12,7 +12,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -30,7 +30,7 @@ derives_from: [INV-SPEC-060]
 depends_on: [FR-CHK-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -48,7 +48,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -66,7 +66,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -88,7 +88,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -114,7 +114,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -136,7 +136,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -156,7 +156,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -178,7 +178,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-12
 ```
@@ -201,7 +201,7 @@ derives_from: []
 depends_on: [FR-CHK-050, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/check.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -229,7 +229,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/adopt-smoke.sh]
 created: 2026-08-07
 ```
@@ -247,7 +247,7 @@ derives_from: []
 depends_on: [FR-CHK-090, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -270,7 +270,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_cli/parse.py]
+code: [srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/parse.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -288,7 +288,7 @@ derives_from: []
 depends_on: [FR-CHK-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -306,7 +306,7 @@ derives_from: []
 depends_on: [FR-CHK-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/installer-smoke.sh, tests/checker-rules.sh]
 created: 2026-08-08
 ```
@@ -331,7 +331,7 @@ derives_from: []
 depends_on: [FR-CHK-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -355,7 +355,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -379,7 +379,7 @@ derives_from: []
 depends_on: [FR-CHK-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_view_page.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -402,7 +402,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -421,7 +421,7 @@ derives_from: [IF-SPEC-010]
 depends_on: [FR-CHK-170]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -443,7 +443,7 @@ derives_from: []
 depends_on: [INV-SPEC-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-12
 ```
@@ -473,7 +473,7 @@ derives_from: []
 depends_on: [FR-CHK-080, FR-CHK-055]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/check.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -509,7 +509,7 @@ derives_from: []
 depends_on: [FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/check.py, tools/srs_init.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh, tests/adopt-smoke.sh, tests/installer-smoke.sh]
 created: 2026-08-17
 ```
@@ -543,7 +543,7 @@ derives_from: []
 depends_on: [FR-CHK-130]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-25
 ```
@@ -570,7 +570,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-27
 ```
@@ -596,7 +596,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-10
 ```
@@ -626,7 +626,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
@@ -647,7 +647,7 @@ derives_from: [FR-CHK-250]
 depends_on: [FR-CHK-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-20
 ```
@@ -669,7 +669,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -690,7 +690,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-080, FR-VIEW-400]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -711,7 +711,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-270]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -732,7 +732,7 @@ derives_from: []
 depends_on: [IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-10-01
 ```
@@ -750,7 +750,7 @@ derives_from: []
 depends_on: [IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/check.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-10-23
 ```

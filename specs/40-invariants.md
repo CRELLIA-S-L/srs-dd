@@ -11,7 +11,7 @@ derives_from: []
 depends_on: [FR-CHK-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py]
 tests: []
 created: 2026-08-07
 ```
@@ -33,7 +33,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py]
 tests: []
 created: 2026-08-07
 ```
@@ -77,7 +77,7 @@ derives_from: [INV-SPEC-030]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/standard.md]
 tests: [tests/baseline-smoke.sh]
 created: 2026-08-09
 ```
@@ -97,7 +97,7 @@ derives_from: []
 depends_on: [INV-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-12
 ```
@@ -171,7 +171,7 @@ derives_from: [INV-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/grounds.md, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/grounds.py]
 tests: []
 created: 2026-08-20
 ```
@@ -194,7 +194,7 @@ derives_from: [INV-SPEC-020]
 depends_on: [IF-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/grounds.md, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/grounds.py]
 tests: []
 created: 2026-08-20
 ```
@@ -203,7 +203,7 @@ The register **shall** record which requirements rest on a hypothesis in the bet
 
 **Rationale.** The same rule `INV-SPEC-020` states for links between requirements, and here it is not a preference but the only available shape:
 the subsystem never writes into a requirement file, so the requirement cannot carry its half.
-Computing the reverse is what `srs_view.py --json` already does for requirements, and the register does it for bets.
+Computing the reverse is what the published model already does for requirements, and the register does it for bets.
 
 ### INV-GND-030 — An unclaimed requirement is a reading, not a defect
 
@@ -214,7 +214,7 @@ derives_from: []
 depends_on: [INV-GND-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -265,7 +265,7 @@ derives_from: [INV-SPEC-040]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [tools/srs_release.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_grounds.py, tools/srs_init.py, srs-dd/tools/srs_upgrade.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, tools/ci_selftest.sh, srs-dd/tools/srs_arch_doc.py]
+code: [tools/srs_release.py, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/grounds.py, tools/srs_init.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, tools/ci_selftest.sh, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/view.py]
 tests: [tests/baseline-smoke.sh, tests/release-smoke.sh]
 created: 2026-08-09
 ```
@@ -319,7 +319,7 @@ In markdown written by hand, a line **shall** break where the meaning breaks and
 
 **Rationale.** It stands on `NFR-SPEC-020`: the specification is stored as markdown a review tool diffs line by line, which is the only reason where a line ends matters at all.
 Width is not a meaning.
-A break inside a paragraph renders as a space — `srs-dd/tools/srs_view.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`.
+A break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/view_page.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`.
 Wrapping is the renderer's work and the terminal's, and neither asks the author to do it in advance.
 
 **Inside a sentence, never.** That is the half a reader can point at: a line that ends mid-sentence was ended by a ruler rather than by the text.
@@ -345,7 +345,7 @@ derives_from: []
 depends_on: [FR-CHK-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, specs/90-traceability.md]
+code: [srs-dd/tools/srs_cli/check.py, specs/90-traceability.md]
 tests: [tests/spec-check.sh]
 created: 2026-08-07
 ```
@@ -401,7 +401,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -424,7 +424,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py, grounds/90-dashboard.md]
+code: [srs-dd/tools/srs_cli/grounds.py, grounds/90-dashboard.md]
 tests: [tests/grounds-rules.sh, tests/grounds-check.sh]
 created: 2026-08-20
 ```
@@ -445,7 +445,7 @@ derives_from: []
 depends_on: [CON-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/grounds.py]
 tests: [tests/grounds-check.sh]
 created: 2026-08-20
 ```
@@ -491,7 +491,7 @@ derives_from: [INV-ARCH-010]
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -516,7 +516,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/tools/srs_arch_doc.py]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/tools/srs_cli/arch_doc.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -535,7 +535,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/arch.py]
 tests: [tests/arch-check.sh]
 created: 2026-09-02
 ```
@@ -554,7 +554,7 @@ derives_from: [INV-ARCH-020]
 depends_on: [FR-ARCH-780, IF-ARCH-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -574,7 +574,7 @@ derives_from: [FR-ARCH-710]
 depends_on: [CON-ARCH-030, FR-ARCH-980]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -595,7 +595,7 @@ derives_from: [INV-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, tools/srs_init.py, srs-dd/tools/srs_view.py, tools/srs_cite_eval.py]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/grounds.py, tools/srs_init.py, tools/srs_cite_eval.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/arch.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
@@ -616,7 +616,7 @@ derives_from: [INV-SPEC-080]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_check.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_grounds.py, srs-dd/tools/srs_arch.py, srs-dd/tools/srs_cli/ops/dates.py, tools/srs_cite_eval.py, srs-dd/tools/srs_arch_doc.py]
+code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/grounds.py, srs-dd/tools/srs_cli/ops/dates.py, tools/srs_cite_eval.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/view.py, srs-dd/tools/srs_cli/arch.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/dates-smoke.sh]
 created: 2026-09-20
 ```
@@ -738,7 +738,7 @@ derives_from: []
 depends_on: [IF-SPEC-050, FR-VIEW-060, FR-ARCH-520, FR-GND-580]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_arch_doc.py, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/grounds.py, srs-dd/tools/srs_cli/view.py]
 tests: [tests/view-smoke.sh, tests/arch-doc.sh, tests/grounds-rules.sh]
 created: 2026-10-06
 ```
@@ -753,13 +753,13 @@ The names come from `IF-SPEC-050` and not from the caller's imagination: a name 
 ### INV-SKILL-020 — A budget rises before an instruction is cut
 
 ```yaml
-status: deferred
+status: implemented
 verification: I
 derives_from: [NFR-SKILL-020]
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
+code: [tests/skill-budget.sh, CONTRIBUTING.md]
 tests: []
 created: 2026-10-11
 ```
@@ -806,7 +806,7 @@ derives_from: []
 depends_on: [FR-VIEW-070, FR-SKILL-310]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, tools/srs_proc_eval.py]
+code: [tools/srs_proc_eval.py, srs-dd/tools/srs_cli/view.py]
 tests: [tests/view-smoke.sh, tests/proc-eval-smoke.sh]
 created: 2026-10-19
 ```
@@ -885,7 +885,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-10-27
 ```
@@ -925,4 +925,4 @@ It is an invariant rather than a requirement of the procedures, because it binds
 Nothing else makes them say the same thing: the lists in `tests/skill-instructions/` hold each procedure to the commands it names, and before this they were nine paths in seventeen files that nothing compared with the command's own set of operations.
 
 What it does not reach: the framework's own commands that the command does not perform — the installer, the release cutter and the three evaluations, which `FR-DB-020` leaves outside the set because they are not in a target at all. Those are named as themselves.
-Nor does it reach the specification: a statement about `srs-dd/tools/srs_check.py`, or a `code` field naming it, names a file as its subject and instructs nobody.
+Nor does it reach the specification: a statement about `srs-dd/tools/srs_cli/check.py`, or a `code` field naming it, names a file as its subject and instructs nobody.

@@ -29,7 +29,7 @@ HEAD = 12          # a notice sits with the shebang and the marker, not at line 
 def sources(root):
     with_root = lambda pattern: glob.glob(os.path.join(root, pattern))
     engine = glob.glob(os.path.join(root, "srs-dd", "tools", "srs_cli", "**", "*.py"), recursive=True)
-    return sorted(with_root("tools/*.py") + with_root("srs-dd/tools/*.py") + with_root("tools/*.sh") + with_root("tests/*.sh")
+    return sorted(with_root("tools/*.py") + with_root("tools/*.sh") + with_root("tests/*.sh")
                   + with_root(".github/workflows/*.yml") + engine
                   + [p for p in (os.path.join(root, ".githooks", "pre-commit"),
                                  os.path.join(root, "srs-dd", "spec")) if os.path.exists(p)])

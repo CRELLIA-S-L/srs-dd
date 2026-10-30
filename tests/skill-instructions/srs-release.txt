@@ -18,3 +18,12 @@ srs-dd/tools/srs_cli/parse.py
 
 # procedures
 srs-baseline
+
+# the pass that tightens the budgets, offered and never taken on the way
+# past (FR-SKILL-620)
+tests/skill-budget.sh
+INV-SKILL-020
+SRS-DD-ART-030
+run no part of it until the maintainer agrees
+Declining is a complete answer
+Shorten a procedure, or lower a budget, without being asked

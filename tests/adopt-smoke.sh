@@ -68,6 +68,19 @@ test ! -e /tmp/srs-adopt/tools/.srs_check_adopt.py
 python3 tools/srs_init.py /tmp/srs-adopt --defaults --areas "APP" \
     --grounds yes --period year "${LEXICON[@]}" | tee /tmp/adopt-real.log
 
+# And what it validated was the target's specification rather than the
+# framework's own: the checker is a module of the engine now and runs in the
+# installer's process, so the project it reads is the one it was given
+# (ADR-0090). The count comes off the fixture, so a fixture that grows is
+# compared with what it holds; the section is cut out of the log because the
+# installed project's own run prints a count further down.
+want=$(cat /tmp/srs-adopt/specs/10-fr-app/*.md | grep -c '^### FR-' || true)
+awk '/^Validating the existing specification/,/^created:/' /tmp/adopt-real.log \
+    > /tmp/adopt-validation.log
+grep -q "Requirements: $want\." /tmp/adopt-validation.log \
+    || { echo "FAIL FR-INIT-030 — the validation did not read the target's own specification ($want expected)"
+         cat /tmp/adopt-validation.log; exit 1; }
+
 # srs-end: INV-SPEC-080, FR-CHK-250
 # verifies: FR-INIT-040
 # Every file that carries requirements is byte for byte what it was: the
@@ -79,7 +92,7 @@ diff /tmp/reqs.before.sum /tmp/reqs.after.sum \
     || { echo "FAIL FR-INIT-040 — adoption changed a file that carries requirements"; exit 1; }
 # And the directory is read as the area, the wide number counted, and the
 # README beside them read as no requirement at all (INV-SPEC-080, FR-CHK-250).
-( cd /tmp/srs-adopt && python3 srs-dd/tools/srs_view.py --json /tmp/adopt.json >/dev/null )
+( cd /tmp/srs-adopt && ./srs-dd/spec model /tmp/adopt.json >/dev/null )
 python3 - <<'PY'
 import json
 ids = sorted(r["id"] for r in json.load(open("/tmp/adopt.json"))["requirements"])
@@ -130,8 +143,8 @@ PY
 test -f /tmp/srs-adopt/specs/90-traceability.md
 test -f /tmp/srs-adopt/.claude/skills/srs-harvest/SKILL.md
 grep -q "Planning multi-requirement work" /tmp/srs-adopt/.claude/skills/srs/SKILL.md
-test -f /tmp/srs-adopt/srs-dd/tools/srs_view.py
-python3 /tmp/srs-adopt/srs-dd/tools/srs_check.py --strict --no-write
+test -f /tmp/srs-adopt/srs-dd/tools/srs_cli/view.py
+(cd /tmp/srs-adopt && srs-dd/spec check --strict --no-write)
 
 # Adoption starts with the unclaimed-file rule silenced (FR-CHK-210): a
 # project arriving with code already written has files under its roots that
@@ -159,17 +172,19 @@ grep -q 'Line width' /tmp/srs-adopt/AGENTS.md \
 
 # srs-end: FR-INIT-220
 # verifies: FR-INIT-180, FR-INIT-190
-# Adopt writes the checker itself — it has to run it before any tooling is
-# installed — so it is the one path into a target that does not go through
-# the copier. It shipped 26 of this framework's annotations and an
-# unreplaced version token until this assertion existed.
+# The checker arrives as a module of the engine, by the walk that copies the
+# rest of it. Adopt used to write it itself — it had to run it before any
+# tooling was installed — and that path did not go through the copier: it
+# shipped 26 of this framework's annotations and an unreplaced version token
+# until this assertion existed. The validation reads the target in the
+# installer's own process now, and this holds the file it then copies.
 python3 - <<'PY2'
 import json
 import re
 areas = json.load(open('specs/srs-config.json', encoding='utf-8'))['areas']
 RE = re.compile(r'(?:implements|verifies):\s*(?:FR|NFR|IF|INV|CON)-(?:%s)-'
                 % '|'.join(areas))
-text = open('/tmp/srs-adopt/srs-dd/tools/srs_check.py', encoding='utf-8').read()
+text = open('/tmp/srs-adopt/srs-dd/tools/srs_cli/check.py', encoding='utf-8').read()
 leaked = [line for line in text.split(chr(10))
           if RE.search(line) and 'srs-ignore' not in line]
 assert not leaked, 'adopt shipped our annotations: %s' % leaked[:3]
@@ -178,7 +193,7 @@ assert re.search(r'SRS-DD-\d+\.\d+\.\d+', text.split('\"\"\"')[0]), \
 PY2
 
 # The viewer reads a Russian specification without a UTF-8 locale.
-(cd /tmp/srs-adopt && LC_ALL=C python3 srs-dd/tools/srs_view.py --list | cat)
+(cd /tmp/srs-adopt && LC_ALL=C ./srs-dd/spec list | cat)
 
 # specs/ with markdown but no requirements must refuse, not go fresh.
 mkdir -p /tmp/srs-docs/specs
@@ -217,7 +232,7 @@ grep -q "SRS-DD-[0-9]" "$OWN/srs-dd/standard.md" \
     || { echo "FAIL FR-INIT-320 — the installed standard carries no marker"; exit 1; }
 grep -qF 'Об этой папке' "$OWN/specs/10-fr-app/README.md" \
     || { echo "FAIL FR-INIT-040 — an area directory's README was touched"; exit 1; }
-(cd "$OWN" && python3 srs-dd/tools/srs_check.py --no-write) > /tmp/own-check.log 2>&1
+(cd "$OWN" && srs-dd/spec check --no-write) > /tmp/own-check.log 2>&1
 grep -q "Files scanned: 2\." /tmp/own-check.log \
     || { echo "FAIL FR-INIT-040 — the target's checker read a README as requirements"; cat /tmp/own-check.log; exit 1; }
 # srs-end: FR-INIT-040, FR-INIT-320

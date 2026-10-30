@@ -12,7 +12,7 @@ cd "$(dirname "$0")/.."
 
 # file implements: INV-SPEC-100
 # file verifies: INV-SPEC-100
-python3 srs-dd/tools/srs_view.py --json /tmp/srs-code-sets.json >/dev/null
+./srs-dd/spec model /tmp/srs-code-sets.json >/dev/null
 python3 - <<'PY'
 import glob, json, os, re, sys
 
@@ -41,8 +41,10 @@ def names_records(text):
 ENGINE = {"srs-dd/tools/srs_cli/%s.py" % name
           for name in ("__init__", "command", "output", "registry", "surface", "tools")}
 # A tool that has moved into the package is still one of the tools every rule
-# below names, and is read off the directory rather than listed here.
-tools_py = (set(glob.glob("tools/*.py")) | set(glob.glob("srs-dd/tools/*.py"))
+# below names, and is read off the directory rather than listed here. Nothing of
+# the framework's is a loose file under srs-dd/tools/ any longer: every tool is a
+# module of the engine's package (ADR-0094).
+tools_py = (set(glob.glob("tools/*.py"))
             | (set(glob.glob("srs-dd/tools/srs_cli/*.py")) - ENGINE))
 # Every operation the command performs is a module in one directory, and the
 # only file in there that is not one is the package's own.
@@ -94,10 +96,11 @@ CLAIMS = (
     # project's own AGENTS.md — and the skills are a directory in the field,
     # which the kind leaves out.
     ("FR-INIT-280", r"^srs-dd/", shipped_srs_dir()),
-    # Every operation: the modules of the operations directory. The surface
-    # the two ways of reaching a tool live on is in the same field and is not
-    # of this kind, which is what the filter is for.
-    ("FR-DB-020", r"^srs-dd/tools/srs_cli/ops/", operations),
+    # Every operation: the modules of the operations directory itself, which
+    # is what the kind says — a file directly in it, so the library package
+    # beside them is not of this kind and neither is the surface the two ways
+    # of reaching a tool live on, both of which are in the same field.
+    ("FR-DB-020", r"^srs-dd/tools/srs_cli/ops/[^/]+\.py$", operations),
 )
 
 

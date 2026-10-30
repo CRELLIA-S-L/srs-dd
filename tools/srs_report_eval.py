@@ -220,7 +220,7 @@ def main(argv=None):
         rows = []
         for task in read_tasks(args.tasks):
             answer, ran, problem = ask(task, args.max_turns,
-                                       "Read,Grep,Glob,Bash(python3 srs-dd/tools/srs_view.py:*)")
+                                       "Read,Grep,Glob,Bash(srs-dd/spec:*)")
             if problem:
                 sys.stderr.write("srs_report_eval: %s\n" % problem)
                 return 1

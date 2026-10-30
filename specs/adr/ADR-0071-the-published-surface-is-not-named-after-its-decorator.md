@@ -7,6 +7,8 @@
 ## Context and problem statement
 
 The engine publishes one module for an operation's author to import, and it held the type `Operation`, the decorator `operation`, the `Answer` and `delegate`.
+
+**The decorator went on 2026-10-29** (`ADR-0086`): an operation inherits the published type, so the collision this record is about cannot happen again. The module keeps the name — `surface` is what it holds — and the reasoning below is why it is not called `operation.py`.
 It was called `operation.py`, after the thing it publishes — and so was the decorator.
 
 The architecture checker reads an import as an entry into a form, keying it by the last segment of the module path (`FR-ARCH-980`), and matches that key against the symbols a form names, on the bare name.

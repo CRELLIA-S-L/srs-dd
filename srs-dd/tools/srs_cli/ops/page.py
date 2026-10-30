@@ -7,8 +7,10 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
-from srs_cli.surface import Answer, computed, operation
+from srs_cli import view
+from srs_cli.surface import Answer, operation
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -23,7 +25,8 @@ class Page:
 
     name = "page"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """Where the page goes, what it carries, what is published beside it, and whether to open it."""
         parser.add_argument("path", nargs="?", metavar="PATH", help="where to write it (default .srs-site/index.html)")
         parser.add_argument("--diff", metavar="REV", help="carry the comparison against this revision on the page")
@@ -33,17 +36,11 @@ class Page:
         )
         parser.add_argument("--repo-url", metavar="URL", help="the prefix the page's links to code are built on")
 
-    def run(self, args: argparse.Namespace) -> Answer:
-        """Hand the viewer the page's path and what belongs around it."""
-        return computed(
-            "srs_view",
-            "site",
-            path=args.path,
-            diff=args.diff,
-            link=args.link,
-            repo_url=args.repo_url,
-            open_page=args.open,
-        )
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Write the page where the call asked for it, with what belongs around it."""
+        target = args.path or str(Path(view.DEFAULT_SITE) / "index.html")
+        return view.produced(lambda written: written.page(target, args))
 
 
 # srs-end: FR-DB-020, FR-DB-040

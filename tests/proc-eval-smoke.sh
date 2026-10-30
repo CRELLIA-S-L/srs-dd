@@ -27,24 +27,25 @@ import srs_proc_eval as e
 scenarios, problem = e.read_scenarios()
 assert problem is None, problem
 assert len(scenarios) >= 4, "fewer than four scenarios ship: %d" % len(scenarios)
-TOOL = {"E": "srs_arch.py", "H": "srs_grounds.py", "B": "srs_grounds.py", "U": "srs_grounds.py"}
+CITES = {"E": "arch", "H": "grounds", "B": "grounds", "U": "grounds"}
 RE_CITED = re.compile(r"((?:FR|NFR|IF|INV|CON)-[A-Z0-9]+-\d{3,}|ADR-\d{4}|[EHBU]-\d{3,}) — ")
 for s in scenarios:
     assert any(k == "skill" and a == s["procedure"] for k, a in s["checks"]), \
         "%s does not check that its procedure `%s` was invoked" % (s["name"], s["procedure"])
     for rid in s["free"]:
-        run = subprocess.run([sys.executable, "srs-dd/tools/srs_view.py", "--cite", rid], capture_output=True, text=True)
+        run = subprocess.run(["./srs-dd/spec", "cite", rid], capture_output=True, text=True)
         assert run.returncode == 1 and not run.stdout.strip(), \
             "%s assumes %s is free and the specification carries it: %s" % (s["name"], rid, run.stdout.strip())
     for kind, argument in s["checks"]:
         if kind != "answer":
             continue
         for rid in RE_CITED.findall(argument):
-            tool = TOOL.get(rid.split("-")[0], "srs_view.py")
-            run = subprocess.run([sys.executable, "srs-dd/tools/" + tool, "--cite", rid], capture_output=True, text=True)
-            assert run.returncode == 0, "%s expects %s, which no tool cites: %s" % (s["name"], rid, run.stderr.strip())
+            layer = CITES.get(rid.split("-")[0])
+            call = ["./srs-dd/spec"] + ([layer, "--cite", rid] if layer else ["cite", rid])
+            run = subprocess.run(call, capture_output=True, text=True)
+            assert run.returncode == 0, "%s expects %s, which no operation cites: %s" % (s["name"], rid, run.stderr.strip())
             assert re.search(argument, run.stdout.strip()), \
-                "%s expects `%s`, and %s prints `%s`" % (s["name"], argument, tool, run.stdout.strip())
+                "%s expects `%s`, and `%s` prints `%s`" % (s["name"], argument, " ".join(call[1:]), run.stdout.strip())
 print("proc-eval: %d scenarios read; every citation and every free number they expect holds today" % len(scenarios))
 PY
 
@@ -69,7 +70,7 @@ SHIPPED = [path.split("/")[-2] for path in glob.glob(".claude/skills/*/SKILL.md"
 
 def named(prompt, shipped=SHIPPED):
     """The procedures a prompt names: a name not run into a longer token, so
-    that `srs-dd/tools/srs_arch.py` is a path and `srs-arch` is a name."""
+    that `srs-dd/tools/srs_cli/arch.py` is a path and `srs-arch` is a name."""
     found = [name for name in sorted(shipped)
              if re.search(r"(?<![\w/-])" + re.escape(name) + r"(?![\w-])", prompt)]
     if "the project's procedure" in prompt:
@@ -82,7 +83,7 @@ def named(prompt, shipped=SHIPPED):
 # alone, or a green over the scenarios proves nothing.
 assert named("Following the project's procedure for a finished change, name the checks") == ["the project's procedure"]
 assert named("Use `srs-build` for this one") == ["srs-build"]
-assert named("A change to `srs-dd/tools/srs_arch.py` is finished; go over it") == []
+assert named("A change to `srs-dd/tools/srs_cli/arch.py` is finished; go over it") == []
 assert named("Recovering a cut is `srs-arch-harvest`") == ["srs-arch-harvest"]
 assert named("Build both, with whatever proves them") == []
 

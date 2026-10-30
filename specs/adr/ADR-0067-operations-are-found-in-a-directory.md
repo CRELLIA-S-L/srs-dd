@@ -25,6 +25,8 @@ A project's own directory was considered and refused for now: cloning somebody's
 
 The directory is read, its modules sorted by name and imported, with bytecode writing suppressed (`FR-DB-070`).
 The decorator checks that the class carries the type's members, registers it as a virtual subclass so that the published type holds without manual inheritance, and adds it to the registry under its name.
+
+**The virtual subclass went on 2026-10-29** (`ADR-0086`). Half of this clause was deliberate and its reason is written there: a base list a module writes is a spelling that can be forgotten or edited, and membership by inheritance publishes whatever happens to carry the members. The other half was a cost — a virtual subclass is exempt from every check `abc` makes, so the published type validated nothing. The declaration gives the type now instead of registering beside it, and a class that is not an operation is refused as its module is read.
 A module that does not import, or imports and contributes no operation of the type, is reported by name with the reason (`FR-DB-050`) and the operations of the other modules still run (`FR-DB-060`); a name two modules claim is refused with both named (`FR-DB-080`).
 The registry is filled as a side effect of import, so the order the list is printed in comes from sorting at print time and never from the order the modules were read.
 

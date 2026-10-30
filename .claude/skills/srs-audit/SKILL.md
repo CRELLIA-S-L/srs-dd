@@ -6,7 +6,7 @@ description: Semantic drift audit between the specification and the code, includ
 
 # Auditing the specification
 
-The checker (`srs-dd/tools/srs_check.py`) catches everything mechanical — broken links, missing paths, stale annotations by ID. This audit covers what it cannot judge: whether the code does what the statements say, whether the listed tests would prove them, and whether the links between requirements are all there. Do not re-report what the checker reports.
+The checker (`srs-dd/spec check`) catches everything mechanical — broken links, missing paths, stale annotations by ID. This audit covers what it cannot judge: whether the code does what the statements say, whether the listed tests would prove them, and whether the links between requirements are all there. Do not re-report what the checker reports.
 
 ## Drift
 

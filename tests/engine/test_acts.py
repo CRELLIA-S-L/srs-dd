@@ -11,7 +11,6 @@ run twice. What is asserted is that the act arrived at its tool.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 from srs_cli import Command
@@ -48,21 +47,22 @@ def test_the_row_alone_is_computed_without_running_the_checker() -> None:
     assert "Files scanned" not in answer.text
 
 
-def test_an_upgrade_is_handed_the_terminal_and_answers_with_its_code() -> None:
+def test_an_upgrade_of_the_framework_itself_is_refused_in_words() -> None:
     answer = Command().perform(["upgrade", "--yes"])
 
-    # This repository is the framework, and the tool refuses it. Nothing of
-    # that refusal is held here: it was written where the person was looking.
+    # This repository is the framework, which upgrades with git. The reason
+    # comes back beside an answer that is empty, because a refusal is about
+    # the call and the upgrade's own words go where the person is looking.
     assert answer.severity == REFUSED
     assert answer.text == ""
-    assert json.loads(answer.to_json())["severity"] == REFUSED
+    assert "framework repository itself" in answer.aside
 
 
 def test_a_call_the_command_cannot_take_is_refused_in_words() -> None:
     answer = Command().perform(["upgrade", "--nosuchflag"])
 
-    # The two refusals are told apart by whether the answer carries any: this
-    # one is the parser's and is the answer, and the tool's own was written
-    # to the terminal by the tool.
+    # The two refusals are told apart by which half of the answer carries
+    # them: the parser's is the answer, and the operation's own is beside it.
     assert answer.severity == REFUSED
     assert "--nosuchflag" in answer.text
+    assert answer.aside == ""

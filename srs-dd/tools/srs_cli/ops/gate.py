@@ -11,6 +11,8 @@
 
 The specification's checker runs, and where the project keeps them the grounds
 register's and the architecture layer's, each regenerating the file it writes.
+A layer's checker is a module of the engine this project may not carry, so it
+is asked for rather than imported.
 Every file is regenerated before any is compared, and the gate fails naming
 every one that differs from what git holds for it, or that git does not hold
 at all. In a pipeline what git holds is the commit; in the hook it is what is
@@ -23,54 +25,64 @@ Exit codes: 0 passed · 1 a checker failed or a generated file is stale ·
 from __future__ import annotations
 
 import argparse
-import subprocess
-from pathlib import Path
-from types import ModuleType
 
+from srs_cli import check
+from srs_cli.ops.base import SHIPPED, Repository, Voice
 from srs_cli.surface import REFUSED, Answer, operation
-from srs_cli.tools import tool
 
-PROGRAM = "spec gate"
+SAYS = Voice("gate")
+
+
+class Generated:
+    """One file a checker regenerates, and the checker that writes it.
+
+    A class rather than a triple, because the three of them differ in a way a
+    position cannot say: the specification's checker travels with the engine
+    whatever a project keeps, and a layer's is a module of the engine this
+    project may not have at all (ADR-0093).
+    """
+
+    def __init__(
+        self, written: str, *, config: str | None = None, layer: str | None = None, reading: str | None = None
+    ) -> None:
+        """The file, the configuration that says the project keeps it, and which module writes it."""
+        self.written = written
+        self.config = config
+        self.layer = layer
+        self.reading = reading
+
+    def __repr__(self) -> str:
+        """The file, which is what the gate names when it is stale."""
+        return f"Generated({self.written})"
+
+    def kept(self, repository: Repository) -> bool:
+        """Whether this project keeps what writes that file."""
+        return self.config is None or repository.path.joinpath(self.config).is_file()
+
+    def report(self, repository: Repository, *, strict: bool) -> tuple[str, str, int] | None:
+        """What that checker said, or nothing where the project keeps the layer and not its checker.
+
+        The repository is the run's own: the specification's checker reads
+        the baseline tags through one, and the gate has it already. A layer's
+        module is asked for rather than imported at the top, because this
+        plugin is one every project has and a layer's module is not
+        (ADR-0094).
+        """
+        if self.layer is None:
+            return check.Checker(repository).report(strict=strict)
+        module = SHIPPED.layer(self.layer)
+        return None if module is None else getattr(module, self.reading)().report(strict=strict)
+
 
 # implements: FR-CI-180
-# (the checker, the file it writes, the configuration that says the project
-# keeps it — None for the specification). What the shipped .gitattributes has
-# to pin to LF.
+# Every file a checker of this project regenerates. What the shipped
+# .gitattributes has to pin to LF.
 GENERATED = (
-    ("srs_check", "specs/90-traceability.md", None),
-    ("srs_grounds", "grounds/90-dashboard.md", "grounds/grounds-config.json"),
-    ("srs_arch", "arch/90-map.md", "arch/arch-config.json"),
+    Generated("specs/90-traceability.md"),
+    Generated("grounds/90-dashboard.md", config="grounds/grounds-config.json", layer="grounds", reading="Grounds"),
+    Generated("arch/90-map.md", config="arch/arch-config.json", layer="arch", reading="Arch"),
 )
 # srs-end: FR-CI-180
-
-
-def checker(name: str) -> ModuleType | None:
-    """The checker of that name, or nothing where this project does not have it.
-
-    The two optional layers' checkers are installed only where the project
-    keeps that layer, and a configuration that says it does with no checker
-    beside it is a half install rather than a finding of anybody's.
-    """
-    try:
-        return tool(name)
-    except ImportError:
-        return None
-
-
-def root() -> Path:
-    """The repository the gate was run in, as the checkers compute it."""
-    return Path(tool("srs_check").ROOT)
-
-
-def git(*args: str) -> subprocess.CompletedProcess[bytes]:
-    """One git command in this repository, its output held rather than printed."""
-    return subprocess.run(  # noqa: S603 — git, by name, with no shell
-        ["git", *args],  # noqa: S607 — found on the path, as every tool here finds it
-        cwd=root(),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.DEVNULL,
-        check=False,
-    )
 
 
 class Gate:
@@ -83,16 +95,15 @@ class Gate:
         """A run comparing against the index or against the commit, strict or not."""
         self.staged = staged
         self.strict = strict
+        self.repository = Repository()
         self.text = []
         self.aside = []
 
     def answer(self) -> Answer:
         """The whole of what this run said, and the number the commit's verdict is."""
-        if git("rev-parse", "--is-inside-work-tree").returncode != 0:
-            return Answer(
-                aside=f"{PROGRAM}: this is not a git repository, and the gate compares "
-                "what the checkers write with what git holds.",
-                severity=REFUSED,
+        if not self.repository.is_a_repository():
+            return SAYS.refuses(
+                "this is not a git repository, and the gate compares what the checkers write with what git holds."
             )
         code = self.run()
         if code == 0 and self.staged:
@@ -116,20 +127,20 @@ class Gate:
         what it found is what has to be read first.
         """
         compared = []
-        for name, written, config in GENERATED:
-            if config and not (root() / config).is_file():
+        for generated in GENERATED:
+            if not generated.kept(self.repository):
                 continue
-            kept = checker(name)
-            if kept is None:
+            report = generated.report(self.repository, strict=self.strict)
+            if report is None:
                 self.aside.append(
-                    f"{PROGRAM}: {config} says this project keeps that layer and its checker "
+                    f"{SAYS.named}: {generated.config} says this project keeps that layer and its checker "
                     "is not installed — refresh the tooling."
                 )
                 return REFUSED
-            code = self.said(kept.report(strict=self.strict))
+            code = self.said(report)
             if code != 0:
                 return code
-            compared.append(written)
+            compared.append(generated.written)
         return self.compare(compared)
 
     def compare(self, written: list[str]) -> int:
@@ -139,9 +150,9 @@ class Gate:
             # A pipeline's log is read after the fact, and the difference is
             # what says whether the file is stale or the checker changed.
             if not self.staged:
-                self.text.append(git("--no-pager", "diff", "--", path).stdout.decode("utf-8", "replace"))
+                self.text.append(self.repository.difference(path))
             self.aside.append(
-                f"{PROGRAM}: {path} was regenerated and differs from what git holds — stage it and commit again."
+                f"{SAYS.named}: {path} was regenerated and differs from what git holds — stage it and commit again."
             )
         return 1 if found else 0
 
@@ -151,9 +162,9 @@ class Gate:
         Nothing at all, or a copy differing from the index — which in a fresh
         checkout is the commit.
         """
-        if git("ls-files", "--error-unmatch", "--", path).returncode != 0:
+        if not self.repository.holds(path):
             return True
-        return git("diff", "--quiet", "--", path).returncode != 0
+        return self.repository.differs(path)
 
     # srs-end: FR-CI-010, FR-CI-020, FR-GND-370, FR-GND-570, FR-ARCH-170, FR-ARCH-300
 
@@ -164,13 +175,12 @@ class Gate:
         A report, never a verdict: a refuted hypothesis may be what the
         committer is repairing. Every staged file counts.
         """
-        register = checker("srs_grounds")
-        if register is None or not (root() / "grounds" / "grounds-config.json").is_file():
+        module = SHIPPED.layer("grounds")
+        if module is None or not self.repository.path.joinpath("grounds", "grounds-config.json").is_file():
             return
-        listing = git("diff", "--cached", "--name-only", "-z", "--diff-filter=ACM")
-        paths = [p for p in listing.stdout.decode("utf-8", "replace").split("\0") if p]
+        paths = self.repository.staged()
         if paths:
-            self.said(register.staked(paths))
+            self.said(module.Grounds().staked(paths))
 
     # srs-end: FR-GND-310
 
@@ -185,12 +195,14 @@ class GateOperation:
 
     name = "gate"
 
-    def arguments(self, parser: argparse.ArgumentParser) -> None:
+    @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """What is compared, and what a warning is worth."""
         parser.add_argument("--staged", action="store_true", help="and what the staged files are staked on")
         parser.add_argument("--strict", action="store_true", help="a warning fails the checkers too")
 
-    def run(self, args: argparse.Namespace) -> Answer:
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
         """Run the gate and answer with the whole of what it and the checkers said."""
         return Gate(staged=args.staged, strict=args.strict).answer()
 

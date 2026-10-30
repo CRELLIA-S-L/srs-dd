@@ -1,0 +1,1771 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
+"""The specification's checker: what it reads, what it judges, and the matrix it writes.
+
+    srs-dd/spec check             check and rewrite 90-traceability.md
+    srs-dd/spec check --no-write  check only
+    srs-dd/spec check --strict    treat warnings as errors (CI)
+
+The rules are `srs-dd/standard.md`'s; this module only enforces them, and knows
+no natural language — verbs, negations and markers come from
+`specs/srs-config.json`.
+
+A module of the engine rather than a plugin, because what it reads a
+specification with is what the viewer, the model and the page are written
+against as well; `srs_cli/ops/check.py` is the operation, and holds what
+belongs to the call (ADR-0090).
+"""
+
+# file implements: NFR-SPEC-010, NFR-CHK-010, CON-SPEC-030
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import ClassVar, Protocol
+
+# implements: IF-CI-020
+# The record shape is the one module of this package the checker cannot do
+# without, and a hand install copies files one at a time (docs/install.md).
+# The sentence is raised rather than printed: a module of the engine says
+# what it is missing, and what that costs the run — the third exit code, and
+# the loader's own report of a plugin that would not load — belongs to
+# whoever was called.
+try:
+    from srs_cli import parse
+except ImportError as absent:
+    raise ImportError(
+        "srs-dd/tools/srs_cli/parse.py: missing — the checker reads the record shape "
+        "through it, and the two travel together. Copy the engine's package "
+        "from the framework clone, or re-run tools/srs_init.py to refresh "
+        "the tooling."
+    ) from absent
+# srs-end: IF-CI-020
+
+# Re-exported: the number lives in the record shape (ADR-0021), the one file
+# every checker — this one, the grounds and the architecture — must have.
+__version__ = parse.__version__
+
+# The project this engine was installed into. Read off this file — three
+# doors up from `srs-dd/tools/srs_cli/` — rather than asked of the tooling
+# beside it: the reading of a specification is what every other reading in
+# this package is written against, and it leans on nothing (ADR-0090).
+ROOT = Path(__file__).resolve().parents[3]
+
+# Files in specs/ that do not contain requirements.
+SKIP_FILES = {
+    "README.md",
+    "00-glossary.md",
+    "constitution.md",
+    "90-traceability.md",
+    "91-open-issues.md",
+    "92-baselines.md",
+}
+SKIP_DIRS = {"archive", "adr"}
+
+# Fallbacks used for keys absent from specs/srs-config.json. Edit the
+# config, not these constants.
+DEFAULTS = {
+    "areas": ["CORE", "UI", "API", "DATA", "SEC"],
+    "code_roots": ["src"],
+    "test_roots": ["tests"],
+    "code_extensions": [".py", ".ts", ".tsx", ".js", ".swift", ".kt", ".go", ".rs", ".java", ".c", ".cpp", ".h", ".m"],
+    "modal_verbs": ["shall", "must", "should", "may"],
+    "negation_words": ["not"],
+    "rationale_markers": ["Rationale"],
+}
+
+# implements: IF-SPEC-040
+# The grammar every tool reads in an identifier's middle segment, so that
+# an area the configuration accepts is one an annotation can name.
+RE_AREA_NAME = re.compile(f"^{parse.AREA}$")
+# srs-end: IF-SPEC-040
+
+# Every rule short of an error carries a name the project prices, in `rules` or in
+# a requirement's `exempt`. Adding a name is compatible, renaming is not (ADR-0009).
+# implements: IF-SPEC-020
+RULES = (
+    "unknown-key",
+    "draft-with-code",
+    "rests-on-draft",
+    "rests-on-withdrawn",
+    "test-missing",
+    "unlinked",
+    "annotation-unknown-area",
+    "annotation-superseded",
+    "annotation-unlisted",
+    "annotation-unpaired",
+    "annotation-absent",
+    "baseline-without-row",
+    "file-range",
+    "annotation-end-unmatched",
+    "annotation-unended",
+    "annotation-empty",
+    "decision-unknown-requirement",
+)
+# srs-end: IF-SPEC-020
+
+# What a rule costs unpriced: `warn`, except these. A rule added at `warn` fails `--strict`
+# in every project on the upgrade that brings it, so one whose harm is in some cases and
+# whose cure is a line in every file arrives at `report`.
+DEFAULT_SEVERITY = {"annotation-unended": "report"}
+
+# `warn` fails a --strict run, `report` is printed and fails nothing, `off`
+# is not printed at all.
+SEVERITIES = ("warn", "report", "off")
+
+TYPES = ("FR", "NFR", "IF", "INV", "CON")
+
+# Lifecycle order; also the row order of the status table in the matrix.
+STATUSES = ("draft", "deferred", "partial", "implemented", "superseded", "withdrawn")
+# implements: INV-SPEC-010
+# The two terminal states: a cancelled requirement is kept, not deleted, so its
+# number is never free again, and the rules have nothing to say about it.
+CANCELLED = ("superseded", "withdrawn")
+# srs-end: INV-SPEC-010
+# The two statuses that say something is built: they differ by how much.
+REALIZED = ("implemented", "partial")
+VERIFICATIONS = ("T", "D", "I", "A")
+
+LINK_FIELDS = ("derives_from", "refines", "depends_on", "conflicts_with")
+LIST_FIELDS = (*LINK_FIELDS, "code", "tests", "exempt")
+SCALAR_FIELDS = ("status", "verification", "superseded_by", "created")
+KNOWN_FIELDS = set(LIST_FIELDS) | set(SCALAR_FIELDS)
+# The three that say why a requirement exists or what it is meaningless
+# without; `conflicts_with` is none of those and stands on nothing.
+GROUND_FIELDS = ("derives_from", "depends_on", "refines")
+
+# The keys a requirement must carry; one that is neither required nor optional is
+# not an error, which is how a later version adds a key.
+# implements: INV-SPEC-170
+# The date is here rather than optional because nothing recovers it afterwards:
+# the history holds the day the commit landed, which is a different day
+# (ADR-0073).
+REQUIRED_FIELDS = ("status", "verification", "created")
+# srs-end: INV-SPEC-170
+
+# Keys a later format renamed or withdrew, as {old: (replacement or None, version)}.
+# Reported, never rewritten (ADR-0009).
+RETIRED_FIELDS: dict[str, tuple[str | None, str]] = {}
+
+CYCLE_FIELDS = ("derives_from", "refines")
+
+# implements: FR-CHK-240
+# Walked on its own: the pair above answers why a requirement exists, this answers
+# what it is meaningless without, and a path alternating them is no circle.
+DEPENDENCY_FIELDS = ("depends_on",)
+# srs-end: FR-CHK-240
+
+# Capture broadly, judge strictly: RE_HEADING takes anything ID-shaped, junk
+# included, and the configuration's own pattern refuses it loudly — one is
+# never skipped in silence.
+# implements: IF-SPEC-040
+RE_HEADING = re.compile(
+    r"^###\s+([A-Za-z][A-Za-z0-9]*-[A-Za-z][A-Za-z0-9_]*-\d+"
+    r"(?:-[A-Za-z0-9]+)*)\s*(?:[—–-]\s*)?(.*)$"  # noqa: RUF001 — a title is written off either dash
+)
+# srs-end: IF-SPEC-040
+
+# Traceability annotations. The examples end in "srs-ignore": copied into a target,
+# they would otherwise read as real annotations.
+#   implements: FR-CORE-010          -> the `code` field    srs-ignore
+#   verifies: FR-CORE-010, FR-UI-020 -> the `tests` field   srs-ignore
+# A line containing "srs-ignore" is exempt from annotation checking.
+ANNOTATED_ID = rf"[A-Z]+-{parse.AREA}-{parse.NUMBER}(?!\d)"  # implements: IF-SPEC-040
+RE_ANNOTATION = re.compile(rf"\b(implements|verifies):\s*({ANNOTATED_ID}(?:\s*,\s*{ANNOTATED_ID})*)")
+RE_END = re.compile(rf"\bsrs-end:\s*({ANNOTATED_ID}(?:\s*,\s*{ANNOTATED_ID})*)")
+RE_FILE_SCOPE = re.compile(r"\bfile\s+(?:implements|verifies):")
+RE_CODE_BEFORE = re.compile(r"[A-Za-z0-9]")
+# How far a region no end marker ends runs at most: long enough for a long function,
+# short enough that one annotation does not print a file whole.
+REGION_BOUND = 60
+
+RE_RANGE_NAME = re.compile(r"^(\d{3,})-(\d{3,})\.md$")
+# The map's own names — `10-fr-<area>.md`, `40-invariants.md` — begin with
+# two digits and a hyphen, which no range name does.
+RE_MAP_NAME = re.compile(r"^\d{2}-.+\.md$")
+# A file directly under specs/ is the area's own, whatever its name: the path
+# is `specs/<name>.md`, which is two segments.
+IN_SPECS = 2
+# A thousand of numbers per file once an area has become a directory
+# (ADR-0028), and the three segments an identifier is made of.
+THOUSAND = 1000
+ID_SEGMENTS = 3
+
+
+class Project:
+    """The project a reading is about: where it is, and the files of its specification.
+
+    A reading of some other project than the one this engine was installed
+    in is what the installer's adoption needs: it validates a specification
+    that is not ours before it writes anything into that repository, and a
+    root computed from this file would be ours (ADR-0090).
+    """
+
+    def __init__(self, root: Path | str | None = None) -> None:
+        """The project at that root, or the one this command was installed in."""
+        self.root = Path(root) if root is not None else ROOT
+
+    def __repr__(self) -> str:
+        """The root, so a failure in a lab says which project was read."""
+        return f"Project({self.root})"
+
+    @property
+    def specs(self) -> Path:
+        """Where its requirements are written."""
+        return self.root / "specs"
+
+    @property
+    def config(self) -> Path:
+        """Where it declares its lexicon, its areas and the price of every rule."""
+        return self.specs / "srs-config.json"
+
+    @property
+    def matrix(self) -> Path:
+        """Where the traceability matrix is generated."""
+        return self.specs / "90-traceability.md"
+
+    @property
+    def decisions(self) -> Path:
+        """Where its decisions are recorded."""
+        return self.specs / "adr"
+
+
+# The project this command was installed in, and its paths under the names
+# the readings written against this module know them by: one fact each, so a
+# reading of another project asks that project rather than joining a path of
+# its own.
+HERE = Project(ROOT)
+SPECS = HERE.specs
+TRACE = HERE.matrix
+CONFIG = HERE.config
+
+
+class ConfigurationError(Exception):
+    """A configuration the checker cannot work with, naming the key that is wrong.
+
+    Raised rather than exited on: this is a module five other readings are
+    written against, and what a refusal costs — the stream it is written to
+    and the code the process ends on — belongs to whoever was called.
+    """
+
+    def __init__(self, message: str) -> None:
+        """The complaint, prefixed with the file it is about, as a reader sees it."""
+        super().__init__(f"specs/srs-config.json: {message}")
+
+
+# implements: FR-CHK-090, FR-CHK-100
+# One object for what the project declared: the lexicon, the roots, the
+# extensions and the price of every rule, with the patterns those decide
+# built once beside them. Read once per run — `declared` below — because
+# every reading of a specification asks for the same file, and a free call
+# that reads it would parse the JSON per question.
+class Configuration:
+    """What `specs/srs-config.json` declares, validated, with the patterns it decides."""
+
+    _declared: ClassVar[Configuration | None] = None
+
+    def __init__(self, data: dict) -> None:
+        """Validate what was read and build the patterns the lexicon decides."""
+        self.values = {key: self._listed(data, key, fallback) for key, fallback in DEFAULTS.items()}
+        for key in ("areas", "modal_verbs", "rationale_markers"):
+            if not self.values[key]:
+                raise ConfigurationError(f"{key} must not be empty")
+        for area in self.areas:
+            self._area(area)
+        self.rules = self._priced(data)
+        self.identifier = re.compile(
+            "^({})-({})-({})$".format("|".join(TYPES), "|".join(self.areas), parse.NUMBER)
+        )  # implements: INV-SPEC-080
+        # implements: FR-CHK-310
+        # The same grammar found inside a line, for a field whose text is prose around
+        # identifiers: the type is one of this format's five, so an element's `E-010` or
+        # a hypothesis's `H-010` is not a requirement gone missing, and the area is the
+        # grammar rather than the declared list, so a stale area is found and not skipped.
+        self.in_text = re.compile(rf"\b(?:{'|'.join(TYPES)})-{parse.AREA}-{parse.NUMBER}(?!\d)")
+        # srs-end: FR-CHK-310
+        self.modal = re.compile(self._modal_pattern(), re.IGNORECASE)
+        self.rationale = re.compile(rf"^\s*\*\*(?:{self._alternation(self.rationale_markers)})\.?\*\*")
+
+    def __repr__(self) -> str:
+        """The areas, which is what a failure in a lab is usually about."""
+        return f"Configuration(areas={self.areas})"
+
+    @classmethod
+    def declared(cls) -> Configuration:
+        """What this project declared, read once for the length of a run."""
+        if cls._declared is None:
+            cls._declared = cls.load()
+        return cls._declared
+
+    @classmethod
+    def load(cls, project: Project | None = None) -> Configuration:
+        """Read that project's configuration file, or take the defaults where it wrote none."""
+        config = (project or Project()).config
+        data: dict = {}
+        if config.exists():
+            try:
+                with config.open(encoding="utf-8") as handle:
+                    data = json.load(handle)
+            except ValueError as exc:
+                raise ConfigurationError(f"invalid JSON — {exc}") from exc
+            except OSError as exc:
+                raise ConfigurationError(f"cannot read — {exc}") from exc
+            if not isinstance(data, dict):
+                raise ConfigurationError("the top level must be a JSON object")
+        return cls(data)
+
+    @staticmethod
+    def _listed(data: dict, key: str, fallback: list[str]) -> list[str]:
+        """One key's list of words, or a refusal naming the key."""
+        value = data.get(key, fallback)
+        if not isinstance(value, list) or not all(isinstance(word, str) and word for word in value):
+            raise ConfigurationError(f"{key} must be a list of non-empty strings")
+        return value
+
+    @staticmethod
+    def _area(area: str) -> None:
+        """Refuse an area no identifier could carry, or one the reading would lose."""
+        if not RE_AREA_NAME.match(area):
+            raise ConfigurationError(
+                f"area {area!r} must be uppercase letters and digits, beginning with a "
+                "letter, its words joined by single underscores"
+            )
+        # implements: FR-CHK-300
+        # An area grouped into a folder this checker skips would vanish whole.
+        if area.lower() in SKIP_DIRS:
+            raise ConfigurationError(
+                f"area {area!r} is named like a directory the checker skips under specs/ — "
+                f"specs/{area.lower()}/ — and grouped there it would vanish"
+            )
+        # srs-end: FR-CHK-300
+
+    @staticmethod
+    def _priced(data: dict) -> dict[str, str]:
+        """What the project priced each rule at, validated by name.
+
+        By name, because a silently ignored typo looks like a rule that never
+        fires.
+        """
+        rules = data.get("rules", {})
+        if not isinstance(rules, dict):
+            raise ConfigurationError("rules must be an object of rule name to severity")
+        for name in sorted(rules):
+            if name not in RULES:
+                raise ConfigurationError(f"rules names an unknown rule {name!r}; the rules are {', '.join(RULES)}")
+            if rules[name] not in SEVERITIES:
+                raise ConfigurationError(f"rules[{name!r}] must be one of {'/'.join(SEVERITIES)}")
+        return rules
+
+    @staticmethod
+    def _alternation(words: list[str]) -> str:
+        """Those words as one alternation, each escaped."""
+        return "|".join(re.escape(word) for word in words)
+
+    def _modal_pattern(self) -> str:
+        """One bolded modal verb, with a negation word either side of it inside the markers.
+
+        Language-neutral: the bold markers are the word boundary, and the
+        words themselves are the project's.
+        """
+        verbs = self._alternation(self.modal_verbs)
+        if not self.negation_words:
+            return rf"\*\*(?:{verbs})\*\*"
+        negations = self._alternation(self.negation_words)
+        return rf"\*\*(?:(?:{negations})\s+)?(?:{verbs})(?:\s+(?:{negations}))?\*\*"
+
+    @property
+    def areas(self) -> list[str]:
+        """The areas this project declared, which an identifier's middle segment is one of."""
+        return self.values["areas"]
+
+    @property
+    def code_roots(self) -> list[str]:
+        """The directories the project keeps code under."""
+        return self.values["code_roots"]
+
+    @property
+    def test_roots(self) -> list[str]:
+        """The directories the project keeps its checks under."""
+        return self.values["test_roots"]
+
+    @property
+    def code_extensions(self) -> list[str]:
+        """The extensions of the files the checker reads annotations out of."""
+        return self.values["code_extensions"]
+
+    @property
+    def modal_verbs(self) -> list[str]:
+        """The verbs that bind a statement, in the project's own language."""
+        return self.values["modal_verbs"]
+
+    @property
+    def negation_words(self) -> list[str]:
+        """The words that negate one of those verbs."""
+        return self.values["negation_words"]
+
+    @property
+    def rationale_markers(self) -> list[str]:
+        """What marks the end of a statement and the beginning of its reasons."""
+        return self.values["rationale_markers"]
+
+    # implements: FR-CHK-160
+    def severity_of(self, rule: str) -> str:
+        """What this project decided that rule costs: its own price, else the format's."""
+        return self.rules.get(rule, DEFAULT_SEVERITY.get(rule, "warn"))
+
+    # srs-end: FR-CHK-160
+
+
+# srs-end: FR-CHK-090, FR-CHK-100
+
+
+class Requirement:
+    """One requirement block: where it is written, what it obliges, and what it names."""
+
+    meta: dict
+
+    def __init__(self, rid: str, title: str, path: str, line: int) -> None:
+        """A requirement of that identifier and title, at that line of that file."""
+        self.id = rid
+        self.title = title
+        self.path = path  # path relative to the repository root
+        self.line = line  # 1-based line number of the heading
+        self.meta = {}
+        self.statement = ""
+        # Captured for readers (the viewer and the page); the checker itself
+        # judges the statement only.
+        self.rationale = ""
+
+    def __repr__(self) -> str:
+        """The identifier and where it is written."""
+        return f"Requirement({self.id} at {self.where})"
+
+    def links(self, field: str) -> list[str]:
+        """The requirements this one names in that field."""
+        return self.meta.get(field, [])
+
+    @property
+    def where(self) -> str:
+        """The file and line a finding about this requirement names."""
+        return f"{self.path}:{self.line}"
+
+    @property
+    def status(self) -> str:
+        """The status it carries, or nothing where it carries none."""
+        return self.meta.get("status", "")
+
+    @property
+    def realized(self) -> bool:
+        """Whether it says something is built."""
+        return self.status in REALIZED
+
+    @property
+    def cancelled(self) -> bool:
+        """Whether it is kept for its number alone."""
+        return self.status in CANCELLED
+
+    @property
+    def exempt(self) -> list[str]:
+        """The rules this requirement is priced out of."""
+        return self.meta.get("exempt") or []
+
+
+# implements: FR-CHK-160
+# The three lists a run fills, with the pricing beside them: a rule's finding
+# goes to the warnings, to the notes or nowhere, and which of the three is
+# what the project decided it costs. Written out as four parameters threaded
+# through a dozen calls, that decision was made in one function and the
+# lists were passed to every rule that might add to them.
+class Findings:
+    """What one run of the checker found: the errors, the warnings and the notes."""
+
+    errors: list[str]
+    warnings: list[str]
+    reports: list[str]
+
+    def __init__(self, configuration: Configuration) -> None:
+        """A run reading the rules at the prices this configuration sets."""
+        self.configuration = configuration
+        self.errors = []
+        self.warnings = []
+        self.reports = []
+
+    def __repr__(self) -> str:
+        """How much of each, which is what a lab asserts on."""
+        return f"Findings(errors={len(self.errors)}, warnings={len(self.warnings)}, notes={len(self.reports)})"
+
+    def error(self, text: str) -> None:
+        """A breach of a rule the format does not let a project price."""
+        self.errors.append(text)
+
+    def note(self, text: str) -> None:
+        """Something said out loud that fails nothing."""
+        self.reports.append(text)
+
+    def rule(self, rule: str, text: str, req: Requirement | None = None) -> None:
+        """One rule's finding, where the price the project set sends it.
+
+        A requirement's own `exempt` comes first, then the project's `rules`,
+        else a warning.
+        """
+        if req is not None and rule in req.exempt:
+            return
+        severity = self.configuration.severity_of(rule)
+        if severity == "off":
+            return
+        (self.warnings if severity == "warn" else self.reports).append(text)
+
+
+# srs-end: FR-CHK-160
+
+
+# implements: IF-SPEC-010, FR-CHK-110, FR-CHK-250
+# The specification as a set of files and the records in them. One object,
+# because every question here is about one directory: which files hold
+# requirements, what is written in them, and what a caller with a past
+# revision in hand rather than a file reads it through.
+class Specification:
+    """The requirement blocks of one project: the files that hold them, and the parse."""
+
+    def __init__(self, configuration: Configuration | None = None, project: Project | None = None) -> None:
+        """A specification of that project, read in that lexicon or in the one it declared.
+
+        The lexicon follows the project where none is given, so a reading of
+        somebody else's specification is never judged in our words.
+        """
+        self.project = project if project is not None else Project()
+        if configuration is None:
+            configuration = Configuration.declared() if project is None else Configuration.load(self.project)
+        self.configuration = configuration
+
+    def __repr__(self) -> str:
+        """The directory, so a failure in a lab says which specification was read."""
+        return f"Specification({self.project.specs})"
+
+    def files(self) -> list[tuple[str, str]]:
+        """Every file under specs/ that may hold requirements, as (path, repository-relative path).
+
+        Every markdown file at any depth, bar the decisions, the archive and
+        the reserved names; one file or a directory of them read alike
+        (ADR-0028).
+        """
+        found = []
+        for current in sorted(self.project.specs.rglob("*.md")):
+            parts = current.relative_to(self.project.specs).parts
+            if any(part in SKIP_DIRS for part in parts[:-1]) or current.name in SKIP_FILES:
+                continue
+            found.append((str(current), current.relative_to(self.project.root).as_posix()))
+        return sorted(found, key=lambda pair: pair[1])
+
+    def parse_text(self, text: str, rel: str, errors: list[str]) -> list[Requirement]:
+        """One specification file already held in memory, read through the same parser.
+
+        So that a caller holding a past revision rather than a file reads it
+        the way every other caller does.
+        """
+        requirements = []
+        for entry in parse.parse_entries(text, rel, errors, RE_HEADING):
+            req = Requirement(entry.id, entry.title, entry.path, entry.line)
+            req.meta = entry.fields
+            req.statement, req.rationale = self._split_body(entry.body)
+            requirements.append(req)
+        return requirements
+
+    def parse_file(self, path: str, rel: str, errors: list[str]) -> list[Requirement]:
+        """One specification file read off the disk."""
+        with Path(path).open(encoding="utf-8") as handle:
+            return self.parse_text(handle.read(), rel, errors)
+
+    def read(self, findings: Findings) -> tuple[list[tuple[str, str]], list[Requirement]]:
+        """Every requirement the specification holds, and the files they were read from.
+
+        A file saved in some other encoding is a defect to report, not a
+        stack trace to decipher.
+        """
+        requirements: list[Requirement] = []
+        files = self.files()
+        for full, rel in files:
+            try:
+                requirements.extend(self.parse_file(full, rel, findings.errors))
+            except (OSError, UnicodeDecodeError) as exc:  # noqa: PERF203 — one unreadable file, the rest still read
+                findings.error(f"{rel} — cannot read the file: {exc}")
+        return files, requirements
+
+    def _split_body(self, lines: list[str]) -> tuple[str, str]:
+        """Statement and rationale, split at the first lexicon marker.
+
+        A question about language rather than about shape. Fenced blocks are
+        dropped from the statement and kept whole in the rationale.
+        """
+        statement = []
+        index = 0
+        total = len(lines)
+        while index < total:
+            if parse.RE_FENCE.match(lines[index]):
+                index = parse.skip_fence(lines, index)
+                continue
+            if self.configuration.rationale.match(lines[index]):
+                break
+            statement.append(lines[index])
+            index += 1
+        rationale = lines[index:] if index < total else []
+        return "\n".join(statement).strip(), "\n".join(rationale).strip()
+
+
+# srs-end: IF-SPEC-010, FR-CHK-110, FR-CHK-250
+
+
+# The files a project's own code and checks are kept in, which is where the
+# annotations are read and what the matrix counts as covered or not. The
+# roots and the extensions are the configuration's, so this is one object
+# over them rather than two walks that each re-read it.
+class Sources:
+    """The code and test files of a project, as the configuration declares them."""
+
+    def __init__(self, configuration: Configuration, project: Project | None = None) -> None:
+        """The sources of that project, under the roots the configuration names."""
+        self.configuration = configuration
+        self.project = project if project is not None else Project()
+
+    def __repr__(self) -> str:
+        """The roots, which is what a surprising count is usually about."""
+        return f"Sources(code={self.configuration.code_roots}, tests={self.configuration.test_roots})"
+
+    def paths(self) -> list[str]:
+        """Every source file under the code and test roots, repository-relative, each once.
+
+        Deduplicated, because a project may keep its checks inside the
+        directory it keeps its code in.
+        """
+        seen: list[str] = []
+        for root in [*self.configuration.code_roots, *self.configuration.test_roots]:
+            for rel in self._under(root):
+                if rel not in seen:
+                    seen.append(rel)
+        return seen
+
+    def code_paths(self) -> set[str]:
+        """Every source file under the code roots alone, which is the set the matrix counts."""
+        return {rel for root in self.configuration.code_roots for rel in self._under(root)}
+
+    def _under(self, root: str) -> list[str]:
+        """The source files of one root, sorted, with the dotted directories left out."""
+        base = self.project.root / root
+        if not base.is_dir():
+            return []
+        extensions = tuple(self.configuration.code_extensions)
+        found = []
+        for current in sorted(base.rglob("*")):
+            if not current.name.endswith(extensions) or not current.is_file():
+                continue
+            relative = current.relative_to(self.project.root)
+            if any(part.startswith(".") for part in relative.parts[:-1]):
+                continue
+            # Spec fields use forward slashes; normalize for comparison.
+            found.append(relative.as_posix())
+        return found
+
+
+# implements: FR-CHK-080, FR-CHK-270, FR-CHK-280, FR-VIEW-380
+# One object for one file's annotations, because every question here is about
+# the same lines: what the file claims, and what each claim marks. The whole
+# annotation grammar lives here, read by this module's rules and by the
+# viewer; written twice it would one day be two grammars.
+class Annotated:
+    """One file, as the annotations in it are read: what it claims, and where each claim ends."""
+
+    def __init__(self, path: Path | str) -> None:
+        """The file at that path."""
+        self.path = Path(path)
+
+    def __repr__(self) -> str:
+        """The path, which is what a finding about this file names."""
+        return f"Annotated({self.path})"
+
+    def lines(self) -> list[str]:
+        """The file's lines, split on newlines alone, as the annotations are iterated.
+
+        Not `str.splitlines()`, which also breaks on a form feed.
+        """
+        with self.path.open(encoding="utf-8", errors="replace") as handle:
+            lines = handle.read().split("\n")
+        if lines and lines[-1] == "":
+            lines.pop()
+        return lines
+
+    def annotations(self) -> list[tuple[int, str, str]]:
+        """Every annotation this file carries, as (line number, keyword, id).
+
+        Triples, because a finding has to say where.
+        """
+        found = []
+        with self.path.open(encoding="utf-8", errors="replace") as handle:
+            for lineno, line in enumerate(handle, 1):
+                # A line that says so is exempt, which is what lets a file
+                # document the grammar without claiming a requirement.
+                if "srs-ignore" in line:
+                    continue
+                for match in RE_ANNOTATION.finditer(line):
+                    found.extend((lineno, match.group(1), rid.strip()) for rid in match.group(2).split(","))
+        return found
+
+    def regions(self, bound: int = REGION_BOUND) -> tuple[list[dict], list[tuple[int, str, str]]]:
+        """What each annotation in this file marks, and the end markers that end nothing.
+
+        Nothing is parsed, so the reading holds in any language. Each mark is
+        a dict:
+
+            kind    "block", "line" or "file"
+            lines   the lines carrying the annotation
+            ids     the requirements it names
+            first   the first line of the region, 1-based, inclusive
+            last    the last line of the region, inclusive
+            how     what ended it: "end", "next", "bound", "eof", "line", "file"
+            stop    the line of the next block, where `how` is "next"
+            empty   the region holds nothing but blank lines, annotations and end markers
+
+        The second half is (line, id, why) per identifier an `srs-end:` names
+        that no open block above it does, or that stands on a line with an
+        annotation.
+        """
+        lines = self.lines()
+        marks, ends, unmatched = self._scan(lines)
+        self._match_ends(marks, ends, unmatched)
+        self._fill(marks, lines, bound)
+        return marks, unmatched
+
+    def _scan(self, lines: list[str]) -> tuple[list[dict], list[tuple[int, list[str]]], list[tuple[int, str, str]]]:
+        """One pass over the file: the marks, the end markers, and the markers that end nothing.
+
+        A mark here carries `kind`, `lines`, `ids` and `end` (None); the
+        region is filled later. Consecutive block annotations are one mark.
+        """
+        marks: list[dict] = []
+        ends: list[tuple[int, list[str]]] = []
+        unmatched: list[tuple[int, str, str]] = []
+        for lineno, line in enumerate(lines, 1):
+            if "srs-ignore" in line:
+                continue
+            found = list(RE_ANNOTATION.finditer(line))
+            ending = RE_END.search(line)
+            if found and ending:
+                # An end marker shares no line with an annotation: the annotation stands and the
+                # marker is reported as ending nothing.
+                unmatched.extend(
+                    (lineno, rid.strip(), "shares its line with an annotation") for rid in ending.group(1).split(",")
+                )
+            if found:
+                self._mark(marks, lineno, line, found)
+            elif ending:
+                ends.append((lineno, [rid.strip() for rid in ending.group(1).split(",")]))
+        return marks, ends, unmatched
+
+    def _mark(self, marks: list[dict], lineno: int, line: str, found: list[re.Match]) -> None:
+        """Hold one annotated line, joined to the block above it where it continues one."""
+        ids: list[str] = []
+        for match in found:
+            ids += [rid.strip() for rid in match.group(2).split(",") if rid.strip() not in ids]
+        kind = self._kind(line, found[0].start())
+        last = marks[-1] if marks else None
+        if kind == "block" and last and last["kind"] == "block" and last["lines"][-1] == lineno - 1:
+            last["lines"].append(lineno)
+            last["ids"] += [rid for rid in ids if rid not in last["ids"]]
+            return
+        marks.append({"kind": kind, "lines": [lineno], "ids": ids, "end": None})
+
+    @staticmethod
+    def _kind(line: str, at: str | int) -> str:
+        """Which of the three an annotation is: the file's, a line's, or a block's."""
+        if RE_FILE_SCOPE.search(line):
+            return "file"
+        return "line" if RE_CODE_BEFORE.search(line[: int(at)]) else "block"
+
+    @staticmethod
+    def _match_ends(
+        marks: list[dict], ends: list[tuple[int, list[str]]], unmatched: list[tuple[int, str, str]]
+    ) -> None:
+        """Set `end` on each block its marker closes, top down, so a nested block closes first."""
+        open_blocks: list[dict] = []
+        events: list[tuple[int, int, object]] = sorted(
+            [(mark["lines"][0], 0, mark) for mark in marks if mark["kind"] == "block"]
+            + [(lineno, 1, ids) for lineno, ids in ends],
+            key=lambda event: (event[0], event[1]),
+        )
+        for lineno, is_end, item in events:
+            if not is_end:
+                open_blocks.append(item)  # type: ignore[arg-type]
+                continue
+            closed: list[dict] = []
+            for rid in item:  # type: ignore[union-attr]
+                # One marker ends a block whole, so a number it spoke for never reaches a block
+                # around it naming the same number.
+                if any(rid in block["ids"] for block in closed):
+                    continue
+                block = next((block for block in reversed(open_blocks) if rid in block["ids"]), None)
+                if block is None:
+                    unmatched.append((lineno, rid, f"no block above it names {rid} and is still open"))
+                    continue
+                block["end"] = lineno
+                open_blocks.remove(block)
+                closed.append(block)
+
+    def _fill(self, marks: list[dict], lines: list[str], bound: int) -> None:
+        """Fill `first`, `last`, `how`, `stop` and `empty` on every mark."""
+        total = len(lines)
+        starts = sorted(mark["lines"][0] for mark in marks if mark["kind"] == "block")
+        for mark in marks:
+            start = mark["lines"][0]
+            mark["stop"] = None
+            if mark["kind"] == "line":
+                mark.update(first=start, last=start, how="line")
+            elif mark["kind"] == "file":
+                mark.update(first=1, last=min(total, bound), how="file")
+            elif mark["end"] is not None:
+                mark.update(first=start, last=mark["end"], how="end")
+            else:
+                mark.update(first=start, **self._unended(mark, starts, total, bound))
+        for mark in marks:
+            mark["empty"] = mark["kind"] == "block" and not any(
+                self._content(lines[number - 1]) for number in range(mark["first"], mark["last"] + 1)
+            )
+
+    @staticmethod
+    def _unended(mark: dict, starts: list[int], total: int, bound: int) -> dict:
+        """Where a region no marker ended runs to, and what stopped it."""
+        start = mark["lines"][0]
+        following = [number for number in starts if number > mark["lines"][-1]]
+        limit = min(total, start + bound - 1)
+        if following and following[0] - 1 <= limit:
+            return {"last": following[0] - 1, "how": "next", "stop": following[0]}
+        if limit < total:
+            return {"last": limit, "how": "bound"}
+        return {"last": total, "how": "eof"}
+
+    @staticmethod
+    def _content(line: str) -> bool:
+        """Whether that line is something a region marks, rather than an annotation of it.
+
+        A line marked `srs-ignore` is an example, not an annotation: a
+        comment, and so content.
+        """
+        if "srs-ignore" in line:
+            return True
+        return bool(line.strip()) and not RE_ANNOTATION.search(line) and not RE_END.search(line)
+
+
+# srs-end: FR-CHK-080, FR-CHK-270, FR-CHK-280, FR-VIEW-380
+
+
+# implements: FR-CHK-040, FR-CHK-240
+# One graph over the fields it is given, walked once: a cycle alternating two
+# derivation fields is a cycle, and two walks would see neither half. The
+# fields travel with the cycle so the message names them.
+class Cycles:
+    """The loops in one link graph of a specification."""
+
+    def __init__(self, requirements: list[Requirement], fields: tuple[str, ...]) -> None:
+        """The graph those requirements draw in those fields."""
+        self.graph = {
+            req.id: [(target, field) for field in fields for target in req.links(field)] for req in requirements
+        }
+        self.found: list[tuple[list[str], list[str]]] = []
+        # 0 untouched, 1 in progress, 2 done
+        self.state: dict[str, int] = {}
+        self.stack: list[str] = []
+        # via[i] joins stack[i] to stack[i + 1], so a cycle at `start` was drawn with
+        # via[start:] and the back-edge that closed it.
+        self.via: list[str] = []
+
+    def __repr__(self) -> str:
+        """How big the graph is, which is what a slow run is about."""
+        return f"Cycles({len(self.graph)} requirements)"
+
+    def all(self) -> list[tuple[list[str], list[str]]]:
+        """Every cycle in the graph, as (the path round it, the fields it was drawn in)."""
+        for rid in self.graph:
+            if self.state.get(rid, 0) == 0:
+                self._walk(rid)
+        return self.found
+
+    def _walk(self, node: str) -> None:
+        """One depth-first step, holding the path that reached here."""
+        self.state[node] = 1
+        self.stack.append(node)
+        for nxt, field in self.graph.get(node, []):
+            if nxt not in self.graph:
+                continue
+            if self.state.get(nxt, 0) == 0:
+                self.via.append(field)
+                self._walk(nxt)
+                self.via.pop()
+            elif self.state.get(nxt) == 1:
+                start = self.stack.index(nxt)
+                self.found.append(([*self.stack[start:], nxt], sorted({*self.via[start:], field})))
+        self.stack.pop()
+        self.state[node] = 2
+
+
+# srs-end: FR-CHK-040, FR-CHK-240
+
+
+# implements: FR-CHK-260
+def file_range_of(rel: str) -> tuple[int | None, int | None, str | None]:
+    """The numbers a file's name holds, as (low, high, kind).
+
+    000-999 ("plain") for a file under specs/ or named as the map names one,
+    the stated range for `NNN-NNN.md` in a subdirectory, anything for the
+    rest.
+    """
+    parts = rel.replace("\\", "/").split("/")
+    if len(parts) == IN_SPECS:
+        return 0, 999, "plain"
+    match = RE_RANGE_NAME.match(parts[-1])
+    if match:
+        return int(match.group(1)), int(match.group(2)), "named"
+    if RE_MAP_NAME.match(parts[-1]):
+        return 0, 999, "plain"
+    return None, None, None
+
+
+# srs-end: FR-CHK-260
+
+
+# Every rule the checker enforces over requirements already read, which is
+# one object because all of them judge the same set against the same
+# configuration and write into the same findings. Written out as one
+# function, those were forty-nine branches over three lists passed to each
+# of them.
+class Rules:
+    """The judgement: every rule of the standard, over one specification."""
+
+    def __init__(self, run: Run) -> None:
+        """Judge what that run read, writing into what it found."""
+        self.requirements = run.requirements
+        self.configuration = run.configuration
+        self.findings = run.findings
+        self.project = run.project
+        self.by_id: dict[str, Requirement] = {}
+
+    def __repr__(self) -> str:
+        """How many requirements are being judged."""
+        return f"Rules({len(self.requirements)} requirements)"
+
+    def apply(self) -> dict[str, Requirement]:
+        """Every rule, in order, and the requirements by identifier once they are judged."""
+        for req in self.requirements:
+            self._one(req)
+        self._links()
+        self._isolation()
+        self._derivation_cycles()
+        self._ranges()
+        self._dependency_cycles()
+        return self.by_id
+
+    def _one(self, req: Requirement) -> None:
+        """Every rule that reads one requirement alone."""
+        self._normalize(req)
+        self._identity(req)
+        self._keys(req)
+        self._statement(req)
+        self._realization(req)
+
+    def _normalize(self, req: Requirement) -> None:
+        """Coerce the fields, so later rules neither iterate a string nor crash on a list."""
+        for field in LIST_FIELDS:
+            value = req.meta.get(field)
+            if value is not None and not isinstance(value, list):
+                self.findings.error(f"{req.where} — {field} must be a bracketed list, e.g. {self._example(field)}")
+                req.meta[field] = []
+        for field in SCALAR_FIELDS:
+            value = req.meta.get(field)
+            if isinstance(value, list):
+                self.findings.error(f"{req.where} — {field} must be a single value, not a list")
+                req.meta[field] = value[0] if value else ""
+
+    @staticmethod
+    def _example(field: str) -> str:
+        """What a bracketed list of that field looks like, for the refusal to show."""
+        if field in ("code", "tests"):
+            return "[src/app.py]"
+        if field == "exempt":
+            return f"[{RULES[0]}]"
+        return "[FR-CORE-010]"
+
+    def _identity(self, req: Requirement) -> None:
+        """The identifier is well formed, unused, and the requirement has a title."""
+        # implements: FR-CHK-010
+        if req.id in self.by_id:
+            self.findings.error(f"{req.where} — identifier {req.id} is already used at {self.by_id[req.id].where}")
+        else:
+            self.by_id[req.id] = req
+        # srs-end: FR-CHK-010
+        if not self.configuration.identifier.match(req.id):
+            self.findings.error(f"{req.where} — identifier does not match <TYPE>-<AREA>-<NNN>")
+        if not req.title:
+            self.findings.error(f"{req.where} — requirement has no title")
+
+    def _keys(self, req: Requirement) -> None:
+        """The keys a block carries: retired, unknown, exempt by name, and the required ones."""
+        for key in req.meta:
+            # implements: FR-CHK-180
+            if key in RETIRED_FIELDS:
+                replacement, version = RETIRED_FIELDS[key]
+                became = f"renamed to {replacement!r}" if replacement else "withdrawn"
+                self.findings.error(f"{req.where} — key {key!r} was {became} in {version}")
+            # implements: IF-SPEC-010
+            # A key the format declares neither required nor optional is
+            # tolerated, which is what lets a later version add one.
+            elif key not in KNOWN_FIELDS:
+                self.findings.rule("unknown-key", f"{req.where} — unknown field {key!r}", req)
+            # srs-end: IF-SPEC-010
+            # srs-end: FR-CHK-180
+        for name in req.exempt:
+            if name not in RULES:
+                self.findings.error(
+                    f"{req.where} — exempt names an unknown rule {name!r}; the rules are {', '.join(RULES)}"
+                )
+        # A key absent is named absent: the value check would describe the symptom.
+        # implements: FR-CHK-170
+        missing = {key for key in REQUIRED_FIELDS if key not in req.meta}
+        for key in sorted(missing):
+            self.findings.error(f"{req.where} — required key {key!r} is missing")
+        # srs-end: FR-CHK-170
+        if "status" not in missing and req.status not in STATUSES:
+            self.findings.error(f"{req.where} — status {req.status!r} is not one of {'/'.join(STATUSES)}")
+        verification = req.meta.get("verification", "")
+        if "verification" not in missing and verification not in VERIFICATIONS:
+            self.findings.error(
+                f"{req.where} — verification method {verification!r} is not one of {'/'.join(VERIFICATIONS)}"
+            )
+
+    def _statement(self, req: Requirement) -> None:
+        """The statement is there, and binds with exactly one verb of the lexicon."""
+        if not req.statement:
+            self.findings.error(f"{req.where} — no statement")
+            return
+        # implements: FR-CHK-020
+        # The mechanical half of the rule against a compound statement; one verb carrying a
+        # list of objects is as compound and out of reach here, so the invariant is inspected.
+        found = len(self.configuration.modal.findall(req.statement))
+        if found == 0:
+            verbs = " / ".join(self.configuration.modal_verbs)
+            self.findings.error(f"{req.where} — no bolded modal verb from the lexicon ({verbs})")
+        elif found > 1:
+            self.findings.error(
+                f"{req.where} — {found} modal verbs, expected one: this is two requirements, split them"
+            )
+        # srs-end: FR-CHK-020
+
+    def _realization(self, req: Requirement) -> None:
+        """What a status obliges: the code field, the paths it names, and a replacement."""
+        # Both realized statuses oblige the code field: they differ by how much is built.
+        # implements: FR-CHK-050
+        code = req.meta.get("code", [])
+        if req.realized and not code:
+            self.findings.error(f"{req.where} — status {req.status} but the code field is empty")
+        # srs-end: FR-CHK-050
+        # Implementation ahead of approval.
+        # implements: FR-CHK-070
+        if req.status == "draft" and code:
+            self.findings.rule(
+                "draft-with-code",
+                f"{req.where} — {req.id} is draft but the code field is not empty: implementation ahead of approval",
+                req,
+            )
+        # srs-end: FR-CHK-070
+        # implements: FR-CHK-055
+        for field in ("code", "tests"):
+            for rel in req.meta.get(field, []):
+                if not (self.project.root / rel).exists():
+                    self.findings.error(f"{req.where} — {field} points to a nonexistent path {rel}")
+        # srs-end: FR-CHK-055
+        # Replacement for superseded requirements.
+        # implements: FR-CHK-060, INV-SPEC-050
+        replacement = req.meta.get("superseded_by", "")
+        if req.status == "superseded" and not replacement:
+            self.findings.error(f"{req.where} — status superseded without superseded_by")
+        if replacement and req.status != "superseded":
+            self.findings.error(f"{req.where} — superseded_by present but status is {req.status!r}")
+        # srs-end: FR-CHK-060, INV-SPEC-050
+
+    # implements: FR-CHK-030, FR-CHK-075, FR-CHK-190
+    # Dangling links; approved-or-better requirements resting on drafts.
+    def _links(self) -> None:
+        """Every link resolves, and what a live requirement is allowed to rest on."""
+        for req in self.requirements:
+            for field in LINK_FIELDS:
+                for target in req.links(field):
+                    self._link(req, field, target)
+            self._tests(req)
+            self._replacement(req)
+
+    def _link(self, req: Requirement, field: str, target: str) -> None:
+        """One link of one requirement, and what the status at each end makes of it."""
+        if target not in self.by_id:
+            self.findings.error(f"{req.where} — link to nonexistent requirement {target}")
+        elif target == req.id:
+            self.findings.error(f"{req.where} — requirement links to itself")
+        elif req.realized and field in GROUND_FIELDS and self.by_id[target].status == "draft":
+            self.findings.rule(
+                "rests-on-draft",
+                f"{req.where} — {req.id} is {req.status} and rests on draft {target} ({field}): approve or revisit it",
+                req,
+            )
+        elif not req.cancelled and field in GROUND_FIELDS and self.by_id[target].status == "withdrawn":
+            self.findings.rule(
+                "rests-on-withdrawn",
+                f"{req.where} — {req.id} is {req.status} and rests on withdrawn {target} ({field}): "
+                "re-point it, promote it, or withdraw it too",
+                req,
+            )
+        # Every live status: a deferred requirement whose ground was withdrawn is approved
+        # work with nothing under it. `conflicts_with` is out — it stood on nothing.
+
+    def _tests(self, req: Requirement) -> None:
+        """A requirement verified by testing says which test."""
+        # Only where the method is `T`, and read from this requirement.
+        # implements: FR-CHK-140
+        if req.realized and req.meta.get("verification") == "T" and not req.meta.get("tests"):
+            self.findings.rule("test-missing", f"{req.where} — {req.id} says verification T and lists no test", req)
+        # srs-end: FR-CHK-140
+
+    def _replacement(self, req: Requirement) -> None:
+        """The successor a superseded requirement names resolves, and is not itself."""
+        replacement = req.meta.get("superseded_by", "")
+        if not replacement:
+            return
+        if replacement not in self.by_id:
+            self.findings.error(f"{req.where} — link to nonexistent requirement {replacement}")
+        elif replacement == req.id:
+            self.findings.error(f"{req.where} — requirement links to itself")
+
+    # srs-end: FR-CHK-030, FR-CHK-075, FR-CHK-190
+
+    # Total isolation is the one case a missing link shows: what is written can be proved
+    # to resolve, never to be complete.
+    # implements: FR-CHK-150
+    def _isolation(self) -> None:
+        """A live requirement nothing links to and that links to nothing."""
+        touched: set[str] = set()
+        for req in self.requirements:
+            for field in LINK_FIELDS:
+                for target in req.links(field):
+                    touched.add(req.id)
+                    touched.add(target)
+            replacement = req.meta.get("superseded_by", "")
+            if replacement:
+                touched.add(req.id)
+                touched.add(replacement)
+        for req in self.requirements:
+            if req.cancelled or req.id in touched:
+                continue
+            self.findings.rule("unlinked", f"{req.where} — {req.id} is linked to nothing, and nothing links to it", req)
+
+    # srs-end: FR-CHK-150
+
+    def _derivation_cycles(self) -> None:
+        """A loop in the links that say why a requirement exists."""
+        self._cycles(CYCLE_FIELDS)
+
+    # implements: FR-CHK-240
+    # A separate walk, so a path alternating the two graphs is reported by neither; the
+    # message names the field it was drawn in.
+    def _dependency_cycles(self) -> None:
+        """A loop in the links that say what a requirement is meaningless without."""
+        self._cycles(DEPENDENCY_FIELDS)
+
+    # srs-end: FR-CHK-240
+
+    def _cycles(self, fields: tuple[str, ...]) -> None:
+        """Every loop in one graph, each named with the fields it was drawn in."""
+        for cycle, drawn in Cycles(self.requirements, fields).all():
+            self.findings.error(f"cycle in {'/'.join(drawn)} links: {' → '.join(cycle)}")
+
+    # implements: FR-CHK-260
+    # A number filed in the wrong file is a name that lies to whoever opens it by eye; the
+    # warning carries the move, since past 999 the area becomes a directory (ADR-0028).
+    def _ranges(self) -> None:
+        """Every requirement is written in the file whose name holds its number."""
+        for req in self.requirements:
+            low, high, kind = file_range_of(req.path)
+            if low is None or high is None:
+                continue
+            number = parse.id_key(req.id)[1]
+            if low <= number <= high:
+                continue
+            thousand = number // THOUSAND * THOUSAND
+            wanted = f"{thousand:04d}-{thousand + 999:04d}.md" if thousand else "000-999.md"
+            if kind == "plain":
+                area_dir = req.path[:-3]
+                self.findings.rule(
+                    "file-range",
+                    f"{req.where} — {req.id} is past the thousand this file holds; move the file whole "
+                    f"to {area_dir}/000-999.md and open {wanted} there",
+                    req,
+                )
+            else:
+                named = Path(req.path).name[:-3]
+                self.findings.rule(
+                    "file-range",
+                    f"{req.where} — {req.id} is outside the range this file's name states ({named}); "
+                    f"it belongs in {wanted} beside it",
+                    req,
+                )
+
+    # srs-end: FR-CHK-260
+
+
+class Claims:
+    """What the files of a project claim: the requirements each one names, by field."""
+
+    code: dict[str, set[str]]
+    tests: dict[str, set[str]]
+    annotated: set[str]
+
+    FIELD_BY_KEYWORD: ClassVar[dict[str, str]] = {"implements": "code", "verifies": "tests"}
+
+    def __init__(self) -> None:
+        """Nothing claimed yet."""
+        self.code = {}
+        self.tests = {}
+        self.annotated = set()
+
+    def __repr__(self) -> str:
+        """How many files were read and how many claimed anything."""
+        return f"Claims({len(self.code)} files, {len(self.annotated)} annotated)"
+
+    def read(self, rel: str) -> None:
+        """Hold a file that was read, whether or not it claims anything."""
+        self.code.setdefault(rel, set())
+        self.tests.setdefault(rel, set())
+
+    def by_field(self, field: str) -> dict[str, set[str]]:
+        """What is claimed in that field, per file."""
+        return self.code if field == "code" else self.tests
+
+    def claim(self, field: str, rel: str, rid: str) -> None:
+        """Hold one claim a file makes in that field."""
+        self.by_field(field)[rel].add(rid)
+
+
+# implements: FR-CHK-080
+# The annotations of a project's files against the specification, the fields
+# being the truth and the annotation the mirror (ADR-0014). One object,
+# because the three readings — what the files claim, what a requirement
+# names without the file saying so, and what neither end claims — are the
+# same two sets looked at from three sides.
+class Mirror:
+    """The annotations the files carry, against what the specification says about them."""
+
+    def __init__(self, run: Run) -> None:
+        """Read the sources of that run's project against what it read."""
+        self.requirements = run.requirements
+        self.by_id = run.by_id
+        self.configuration = run.configuration
+        self.findings = run.findings
+        self.sources = run.sources
+        self.project = run.project
+
+    def __repr__(self) -> str:
+        """How many requirements the mirror is read against."""
+        return f"Mirror({len(self.requirements)} requirements)"
+
+    def claims(self) -> Claims:
+        """Every annotation of every source file, cross-checked as it is read.
+
+        One naming a cancelled requirement claims nothing.
+        """
+        claims = Claims()
+        for rel in self.sources.paths():
+            claims.read(rel)
+            annotated = Annotated(self.project.root / rel)
+            for lineno, keyword, rid in annotated.annotations():
+                self._annotation(claims, rel, lineno, keyword, rid)
+            self._regions(rel, annotated)
+        return claims
+
+    def _annotation(self, claims: Claims, rel: str, lineno: int, keyword: str, rid: str) -> None:
+        """One annotation: whether it names a requirement, and whether that requirement names it."""
+        where = f"{rel}:{lineno}"
+        claims.annotated.add(rel)
+        req = self.by_id.get(rid)
+        if req is None:
+            self._unknown(where, rid)
+            return
+        if req.cancelled:
+            self.findings.rule(
+                "annotation-superseded", f"{where} — annotation points at {req.status} requirement {rid}", req
+            )
+            return
+        field = Claims.FIELD_BY_KEYWORD[keyword]
+        claims.claim(field, rel, rid)
+        if rel not in req.meta.get(field, []):
+            self.findings.rule(
+                "annotation-unlisted",
+                f"{where} — file carries `{keyword}: {rid}` but is not listed in that requirement's {field} field",
+                req,
+            )
+
+    def _unknown(self, where: str, rid: str) -> None:
+        """An annotation naming no requirement: a number gone missing, or an example."""
+        parts = rid.split("-")
+        if len(parts) == ID_SEGMENTS and parts[0] in TYPES and parts[1] in self.configuration.areas:
+            self.findings.error(f"{where} — annotation references unknown requirement {rid}")
+            return
+        self.findings.rule(
+            "annotation-unknown-area",
+            f"{where} — annotation references {rid} with an unknown type or area "
+            "(an example? add srs-ignore to the line if intended)",
+        )
+
+    def _regions(self, rel: str, annotated: Annotated) -> None:
+        """What each annotation of one file marks, and the markers that end nothing."""
+        marks, unmatched = annotated.regions()
+        for lineno, rid, why in unmatched:
+            self.findings.rule("annotation-end-unmatched", f"{rel}:{lineno} — `srs-end: {rid}` ends nothing: {why}")
+        for mark in marks:
+            self._region(rel, mark)
+
+    def _region(self, rel: str, mark: dict) -> None:
+        """One region: whether it marks anything, and whether anything ended it."""
+        named = ", ".join(mark["ids"])
+        # implements: FR-CHK-290
+        if mark["empty"] and not all(
+            "annotation-empty" in (self.by_id[rid].exempt if rid in self.by_id else []) for rid in mark["ids"]
+        ):
+            self.findings.rule(
+                "annotation-empty",
+                f"{rel}:{mark['lines'][0]} — the block naming {named} marks nothing: its region, "
+                f"lines {mark['first']}–{mark['last']}, "  # noqa: RUF001 — the en dash joins a range
+                "holds only blank lines, annotations and end markers",
+            )
+        # srs-end: FR-CHK-290
+        if mark["kind"] == "block" and mark["end"] is None:
+            self.findings.rule(
+                "annotation-unended",
+                f"{rel}:{mark['lines'][0]} — no `srs-end:` ends the block naming {named}; a reader is "
+                f"shown it down to line {mark['last']} and told it may be incomplete — end it "
+                f"with `srs-end: {mark['ids'][0]}` where what it marks ends",
+            )
+
+    # implements: FR-CHK-200
+    def pairing(self, claims: Claims) -> None:
+        """Every file a requirement names says so.
+
+        The half that decays, since only somebody at the file notices
+        (ADR-0014). Silent for a file the checker does not read.
+        """
+        for req in self.requirements:
+            if not req.realized:
+                continue
+            for keyword, field in (("implements", "code"), ("verifies", "tests")):
+                for rel in req.meta.get(field, []):
+                    held = claims.by_field(field)
+                    if rel not in held or req.id in held[rel]:
+                        continue
+                    self.findings.rule(
+                        "annotation-unpaired",
+                        f"{req.where} — {req.id} names {rel} in {field} and the file does not carry "
+                        f"`{keyword}: {req.id}`",
+                        req,
+                    )
+
+    # srs-end: FR-CHK-200
+
+    # implements: FR-CHK-210
+    def unclaimed(self, claims: Claims) -> None:
+        """A file neither live end claims.
+
+        Behaviour with no requirement behind it, or a helper that will never
+        have one, and the project says which by pricing the rule. A cancelled
+        requirement counts for neither side, or a withdrawal would take its
+        files out of sight with it.
+        """
+        named: set[str] = set()
+        for req in self.requirements:
+            if req.cancelled:
+                continue
+            for field in ("code", "tests"):
+                named.update(req.meta.get(field, []))
+        for rel in sorted(claims.code):
+            # What a file said about itself not resolving is already reported
+            # with the line and the identifier by the annotation check.
+            if rel in named or rel in claims.annotated:
+                continue
+            self.findings.rule("annotation-absent", f"{rel} — no requirement names this file and it claims none")
+
+    # srs-end: FR-CHK-210
+
+
+# srs-end: FR-CHK-080
+
+
+class Tagged(Protocol):
+    """A repository, as the baseline rule reads one: the tags it holds."""
+
+    def tags(self, pattern: str) -> list[str] | None:
+        """The tags matching that pattern, or nothing where git could not be asked."""
+
+
+# implements: FR-CHK-130
+class Baselines:
+    """The baseline log of a project, against the tags that bookmark one."""
+
+    LOG = "specs/92-baselines.md"
+
+    def __init__(self, run: Run) -> None:
+        """Read that run's repository tags against the log its project keeps."""
+        self.repository = run.repository
+        self.findings = run.findings
+        self.project = run.project
+
+    def __repr__(self) -> str:
+        """The log, which is the file every finding here names."""
+        return f"Baselines({self.LOG})"
+
+    def check(self) -> None:
+        """A `spec/v*` tag the log has no row for: a bookmark on nothing a reader can look up.
+
+        Silent where there are no tags, loud where git could not be asked.
+        """
+        logged = self._logged()
+        # implements: FR-CHK-220
+        # No tags is a successful run returning nothing, no repository a failure; reporting
+        # the second keeps a green run from meaning "checked".
+        listed = self.repository.tags("spec/v*")
+        if listed is None:
+            # Inside 120 columns with the "note: " prefix: the installer runs
+            # this checker and a suite holds its whole output to that width.
+            self.findings.note(f"{self.LOG} — no readable history, so baseline tags went uncompared")
+            return
+        # srs-end: FR-CHK-220
+        for tag in sorted(tag for tag in listed if tag not in logged):
+            self.findings.rule(
+                "baseline-without-row",
+                f"{self.LOG} — no row for baseline tag {tag}; the tag freezes a state the log does not describe",
+            )
+
+    def _logged(self) -> set[str]:
+        """The baselines the log describes."""
+        try:
+            with (self.project.root / self.LOG).open(encoding="utf-8") as handle:
+                return set(re.findall(r"`(spec/v[^`]+)`", handle.read()))
+        except OSError:
+            # implements: FR-CHK-130
+            # A log that is not there has a row for nothing — the most complete form of this
+            # defect, once answered with silence.
+            return set()
+            # srs-end: FR-CHK-130
+
+
+# srs-end: FR-CHK-130
+
+
+# implements: FR-CHK-310
+class Decisions:
+    """The decisions a project recorded, as the specification reads the records they name."""
+
+    def __init__(self, run: Run) -> None:
+        """Read the decisions of that run's project against what it read."""
+        self.by_id = run.by_id
+        self.configuration = run.configuration
+        self.findings = run.findings
+        self.directory = run.project.decisions
+
+    def __repr__(self) -> str:
+        """The directory the decisions are read from."""
+        return f"Decisions({self.directory})"
+
+    def check(self) -> None:
+        """An identifier a decision names that the specification does not carry.
+
+        A reader sent to a number nobody holds. The field alone — the front
+        matter's `related_requirements` key or the bullet under the heading,
+        as *Workflow* in the standard describes the head — because a record's
+        prose quotes identifiers as examples, and a record naming none names
+        none.
+        """
+        if not self.directory.is_dir():
+            return
+        for record in sorted(self.directory.glob("*.md")):
+            self._record(record)
+
+    def _record(self, record: Path) -> None:
+        """One decision: every requirement its own field names exists."""
+        rel = f"specs/adr/{record.name}"
+        try:
+            with record.open(encoding="utf-8") as handle:
+                lines = handle.read().splitlines()
+        except (OSError, UnicodeDecodeError):
+            # Said by the reader of the specification, not by a rule about decisions.
+            return
+        head = parse.decision_head(lines)
+        if head is None or not head["related"]:
+            return
+        for rid in self.configuration.in_text.findall(head["related"]):
+            if rid not in self.by_id:
+                self.findings.rule(
+                    "decision-unknown-requirement",
+                    f"{rel} — {head['id']} names {rid}, which the specification does not carry",
+                )
+
+
+# srs-end: FR-CHK-310
+
+
+# implements: CON-SPEC-010
+# The matrix is compared byte-for-byte by the gate, so everything here stays
+# deterministic: sorted files and ids, LINK_FIELDS in its fixed order.
+class Matrix:
+    """The traceability matrix: what the specification holds, as one generated document."""
+
+    def __init__(self, requirements: list[Requirement], sources: Sources) -> None:
+        """The matrix of those requirements, counting those sources as what is covered or not."""
+        self.requirements = requirements
+        self.sources = sources
+        self.by_id = {req.id: req for req in requirements}
+
+    def __repr__(self) -> str:
+        """How many requirements the matrix describes."""
+        return f"Matrix({len(self.requirements)} requirements)"
+
+    def text(self) -> str:
+        """The whole document, as it is written to disk."""
+        lines = [
+            "# Traceability matrix",
+            "",
+            "**Generated by `srs-dd/spec check`. Do not edit by hand —",
+            "the next run will overwrite it.**",
+            "",
+            f"Total requirements: {len(self.requirements)}.",
+            "",
+        ]
+        lines += self._statuses()
+        lines += self._rows()
+        lines += self._incoming()
+        lines += self._untested()
+        lines += self._orphans()
+        return "\n".join(lines) + "\n"
+
+    def _statuses(self) -> list[str]:
+        """How many requirements hold each status, in the lifecycle's own order."""
+        by_status: dict[str, list[Requirement]] = {}
+        for req in self.requirements:
+            by_status.setdefault(req.meta.get("status", "?"), []).append(req)
+        lines = ["| Status | Requirements |", "|---|---|"]
+        lines += [f"| `{status}` | {len(by_status.get(status, []))} |" for status in STATUSES]
+        lines.append("")
+        return lines
+
+    def _rows(self) -> list[str]:
+        """One row per requirement: what it says, what realizes it, and what verifies it."""
+        lines = [
+            "## Requirement → code → verification",
+            "",
+            "| Requirement | Status | Method | Code | Tests |",
+            "|---|---|---|---|---|",
+        ]
+        # implements: INV-SPEC-090
+        for req in self._ordered():
+            code = "<br>".join(f"`{path}`" for path in req.meta.get("code", [])) or "—"
+            tests = "<br>".join(f"`{path}`" for path in req.meta.get("tests", [])) or "—"
+            lines.append(
+                f"| **{req.id}** {self._cell(req.title)} | `{req.meta.get('status', '?')}` "
+                f"| {req.meta.get('verification', '?')} | {self._cell(code)} | {self._cell(tests)} |"
+            )
+        # srs-end: INV-SPEC-090
+        lines.append("")
+        return lines
+
+    # implements: INV-SPEC-020
+    # The reverse of every link is computed here and stored nowhere:
+    # a specification records one direction, and this is the other.
+    def _incoming(self) -> list[str]:
+        """Who links to each requirement, computed from the one direction the records keep."""
+        incoming: dict[str, list[tuple[str, str]]] = {}
+        for req in self.requirements:
+            for field in LINK_FIELDS:
+                for target in req.links(field):
+                    if target in self.by_id:
+                        incoming.setdefault(target, []).append((field, req.id))
+        lines = [
+            "## Incoming links",
+            "",
+            "Who links to each requirement. Computed; not stored in the requirements themselves.",
+            "",
+        ]
+        referenced = sorted(incoming.keys(), key=parse.id_key)
+        if not referenced:
+            lines += ["No links yet.", ""]
+            return lines
+        lines += ["| Requirement | Referenced by |", "|---|---|"]
+        for rid in referenced:
+            refs = ", ".join(
+                f"{source} ({field})" for field, source in sorted(incoming[rid], key=lambda pair: parse.id_key(pair[1]))
+            )
+            lines.append(f"| **{rid}** | {refs} |")
+        lines.append("")
+        return lines
+
+    # srs-end: INV-SPEC-020
+
+    def _untested(self) -> list[str]:
+        """The realized requirements that list no test, which a method other than T is."""
+        lines = ["## Requirements without listed tests", ""]
+        untested = [req for req in self._ordered() if not req.meta.get("tests") and req.realized]
+        if not untested:
+            lines += ["None.", ""]
+            return lines
+        lines += ["Verified by means other than testing — or the check has not been set up yet.", ""]
+        lines += [
+            f"- **{req.id}** (`{req.meta.get('status', '?')}`, method `{req.meta.get('verification', '?')}`) "
+            f"— {req.title}"
+            for req in untested
+        ]
+        lines.append("")
+        return lines
+
+    # implements: FR-CHK-230
+    # A cancelled requirement's `code` records what it pointed at, not a claim now:
+    # counted in, a withdrawal would be the quietest way to drop a file from this list.
+    def _orphans(self) -> list[str]:
+        """The code files no live requirement names."""
+        covered: set[str] = set()
+        for req in self.requirements:
+            if req.cancelled:
+                continue
+            covered.update(req.meta.get("code", []))
+        all_code = self.sources.code_paths()
+        orphans = sorted(all_code - covered)
+        lines = [
+            "## Code files outside the specification",
+            "",
+            f"No requirement references them: {len(orphans)} of {len(all_code)}.",
+            "",
+        ]
+        lines += [f"- `{path}`" for path in orphans]
+        lines.append("")
+        return lines
+
+    # srs-end: FR-CHK-230
+
+    def _ordered(self) -> list[Requirement]:
+        """The requirements by their number, which is the order every tool here holds."""
+        return sorted(self.requirements, key=lambda req: parse.id_key(req.id))
+
+    @staticmethod
+    def _cell(text: str) -> str:
+        """That text with its pipes escaped, so a title cannot break the table."""
+        return text.replace("|", "\\|")
+
+
+# srs-end: CON-SPEC-010
+
+
+# implements: IF-CI-020, FR-CHK-120
+# One run of the checker, which is what the operation, the gate and the
+# baseline each ask for: what it read is its state, so the rules and the
+# report are questions about that rather than six parameters handed between
+# them. The report is returned rather than written, so the command's
+# operation answers with a value and the gate reads a number it did not have
+# to parse out of text.
+class Run:
+    """One pass over a project's specification: what was read, what was found, what is said."""
+
+    by_id: dict[str, Requirement]
+
+    def __init__(self, repository: Tagged, project: Project, configuration: Configuration) -> None:
+        """Read that project's specification in that lexicon."""
+        self.repository = repository
+        self.project = project
+        self.configuration = configuration
+        self.findings = Findings(configuration)
+        self.sources = Sources(configuration, project)
+        self.by_id = {}
+        self.files, self.requirements = Specification(configuration, project).read(self.findings)
+
+    def __repr__(self) -> str:
+        """How much was read, which is the first line of every report."""
+        return f"Run({len(self.files)} files, {len(self.requirements)} requirements)"
+
+    def judge(self) -> None:
+        """Every rule of the standard over what was read."""
+        self.by_id = Rules(self).apply()
+        mirror = Mirror(self)
+        claims = mirror.claims()
+        mirror.pairing(claims)
+        mirror.unclaimed(claims)
+        Baselines(self).check()
+        Decisions(self).check()
+
+    def said(self, *, write: bool, strict: bool) -> tuple[str, str, int]:
+        """The report of this run, and the number its caller branches on."""
+        lines = [f"warning: {text}" for text in self.findings.warnings]
+        # Lowered rules are still said out loud; what they no longer do is fail
+        # a --strict run, which is the whole difference the project asked for.
+        lines += [f"note: {text}" for text in self.findings.reports]
+        counted = f"Files scanned: {len(self.files)}. Requirements: {len(self.requirements)}."
+
+        if self.findings.errors:
+            lines.append("")
+            lines += [f"error: {text}" for text in self.findings.errors]
+            lines.append("")
+            lines.append(f"{counted} Errors: {len(self.findings.errors)}. (srs_check {__version__})")
+            return "\n".join(lines), "", 1
+
+        if strict and self.findings.warnings:
+            lines.append("")
+            lines.append(
+                f"strict mode: {len(self.findings.warnings)} warning(s) treated as errors. (srs_check {__version__})"
+            )
+            return "\n".join(lines), "", 1
+
+        lines.append(f"{counted} No errors. (srs_check {__version__})")
+        if write:
+            self.write()
+            matrix = self.project.matrix.relative_to(self.project.root).as_posix()
+            lines.append(f"Traceability matrix rewritten: {matrix}")
+        return "\n".join(lines), "", 0
+
+    def write(self) -> None:
+        """Rewrite the traceability matrix from what was read."""
+        with self.project.matrix.open("w", encoding="utf-8") as handle:
+            handle.write(Matrix(self.requirements, self.sources).text())
+
+
+class Checker:
+    """The checker as a caller asks for it: one report over this project's specification."""
+
+    def __init__(self, repository: Tagged, project: Project | None = None) -> None:
+        """A checker over that project, reading the baseline tags of that repository."""
+        self.repository = repository
+        self.project = project if project is not None else Project()
+
+    def __repr__(self) -> str:
+        """The specification being checked."""
+        return f"Checker({self.project.specs})"
+
+    def report(self, *, write: bool = True, strict: bool = False) -> tuple[str, str, int]:
+        """What the check found, what belongs beside it, and the exit code of the run.
+
+        A specification that is not there and a configuration the checker
+        cannot work with are each a call that could not run rather than one
+        that failed: a sentence where a shell looks for one, and the third of
+        the published exit codes.
+        """
+        if not self.project.specs.is_dir():
+            return "", f"specs/ directory not found: {self.project.specs}", 2
+        try:
+            configuration = Configuration.load(self.project)
+        except ConfigurationError as exc:
+            return "", str(exc), 2
+        run = Run(self.repository, self.project, configuration)
+        run.judge()
+        return run.said(write=write, strict=strict)
+
+
+# srs-end: IF-CI-020, FR-CHK-120
