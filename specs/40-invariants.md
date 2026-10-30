@@ -926,3 +926,25 @@ Nothing else makes them say the same thing: the lists in `tests/skill-instructio
 
 What it does not reach: the framework's own commands that the command does not perform — the installer, the release cutter and the three evaluations, which `FR-DB-020` leaves outside the set because they are not in a target at all. Those are named as themselves.
 Nor does it reach the specification: a statement about `srs-dd/tools/srs_cli/check.py`, or a `code` field naming it, names a file as its subject and instructs nobody.
+
+### INV-DB-010 — One module of the command writes
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/output.py, ruff.toml]
+tests: [tests/lint.sh]
+created: 2026-10-30
+```
+
+Only one module of the command's package **shall** write to an output stream.
+
+**Rationale.** The reason is the cost of changing how this tooling writes: with the calls spread over the modules, every such change begins by finding them, and a module added later is found by whoever misses it.
+One module is also what makes the lint rule enforceable — the rule against printing is lifted for that file and for no other, so a `print` elsewhere is an error rather than a matter of taste.
+What this obliges is where text leaves the process, and nothing about what a module may know.
+An operation that has to put something in front of the person before its answer exists calls that module; reading this as a rule that an operation may not know what writes produced a published reach, a process-wide attribute and a window around every call, for one operation out of twenty, and `ADR-0095` is where that was reversed.
+The lift is what the check reads, because the rule is switched off per file: a second file named there would pass the linter and break this statement, and nothing else would notice.

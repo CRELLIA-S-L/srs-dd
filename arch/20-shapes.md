@@ -352,7 +352,7 @@ No `main` beside it: the executable builds the command and asks it for the numbe
 ```yaml
 status: built
 inside: E-140
-requirements: [FR-DB-050]
+requirements: [FR-DB-050, INV-DB-010]
 names: [Output]
 shape: [problem, answer, say, ask]
 ```

@@ -12,6 +12,8 @@ against printing is lifted for this file alone — which is what makes a
 `print` anywhere else in the engine an error rather than a matter of taste.
 """
 
+# file implements: INV-DB-010
+
 from __future__ import annotations
 
 import sys

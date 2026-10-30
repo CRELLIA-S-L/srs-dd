@@ -42,5 +42,27 @@ if ruff check --no-cache --config ruff.toml "$FIXTURE" >/dev/null 2>&1; then
     exit 1
 fi
 rm -rf "$(dirname "$FIXTURE")"
+
+# verifies: INV-DB-010
+# The rule against printing is switched off per file, so the statement holds
+# only while it is switched off for one of them: a second name here passes the
+# linter and nothing else looks at it.
+python3 - <<'LIFTED'
+import io
+import re
+import sys
+
+text = io.open("ruff.toml", encoding="utf-8").read()
+section = text.split("[lint.per-file-ignores]", 1)[1] if "[lint.per-file-ignores]" in text else ""
+section = re.split(r"^\[", section, maxsplit=1, flags=re.M)[0]
+lifted = [name for name, rules in re.findall(r'^"([^"]+)"\s*=\s*\[(.*?)\]', section, re.M | re.S)
+          if "T201" in rules]
+if len(lifted) != 1:
+    sys.exit("lint: the rule against printing is lifted for %d file(s) — %s; one module of the "
+             "command writes (INV-DB-010)" % (len(lifted), ", ".join(lifted) or "none"))
+sys.stdout.write("lint: the rule against printing is lifted for %s and no other\n" % lifted[0])
+LIFTED
+# srs-end: INV-DB-010
+
 echo "lint: the declared rules pass over the code written against them, and refuse a construction the project has retired"
 # srs-end: FR-CI-200

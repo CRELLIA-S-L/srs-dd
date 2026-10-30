@@ -76,11 +76,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 179 | ARCH 85, CHK 2, CI 5, DB 10, GND 1, INIT 13, SKILL 52, SPEC 8, VIEW 3 |
+| 2026-Q4 | 180 | ARCH 85, CHK 2, CI 5, DB 11, GND 1, INIT 13, SKILL 52, SPEC 8, VIEW 3 |
 
 ## Requirements resting on no hypothesis
 
-470 of 503 requirements. Weight is what stands on them: how many
+471 of 504 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -420,6 +420,7 @@ requirements link to them, plus how many files their `code` field names.
 | IF-GND-030 | 1 | 1 | 2 |
 | IF-SPEC-020 | 1 | 1 | 2 |
 | IF-VIEW-020 | 1 | 1 | 2 |
+| INV-DB-010 | 0 | 2 | 2 |
 | INV-SPEC-100 | 1 | 1 | 2 |
 | INV-SPEC-120 | 0 | 2 | 2 |
 | INV-SPEC-140 | 0 | 2 | 2 |
