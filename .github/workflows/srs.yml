@@ -69,6 +69,9 @@ jobs:
       - name: Lint rules
         run: tests/lint.sh
 
+      - name: Engine imports
+        run: tests/engine-imports.sh
+
       - name: Floor version
         run: tests/floor.sh
 

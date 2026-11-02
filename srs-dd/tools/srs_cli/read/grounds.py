@@ -41,10 +41,10 @@ from pathlib import Path
 # exit code, and the loader's own report of a plugin that would not load —
 # belongs to whoever was called.
 try:
-    from srs_cli import parse
+    from srs_cli.read import parse
 except ImportError as absent:
     raise ImportError(
-        "srs-dd/tools/srs_cli/parse.py: missing — the grounds checker reads the record "
+        "srs-dd/tools/srs_cli/read/parse.py: missing — the grounds checker reads the record "
         "shape through it, and the two travel together. Copy the engine's package "
         "from the framework clone, or re-run tools/srs_init.py to refresh "
         "the tooling."
@@ -56,7 +56,7 @@ except ImportError as absent:
 __version__ = parse.__version__
 
 # The project this package is installed in, as the checker's own module reads it.
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 
 # Files in grounds/ that hold no records.
 SKIP_FILES = {"README.md", "90-dashboard.md"}
@@ -2281,7 +2281,7 @@ def read_model() -> tuple[dict | None, str | None]:
     sentence this reports rather than an exception it dies on (ADR-0092).
     """
     try:
-        from srs_cli import view_model  # noqa: PLC0415 — read at the call, so a layer never dies on an import
+        from srs_cli.read import view_model  # noqa: PLC0415 — read at the call, so a layer never dies on an import
     except ImportError:
-        return None, "srs-dd/tools/srs_cli/view_model.py is not here"
+        return None, "srs-dd/tools/srs_cli/read/view_model.py is not here"
     return view_model.Model.published()

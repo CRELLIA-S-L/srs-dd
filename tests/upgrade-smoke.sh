@@ -44,7 +44,7 @@ fi
 # behind. Written where the version lives, which is the parser.
 python3 - <<'PY'
 import re
-p = '/tmp/srs-upg/srs-dd/tools/srs_cli/parse.py'
+p = '/tmp/srs-upg/srs-dd/tools/srs_cli/read/parse.py'
 s = open(p, encoding='utf-8').read()
 open(p, 'w', encoding='utf-8').write(
     re.sub(r'__version__ = "[^"]+"', '__version__ = "0.0.1"', s, count=1))
@@ -70,7 +70,7 @@ grep -q "What is new" /tmp/upg-refuse.log
 grep -q "^  + " /tmp/upg-refuse.log
 grep -q "Full text: CHANGELOG.md" /tmp/upg-refuse.log
 grep -q "Upgrade notes" /tmp/upg-refuse.log
-grep -q "srs-dd/tools/srs_cli/check.py" /tmp/upg-refuse.log
+grep -q "srs-dd/tools/srs_cli/read/check.py" /tmp/upg-refuse.log
 
 # One line per entry: no bullet may run past the width the summary cuts to.
 python3 - <<'PY2'
@@ -94,10 +94,10 @@ diff /tmp/upg-before.sum /tmp/upg-after.sum
 python3 /tmp/srs-upg/srs-dd/spec upgrade --from "$FRAMEWORK" --yes \
     > /tmp/upg-apply.log 2>&1 </dev/null
 grep -q "refreshed:" /tmp/upg-apply.log
-# The number lives in srs_cli/parse.py; the checker only re-exports it, so its
+# The number lives in srs_cli/read/parse.py; the checker only re-exports it, so its
 # own __version__ line is the same in every release and proves nothing.
-current=$(grep -m1 '^__version__' srs-dd/tools/srs_cli/parse.py)
-grep -q "^$current" /tmp/srs-upg/srs-dd/tools/srs_cli/parse.py \
+current=$(grep -m1 '^__version__' srs-dd/tools/srs_cli/read/parse.py)
+grep -q "^$current" /tmp/srs-upg/srs-dd/tools/srs_cli/read/parse.py \
     || { echo "FAIL FR-INIT-120 — the upgrade did not bring the parser to this version"; exit 1; }
 (cd /tmp/srs-upg && srs-dd/spec check --strict --no-write) >/dev/null
 

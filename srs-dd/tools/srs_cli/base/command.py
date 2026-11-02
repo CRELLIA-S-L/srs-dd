@@ -5,16 +5,16 @@
 """What a call becomes: one operation, and the number its caller branches on.
 
 The form here is `S-240` the call; the operation and its answer are
-`srs_cli.surface`, the register and the directory `srs_cli.registry`.
+`srs_cli.base.surface`, the register and the directory `srs_cli.base.registry`.
 """
 
 from __future__ import annotations
 
 import argparse
 
-from srs_cli.output import PROGRAM, Output
-from srs_cli.registry import Loader, Registry
-from srs_cli.surface import REFUSED, Answer
+from srs_cli.base.output import PROGRAM, Output
+from srs_cli.base.registry import Loader, Registry
+from srs_cli.base.surface import REFUSED, Answer
 
 
 class RefusalError(Exception):

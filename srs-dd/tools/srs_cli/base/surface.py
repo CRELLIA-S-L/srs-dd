@@ -5,8 +5,8 @@
 """What a module writes against: the operation, its answer, and the decorator.
 
 This is the whole surface an operation's author touches, which is why it is a
-file of its own: `srs_cli.registry` is how operations are found and
-`srs_cli.command` is what a call becomes, and a module in the operations
+file of its own: `srs_cli.base.registry` is how operations are found and
+`srs_cli.base.command` is what a call becomes, and a module in the operations
 directory has no business importing either. The forms here are `S-200` the
 operation and `S-210` the answer.
 

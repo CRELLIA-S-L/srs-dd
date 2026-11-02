@@ -44,12 +44,12 @@ import subprocess                                          # noqa: E402
 # this installer, which never ships.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 os.pardir, "srs-dd", "tools"))
-from srs_cli.check import (DEFAULTS, __version__,           # noqa: E402
-                           Checker, Project, Specification,
-                           RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME,
-                           SKIP_FILES, SKIP_DIRS)
+from srs_cli.read.check import (DEFAULTS, __version__,      # noqa: E402
+                                Checker, Project, Specification,
+                                RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME,
+                                SKIP_FILES, SKIP_DIRS)
 from srs_cli.ops.base import Repository                    # noqa: E402
-from srs_cli import parse as srs_parse                     # noqa: E402
+from srs_cli.read import parse as srs_parse                # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -69,8 +69,9 @@ RE_VERSION = re.compile(r'^__version__\s*=\s*"([^"]+)"', re.M)
 # process — and the name is kept because such a directory is still ours.
 ADOPT_LEFTOVER = ".srs_check_adopt.py"
 # The checker's wording for the one key a specification written before 0.26.0
-# cannot carry. Defined in srs-dd/tools/srs_cli/check.py; what holds this copy
-# to it is the adopt in tests/installer-smoke.sh, which has nothing else wrong.
+# cannot carry. Defined in srs-dd/tools/srs_cli/read/check.py; what holds
+# this copy to it is the adopt in tests/installer-smoke.sh, which has
+# nothing else wrong.
 MISSING_DATE = "required key 'created' is missing"
 
 # Starter files a target edits into its own specification. Deliberately not specs/,
@@ -124,7 +125,7 @@ ADR_TEMPLATE = os.path.join("specs", "adr", "template.md")
 # on disk — the only answer that cannot disagree with itself.
 GROUNDS_STANDARD = os.path.join(SRS_DIR, "grounds.md")
 GROUNDS_CONFIG = os.path.join("grounds", "grounds-config.json")
-GROUNDS_TOOLS = (os.path.join("srs_cli", "grounds.py"),
+GROUNDS_TOOLS = (os.path.join("srs_cli", "read", "grounds.py"),
                  os.path.join("srs_cli", "ops", "grounds.py"))
 GROUNDS_SKILLS = ("srs-bet",)
 
@@ -132,8 +133,8 @@ GROUNDS_SKILLS = ("srs-bet",)
 # its own configuration file for the same reason (ADR-0023).
 ARCH_STANDARD = os.path.join(SRS_DIR, "arch.md")
 ARCH_CONFIG = os.path.join("arch", "arch-config.json")
-ARCH_TOOLS = (os.path.join("srs_cli", "arch.py"),
-              os.path.join("srs_cli", "arch_doc.py"),
+ARCH_TOOLS = (os.path.join("srs_cli", "read", "arch.py"),
+              os.path.join("srs_cli", "read", "arch_doc.py"),
               os.path.join("srs_cli", "ops", "arch.py"),
               os.path.join("srs_cli", "ops", "arch_doc.py"))
 ARCH_SKILLS = ("srs-arch", "srs-arch-harvest", "srs-arch-audit")
@@ -838,7 +839,7 @@ def run_target_arch(target):
     project keeps the layer, and run through the target's own command: the
     checker is a module now and the operation is how a project runs it.
     """
-    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "arch.py")):
+    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "read", "arch.py")):
         return 0
     sys.stdout.write("\nRunning the architecture checker in the target:\n")
     sys.stdout.flush()
@@ -853,7 +854,7 @@ def run_target_grounds(target):
 
     Keyed on the register's own module of the engine, for the reason the layer's
     is, and run through the target's own command."""
-    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "grounds.py")):
+    if not os.path.exists(os.path.join(target, SRS_TOOLS, "srs_cli", "read", "grounds.py")):
         return 0
     sys.stdout.write("\nRunning the grounds checker in the target:\n")
     sys.stdout.flush()
@@ -1008,7 +1009,7 @@ def report_pipelines(target):
 # implements: FR-INIT-400
 def names_procedure(text, skill):
     """Whether a text names a procedure: the name not run into a longer token, so that
-    `srs-dd/tools/srs_cli/grounds.py` is a path and `srs-build` is a name."""
+    `srs-dd/tools/srs_cli/read/grounds.py` is a path and `srs-build` is a name."""
     return re.search(r"(?<![\w/-])" + re.escape(skill) + r"(?![\w-])", text) is not None
 
 
@@ -1256,7 +1257,9 @@ def read_target_version(target):
     is read as it was installed, and it was installed by an older framework
     than the one reading it."""
     for home in (SRS_TOOLS, "tools"):
-        for name in (os.path.join("srs_cli", "parse.py"), "srs_parse.py", "srs_check.py"):
+        for name in (os.path.join("srs_cli", "read", "parse.py"),
+                     os.path.join("srs_cli", "parse.py"),
+                     "srs_parse.py", "srs_check.py"):
             path = os.path.join(target, home, name)
             try:
                 with open(path, "r", encoding="utf-8", errors="replace") as handle:
@@ -1833,6 +1836,64 @@ def run_adopt(args, target, batch, found_areas):
 # srs-end: FR-INIT-030, FR-INIT-050
 
 
+# The engine's modules sat directly in srs_cli/ while this release was being
+# built, and an upgrade copies the current layout without touching what is
+# no longer shipped: two copies of a reading is one a stale import could
+# still find (ADR-0096). The names are listed rather than read off this
+# repository, because what has to be removed is what an older version wrote
+# and not what this one ships.
+RETIRED_MODULES = {
+    "command.py": "base", "output.py": "base", "registry.py": "base",
+    "surface.py": "base", "tools.py": "base",
+    "arch.py": "read", "arch_doc.py": "read", "check.py": "read",
+    "grounds.py": "read", "parse.py": "read", "view.py": "read",
+    "view_model.py": "read", "view_page.py": "read",
+}
+
+
+# implements: FR-INIT-450
+def retired_modules(installer):
+    """The engine's modules an earlier version left directly in srs_cli/, as
+    (where it is, where this version writes it) — only where this run put the
+    current copy there, and only where the file is ours by its marker.
+
+    Read off what the run installed rather than off the target's disk: under
+    --dry-run nothing has been written, and every target this is for has the
+    module at the old path and nothing at the new one, so a disk reading would
+    have the dry run list nothing the real run then removes."""
+    written = set(installer.created) | set(installer.refreshed)
+    found = []
+    for name, home in sorted(RETIRED_MODULES.items()):
+        old = os.path.join(SRS_TOOLS, "srs_cli", name)
+        new = os.path.join(SRS_TOOLS, "srs_cli", home, name)
+        if new not in written:
+            continue
+        path = os.path.join(installer.target, old)
+        if not os.path.exists(path):
+            continue
+        try:
+            with open(path, "r", encoding="utf-8", errors="replace") as handle:
+                if RE_MARKER.search(handle.read()):
+                    found.append((old, new))
+        except OSError:
+            pass
+    return found
+
+
+def migrate_modules(installer, retired):
+    """Deletes the engine's modules at the paths an earlier version wrote them to."""
+    for old, new in retired:
+        installer.moved.append("%s -> %s" % (old.replace(os.sep, "/"), new.replace(os.sep, "/")))
+        if not installer.dry_run:
+            os.remove(os.path.join(installer.target, old))
+    if retired:
+        installer.notes.append(
+            "the engine's modules are now grouped into packages — the command "
+            "in srs_cli/base/, the readings in srs_cli/read/ — and the copies "
+            "at the old paths were removed.")
+# srs-end: FR-INIT-450
+
+
 # implements: FR-INIT-340
 def old_layout_files(target):
     """What an earlier version wrote outside srs-dd/ and this one moves — the tools and the
@@ -1930,7 +1991,7 @@ def run_upgrade(args, target):
                 "already there; it is refreshed like the rest of the "
                 "tooling. To be rid of it, delete grounds/, the "
                 "register's checker and its operation — "
-                "srs-dd/tools/srs_cli/grounds.py and "
+                "srs-dd/tools/srs_cli/read/grounds.py and "
                 "srs-dd/tools/srs_cli/ops/grounds.py — and the srs-bet "
                 "skill.\n")
         if args.period:
@@ -1959,8 +2020,8 @@ def run_upgrade(args, target):
                 "there; it is refreshed like the rest of the tooling. To be "
                 "rid of it, delete arch/, the layer's checker, its "
                 "document and their operations — "
-                "srs-dd/tools/srs_cli/arch.py, "
-                "srs-dd/tools/srs_cli/arch_doc.py, "
+                "srs-dd/tools/srs_cli/read/arch.py, "
+                "srs-dd/tools/srs_cli/read/arch_doc.py, "
                 "srs-dd/tools/srs_cli/ops/arch.py and "
                 "srs-dd/tools/srs_cli/ops/arch_doc.py — and the srs-arch "
                 "skills.\n")
@@ -1984,6 +2045,7 @@ def run_upgrade(args, target):
     install_ci(installer, args.ci)
     install_hook(installer, describe_hooks(target))
     migrate_layout(installer, old)
+    migrate_modules(installer, retired_modules(installer))
     sys.stdout.write(installer.summary() + "\n")
     installer.print_notes()
     if args.dry_run:

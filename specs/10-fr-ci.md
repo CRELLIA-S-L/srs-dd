@@ -219,7 +219,7 @@ A baseline records where a project stands, warnings and all; a release hands the
 
 It bumps one number, and the statement says whose: the framework's, not the checker's.
 What a release versions is the delivery — the tools and the standards one installer writes into a target and one upgrade command refreshes — and the same number is stamped into every file that installer writes, the grounds standard included.
-The number lives in `srs-dd/tools/srs_cli/parse.py`, the one module every checker reads a record's shape through, and each re-exports it (ADR-0021).
+The number lives in `srs-dd/tools/srs_cli/read/parse.py`, the one module every checker reads a record's shape through, and each re-exports it (ADR-0021).
 It used to live in the specification checker, which left the grounds checker announcing a version nothing bumped.
 
 ### FR-CI-100 — The gate refuses a source line nobody had to write long
@@ -262,7 +262,7 @@ What settles it is neither: both JSON files here are written by `tools/srs_init.
 Where JSON does get a width elsewhere it comes from a formatter, and no formatter of this project touches it: `ruff.toml` governs Python under `FR-CI-200` and nothing else, and there is no `.editorconfig` here.
 
 Markdown is not looked at, in this repository or in any target.
-A line break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/view_page.py` joins them with `p.replace("\n", " ")` — so where a line ends is invisible to every reader and matters only to `git diff`.
+A line break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/read/view_page.py` joins them with `p.replace("\n", " ")` — so where a line ends is invisible to every reader and matters only to `git diff`.
 Where a markdown line may break at all is INV-SPEC-070's question rather than this rule's: this one refuses a long line of code, and that one refuses a break nobody meant.
 
 **And neither is what the tools print.** The limit governs code.

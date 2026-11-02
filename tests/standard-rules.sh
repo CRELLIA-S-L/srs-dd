@@ -17,9 +17,9 @@ import re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
-from srs_cli import arch
-from srs_cli import check
-from srs_cli import grounds
+from srs_cli.read import arch
+from srs_cli.read import check
+from srs_cli.read import grounds
 
 # Each standard beside the checker whose rules it names.
 STANDARDS = (("srs-dd/standard.md", check.RULES),

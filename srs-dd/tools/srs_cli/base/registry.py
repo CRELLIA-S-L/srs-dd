@@ -15,11 +15,11 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from types import ModuleType
 
-from srs_cli.surface import Operation
-from srs_cli.tools import quietly
+from srs_cli.base.surface import Operation
+from srs_cli.base.tools import quietly
 
 OPS_PACKAGE = "srs_cli.ops"
-OPS_DIRECTORY = Path(__file__).resolve().parent / "ops"
+OPS_DIRECTORY = Path(__file__).resolve().parent.parent / "ops"
 
 
 @dataclass

@@ -205,7 +205,7 @@ It answers “why this way” about the statement — why this obligation, this 
 A line in markdown breaks where the meaning breaks and nowhere else.
 
 Width is not a meaning.
-A break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/view_page.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`, while the renderer and the terminal do the wrapping nobody asked the author to do in advance.
+A break inside a paragraph renders as a space — `srs-dd/tools/srs_cli/read/view_page.py` joins them with `p.replace("\n", " ")` — so a break placed to keep a line short says nothing to any reader and shows up only in `git diff`, while the renderer and the terminal do the wrapping nobody asked the author to do in advance.
 
 Inside a sentence, never: a line that ends mid-sentence was ended by a ruler rather than by the text.
 Where the meaning does break — between sentences, between list items, between rows of a table, at the edge of a fenced block — the break is the author's, and this says nothing about it.

@@ -9,7 +9,7 @@ from __future__ import annotations
 import subprocess
 from pathlib import Path
 
-from srs_cli.tools import SHIPPED
+from srs_cli.base.tools import SHIPPED
 
 # What a command that could not find git at all ends on: the shell's own
 # number for that, because a caller reads a code and this is not one git

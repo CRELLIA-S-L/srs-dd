@@ -35,10 +35,10 @@ from typing import ClassVar, Protocol
 # the loader's own report of a plugin that would not load — belongs to
 # whoever was called.
 try:
-    from srs_cli import parse
+    from srs_cli.read import parse
 except ImportError as absent:
     raise ImportError(
-        "srs-dd/tools/srs_cli/parse.py: missing — the checker reads the record shape "
+        "srs-dd/tools/srs_cli/read/parse.py: missing — the checker reads the record shape "
         "through it, and the two travel together. Copy the engine's package "
         "from the framework clone, or re-run tools/srs_init.py to refresh "
         "the tooling."
@@ -49,11 +49,12 @@ except ImportError as absent:
 # every checker — this one, the grounds and the architecture — must have.
 __version__ = parse.__version__
 
-# The project this engine was installed into. Read off this file — three
-# doors up from `srs-dd/tools/srs_cli/` — rather than asked of the tooling
-# beside it: the reading of a specification is what every other reading in
-# this package is written against, and it leans on nothing (ADR-0090).
-ROOT = Path(__file__).resolve().parents[3]
+# The project this engine was installed into. Read off this file — four
+# doors up from `srs-dd/tools/srs_cli/read/` — rather than asked of the
+# tooling beside it: the reading of a specification is what every other
+# reading in this package is written against, and it leans on nothing
+# (ADR-0090).
+ROOT = Path(__file__).resolve().parents[4]
 
 # Files in specs/ that do not contain requirements.
 SKIP_FILES = {

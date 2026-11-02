@@ -58,7 +58,7 @@ PYTHONPATH=srs-dd/tools "${RUN[@]}" - <<'ANSWER'
 import sys
 
 import srs_cli
-from srs_cli.surface import Answer
+from srs_cli.base.surface import Answer
 
 answer = Answer(text="floor", severity=0)
 assert answer.to_json().strip().startswith("{"), answer

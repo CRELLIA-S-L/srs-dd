@@ -114,7 +114,7 @@ def test_a_listing_is_narrowed_by_status_and_by_method() -> None:
 
 def test_a_listing_is_narrowed_by_a_word_and_by_a_file() -> None:
     word = Command().perform(["list", "--grep", "bytecode"])
-    file = Command().perform(["list", "--code", "srs-dd/tools/srs_cli/registry.py"])
+    file = Command().perform(["list", "--code", "srs-dd/tools/srs_cli/base/registry.py"])
 
     assert "FR-CI-160" in word.text
     assert "FR-DB-040" in file.text

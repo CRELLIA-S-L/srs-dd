@@ -403,3 +403,17 @@ What git remembers of when each identifier first appeared, written into the bloc
 **Rationale.** Three types, because the three things are of different kinds: what the history holds is read once for the whole specification, the rewriting of one file is a cursor with its own output, and what a run dated is the report.
 The cursor is state rather than an index handed back and forth: the walk steps over a fenced block at both levels, and the file is rewritten from what it collected rather than edited in place.
 It holds the record shape (`S-090`) for the one thing it must not re-derive — where a fence begins and ends — and nothing else of it.
+
+### S-280 — The packages the modules are grouped into
+
+```yaml
+status: built
+inside: E-140
+requirements: [INV-DB-020]
+```
+
+The three packages the engine's modules are grouped into, and the direction an import between them may take: a sibling or one below, never the package it is inside.
+
+**Rationale.** A form rather than a property of the part because it is a boundary somebody crosses by writing one line: the modules were directly in `srs_cli/` with the operations below them, and every plugin reached up into the package it sits in without anything saying so.
+It is this part's rather than any reading's because what it describes is the shape of the package the command publishes: the file that makes each of the three a package is carried here, while the modules inside two of them answer to the parts whose readings they are.
+It names no symbol and owns no state, and there is nothing of it to compare with the code: what it obliges is where a module sits and which package an import may name, which is read off the files by the suite rather than off any type.

@@ -26,9 +26,9 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli import check
+from srs_cli.base.surface import REFUSED, Answer, operation
 from srs_cli.ops.base import SHIPPED, Repository, Voice
-from srs_cli.surface import REFUSED, Answer, operation
+from srs_cli.read import check
 
 SAYS = Voice("gate")
 

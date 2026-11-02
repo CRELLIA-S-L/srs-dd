@@ -1430,7 +1430,7 @@ passes=$((passes + 1))
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli import grounds
+from srs_cli.read import grounds
 
 published = (
     'bet-cancelled', 'hypothesis-expired', 'bet-duplicated',

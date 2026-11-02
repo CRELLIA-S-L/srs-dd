@@ -4,12 +4,17 @@
 # srs-end: FR-INIT-280
 """The specification engine: one command, and the operations behind it.
 
-Five modules and a directory of operations: `surface` is everything a module
-in `ops/` writes against, `registry` is how those modules are found and
-held, `command` is what a call becomes, `output` is the one place anything is
-written, and `tools` reaches the older tools shipped beside this package.
-Importing this package gives a caller the command and nothing else; an
-operation's author imports `srs_cli.surface`.
+Three packages and nothing else here. `base` is the command: the published
+surface a module in `ops/` writes against, the register those modules are
+found and held in, what a call becomes, the one place anything is written,
+and where this installation sits. `read` is what a specification, a register
+and an architecture layer are read as. `ops` is one module per operation,
+with `base` below it for what they share.
+
+Nothing sits directly in this package, so no module of it can read the
+package it is inside (ADR-0096). Importing this package gives a caller the
+command and nothing else; an operation's author imports
+`srs_cli.base.surface`.
 
 Every module here opens with `from __future__ import annotations`, and that
 is the one import in the package with a reason outside itself: the oldest
@@ -25,7 +30,7 @@ installs that version beside the newest release.
 # What a caller reaches the command by: the package's name. The
 # executable imports this and nothing deeper, so the cut inside can
 # move without any caller following it.
-from srs_cli.command import Command
+from srs_cli.base.command import Command
 
 # srs-end: FR-DB-010
 

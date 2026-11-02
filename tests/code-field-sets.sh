@@ -36,16 +36,15 @@ def names_records(text):
     return "spec cite" in text or "--cite" in text or "as `AGENTS.md` asks" in text
 
 
-# The engine's own modules, which no field enumerates: they are held to the
-# floor and to the lint, and the rules below are about the tools.
-ENGINE = {"srs-dd/tools/srs_cli/%s.py" % name
-          for name in ("__init__", "command", "output", "registry", "surface", "tools")}
 # A tool that has moved into the package is still one of the tools every rule
-# below names, and is read off the directory rather than listed here. Nothing of
-# the framework's is a loose file under srs-dd/tools/ any longer: every tool is a
-# module of the engine's package (ADR-0094).
+# below names, and is read off the directory rather than listed here: every tool
+# is a reading of the engine's package (ADR-0094), which since ADR-0096 is the
+# package `read`, and the package's own file is not one of them. The command's
+# modules are in none of these sets — they are held to the floor and to the
+# lint, and the rules below are about the tools.
 tools_py = (set(glob.glob("tools/*.py"))
-            | (set(glob.glob("srs-dd/tools/srs_cli/*.py")) - ENGINE))
+            | (set(glob.glob("srs-dd/tools/srs_cli/read/*.py"))
+               - {"srs-dd/tools/srs_cli/read/__init__.py"}))
 # Every operation the command performs is a module in one directory, and the
 # only file in there that is not one is the package's own.
 operations = set(glob.glob("srs-dd/tools/srs_cli/ops/*.py")) - {"srs-dd/tools/srs_cli/ops/__init__.py"}
@@ -80,7 +79,7 @@ CLAIMS = (
     ("NFR-SPEC-010", r"^(srs-dd/)?tools/.*\.py$", tools_py),
     # Every command: the Python tools less the module the checkers import,
     # and the local gate.
-    ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_cli/parse.py"}) | {"tools/ci_selftest.sh"}),
+    ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_cli/read/parse.py"}) | {"tools/ci_selftest.sh"}),
     # Every tool that reads an identifier's number, and every one that
     # orders identifiers: the grammar and the order are the parser's, and
     # whatever uses them is bound by the invariant — a plugin that holds a

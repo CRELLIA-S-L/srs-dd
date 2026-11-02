@@ -9,9 +9,9 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-from srs_cli.registry import Loader, OPS_PACKAGE, Registry
-from srs_cli.surface import operation
-from srs_cli.tools import TOOLS
+from srs_cli.base.registry import Loader, OPS_PACKAGE, Registry
+from srs_cli.base.surface import operation
+from srs_cli.base.tools import TOOLS
 
 
 def test_the_directory_read_is_the_package_s_own() -> None:
@@ -109,7 +109,7 @@ def test_a_module_whose_class_is_refused_is_reported_and_not_fatal(tmp_path: Pat
 
 def test_an_import_of_a_tool_writes_no_bytecode_and_puts_the_switch_back() -> None:
     """The command may not write into the repository it was run in."""
-    from srs_cli.tools import quietly
+    from srs_cli.base.tools import quietly
 
     sys.dont_write_bytecode = False
     with quietly():

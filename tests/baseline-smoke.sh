@@ -54,7 +54,7 @@ git commit -qm "baseline 1.0.0"
 frozen=$(git rev-parse HEAD)
 test "$(python3 -c "
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli.view_model import Baselines
+from srs_cli.read.view_model import Baselines
 print(Baselines().revision('1.0.0'))")" = "$frozen"
 ./srs-dd/spec page /tmp/srs-base-target/.srs-site/index.html \
     >/dev/null
@@ -70,7 +70,7 @@ git commit -qm "a hand-written baseline row"
 byhand=$(git rev-parse HEAD)
 test "$(python3 -c "
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli.view_model import Baselines
+from srs_cli.read.view_model import Baselines
 print(Baselines().revision('2.0.0'))")" = "$byhand"
 
 # Asked again for a baseline the log already records: refused, nothing done.
@@ -99,7 +99,7 @@ git clone --quiet "file:///tmp/srs-base-target" /tmp/srs-base-squashed
 import subprocess, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli.view_model import Baselines
+from srs_cli.read.view_model import Baselines
 head = subprocess.check_output(['git', 'rev-parse', 'HEAD']).decode().strip()
 assert Baselines().logged() == ['1.0.0', '2.0.0'], 'the log still reads'
 assert Baselines().revision('2.0.0') == head, 'the newest is that tree'
@@ -218,7 +218,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: []
 ```
 

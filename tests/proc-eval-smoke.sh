@@ -70,7 +70,7 @@ SHIPPED = [path.split("/")[-2] for path in glob.glob(".claude/skills/*/SKILL.md"
 
 def named(prompt, shipped=SHIPPED):
     """The procedures a prompt names: a name not run into a longer token, so
-    that `srs-dd/tools/srs_cli/arch.py` is a path and `srs-arch` is a name."""
+    that `srs-dd/tools/srs_cli/read/arch.py` is a path and `srs-arch` is a name."""
     found = [name for name in sorted(shipped)
              if re.search(r"(?<![\w/-])" + re.escape(name) + r"(?![\w-])", prompt)]
     if "the project's procedure" in prompt:
@@ -83,7 +83,7 @@ def named(prompt, shipped=SHIPPED):
 # alone, or a green over the scenarios proves nothing.
 assert named("Following the project's procedure for a finished change, name the checks") == ["the project's procedure"]
 assert named("Use `srs-build` for this one") == ["srs-build"]
-assert named("A change to `srs-dd/tools/srs_cli/arch.py` is finished; go over it") == []
+assert named("A change to `srs-dd/tools/srs_cli/read/arch.py` is finished; go over it") == []
 assert named("Recovering a cut is `srs-arch-harvest`") == ["srs-arch-harvest"]
 assert named("Build both, with whatever proves them") == []
 

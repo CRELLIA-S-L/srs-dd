@@ -39,9 +39,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from srs_cli.base.output import Output
+from srs_cli.base.surface import Answer, operation, severity
 from srs_cli.ops.base import SHIPPED, Voice
-from srs_cli.output import Output
-from srs_cli.surface import Answer, operation, severity
 
 SAYS = Voice("upgrade")
 

@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from srs_cli.surface import PROGRAM, REFUSED, Answer
+from srs_cli.base.surface import PROGRAM, REFUSED, Answer
 
 
 # implements: IF-DB-010, IF-DB-020

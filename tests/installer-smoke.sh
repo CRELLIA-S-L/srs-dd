@@ -27,7 +27,7 @@ rm -rf /tmp/srs-target
 # verifies: FR-INIT-070
 # --dry-run must list the whole install and create nothing at all.
 python3 tools/srs_init.py /tmp/srs-target --defaults --ci both --dry-run | tee /tmp/dry.log
-grep -q "srs-dd/tools/srs_cli/view.py" /tmp/dry.log
+grep -q "srs-dd/tools/srs_cli/read/view.py" /tmp/dry.log
 grep -q "nothing was written" /tmp/dry.log
 test ! -e /tmp/srs-target
 
@@ -100,7 +100,7 @@ first=$(grep -nE "^  2\\. Replace the placeholder" /tmp/fresh-steps.log | head -
 # extension is the one a test on the suffix used to miss.
 T=/tmp/srs-target
 test -x "$T/srs-dd/spec"
-test -f "$T/srs-dd/tools/srs_cli/surface.py"
+test -f "$T/srs-dd/tools/srs_cli/base/surface.py"
 test -f "$T/srs-dd/tools/srs_cli/ops/show.py"
 # Every module of the engine, named rather than counted, and less the two
 # layers this target declined: what is a layer's own — its operation, and the
@@ -109,7 +109,7 @@ test -f "$T/srs-dd/tools/srs_cli/ops/show.py"
 # (FR-INIT-420).
 ours=$(cd srs-dd/tools/srs_cli && find . -name '*.py' | sort)
 theirs=$(cd "$T/srs-dd/tools/srs_cli" && find . -name '*.py' | sort)
-expected=$(printf '%s\n' "$ours" | grep -vE '^\./((grounds|arch|arch_doc)\.py|ops/(grounds|arch|arch_doc)\.py)$')
+expected=$(printf '%s\n' "$ours" | grep -vE '^\./(read|ops)/(grounds|arch|arch_doc)\.py$')
 if [ "$expected" != "$theirs" ]; then
     echo "FAIL FR-INIT-420 — the engine a target holds is not this engine less the layers it declined"
     diff <(printf '%s\n' "$expected") <(printf '%s\n' "$theirs") || true
@@ -136,7 +136,7 @@ grep -q "SRS-DD-[0-9]" "$T/srs-dd/tools/srs_cli/ops/show.py"
 # The stub proves upgrades deliver skill content (the fresh install above
 # already wrote the real file — a bare grep would prove nothing).
 printf 'stub\n' > /tmp/srs-target/.claude/skills/srs/SKILL.md
-printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/view.py
+printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/read/view.py
 # The engine is under srs-dd/ too, and "whole" includes a directory.
 printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 
@@ -144,15 +144,15 @@ printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 # nothing — checked byte-for-byte, not by eye.
 find /tmp/srs-target -type f | sort | xargs cksum > /tmp/before.dry
 python3 tools/srs_init.py /tmp/srs-target --defaults --dry-run > /tmp/upgrade-dry.log
-grep -q "srs-dd/tools/srs_cli/view.py" /tmp/upgrade-dry.log
+grep -q "srs-dd/tools/srs_cli/read/view.py" /tmp/upgrade-dry.log
 find /tmp/srs-target -type f | sort | xargs cksum > /tmp/after.dry
 diff /tmp/before.dry /tmp/after.dry
 
 python3 tools/srs_init.py /tmp/srs-target --defaults | tee /tmp/upgrade.log
 grep -q "refreshed:" /tmp/upgrade.log
-grep -q "srs-dd/tools/srs_cli/check.py" /tmp/upgrade.log
+grep -q "srs-dd/tools/srs_cli/read/check.py" /tmp/upgrade.log
 grep -q "Planning multi-requirement work" /tmp/srs-target/.claude/skills/srs/SKILL.md
-grep -q "projected into it" /tmp/srs-target/srs-dd/tools/srs_cli/view.py
+grep -q "projected into it" /tmp/srs-target/srs-dd/tools/srs_cli/read/view.py
 grep -q "where it is realized" /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
 test -f /tmp/srs-target/.gitlab-ci.yml   # a starter, never rewritten
 
@@ -339,7 +339,7 @@ printf 'stray\n' > skeleton/specs/stray.html
 rm -rf /tmp/srs-clean
 # With the register and with both pipelines, because this target is what the
 # leak check and the annotation check below walk, and they see only what is
-# installed. Without the register they never saw srs-dd/tools/srs_cli/grounds.py or
+# installed. Without the register they never saw srs-dd/tools/srs_cli/read/grounds.py or
 # srs-dd/grounds.md, so the whole register payload shipped unexamined — and
 # did ship a citation of this framework's own requirements. Without a CI
 # config the same hole stood open at ci/: those templates become a target's
@@ -442,11 +442,11 @@ rm -rf "$PT" /tmp/srs-pristine
 python3 tools/srs_init.py "$PT" --defaults --name "Acme Widgets" \
     --line-width 100 --ci github --grounds yes --arch yes >/dev/null
 cp -R "$PT" /tmp/srs-pristine
-for f in tools/srs_cli/check.py tools/srs_cli/parse.py tools/srs_cli/view_model.py \
-         tools/srs_cli/view_page.py tools/srs_cli/view.py tools/srs_cli/ops/upgrade.py \
+for f in tools/srs_cli/read/check.py tools/srs_cli/read/parse.py tools/srs_cli/read/view_model.py \
+         tools/srs_cli/read/view_page.py tools/srs_cli/read/view.py tools/srs_cli/ops/upgrade.py \
          tools/srs_cli/ops/baseline.py \
-         tools/srs_cli/ops/dates.py tools/srs_cli/ops/gate.py tools/srs_cli/grounds.py \
-         tools/srs_cli/arch.py tools/srs_cli/arch_doc.py \
+         tools/srs_cli/ops/dates.py tools/srs_cli/ops/gate.py tools/srs_cli/read/grounds.py \
+         tools/srs_cli/read/arch.py tools/srs_cli/read/arch_doc.py \
          standard.md grounds.md arch.md method.md guide.md LICENSE README.md; do
     test -f "$PT/srs-dd/$f" || { echo "FAIL FR-INIT-320 — srs-dd/$f was not installed"; exit 1; }
 done
@@ -457,8 +457,8 @@ done
 # Without the layers, their standards and tools stay home with them.
 rm -rf /tmp/srs-bare
 python3 tools/srs_init.py /tmp/srs-bare --defaults --ci none >/dev/null
-for f in grounds.md arch.md tools/srs_cli/grounds.py tools/srs_cli/arch.py \
-         tools/srs_cli/arch_doc.py tools/srs_cli/ops/grounds.py \
+for f in grounds.md arch.md tools/srs_cli/read/grounds.py tools/srs_cli/read/arch.py \
+         tools/srs_cli/read/arch_doc.py tools/srs_cli/ops/grounds.py \
          tools/srs_cli/ops/arch.py tools/srs_cli/ops/arch_doc.py; do
     if [ -e "/tmp/srs-bare/srs-dd/$f" ]; then echo "FAIL FR-INIT-320 — srs-dd/$f was installed without its layer"; exit 1; fi
 done
@@ -589,6 +589,37 @@ grep -q "^# ours$" "$OLD/specs/README.md" || { echo "FAIL FR-INIT-340 — a READ
 rm -rf "$OLD"
 
 # srs-end: FR-INIT-340
+# verifies: FR-INIT-450
+# A project installed before the engine's modules were grouped into packages:
+# the module sits directly in srs_cli/ with the marker on it. The upgrade
+# writes this version's copy, deletes that one and names both paths; the dry
+# run only lists it. A file of the project's own at such a path carries no
+# marker and stays, which is the one thing separating this from deleting
+# somebody's work.
+RETIRED=/tmp/srs-retired
+rm -rf "$RETIRED"; cp -R /tmp/srs-pristine "$RETIRED"
+# The old path and nothing at the new one, which is every target this is for:
+# a copy at both would let a reading of the target's disk pass while the dry
+# run of a real one listed nothing.
+mv "$RETIRED/srs-dd/tools/srs_cli/read/check.py" "$RETIRED/srs-dd/tools/srs_cli/check.py"
+printf '# theirs\n' > "$RETIRED/srs-dd/tools/srs_cli/view.py"   # no marker: the project's own
+python3 tools/srs_init.py "$RETIRED" --defaults --dry-run > /tmp/retired-dry.log
+grep -q "srs-dd/tools/srs_cli/check.py -> srs-dd/tools/srs_cli/read/check.py" /tmp/retired-dry.log \
+    || { echo "FAIL FR-INIT-450 — the dry run does not list the module it would remove"; cat /tmp/retired-dry.log; exit 1; }
+test -f "$RETIRED/srs-dd/tools/srs_cli/check.py" \
+    || { echo "FAIL FR-INIT-450 — the dry run removed the module"; exit 1; }
+python3 tools/srs_init.py "$RETIRED" --defaults > /tmp/retired-up.log
+test ! -e "$RETIRED/srs-dd/tools/srs_cli/check.py" \
+    || { echo "FAIL FR-INIT-450 — the module at the retired path was left behind"; cat /tmp/retired-up.log; exit 1; }
+test -f "$RETIRED/srs-dd/tools/srs_cli/read/check.py" \
+    || { echo "FAIL FR-INIT-450 — the current copy is missing after the removal"; exit 1; }
+grep -q "the engine's modules are now grouped into packages" /tmp/retired-up.log \
+    || { echo "FAIL FR-INIT-450 — the report does not say what happened"; cat /tmp/retired-up.log; exit 1; }
+grep -q "^# theirs$" "$RETIRED/srs-dd/tools/srs_cli/view.py" \
+    || { echo "FAIL FR-INIT-450 — a file of the project's own at a retired path was removed"; exit 1; }
+rm -rf "$RETIRED"
+
+# srs-end: FR-INIT-450
 # verifies: FR-INIT-350
 for area in ADR ARCHIVE; do
     rm -rf /tmp/srs-badarea
@@ -945,7 +976,7 @@ PY3
 # The example annotations are what a target reads the format from, so they
 # survive — and `srs-ignore` is what says they are examples rather than
 # claims.
-grep -q 'implements: FR-CORE-010' /tmp/srs-clean/srs-dd/tools/srs_cli/check.py  # srs-ignore
+grep -q 'implements: FR-CORE-010' /tmp/srs-clean/srs-dd/tools/srs_cli/read/check.py  # srs-ignore
 # End markers name this framework's requirements as annotations do, and go
 # the same way: none reaches a target's tooling.
 if grep -rn -E 'srs-end: *[A-Z]+-[A-Z0-9]+-[0-9]' /tmp/srs-clean/srs-dd/tools/ | grep -v 'srs-ignore'; then
@@ -964,7 +995,7 @@ python3 tools/srs_init.py "$GT" --defaults --areas APP --ci github \
 # the procedure only make sense together.
 for f in srs-dd/grounds.md grounds/grounds-config.json grounds/00-ideology.md \
          grounds/01-frames.md grounds/02-unclaimed.md grounds/03-bets.md \
-         srs-dd/tools/srs_cli/grounds.py .claude/skills/srs-bet/SKILL.md; do
+         srs-dd/tools/srs_cli/read/grounds.py .claude/skills/srs-bet/SKILL.md; do
     [ -f "$GT/$f" ] || { echo "FAIL FR-GND-280/320 — $f did not travel"; exit 1; }
 done
 
@@ -985,7 +1016,7 @@ done
 rm -rf /tmp/srs-nogrounds
 python3 tools/srs_init.py /tmp/srs-nogrounds --defaults --areas APP \
     --ci none --grounds no > /dev/null 2>&1
-for f in grounds srs-dd/tools/srs_cli/grounds.py .claude/skills/srs-bet; do
+for f in grounds srs-dd/tools/srs_cli/read/grounds.py .claude/skills/srs-bet; do
     [ -e "/tmp/srs-nogrounds/$f" ] \
         && { echo "FAIL FR-GND-280 — $f arrived at a target that declined"
              exit 1; }
@@ -1214,7 +1245,7 @@ rm -rf "$AT"
 python3 tools/srs_init.py "$AT" --defaults --name "Arch target" \
     --areas APP --ci github --arch yes > /tmp/arch-fresh.log 2>&1
 for f in srs-dd/arch.md arch/arch-config.json arch/00-elements.md \
-         srs-dd/tools/srs_cli/arch.py .claude/skills/srs-arch/SKILL.md; do
+         srs-dd/tools/srs_cli/read/arch.py .claude/skills/srs-arch/SKILL.md; do
     [ -f "$AT/$f" ] || { echo "FAIL FR-ARCH-120 — the layer arrived without $f"
                          exit 1; }
 done
@@ -1278,7 +1309,7 @@ echo "installer-smoke: the installed gate compares every generated file the proj
 rm -rf /tmp/srs-noarch
 python3 tools/srs_init.py /tmp/srs-noarch --defaults --areas APP \
     --ci none --arch no > /dev/null 2>&1
-for f in arch srs-dd/tools/srs_cli/arch.py .claude/skills/srs-arch; do
+for f in arch srs-dd/tools/srs_cli/read/arch.py .claude/skills/srs-arch; do
     [ -e "/tmp/srs-noarch/$f" ] \
         && { echo "FAIL FR-ARCH-120 — --arch no still installed $f"; exit 1; }
 done

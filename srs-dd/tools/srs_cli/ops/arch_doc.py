@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli import arch_doc
-from srs_cli.surface import Answer, operation, reported
+from srs_cli.base.surface import Answer, operation, reported
+from srs_cli.read import arch_doc
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -19,7 +19,7 @@ from srs_cli.surface import Answer, operation, reported
 # operation with the hyphen written as an underscore, which is what an
 # import needs and what the directory's own suite asserts.
 #
-# What the document is made of is `srs_cli.arch_doc`, a module of the engine
+# What the document is made of is `srs_cli.read.arch_doc`, a module of the engine
 # rather than of this plugin, imported at the top for the reason
 # `ops/grounds.py` gives: the two travel together or neither travels
 # (ADR-0093, ADR-0094).

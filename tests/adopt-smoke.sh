@@ -143,7 +143,7 @@ PY
 test -f /tmp/srs-adopt/specs/90-traceability.md
 test -f /tmp/srs-adopt/.claude/skills/srs-harvest/SKILL.md
 grep -q "Planning multi-requirement work" /tmp/srs-adopt/.claude/skills/srs/SKILL.md
-test -f /tmp/srs-adopt/srs-dd/tools/srs_cli/view.py
+test -f /tmp/srs-adopt/srs-dd/tools/srs_cli/read/view.py
 (cd /tmp/srs-adopt && srs-dd/spec check --strict --no-write)
 
 # Adoption starts with the unclaimed-file rule silenced (FR-CHK-210): a
@@ -184,7 +184,7 @@ import re
 areas = json.load(open('specs/srs-config.json', encoding='utf-8'))['areas']
 RE = re.compile(r'(?:implements|verifies):\s*(?:FR|NFR|IF|INV|CON)-(?:%s)-'
                 % '|'.join(areas))
-text = open('/tmp/srs-adopt/srs-dd/tools/srs_cli/check.py', encoding='utf-8').read()
+text = open('/tmp/srs-adopt/srs-dd/tools/srs_cli/read/check.py', encoding='utf-8').read()
 leaked = [line for line in text.split(chr(10))
           if RE.search(line) and 'srs-ignore' not in line]
 assert not leaked, 'adopt shipped our annotations: %s' % leaked[:3]

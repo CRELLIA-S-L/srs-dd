@@ -21,9 +21,9 @@ import argparse
 import re
 from pathlib import Path
 
-from srs_cli import check, parse
+from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Repository, Voice
-from srs_cli.surface import Answer, operation
+from srs_cli.read import check, parse
 
 SAYS = Voice("dates")
 

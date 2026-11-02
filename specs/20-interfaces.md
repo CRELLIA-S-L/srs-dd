@@ -30,12 +30,12 @@ derives_from: []
 depends_on: [FR-CHK-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
 
-The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_cli/parse.py` in the engine's package beside it.
+The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_cli/read/parse.py` in the engine's package beside it.
 
 **Rationale.** CI distinguishes "your specification is wrong" from "the checker never got as far as reading it": the second is not something a contributor's change to the specification can cause.
 
@@ -70,7 +70,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, INV-SPEC-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -99,7 +99,7 @@ derives_from: [NFR-SPEC-020]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_cli/check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py]
 tests: []
 created: 2026-08-07
 ```
@@ -117,7 +117,7 @@ derives_from: []
 depends_on: [FR-CHK-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -155,7 +155,7 @@ derives_from: []
 depends_on: [INV-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/grounds.py]
+code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/read/grounds.py]
 tests: []
 created: 2026-08-20
 ```
@@ -179,7 +179,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/grounds.py]
+code: [srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -202,7 +202,7 @@ derives_from: []
 depends_on: [FR-GND-010, FR-GND-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/grounds.py]
+code: [srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -242,7 +242,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -261,7 +261,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -280,7 +280,7 @@ derives_from: []
 depends_on: [FR-ARCH-260]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -301,7 +301,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-04
 ```
@@ -324,7 +324,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/standard.md, specs/adr/template.md]
+code: [srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/standard.md, specs/adr/template.md]
 tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```
@@ -357,7 +357,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/show.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/checker-rules.sh, tests/installer-smoke.sh, tests/view-smoke.sh, tests/dates-smoke.sh]
 created: 2026-09-29
 ```
@@ -379,7 +379,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -399,7 +399,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/grounds.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-10-06
 ```
@@ -419,7 +419,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -440,7 +440,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -461,7 +461,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -481,7 +481,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -503,7 +503,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-13
 ```
@@ -533,7 +533,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -554,7 +554,7 @@ derives_from: []
 depends_on: [IF-VIEW-010, IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-10-24
 ```
@@ -577,7 +577,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py]
+code: [srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
 created: 2026-10-26
 ```
@@ -598,7 +598,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/base/voice.py]
+code: [srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/ops/base/voice.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_operation.py]
 created: 2026-10-26
 ```
@@ -617,7 +617,7 @@ derives_from: []
 depends_on: [FR-DB-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/surface.py]
+code: [srs-dd/tools/srs_cli/base/surface.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_operation.py]
 created: 2026-10-26
 ```

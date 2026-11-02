@@ -459,10 +459,10 @@ printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
 # srs-end: FR-ARCH-090, IF-ARCH-030
 # --- verifies: IF-ARCH-020 — the third exit code is for what cannot be read.
 rule "IF-ARCH-020 unknown flag" 2 "error: unrecognized arguments: --nope" --nope
-mv "$LAB/srs-dd/tools/srs_cli/view_model.py" "$LAB/srs-dd/tools/srs_cli/view_model.hidden"
+mv "$LAB/srs-dd/tools/srs_cli/read/view_model.py" "$LAB/srs-dd/tools/srs_cli/view_model.hidden"
 rule "IF-ARCH-020 no model to read the requirements through" 2 \
-     "srs-dd/tools/srs_cli/view_model.py is not here"
-mv "$LAB/srs-dd/tools/srs_cli/view_model.hidden" "$LAB/srs-dd/tools/srs_cli/view_model.py"
+     "srs-dd/tools/srs_cli/read/view_model.py is not here"
+mv "$LAB/srs-dd/tools/srs_cli/view_model.hidden" "$LAB/srs-dd/tools/srs_cli/read/view_model.py"
 
 # srs-end: IF-ARCH-020
 # --- verifies: FR-ARCH-200 — a dependency the code has and the model does not.

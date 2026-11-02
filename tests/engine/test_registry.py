@@ -6,8 +6,8 @@
 
 from __future__ import annotations
 
-from srs_cli.surface import Answer, Operation, operation
-from srs_cli.registry import Registry
+from srs_cli.base.surface import Answer, Operation, operation
+from srs_cli.base.registry import Registry
 
 
 def built(name: str) -> type[Operation]:

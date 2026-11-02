@@ -17,14 +17,14 @@ and what git says about it, a `Voice` is the name an operation refuses in, a
 back off a call.
 
 The package sits inside the operations directory on purpose: a plugin imports
-from here sideways, never upward into the engine. The one module this package
-reaches up to is `srs_cli.tools`, for the tooling of the project, and it is
-reached here rather than in every plugin that wants it.
+from here downward, and what this package itself needs — the tooling of the
+project, in `srs_cli.base.tools` — it reaches sideways, once, rather than in
+every plugin that wants it.
 
-What a plugin still reaches upward for is two things, and both are the
-engine's published libraries rather than its workings: the surface, which is
-the one way into the command a module has, and the record shape, which the
-checkers read a block through and which therefore cannot live in here.
+What a plugin reaches sideways for is two things, and both are the engine's
+published libraries rather than its workings: the surface, which is the one
+way into the command a module has, and the record shape, which the checkers
+read a block through and which therefore cannot live in here.
 
 Nothing here is an operation and nothing here is discovered: the loader reads
 `*.py` of the directory above, which a directory is not.
@@ -32,9 +32,9 @@ Nothing here is an operation and nothing here is discovered: the loader reads
 
 from __future__ import annotations
 
+from srs_cli.base.tools import SHIPPED
 from srs_cli.ops.base.filters import FILTERS, Filter
 from srs_cli.ops.base.repository import Repository
 from srs_cli.ops.base.voice import Voice
-from srs_cli.tools import SHIPPED
 
 __all__ = ["FILTERS", "SHIPPED", "Filter", "Repository", "Voice"]

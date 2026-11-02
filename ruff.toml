@@ -57,7 +57,7 @@ ignore = [
 [lint.per-file-ignores]
 # The one file that writes anything. Lifted here and nowhere else, so that a
 # `print` elsewhere in the engine is an error rather than a matter of taste.
-"srs-dd/tools/srs_cli/output.py" = ["T201"]
+"srs-dd/tools/srs_cli/base/output.py" = ["T201"]
 
 # A fixture-free package: the operations are the payload, not test material.
 "srs-dd/tools/srs_cli/ops/*" = [

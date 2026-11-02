@@ -19,7 +19,7 @@ from __future__ import annotations
 import sys
 from typing import TextIO
 
-from srs_cli.surface import PROGRAM, REFUSED, Answer
+from srs_cli.base.surface import PROGRAM, REFUSED, Answer
 
 
 class Output:

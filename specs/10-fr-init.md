@@ -262,7 +262,7 @@ derives_from: [FR-INIT-070]
 depends_on: [FR-INIT-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/output.py, tools/srs_init.py]
+code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/base/output.py, tools/srs_init.py]
 tests: [tests/upgrade-smoke.sh, tests/upgrade-ask.py]
 created: 2026-08-08
 ```
@@ -612,7 +612,7 @@ derives_from: []
 depends_on: [FR-INIT-270]
 refines: []
 conflicts_with: []
-code: [.claude/skills, srs-dd/LICENSE, srs-dd/README.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, srs-dd/spec, srs-dd/standard.md, srs-dd/tools/srs_cli/arch.py, srs-dd/tools/srs_cli/arch_doc.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/command.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/output.py, srs-dd/tools/srs_cli/registry.py, srs-dd/tools/srs_cli/surface.py, srs-dd/tools/srs_cli/tools.py, srs-dd/tools/srs_cli/grounds.py, srs-dd/tools/srs_cli/parse.py, srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/ops/base/__init__.py, srs-dd/tools/srs_cli/ops/base/voice.py, srs-dd/tools/srs_cli/ops/base/filters.py, srs-dd/tools/srs_cli/ops/base/repository.py, srs-dd/tools/srs_cli/view.py]
+code: [.claude/skills, srs-dd/LICENSE, srs-dd/README.md, srs-dd/arch.md, srs-dd/grounds.md, srs-dd/method.md, srs-dd/spec, srs-dd/standard.md, srs-dd/tools/srs_cli/read/arch.py, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/base/__init__.py, srs-dd/tools/srs_cli/read/__init__.py, srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/ops/vocabulary.py, srs-dd/tools/srs_cli/base/output.py, srs-dd/tools/srs_cli/base/registry.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/tools.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/ops/base/__init__.py, srs-dd/tools/srs_cli/ops/base/voice.py, srs-dd/tools/srs_cli/ops/base/filters.py, srs-dd/tools/srs_cli/ops/base/repository.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/installer-smoke.sh]
 created: 2026-09-30
 ```
@@ -893,7 +893,7 @@ Only where that is the whole of it. Any other error still refuses the install, b
 
 What the install does not do is pretend the specification is valid: the target's own checker runs at the end of the install as it always has, reports the missing dates, and the installer leaves with its exit code. The install stands, and the exit says there is one command still to run — which is also why `FR-INIT-170` names it on every run and not only on a clean one.
 
-The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_cli/check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.
+The installer reads the checker's own error lines for it, which is a copy of a message defined in `srs-dd/tools/srs_cli/read/check.py`. What holds the copy to the original is `tests/installer-smoke.sh`: the adopt in it has an undated specification and nothing else wrong, so the day that wording changes the filter stops matching, the install is refused and the suite is red.
 
 ### FR-INIT-420 — The command arrives with the tooling
 
@@ -950,7 +950,7 @@ derives_from: [FR-INIT-130]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/output.py]
+code: [srs-dd/tools/srs_cli/ops/upgrade.py, srs-dd/tools/srs_cli/base/output.py]
 tests: [tests/upgrade-smoke.sh]
 created: 2026-10-30
 ```
@@ -961,3 +961,26 @@ Where there is no terminal to read a confirmation from, the upgrader **shall** r
 A question written into a stream nobody is typing into is a run that hangs with an empty screen, and the two readings a wait would merge are the ones the person running it needs apart: nobody answered, and somebody said no.
 So the absent terminal is a refusal of its own, and it carries what to do instead — otherwise the reader of a pipeline's log is told only that the upgrade did not happen.
 Its own number because `FR-INIT-130` is met in full by a run that asks and waits: the behaviour here is what that statement does not describe, and a statement obliging both would be green while the wait stood.
+
+### FR-INIT-450 — An upgrade removes the engine's modules from paths it has retired
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-INIT-340]
+depends_on: [FR-INIT-270]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-11-02
+```
+
+Where an earlier version of the framework wrote a module of the engine at a path this version does not ship it to, the upgrade **shall** delete that module once the current copy is in place, and name it in what the run reports.
+
+**Rationale.** An upgrade copies the files this version ships and does not read the ones it no longer does, so a module whose path changed is in a target twice, and the stale copy is the one an import by the old name finds.
+`FR-INIT-340` says this for the one move it was written for — the files an earlier version wrote outside `srs-dd/` — and nothing said it for a path inside the engine's own package, which is where `ADR-0096` moved thirteen of them.
+No released version put a module at the paths that move retired — 0.25.0 shipped no package at all — so the targets this first answers for are the ones installed from a development state of 0.26.0, and the statement is general because the next relocation will have real ones.
+Its own number rather than a reworded `FR-INIT-340`: that statement also obliges the run to report the path every hook, pipeline and guide has to call, which is true of a tool somebody invokes and false of a module nobody does.
+Two conditions, both of them load-bearing. The file is deleted only where this version's copy is already written, so a half-finished run never leaves the target with neither. And only where it still carries the framework's marker, which is how the installer tells its own file from a project's (`FR-INIT-330`) — a file of that name the project wrote is theirs, and `FR-INIT-380` reports it instead.
+What is not obliged is a tool somebody calls: `srs-dd/tools/srs_grounds.py` and the two beside it were left where an old install put them and reported, because a hook or a script of the project's may still name one, and that remains the answer for an executable.

@@ -10,7 +10,7 @@ import io
 import json
 
 from srs_cli import Command
-from srs_cli.output import Output
+from srs_cli.base.output import Output
 
 REFUSED = 2
 

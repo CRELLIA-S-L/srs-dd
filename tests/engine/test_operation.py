@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 
 import pytest
-from srs_cli.surface import Answer, Operation, operation
+from srs_cli.base.surface import Answer, Operation, operation
 
 
 def test_the_word_above_a_plain_class_gives_it_the_published_type() -> None:

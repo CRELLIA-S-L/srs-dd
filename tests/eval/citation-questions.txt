@@ -9,4 +9,4 @@ What does the architecture checker report about dependencies, and which requirem
 What is H-030 about, and which requirements are staked on it? Answer briefly.
 Which decision records why the landing page has the sections it has, and what alternatives were considered?
 What must an agent do before naming a requirement to a person, and where is that rule written? Answer briefly.
-Which element of the architecture layer carries srs-dd/tools/srs_cli/grounds.py, and what does that element answer for?
+Which element of the architecture layer carries srs-dd/tools/srs_cli/read/grounds.py, and what does that element answer for?

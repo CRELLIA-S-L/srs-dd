@@ -26,10 +26,10 @@ from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from srs_cli import arch, parse
+from srs_cli.read import arch, parse
 
 if TYPE_CHECKING:
-    from srs_cli.arch import Configuration, Layer, Record, Records
+    from srs_cli.read.arch import Configuration, Layer, Record, Records
 
 __version__ = arch.__version__
 
@@ -980,7 +980,7 @@ class Document:
             "- The parts, their responsibilities and the moves: the records in `arch/`",
             (
                 "- The requirements and their titles: the specification, through "
-                "the model `srs-dd/tools/srs_cli/view_model.py` publishes"
+                "the model `srs-dd/tools/srs_cli/read/view_model.py` publishes"
             ),
             "- The disagreement with the code: the architecture checker's own reading",
             "- What the system is: the project's own introduction and overview",

@@ -23,7 +23,7 @@ rm -rf "$COPY"
 mkdir -p "$COPY"
 cp -R srs-dd "$COPY/srs-dd"
 cat > "$COPY/srs-dd/tools/srs_cli/ops/hello.py" <<'PY'
-from srs_cli.surface import Answer, operation
+from srs_cli.base.surface import Answer, operation
 
 
 @operation
@@ -37,9 +37,11 @@ PY
 python3 "$COPY/srs-dd/spec" hello | grep -q "hello from a module nobody listed"
 # and the import a module's author reaches for first, sitting inside a
 # package: the relative one. It works because the modules are imported as
-# part of `srs_cli.ops` rather than by their file.
+# part of `srs_cli.ops` rather than by their file. Two dots and then the
+# command's own package, never two dots and a module: nothing sits directly
+# in `srs_cli` for the shorter spelling to reach (INV-DB-020).
 cat > "$COPY/srs-dd/tools/srs_cli/ops/relative.py" <<'REL'
-from ..surface import Answer, operation
+from ..base.surface import Answer, operation
 
 
 @operation
@@ -63,17 +65,17 @@ sys.dont_write_bytecode = True
 tools = Path(os.environ["OPS"])
 sys.path.insert(0, str(tools))
 import srs_cli
-import srs_cli.surface
+import srs_cli.base.surface
 
 hello = srs_cli.Command().registry.lookup("hello")
 assert isinstance(hello, type), hello
-assert issubclass(hello, srs_cli.surface.Operation), hello.__mro__
-assert srs_cli.surface.Operation in hello.__mro__, hello.__mro__
+assert issubclass(hello, srs_cli.base.surface.Operation), hello.__mro__
+assert srs_cli.base.surface.Operation in hello.__mro__, hello.__mro__
 '
 # and a declaration missing one of the three members is refused as the
 # module is read rather than where somebody runs it (FR-DB-100)
 cat > "$COPY/srs-dd/tools/srs_cli/ops/half.py" <<'HALF'
-from srs_cli.surface import operation
+from srs_cli.base.surface import operation
 
 
 @operation
@@ -87,7 +89,7 @@ printf '%s\n' "$REFUSED" | grep -q "declares no run"
 # plain class nobody declared, which is therefore no operation at all, so
 # the register holds the leaf and nothing of the family.
 cat > "$COPY/srs-dd/tools/srs_cli/ops/family.py" <<'FAM'
-from srs_cli.surface import Answer, operation
+from srs_cli.base.surface import Answer, operation
 
 
 class Shared:
@@ -214,8 +216,8 @@ mkdir -p "$NOLAYER"
 cp -R srs-dd "$NOLAYER/srs-dd"
 cp -R specs "$NOLAYER/specs"
 find "$NOLAYER" -name '__pycache__' -type d -exec rm -rf {} +
-rm -f "$NOLAYER/srs-dd/tools/srs_cli/grounds.py" "$NOLAYER/srs-dd/tools/srs_cli/arch.py" \
-      "$NOLAYER/srs-dd/tools/srs_cli/arch_doc.py"
+rm -f "$NOLAYER/srs-dd/tools/srs_cli/read/grounds.py" "$NOLAYER/srs-dd/tools/srs_cli/read/arch.py" \
+      "$NOLAYER/srs-dd/tools/srs_cli/read/arch_doc.py"
 for op in "grounds --no-write" "arch --no-write" "arch-doc"; do
     # The operations of the two optional layers, each reading through a module
     # this project does not have. The gate is not among them: it is a plugin
@@ -273,7 +275,7 @@ cat > "$COPY/srs-dd/tools/srs_cli/ops/empty.py" <<'PY'
 """A module that imports and declares no operation at all."""
 PY
 cat > "$COPY/srs-dd/tools/srs_cli/ops/zz_twice.py" <<'PY'
-from srs_cli.surface import Answer, operation
+from srs_cli.base.surface import Answer, operation
 
 
 @operation
@@ -358,8 +360,9 @@ assert any("FR-NOPE-999" in line for line in answer["aside"]), answer
 # library's imports must not depend on where its caller happened to stand: a
 # module named like the one an operation reads through, sitting in the
 # directory the call is made from, must not be the one that operation reaches.
-# It cannot be while every such import is `from srs_cli import …`, and this is
-# what would fail the day one of them is written bare.
+# It cannot be while every such import names the package a module sits in —
+# `from srs_cli.read import …` — and this is what would fail the day one of
+# them is written bare.
 SHADOW=$(mktemp -d)
 cat > "$SHADOW/grounds.py" <<'FAKE'
 class Grounds:

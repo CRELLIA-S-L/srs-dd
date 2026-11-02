@@ -34,8 +34,10 @@ from types import ModuleType
 # implements: FR-DB-010
 # Where this package is installed, and so where the project it was installed
 # into begins: read off this file and never off whatever directory a caller
-# happened to stand in.
-TOOLS = Path(__file__).resolve().parent.parent
+# happened to stand in. Three doors up — out of `base`, out of the engine's
+# package, and the tooling directory is where it lands — and that count is
+# the one thing here a redrawn package changes.
+TOOLS = Path(__file__).resolve().parent.parent.parent
 
 
 class Shipped:
@@ -62,9 +64,9 @@ class Shipped:
         return self.directory.parent.parent
 
     @property
-    def package(self) -> Path:
-        """The engine's own package, which is where a layer's module would be."""
-        return self.directory / "srs_cli"
+    def readings(self) -> Path:
+        """The engine's readings, which is where a layer's own module would be."""
+        return self.directory / "srs_cli" / "read"
 
     # implements: FR-DB-070
     def layer(self, name: str) -> ModuleType | None:
@@ -73,19 +75,19 @@ class Shipped:
         Keyed on the module's own path before anything is imported, because
         that is the fact being asked about: the installer copies a layer's
         module only where the project keeps the layer, and a configuration
-        that says the project keeps one with no module of it beside the
-        package is a half install rather than a finding of anybody's, so the
-        caller is told nothing is there and says so itself.
+        that says the project keeps one with no module of it among the
+        readings is a half install rather than a finding of anybody's, so
+        the caller is told nothing is there and says so itself.
 
         Bytecode is off for the import: the command may not write into the
         repository it was run in, and this is one of the imports that happen
         after the executable's own switch has been put back.
         """
-        if not (self.package / f"{name}.py").is_file():
+        if not (self.readings / f"{name}.py").is_file():
             return None
         try:
             with quietly():
-                return importlib.import_module(f"srs_cli.{name}")
+                return importlib.import_module(f"srs_cli.read.{name}")
         except ImportError:
             return None
 

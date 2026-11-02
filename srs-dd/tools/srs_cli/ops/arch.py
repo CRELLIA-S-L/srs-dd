@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli import arch
-from srs_cli.surface import Answer, operation, reported
+from srs_cli.base.surface import Answer, operation, reported
+from srs_cli.read import arch
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -17,7 +17,7 @@ from srs_cli.surface import Answer, operation, reported
 # check, as the register is one verb: all of them are of the same optional
 # layer, and a project without an `arch/` directory has none of them.
 #
-# What the layer is made of is `srs_cli.arch`, a module of the engine rather
+# What the layer is made of is `srs_cli.read.arch`, a module of the engine rather
 # than of this plugin, imported at the top for the reason `ops/grounds.py`
 # gives: the two travel together or neither travels (ADR-0093, ADR-0094).
 @operation

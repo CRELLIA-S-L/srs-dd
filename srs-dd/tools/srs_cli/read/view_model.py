@@ -27,7 +27,7 @@ from datetime import date as calendar
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from srs_cli import check, parse
+from srs_cli.read import check, parse
 
 if TYPE_CHECKING:  # pragma: no cover
     import argparse

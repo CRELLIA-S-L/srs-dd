@@ -51,7 +51,7 @@ python3 path/to/srs-dd/tools/srs_init.py path/to/your-project --grounds yes \
 It is written into `grounds/grounds-config.json` when the register is created and never touched again; omit the flag and it is `quarter`.
 To change it afterwards, edit the file.
 
-To be rid of it, delete `grounds/`, the register's checker and its operation in the engine's package — `srs-dd/tools/srs_cli/grounds.py` and `srs-dd/tools/srs_cli/ops/grounds.py` — and the `srs-bet` skill.
+To be rid of it, delete `grounds/`, the register's checker and its operation in the engine's package — `srs-dd/tools/srs_cli/read/grounds.py` and `srs-dd/tools/srs_cli/ops/grounds.py` — and the `srs-bet` skill.
 Nothing else refers to them, and `srs-dd/spec` then offers no `grounds` operation, because the module that declared it is gone.
 
 ## The architecture layer
@@ -66,7 +66,7 @@ python3 path/to/srs-dd/tools/srs_init.py path/to/your-project --arch yes
 
 The layer has two settings in `arch/arch-config.json`, `rules` and `requirements`, and the install asks about neither: every rule starts at its default and the requirements start written, and a project lowers a rule or switches to derived requirements while it is still describing its parts.
 
-To be rid of it, delete `arch/`, the layer's checker, its document and the operations in the engine's package — `srs-dd/tools/srs_cli/arch.py`, `srs-dd/tools/srs_cli/arch_doc.py`, `srs-dd/tools/srs_cli/ops/arch.py` and `srs-dd/tools/srs_cli/ops/arch_doc.py` — and the `srs-arch`, `srs-arch-harvest` and `srs-arch-audit` skills.
+To be rid of it, delete `arch/`, the layer's checker, its document and the operations in the engine's package — `srs-dd/tools/srs_cli/read/arch.py`, `srs-dd/tools/srs_cli/read/arch_doc.py`, `srs-dd/tools/srs_cli/ops/arch.py` and `srs-dd/tools/srs_cli/ops/arch_doc.py` — and the `srs-arch`, `srs-arch-harvest` and `srs-arch-audit` skills.
 Nothing else refers to them, and `srs-dd/spec` then offers neither `arch` nor `arch-doc`, because the modules that declared them are gone.
 
 ## The long way

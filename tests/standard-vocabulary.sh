@@ -20,10 +20,10 @@ import re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
-from srs_cli import arch as srs_arch
-from srs_cli import arch_doc
-from srs_cli import check, view_model, view_page
-from srs_cli import grounds as srs_grounds
+from srs_cli.read import arch as srs_arch
+from srs_cli.read import arch_doc
+from srs_cli.read import check, view_model, view_page
+from srs_cli.read import grounds as srs_grounds
 
 
 def read(path):
@@ -141,7 +141,7 @@ found += both_ways("view_page.py METHODS", [key for key, _label in view_page.MET
                    check.VERIFICATIONS)
 found += both_ways("view_model.py INCOMING_LABEL", view_model.INCOMING_LABEL,
                    check.LINK_FIELDS + ("superseded_by",))
-page_css = read("srs-dd/tools/srs_cli/view_page.py")
+page_css = read("srs-dd/tools/srs_cli/read/view_page.py")
 found += ["view_page.py has no colour for the status `%s`" % status for status in check.STATUSES
           if ".st-%s {" % status not in page_css]
 # The fields two revisions are compared on: every field but `created`,
@@ -159,9 +159,9 @@ defined = [(re.search(r"^\| `([^`]+)` \| (.+?) \|", row).group(1),
            for row in table]
 if not defined:
     found.append("srs-dd/standard.md has no Published pages table, which three renderers copy")
-for module, where in ((view_page, "srs-dd/tools/srs_cli/view_page.py"),
-                      (arch_doc, "srs-dd/tools/srs_cli/arch_doc.py"),
-                      (srs_grounds, "srs-dd/tools/srs_cli/grounds.py")):
+for module, where in ((view_page, "srs-dd/tools/srs_cli/read/view_page.py"),
+                      (arch_doc, "srs-dd/tools/srs_cli/read/arch_doc.py"),
+                      (srs_grounds, "srs-dd/tools/srs_cli/read/grounds.py")):
     carried = list(module.PAGES)
     if carried != defined:
         found.append("%s carries %s and the standard's table defines %s"
@@ -181,7 +181,7 @@ for phrase in ("`srs-dd/`", "`.claude/skills/srs-*`", "<!-- srs-dd -->", "edited
 # --- The specification's configuration: the keys the tools read, both ways.
 # The checker's defaults name most; five more are read by one tool each, and
 # each is asked of the tool that reads it, so this is no list kept by hand.
-READ_ELSEWHERE = {"rules": "srs-dd/tools/srs_cli/check.py", "repo_url": "srs-dd/tools/srs_cli/view_model.py",
+READ_ELSEWHERE = {"rules": "srs-dd/tools/srs_cli/read/check.py", "repo_url": "srs-dd/tools/srs_cli/read/view_model.py",
                   "framework_url": "srs-dd/tools/srs_cli/ops/upgrade.py", "line_width": "tools/srs_init.py",
                   "project_name": "tools/srs_init.py"}
 for key, tool in sorted(READ_ELSEWHERE.items()):

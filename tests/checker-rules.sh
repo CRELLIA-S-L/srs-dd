@@ -526,7 +526,8 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli import Command, check
+from srs_cli import Command
+from srs_cli.read import check
 check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
 sys.exit(Command().run(['check', '--no-write']))
 " ) > /tmp/srs-rules.log 2>&1 || rc=$?
@@ -548,7 +549,8 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli import Command, check
+from srs_cli import Command
+from srs_cli.read import check
 check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
 sys.exit(Command().run(['check', '--no-write']))
 " ) > /tmp/srs-rules.log 2>&1 || rc=$?
@@ -1025,7 +1027,7 @@ spec < <(block FR-CORE-010 "Names nothing" "$META" 'The system **shall** act.')
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli import check
+from srs_cli.read import check
 
 published = (
     'unknown-key', 'draft-with-code', 'rests-on-draft', 'rests-on-withdrawn',
@@ -1301,7 +1303,7 @@ python3 - "$LAB" <<'PY' || { echo "FAIL INV-SPEC-080 — the annotation grammar 
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(sys.argv[1], "srs-dd", "tools"))
-from srs_cli import check
+from srs_cli.read import check
 found = check.Annotated(os.path.join(sys.argv[1], "src/wide.py")).annotations()
 assert found == [(1, "implements", "FR-CORE-1000")], found
 PY
@@ -1510,10 +1512,10 @@ NOPARSE=/tmp/srs-no-parser
 rm -rf "$NOPARSE"; mkdir -p "$NOPARSE/srs-dd/tools" "$NOPARSE/specs"
 engine_into "$NOPARSE/srs-dd/tools"
 command_into "$NOPARSE/srs-dd"
-rm -f "$NOPARSE/srs-dd/tools/srs_cli/parse.py"
+rm -f "$NOPARSE/srs-dd/tools/srs_cli/read/parse.py"
 rc=0; ( cd "$NOPARSE" && srs-dd/spec check --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat /tmp/srs-noparse.log; exit 1; }
-grep -qF "srs-dd/tools/srs_cli/parse.py: missing" /tmp/srs-noparse.log \
+grep -qF "srs-dd/tools/srs_cli/read/parse.py: missing" /tmp/srs-noparse.log \
     || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat /tmp/srs-noparse.log; exit 1; }
 grep -q "Traceback" /tmp/srs-noparse.log \
     && { echo "FAIL IF-CI-020 — a missing parser crashed the checker"; exit 1; }

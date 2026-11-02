@@ -24,8 +24,8 @@ import re
 from pathlib import Path
 from urllib.parse import quote
 
-from srs_cli import check, parse
-from srs_cli.view_model import INCOMING_LABEL, Baselines, Decisions, by_id, formatted
+from srs_cli.read import check, parse
+from srs_cli.read.view_model import INCOMING_LABEL, Baselines, Decisions, by_id, formatted
 
 LINK_FIELDS = check.LINK_FIELDS
 STATUSES = check.STATUSES

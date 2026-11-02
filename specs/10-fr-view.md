@@ -1,6 +1,6 @@
 # Functional requirements — view
 
-The viewer, the reading operations of `srs-dd/spec` over `srs-dd/tools/srs_cli/view.py`: the read-only projections of what the checker validates — terminal queries and one self-contained page.
+The viewer, the reading operations of `srs-dd/spec` over `srs-dd/tools/srs_cli/read/view.py`: the read-only projections of what the checker validates — terminal queries and one self-contained page.
 
 ### FR-VIEW-010 — One requirement with its links resolved
 
@@ -11,7 +11,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py, srs-dd/tools/srs_cli/ops/show.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -29,7 +29,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -47,7 +47,7 @@ derives_from: []
 depends_on: [FR-VIEW-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -65,7 +65,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -89,7 +89,7 @@ derives_from: []
 depends_on: [INV-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh, tests/standard-vocabulary.sh]
 created: 2026-08-07
 ```
@@ -111,7 +111,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -129,7 +129,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -147,7 +147,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -165,7 +165,7 @@ derives_from: []
 depends_on: [FR-VIEW-060, INV-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -184,7 +184,7 @@ derives_from: [FR-VIEW-050]
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -204,7 +204,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -229,7 +229,7 @@ derives_from: [FR-VIEW-050]
 depends_on: [FR-VIEW-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/ops/baseline.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/ops/baseline.py]
 tests: [tests/baseline-smoke.sh]
 created: 2026-08-08
 ```
@@ -250,7 +250,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -269,7 +269,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -288,7 +288,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -308,7 +308,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -334,7 +334,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-11
 ```
@@ -357,7 +357,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-12
 ```
@@ -380,7 +380,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: [FR-VIEW-040]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-12
 ```
@@ -402,7 +402,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -426,7 +426,7 @@ derives_from: []
 depends_on: [FR-VIEW-060, INV-SPEC-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -455,7 +455,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-20
 ```
@@ -488,7 +488,7 @@ derives_from: [FR-VIEW-010]
 depends_on: [FR-SKILL-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-01
 ```
@@ -515,7 +515,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -544,7 +544,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -573,7 +573,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, INV-SPEC-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -607,7 +607,7 @@ derives_from: []
 depends_on: [FR-VIEW-270]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -633,14 +633,14 @@ derives_from: []
 depends_on: [FR-VIEW-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
 
 Where the text searched for names a path the project carries, the viewer **shall** also name the mode that answers about a path.
 
-**Rationale.** A path is not in what the search reads: it lives in the `code` and `tests` fields, and a hit happens only where the text being searched mentions the path in passing — searching for `srs-dd/tools/srs_cli/arch.py` finds the one rationale that happens to mention it, while the mode beside it returns ninety-six requirements.
+**Rationale.** A path is not in what the search reads: it lives in the `code` and `tests` fields, and a hit happens only where the text being searched mentions the path in passing — searching for `srs-dd/tools/srs_cli/read/arch.py` finds the one rationale that happens to mention it, while the mode beside it returns ninety-six requirements.
 Silence is the wrong answer twice over — it is indistinguishable from "the project does not mention this file", and it arrives at the reader least able to tell the difference, since a reader who knew the mode would have used it.
 
 Also, never instead: a needle can be a path and a word at once — `tools` is a directory here and a word in a dozen rationales — and a hint that replaced the results would answer a question nobody asked while dropping the one they did.
@@ -654,7 +654,7 @@ derives_from: []
 depends_on: [FR-VIEW-020, FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-16
 ```
@@ -687,7 +687,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-16
 ```
@@ -710,7 +710,7 @@ derives_from: [FR-SKILL-200]
 depends_on: [FR-VIEW-220]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
@@ -732,7 +732,7 @@ derives_from: []
 depends_on: [FR-VIEW-240, FR-SKILL-200, IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
@@ -754,7 +754,7 @@ derives_from: [FR-VIEW-110]
 depends_on: [FR-VIEW-220, FR-VIEW-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-18
 ```
@@ -782,7 +782,7 @@ derives_from: [FR-SKILL-220]
 depends_on: [FR-VIEW-220]
 refines: [FR-VIEW-320]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-19
 ```
@@ -805,7 +805,7 @@ derives_from: [FR-SKILL-020]
 depends_on: [IF-SPEC-010, FR-CHK-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-19
 ```
@@ -826,7 +826,7 @@ derives_from: [FR-SKILL-220]
 depends_on: [FR-VIEW-010, FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -851,7 +851,7 @@ derives_from: [FR-VIEW-370]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/check.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -877,7 +877,7 @@ derives_from: [FR-VIEW-380]
 depends_on: [FR-VIEW-300]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-25
 ```
@@ -899,7 +899,7 @@ derives_from: [FR-VIEW-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-09-25
 ```
@@ -918,7 +918,7 @@ derives_from: []
 depends_on: []
 refines: [FR-VIEW-060]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-29
 ```
@@ -938,7 +938,7 @@ derives_from: []
 depends_on: [FR-VIEW-010, FR-VIEW-330, IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_model.py, srs-dd/tools/srs_cli/view.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-10-23
 ```
@@ -963,7 +963,7 @@ derives_from: []
 depends_on: [FR-VIEW-060, IF-VIEW-020]
 refines: [FR-VIEW-420]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-10-24
 ```

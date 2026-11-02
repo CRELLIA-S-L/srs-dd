@@ -21,9 +21,9 @@ import argparse
 import re
 from pathlib import Path
 
-from srs_cli import check, view, view_model
+from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import SHIPPED, Repository, Voice
-from srs_cli.surface import Answer, operation
+from srs_cli.read import check, view, view_model
 
 SAYS = Voice("baseline")
 

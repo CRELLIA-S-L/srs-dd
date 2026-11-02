@@ -12,7 +12,7 @@ derives_from: []
 depends_on: [IF-VIEW-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh, tests/arch-check.sh]
 created: 2026-09-02
 ```
@@ -31,7 +31,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -50,7 +50,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -69,7 +69,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-10-27
 ```
@@ -91,7 +91,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -110,7 +110,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -129,7 +129,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -159,7 +159,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -182,7 +182,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -204,7 +204,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -223,7 +223,7 @@ derives_from: []
 depends_on: [FR-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -241,7 +241,7 @@ derives_from: []
 depends_on: [CON-ARCH-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-check.sh]
 created: 2026-09-02
 ```
@@ -388,7 +388,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -409,7 +409,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -430,7 +430,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-090]
 refines: []
 conflicts_with: [FR-CHK-240]
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-16
 ```
@@ -460,7 +460,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-16
 ```
@@ -485,7 +485,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md, .claude/skills/srs-arch/SKILL.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md, .claude/skills/srs-arch/SKILL.md]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -530,7 +530,7 @@ derives_from: []
 depends_on: [FR-ARCH-240]
 refines: [FR-ARCH-110]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -553,7 +553,7 @@ derives_from: []
 depends_on: [FR-ARCH-200, FR-ARCH-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -590,7 +590,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-SKILL-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -612,7 +612,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-21
 ```
@@ -642,7 +642,7 @@ created: 2026-09-24
 The architecture layer's standard **shall** name every rule its checker reports by name, with what it reports.
 
 **Rationale.** The standard said of the rule names that "this file is written against them" (`IF-ARCH-030`), and on 2026-09-24 it named two of the seven — one in an example, one in passing — so a project setting a rule's cost in `arch/arch-config.json` learned the names by getting one wrong.
-The same gap `FR-SPEC-050` closed in the specification's standard; the suite that holds that table holds this one against `RULES` in `srs-dd/tools/srs_cli/arch.py`.
+The same gap `FR-SPEC-050` closed in the specification's standard; the suite that holds that table holds this one against `RULES` in `srs-dd/tools/srs_cli/read/arch.py`.
 
 ### FR-ARCH-300 — The hook refuses a stale map
 
@@ -672,7 +672,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: [FR-ARCH-280]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
@@ -693,7 +693,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: [FR-ARCH-060]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-27
 ```
@@ -713,7 +713,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
@@ -737,7 +737,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-310]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
@@ -762,7 +762,7 @@ derives_from: []
 depends_on: [IF-ARCH-010]
 refines: [FR-ARCH-060]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
@@ -784,7 +784,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-340]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-03
 ```
@@ -809,7 +809,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, IF-ARCH-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-04
 ```
@@ -829,7 +829,7 @@ derives_from: []
 depends_on: [FR-ARCH-360]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-04
 ```
@@ -849,7 +849,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-360]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-04
 ```
@@ -870,7 +870,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-360]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-04
 ```
@@ -890,7 +890,7 @@ derives_from: []
 depends_on: [FR-ARCH-110, FR-ARCH-360]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-04
 ```
@@ -910,7 +910,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -931,7 +931,7 @@ derives_from: [FR-ARCH-410]
 depends_on: [FR-ARCH-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -952,7 +952,7 @@ derives_from: [FR-ARCH-410]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -972,7 +972,7 @@ derives_from: [FR-ARCH-410]
 depends_on: [FR-ARCH-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -992,7 +992,7 @@ derives_from: [FR-ARCH-410]
 depends_on: [FR-ARCH-320]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -1012,7 +1012,7 @@ derives_from: [FR-ARCH-410]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -1033,7 +1033,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [IF-ARCH-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -1055,7 +1055,7 @@ derives_from: []
 depends_on: [IF-ARCH-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -1075,7 +1075,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -1097,7 +1097,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -1119,7 +1119,7 @@ derives_from: [FR-ARCH-410]
 depends_on: [FR-ARCH-500]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-05
 ```
@@ -1139,7 +1139,7 @@ derives_from: [FR-ARCH-410]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-06
 ```
@@ -1159,7 +1159,7 @@ derives_from: []
 depends_on: [FR-ARCH-520]
 refines: [FR-ARCH-430]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-06
 ```
@@ -1179,7 +1179,7 @@ derives_from: [FR-ARCH-060]
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1199,7 +1199,7 @@ derives_from: [FR-ARCH-410]
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-06
 ```
@@ -1219,7 +1219,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-550]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1239,7 +1239,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1263,7 +1263,7 @@ derives_from: [FR-ARCH-570]
 depends_on: [FR-ARCH-210]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1283,7 +1283,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [IF-ARCH-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1306,7 +1306,7 @@ derives_from: []
 depends_on: [IF-ARCH-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1326,7 +1326,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [IF-ARCH-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1349,7 +1349,7 @@ derives_from: []
 depends_on: [IF-ARCH-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -1369,7 +1369,7 @@ derives_from: [FR-ARCH-200]
 depends_on: [FR-ARCH-260]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1391,7 +1391,7 @@ derives_from: [FR-ARCH-090, INV-ARCH-020]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1412,7 +1412,7 @@ derives_from: [FR-ARCH-110]
 depends_on: [INV-ARCH-020, IF-ARCH-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1432,7 +1432,7 @@ derives_from: [FR-ARCH-420]
 depends_on: [INV-ARCH-020, IF-ARCH-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-07
 ```
@@ -1452,7 +1452,7 @@ derives_from: [FR-ARCH-430]
 depends_on: [IF-ARCH-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-07
 ```
@@ -1473,7 +1473,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [IF-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1495,7 +1495,7 @@ derives_from: []
 depends_on: [IF-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1513,7 +1513,7 @@ derives_from: [INV-ARCH-010]
 depends_on: [IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh, tests/arch-doc.sh]
 created: 2026-10-07
 ```
@@ -1535,7 +1535,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-700, IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1555,7 +1555,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-700, IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1575,7 +1575,7 @@ derives_from: [FR-ARCH-090]
 depends_on: [FR-ARCH-700, IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1597,7 +1597,7 @@ derives_from: [FR-ARCH-630]
 depends_on: [IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1618,7 +1618,7 @@ derives_from: []
 depends_on: [IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -1636,7 +1636,7 @@ derives_from: [FR-ARCH-420]
 depends_on: [FR-ARCH-700, IF-ARCH-100]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-07
 ```
@@ -1678,7 +1678,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, IF-ARCH-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1697,7 +1697,7 @@ derives_from: []
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1717,7 +1717,7 @@ derives_from: [FR-ARCH-320]
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1741,7 +1741,7 @@ derives_from: []
 depends_on: [FR-ARCH-800]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1761,7 +1761,7 @@ derives_from: [FR-ARCH-080]
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1780,7 +1780,7 @@ derives_from: [FR-ARCH-640]
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1800,7 +1800,7 @@ derives_from: [FR-ARCH-220]
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1819,7 +1819,7 @@ derives_from: []
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1840,7 +1840,7 @@ derives_from: [FR-ARCH-210]
 depends_on: [FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1859,7 +1859,7 @@ derives_from: [FR-ARCH-370]
 depends_on: [FR-ARCH-010, IF-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-13
 ```
@@ -1884,7 +1884,7 @@ derives_from: [FR-ARCH-420]
 depends_on: [FR-ARCH-410, FR-ARCH-780]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-13
 ```
@@ -1903,7 +1903,7 @@ derives_from: [FR-ARCH-870]
 depends_on: [FR-ARCH-410]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-13
 ```
@@ -1922,7 +1922,7 @@ derives_from: []
 depends_on: [FR-ARCH-410]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-13
 ```
@@ -1942,7 +1942,7 @@ derives_from: [FR-ARCH-430]
 depends_on: [FR-ARCH-880]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-13
 ```
@@ -1961,7 +1961,7 @@ derives_from: [FR-ARCH-910]
 depends_on: [FR-ARCH-520, FR-ARCH-530]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch_doc.py]
+code: [srs-dd/tools/srs_cli/read/arch_doc.py]
 tests: [tests/arch-doc.sh]
 created: 2026-10-13
 ```
@@ -1981,7 +1981,7 @@ derives_from: [FR-ARCH-710]
 depends_on: [FR-ARCH-780, IF-ARCH-120, CON-ARCH-030, CON-ARCH-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2002,7 +2002,7 @@ derives_from: []
 depends_on: [IF-ARCH-110]
 refines: [FR-ARCH-930]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-27
 ```
@@ -2021,7 +2021,7 @@ derives_from: [FR-ARCH-720]
 depends_on: [FR-ARCH-780, IF-ARCH-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2041,7 +2041,7 @@ derives_from: [FR-ARCH-490]
 depends_on: [FR-ARCH-780, IF-ARCH-120, CON-ARCH-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2061,7 +2061,7 @@ derives_from: [FR-ARCH-330]
 depends_on: [FR-ARCH-780, IF-ARCH-120, CON-ARCH-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2082,7 +2082,7 @@ derives_from: [FR-ARCH-350]
 depends_on: [FR-ARCH-780, IF-ARCH-120, CON-ARCH-030, CON-ARCH-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2103,7 +2103,7 @@ derives_from: [FR-ARCH-200]
 depends_on: [IF-ARCH-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2123,7 +2123,7 @@ derives_from: [FR-ARCH-630]
 depends_on: [FR-ARCH-980]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -2144,7 +2144,7 @@ derives_from: [FR-ARCH-990]
 depends_on: [CON-ARCH-040, FR-ARCH-930]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```

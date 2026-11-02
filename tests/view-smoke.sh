@@ -831,7 +831,7 @@ git tag spec/v0.0.2
 grep -q "baseline 0.0.2" .srs-site/index.html
 # The version that generated it, not any version: a fixed "srs_check " is
 # in the footer whatever number follows.
-version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); from srs_cli import parse; print(parse.__version__)")
+version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); from srs_cli.read import parse; print(parse.__version__)")
 grep -qF "srs_check $version" .srs-site/index.html \
     || { echo "FAIL FR-VIEW-090 — the page does not name the version that generated it ($version)"; exit 1; }
 
@@ -850,7 +850,7 @@ import json, re, sys
 # the target — the same rule CONTRIBUTING states for the tools.
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli import view_model as v
+from srs_cli.read import view_model as v
 
 page = open('.srs-site/index.html', encoding='utf-8').read()
 data = json.loads(re.search(
@@ -1209,7 +1209,7 @@ git clone --quiet --depth 1 --no-tags "file:///tmp/srs-view" /tmp/srs-view-shall
   grep -q 'baseline 0.0.2' shallow/index.html
   python3 - <<'PY0'
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-from srs_cli.view_model import Baselines
+from srs_cli.read.view_model import Baselines
 assert Baselines().logged() == ['0.0.1', '0.0.2'], 'the log still reads'
 assert all(Baselines().revision(v) is None
            for v in Baselines().logged()), \

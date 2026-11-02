@@ -8,8 +8,8 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli import grounds
-from srs_cli.surface import Answer, operation, reported
+from srs_cli.base.surface import Answer, operation, reported
+from srs_cli.read import grounds
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -17,7 +17,7 @@ from srs_cli.surface import Answer, operation, reported
 # same optional layer: a project without a `grounds/` directory has none of
 # them, and the `Register` says so once.
 #
-# What the register is made of is `srs_cli.grounds`, a module of the engine
+# What the register is made of is `srs_cli.read.grounds`, a module of the engine
 # rather than of this plugin, and it is imported at the top as the core's
 # plugins import theirs. A project that declined the register carries neither
 # this plugin nor that module (ADR-0093), so the two are never apart; where a

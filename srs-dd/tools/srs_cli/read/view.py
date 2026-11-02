@@ -27,9 +27,9 @@ import webbrowser
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from srs_cli import check, parse
-from srs_cli.surface import REFUSED, Answer
-from srs_cli.view_model import (
+from srs_cli.base.surface import REFUSED, Answer
+from srs_cli.read import check, parse
+from srs_cli.read.view_model import (
     INCOMING_LABEL,
     RE_ADR_ID,
     Baselines,
@@ -156,10 +156,10 @@ def page_module() -> object:
     write a page or a drawing are stopped by its absence.
     """
     try:
-        from srs_cli import view_page  # noqa: PLC0415 — a page nobody asked for costs nothing
+        from srs_cli.read import view_page  # noqa: PLC0415 — a page nobody asked for costs nothing
     except ImportError as exc:
         raise ViewError(
-            "srs-dd/tools/srs_cli/view_page.py is not in the engine's package; "
+            "srs-dd/tools/srs_cli/read/view_page.py is not in the engine's package; "
             "the page and the graph are rendered there"
         ) from exc
     return view_page

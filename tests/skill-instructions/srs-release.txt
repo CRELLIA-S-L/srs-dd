@@ -14,7 +14,7 @@ srs-dd/spec diff
 AGENTS.md
 CHANGELOG.md
 CONTRIBUTING.md
-srs-dd/tools/srs_cli/parse.py
+srs-dd/tools/srs_cli/read/parse.py
 
 # procedures
 srs-baseline

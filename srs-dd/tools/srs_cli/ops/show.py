@@ -9,9 +9,9 @@ from __future__ import annotations
 import argparse
 import re
 
-from srs_cli import parse, view
+from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Voice
-from srs_cli.surface import Answer, operation
+from srs_cli.read import parse, view
 
 
 # implements: FR-DB-020, FR-DB-040

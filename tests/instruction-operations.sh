@@ -108,20 +108,20 @@ def problems(root):
 # --- path as the subject of a sentence is not, and a tool no operation reaches
 # --- is nobody's business here.
 lab = tempfile.mkdtemp()
-os.makedirs(os.path.join(lab, TOOLING, "srs_cli"))
+os.makedirs(os.path.join(lab, TOOLING, "srs_cli", "read"))
 os.makedirs(os.path.join(lab, "docs"))
-with io.open(os.path.join(lab, TOOLING, "srs_cli", "check.py"), "w", encoding="utf-8") as handle:
+with io.open(os.path.join(lab, TOOLING, "srs_cli", "read", "check.py"), "w", encoding="utf-8") as handle:
     handle.write("class Checker:\n    pass\n")
 with io.open(os.path.join(lab, "README.md"), "w", encoding="utf-8") as handle:
-    handle.write("Run `python3 srs-dd/tools/srs_cli/check.py` first.\n")
+    handle.write("Run `python3 srs-dd/tools/srs_cli/read/check.py` first.\n")
 with io.open(os.path.join(lab, "docs", "install.md"), "w", encoding="utf-8") as handle:
-    handle.write("The installer copies `srs-dd/tools/srs_cli/check.py` into the project,\n"
+    handle.write("The installer copies `srs-dd/tools/srs_cli/read/check.py` into the project,\n"
                  "and `python3 srs-dd/tools/srs_init.py path/to/project` puts it there.\n")
 with io.open(os.path.join(lab, "CHANGELOG.md"), "w", encoding="utf-8") as handle:
     handle.write("# Changelog\n\n## [0.2.0]\n\nAfter upgrading, run `srs-dd/spec check`.\n"
-                 "\n## [0.1.0]\n\nAfter upgrading, run `python3 srs-dd/tools/srs_cli/check.py`.\n")
-assert reached(lab) == {"srs-dd/tools/srs_cli/check.py"}, reached(lab)
-assert problems(lab) == [("README.md", 1, "srs-dd/tools/srs_cli/check.py")], problems(lab)
+                 "\n## [0.1.0]\n\nAfter upgrading, run `python3 srs-dd/tools/srs_cli/read/check.py`.\n")
+assert reached(lab) == {"srs-dd/tools/srs_cli/read/check.py"}, reached(lab)
+assert problems(lab) == [("README.md", 1, "srs-dd/tools/srs_cli/read/check.py")], problems(lab)
 print("instruction-operations: an instruction naming a file of the tooling is red, the same "
       "path as a subject is not, and a release that shipped is not read again")
 

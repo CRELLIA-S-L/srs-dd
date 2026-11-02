@@ -8,9 +8,9 @@ from __future__ import annotations
 
 import argparse
 
-from srs_cli import check
+from srs_cli.base.surface import Answer, operation, reported
 from srs_cli.ops.base import Repository
-from srs_cli.surface import Answer, operation, reported
+from srs_cli.read import check
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -18,7 +18,7 @@ from srs_cli.surface import Answer, operation, reported
 # answer — whether the specification holds together — and the switches say
 # what it may write and how it prices a warning.
 #
-# What the checker is made of is `srs_cli.check`, a module of the engine
+# What the checker is made of is `srs_cli.read.check`, a module of the engine
 # rather than of this plugin: the viewer, the model and the page read a
 # specification through the same reading, and a plugin is not something
 # another module imports (ADR-0090). What is here is the call.
