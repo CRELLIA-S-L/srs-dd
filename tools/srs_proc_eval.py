@@ -213,11 +213,24 @@ def context_of(turn):
             + turn["input_tokens"])
 
 
+def requests_of(turns):
+    """The requests the run made to the model, out of the usage records the client printed:
+    one `assistant` event per content block of a response, each carrying that whole
+    response's usage, so a response of three blocks is three identical records in a row.
+    Only an exactly equal neighbour is such a repeat — a run whose context did not grow
+    between two requests still made two."""
+    requests = []
+    for turn in turns:
+        if not requests or turn != requests[-1]:
+            requests.append(turn)
+    return requests
+
+
 def account(trace):
     """The tokens, from the per-turn usage the client reports: the floor is the first turn's
     context, which is the client's and not the procedure's; what the run added is the last
     turn beyond it."""
-    turns = trace["turns"]
+    turns = requests_of(trace["turns"])
     floor = context_of(turns[0]) if turns else 0
     end = context_of(turns[-1]) if turns else 0
     output = sum(turn["output_tokens"] for turn in turns)
@@ -228,7 +241,7 @@ def account(trace):
     # before it — what a price list multiplies, kept in tokens.
     return {"floor": floor, "end": end, "added": end - floor, "output": output,
             "cache_created": created, "cache_read": read, "input": fresh,
-            "burned": created + read + fresh + output}
+            "burned": created + read + fresh + output, "requests": len(turns)}
 
 
 def command_of(tool):
@@ -264,7 +277,7 @@ def report_line(name, run, tokens, trace, graded):
     return ("%-14s run %d%s  floor %6d  added %6d  burned %8d  out %5d  turns %2d  checks %d/%d%s"
             % (name, run, " baseline" if trace.get("baseline") else "",
                tokens["floor"], tokens["added"], tokens["burned"], tokens["output"],
-               trace["num_turns"], met, len(graded),
+               tokens["requests"], met, len(graded),
                "" if stop == "success" else "  stopped: %s" % stop))
 
 
@@ -338,7 +351,10 @@ def main(argv=None):
         rows.append({"scenario": name, "run": run, "procedure": by_name[name]["procedure"],
                      "procedure_size": trace.get("procedure_size")
                      or procedure_size(by_name[name]["procedure"]),
-                     "tokens": tokens, "turns": trace["num_turns"],
+                     # The turns are the requests the run made, which is what the burn is
+                     # summed over; the client's own count of loop steps is kept beside it.
+                     "tokens": tokens, "turns": tokens["requests"],
+                     "client_turns": trace["num_turns"],
                      "baseline": bool(trace.get("baseline")),
                      "checks": [{"kind": k, "argument": a, "passed": p} for k, a, p in graded],
                      "stop": trace.get("stop", "success"), "error": trace["is_error"]})

@@ -183,13 +183,56 @@ assert [row["baseline"] for row in rows] == [False, False, True], \
     [row["baseline"] for row in rows]
 assert rows[0]["tokens"] == {"floor": 20002, "end": 21802, "added": 1800, "output": 250,
                              "cache_created": 21800, "cache_read": 41500, "input": 6,
-                             "burned": 63556}, rows[0]["tokens"]
+                             "burned": 63556, "requests": 3}, rows[0]["tokens"]
+# The row's turns are the requests the burn was summed over, with the client's
+# own count of loop steps kept beside them.
+assert rows[0]["turns"] == 3 and rows[0]["client_turns"] == 3, (rows[0]["turns"], rows[0]["client_turns"])
 assert rows[0]["procedure"] == "srs-arch" and rows[0]["procedure_size"]["words"] == 999, rows[0]["procedure_size"]
 assert rows[1]["procedure_size"]["words"] == int(sys.argv[1]), rows[1]["procedure_size"]
 assert [c["passed"] for c in rows[1]["checks"]] == [False, False, False, False, True], rows[1]["checks"]
 assert rows[0]["stop"] == "success" and rows[1]["stop"] == "error_max_turns", (rows[0]["stop"], rows[1]["stop"])
 PY
 echo "proc-eval: canned traces are accounted and scored exactly, and the procedure's size is the file's"
+
+# --- The client prints one `assistant` event per content block of a response,
+# --- and every one of them carries that whole response's usage, so a response
+# --- of three blocks appears three times over. The account folds them: a run
+# --- is charged for each request it made to the model and no more, and the
+# --- turns it reports are those requests rather than the client's own count
+# --- of loop steps, so that what was burned is the turns times the context.
+python3 - <<'FOLD' || { echo "proc-eval: a response repeated across content blocks is charged more than once"; exit 1; }
+import sys
+sys.dont_write_bytecode = True
+sys.path.insert(0, "tools")
+import srs_proc_eval as e
+
+def turn(created, read, out, fresh=2):
+    return {"input_tokens": fresh, "cache_creation_input_tokens": created,
+            "cache_read_input_tokens": read, "output_tokens": out}
+
+once = [turn(20000, 0, 10), turn(1500, 20000, 40), turn(300, 21500, 200)]
+# The same three responses as the client prints them: three blocks, two, one.
+split = [once[0]] * 3 + [once[1]] * 2 + [once[2]]
+plain = e.account({"turns": once})
+folded = e.account({"turns": split})
+assert folded["burned"] == plain["burned"] == 63556, (folded["burned"], plain["burned"])
+assert folded["floor"] == plain["floor"] == 20002, (folded["floor"], plain["floor"])
+assert folded["added"] == plain["added"] == 1800, (folded["added"], plain["added"])
+assert folded["output"] == plain["output"] == 250, (folded["output"], plain["output"])
+assert folded["requests"] == plain["requests"] == 3, (folded["requests"], plain["requests"])
+
+# Two responses that genuinely repeat a number are not one: the fold reads the
+# records the client grouped, and a run whose context did not grow still made
+# two requests. Only an exactly equal neighbour is a repeat, and these differ.
+assert e.account({"turns": [turn(0, 5000, 7), turn(0, 5000, 8)]})["requests"] == 2
+
+# What the line reports is the requests, not the client's count of loop steps.
+trace = {"turns": split, "num_turns": 99, "is_error": False}
+line = e.report_line("srs-arch", 1, e.account(trace), trace, [])
+assert "turns  3" in line, line
+assert "burned    63556" in line, line
+FOLD
+echo "proc-eval: a response split across content blocks is one request, charged once"
 
 # --- A malformed scenario is refused before anything runs, with the fault
 # --- named: a check of an unknown kind, a missing procedure, a procedure
