@@ -188,3 +188,54 @@ Of 140 composition failures in that session, 80 were a replacement that did not 
 **By identifier, which is what removes both.** An identifier is unique, immutable and never reused (*Identifier*, `srs-dd/standard.md`), so a call that names one needs no search to find its block and cannot land in the neighbouring one. Addressing by text needs the file read first and can hit either; addressing by line number needs it read first and goes stale on the next edit above it.
 
 **What this does not oblige**, each wanting its own number: a run that writes nothing and says what it would, as `FR-SPEC-060` asks of the baseline; what the operation answers when the identifier or the field is not there; writing a requirement's block whole; and replacing its prose.
+
+### FR-SPEC-090 — A requirement is written under the next free number of its type and area
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-040, FR-SPEC-080, FR-CHK-260]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-04
+```
+
+When given an area, a type and the text of a requirement, one operation **shall** write that requirement into the specification under the next free number that type holds in that area, in the file whose range holds that number, and answer with the identifier it wrote.
+
+**Rationale.** Measured over one agent session on this repository: of 561 writes into `specs/`, the commonest single kind was a whole new requirement block — 100 of them — against 47 paragraphs of rationale, 14 fields and 4 statements. Writing a new requirement is what an agent does to a specification most, and it is the one write that costs two lookups before it: which number the area is up to, and which file of that area's thousand the number belongs in.
+
+**The number runs per type within the area**, which is what the specification does rather than what the standard spells out: the same number stands under more than one type in eight of this repository's ten areas — `FR-VIEW-010` beside `IF-VIEW-010` — so the free number is the free one for that type.
+
+**The number and the file are computed, not asked for.** `FR-CHK-260` already states which file a number belongs in — the range in its name, or the area's single file — so the operation has the rule to follow rather than a convention to guess, and the caller cannot land a number in the wrong file or take one the area already holds. The identifier comes back because the caller does not know it until the operation has chosen it, and everything it does next — the annotation in the code, the citation in the report — is written with that number.
+
+**The date goes in because `INV-SPEC-170` requires it** of every requirement, and the day the requirement is written is the day it is written; `FR-SKILL-960` has the authoring procedure write it, and an operation that writes the block writes it for the same reason.
+
+**What this does not oblige**, each wanting its own number: replacing a statement or a passage of rationale; a run that writes nothing and says what it would; writing a decision record, which is a file rather than a block; and turning an area's file into a directory when its numbers pass a thousand, which the standard gives to a person.
+
+### FR-SPEC-100 — A requirement is written beside an existing one
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-090]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-04
+```
+
+When given a requirement to write beside, one operation **shall** write the new requirement under a free number between that one and the next number its type holds in that area, in that requirement's own file and at the place where it ends, and answer with the identifier it wrote.
+
+**Rationale.** The sequence runs in tens and a number between them is for a requirement written beside an existing one, which the standard states and `FR-SPEC-090` cannot do: it takes the next number after the last, so a requirement that belongs between two others has nowhere to go through it.
+Eight of this specification's requirements carry such a number, and one of them was written the same day the operation was built — the operation could not have written the requirement that obliged the guide to name a search, because that one belongs beside the two it is a brother to.
+
+**Beside a requirement rather than under a number the caller names.** A number given by the caller hands back the two checks the operation exists to remove: that nothing holds it already, and that the file it lands in is the file its range belongs to. Naming the neighbour leaves both computed, and says in the call what the number is for.
+
+**Beside on the page, not only in the number.** A record appended to the end of the file is beside nothing a reader can see, and the number alone would make the statement true while the file read out of order; the place the record takes is therefore part of the obligation rather than an implementation of it.
+
+**Where there is no room, it refuses.** Room runs out only when the neighbour and the number after it are one apart — 020 and 021 — and then the refusal says so rather than taking the next ten and pretending the record is beside anything. Two records ten apart leave nine numbers, and a record written between them leaves the rest, so the case is rare and is not the one that matters: what matters is that the operation never answers a call to write beside by writing somewhere else.

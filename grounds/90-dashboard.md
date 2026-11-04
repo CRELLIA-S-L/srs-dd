@@ -76,17 +76,17 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 190 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 16, SKILL 55, SPEC 9, VIEW 5 |
+| 2026-Q4 | 192 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 16, SKILL 55, SPEC 11, VIEW 5 |
 
 ## Requirements resting on no hypothesis
 
-481 of 514 requirements. Weight is what stands on them: how many
+483 of 516 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
 |---|---|---|---|
-| FR-INIT-280 | 1 | 49 | 50 |
-| FR-DB-040 | 7 | 22 | 29 |
+| FR-INIT-280 | 1 | 50 | 51 |
+| FR-DB-040 | 8 | 23 | 31 |
 | FR-SKILL-200 | 8 | 19 | 27 |
 | FR-ARCH-010 | 24 | 1 | 25 |
 | FR-ARCH-090 | 24 | 1 | 25 |
@@ -365,6 +365,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-150 | 1 | 1 | 2 |
 | FR-CHK-170 | 1 | 1 | 2 |
 | FR-CHK-250 | 1 | 1 | 2 |
+| FR-CHK-260 | 1 | 1 | 2 |
 | FR-CHK-270 | 1 | 1 | 2 |
 | FR-CHK-300 | 1 | 1 | 2 |
 | FR-CHK-310 | 0 | 2 | 2 |
@@ -415,6 +416,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-900 | 1 | 1 | 2 |
 | FR-SKILL-970 | 0 | 2 | 2 |
 | FR-SPEC-050 | 1 | 1 | 2 |
+| FR-SPEC-080 | 1 | 1 | 2 |
+| FR-SPEC-090 | 1 | 1 | 2 |
 | FR-VIEW-140 | 1 | 1 | 2 |
 | FR-VIEW-210 | 0 | 2 | 2 |
 | FR-VIEW-260 | 0 | 2 | 2 |
@@ -464,7 +467,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-190 | 0 | 1 | 1 |
 | FR-CHK-220 | 0 | 1 | 1 |
 | FR-CHK-230 | 0 | 1 | 1 |
-| FR-CHK-260 | 0 | 1 | 1 |
 | FR-CHK-280 | 0 | 1 | 1 |
 | FR-CHK-290 | 0 | 1 | 1 |
 | FR-CI-080 | 0 | 1 | 1 |
@@ -545,7 +547,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-950 | 0 | 1 | 1 |
 | FR-SKILL-960 | 0 | 1 | 1 |
 | FR-SPEC-060 | 0 | 1 | 1 |
-| FR-SPEC-080 | 0 | 1 | 1 |
+| FR-SPEC-100 | 0 | 1 | 1 |
 | FR-VIEW-090 | 0 | 1 | 1 |
 | FR-VIEW-130 | 0 | 1 | 1 |
 | FR-VIEW-150 | 0 | 1 | 1 |

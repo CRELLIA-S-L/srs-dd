@@ -1,0 +1,341 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
+"""Write a requirement under the next free number of its type and area.
+
+    srs-dd/spec new --area CORE --type FR <<'BLOCK'
+    The title of the requirement
+    ```yaml
+    status: deferred
+    verification: T
+    ```
+    The system **shall** do the thing.
+
+    **Rationale.** Why this way.
+    BLOCK
+
+The title comes first, then the block as it stands in the file; a draft with
+no block under its title is refused rather than written, since what has none
+is not a record anything can read back. What the
+caller does not write is what it would otherwise have to look up: the number
+the type is up to in that area, the file of that number's thousand, and the
+date. The identifier comes back, because nothing else knows it yet.
+"""
+
+# file implements: FR-SPEC-090
+
+from __future__ import annotations
+
+import argparse
+import datetime
+import sys
+from pathlib import Path
+
+from srs_cli.base.surface import Answer, operation
+from srs_cli.ops.base import Voice
+from srs_cli.read import check, parse
+
+SAYS = Voice("new")
+STEP = 10
+# <TYPE>-<AREA>-<NNN>: what a neighbour's identifier is read apart into.
+ID_SEGMENTS = 3
+
+# implements: FR-SPEC-090
+# Where a type's requirements live when none of them live anywhere yet — the
+# map of the standard, which calls these names a convention, so they are a
+# fallback behind what the specification already does and never ahead of it.
+# `tests/new-smoke.sh` holds this copy against the standard's own table.
+MAP = {
+    "FR": "10-fr-{area}.md",
+    "IF": "20-interfaces.md",
+    "NFR": "30-nfr.md",
+    "INV": "40-invariants.md",
+    "CON": "40-invariants.md",
+}
+# srs-end: FR-SPEC-090
+
+
+class Draft:
+    """The text a caller wrote: its title, its body, and the date it carries or lacks."""
+
+    def __init__(self, text: str) -> None:
+        """That text, as it arrived on the standard input."""
+        self.lines = text.replace("\r\n", "\n").split("\n")
+
+    def title(self) -> str:
+        """The first line that says anything, which is the requirement's title."""
+        for line in self.lines:
+            if line.strip():
+                return line.strip()
+        return ""
+
+    def body(self) -> list[str]:
+        """Everything under the title, as it was written."""
+        for index, line in enumerate(self.lines):
+            if line.strip():
+                return self.lines[index + 1 :]
+        return []
+
+    def opens_a_block(self) -> bool:
+        """Whether a metadata block stands under the title, by the rule the parser opens one by.
+
+        A title with nothing under it is written as readily as a record and
+        leaves a file the checker refuses, so the rule asked here is the
+        parser's own rather than a second spelling of it.
+        """
+        return any(parse.RE_FENCE_OPEN.match(line) for line in self.body())
+
+    def dated(self, today: str) -> list[str]:
+        """The body with `created` in its metadata block, where the caller left it out.
+
+        The standard requires the date of every requirement, and the day meant
+        is the day of writing, so a caller who left it out gets today rather
+        than a refusal.
+        """
+        body = self.body()
+        if any(line.startswith("created:") for line in body):
+            return body
+        for index, line in enumerate(body):
+            if line.strip() == "```" and index:
+                return [*body[:index], f"created: {today}", *body[index:]]
+        return body
+
+
+class Placing:
+    """Where the next requirement of a type and area goes: its number, and its file."""
+
+    def __init__(self, specification: check.Specification, kind: str, area: str) -> None:
+        """The specification to read, and the type and area the new record belongs to."""
+        self.specification = specification
+        self.kind = kind
+        self.area = area
+        self.files = specification.files()
+        self.at: dict[int, int] = {}
+
+    def taken(self) -> dict[int, str]:
+        """Every number this type already holds in this area, with the file holding it.
+
+        The line each of them opens at is kept as well: a record written
+        beside one goes where that one ends, and nothing else knows where
+        that is.
+        """
+        held: dict[int, str] = {}
+        for full, rel in self.files:
+            for record in self.specification.parse_file(full, rel, []):
+                kind, area, number = record.id.split("-", 2)
+                if kind == self.kind and area == self.area:
+                    held[int(number)] = full
+                    self.at[int(number)] = record.line
+        return held
+
+    def number(self, held: dict[int, str]) -> int:
+        """The next free number, in the steps the standard keeps."""
+        return max(held) + STEP if held else STEP
+
+    # implements: FR-SPEC-100
+    def between(self, neighbour: int, held: dict[int, str]) -> int | None:
+        """A free number between that one and the next its type holds, or None where there is no room.
+
+        The midpoint where it is whole and free, which is what a sequence in
+        tens leaves room for; two records already a step apart leave none,
+        and that is a refusal rather than the next ten.
+        """
+        after = sorted(number for number in held if number > neighbour)
+        ceiling = after[0] if after else neighbour + STEP
+        room = [number for number in range(neighbour + 1, ceiling) if number not in held]
+        if not room:
+            return None
+        return room[len(room) // 2]
+
+    # srs-end: FR-SPEC-100
+
+    def file_for(self, number: int, held: dict[int, str]) -> str | None:
+        """The file whose range holds that number, out of the files the area already uses.
+
+        Read off the rule the checker reports a number outside its file by,
+        rather than guessed: a file under `specs/` holds 000-999, and a file
+        in a directory holds the range its name states. An area whose numbers
+        have passed its last range has no file to take the record, and opening
+        the next one is a person's act rather than this operation's.
+        """
+        for where in dict.fromkeys(held.values()):
+            rel = str(Path(where).relative_to(self.specification.project.specs.parent))
+            low, high, kind = check.file_range_of(rel)
+            if kind and low is not None and high is not None and low <= number <= high:
+                return where
+        return self._by_map(number)
+
+    def _by_map(self, number: int) -> str | None:
+        """The file the standard's map names for this type, where the area holds none of it yet.
+
+        Only for a first requirement of its type, and only where that file is
+        already in the project: the names are a convention the project may
+        have cut another way, so a file of ours is never created here.
+        """
+        named = MAP.get(self.kind, "").format(area=self.area.lower())
+        if not named:
+            return None
+        candidate = self.specification.project.specs / named
+        if not candidate.exists():
+            return None
+        low, high, kind = check.file_range_of(f"{self.specification.project.specs.name}/{named}")
+        if kind and low is not None and high is not None and low <= number <= high:
+            return str(candidate)
+        return None
+
+
+# implements: FR-SPEC-100
+class Page:
+    """The file a record is written into, and the place in it that record takes."""
+
+    def __init__(self, where: str) -> None:
+        """That file, read as the lines it holds."""
+        self.path = Path(where)
+        self.lines = self.path.read_text(encoding="utf-8").rstrip("\n").split("\n")
+
+    def ends(self, opened: int) -> int:
+        """The line the record opening at that 1-based line ends before.
+
+        The walk is the parser's own — its heading and its way past a fenced
+        block — so a heading written inside an example is no heading here
+        either, and the end of the file ends the last record.
+        """
+        index = opened
+        while index < len(self.lines):
+            if parse.RE_FENCE.match(self.lines[index]):
+                index = parse.skip_fence(self.lines, index)
+                continue
+            if parse.RE_ANY_HEADING.match(self.lines[index]):
+                return index
+            index += 1
+        return len(self.lines)
+
+    def written(self, block: list[str], after: int = 0) -> None:
+        """That block put in after the record opening at that line, or at the end of the file where none.
+
+        A number between tens is for a record that belongs beside another, and
+        a record appended to the end of the file is beside nothing a reader
+        can see.
+        """
+        at = self.ends(after) if after else len(self.lines)
+        kept = self.lines[:at]
+        while kept and not kept[-1].strip():
+            kept.pop()
+        tail = self.lines[at:]
+        body = [*kept, "", *block]
+        if tail:
+            body += ["", *tail]
+        self.path.write_text("\n".join(body).rstrip("\n") + "\n", encoding="utf-8")
+
+
+# srs-end: FR-SPEC-100
+class Written:
+    """One call: the draft, where it goes, and what the answer says."""
+
+    def __init__(self, kind: str, area: str, text: str, beside: str = "") -> None:
+        """That type and area — or the neighbour both are read off — carrying the text the caller wrote."""
+        self.beside = beside
+        self.kind = kind
+        self.area = area
+        self.neighbour: int | None = None
+        segments = beside.split("-", ID_SEGMENTS - 1)
+        if len(segments) == ID_SEGMENTS and segments[2].isdigit():
+            self.kind, self.area, number = segments
+            self.neighbour = int(number)
+        self.draft = Draft(text)
+        self.specification = check.Specification()
+
+    def _refused(self) -> Answer | None:
+        """What is wrong with the call before anything is placed, or None."""
+        configuration = self.specification.configuration
+        if self.beside and self.neighbour is None:
+            return SAYS.refuses(f"{self.beside} is no identifier: --beside takes one of the form FR-AREA-010")
+        if self.area not in configuration.areas:
+            known = ", ".join(configuration.areas)
+            return SAYS.refuses(f"no area {self.area} — the project declares {known}")
+        if self.kind not in check.TYPES:
+            known = ", ".join(check.TYPES)
+            return SAYS.refuses(f"no type {self.kind} — the format declares {known}")
+        if not self.draft.title():
+            return SAYS.refuses("nothing on the standard input: the title comes first, then the block")
+        if not self.draft.opens_a_block():
+            return SAYS.refuses("no metadata block under the title: what has none is not a record the checker can read")
+        return None
+
+    def answer(self) -> Answer:
+        """The identifier written, or the reason nothing was."""
+        refused = self._refused()
+        if refused is not None:
+            return refused
+        placing = Placing(self.specification, self.kind, self.area)
+        held = placing.taken()
+        if self.neighbour is not None:
+            # implements: FR-SPEC-100
+            neighbour = self.neighbour
+            if neighbour not in held:
+                return SAYS.refuses(f"no requirement {self.beside} to write beside")
+            room = placing.between(neighbour, held)
+            if room is None:
+                return SAYS.refuses(
+                    f"no number between {self.beside} and the next one its area holds — "
+                    "a record beside it has nowhere to go, and the next ten is not beside anything",
+                )
+            number, where = room, held[neighbour]
+            # srs-end: FR-SPEC-100
+        else:
+            number = placing.number(held)
+            where = placing.file_for(number, held)
+        if where is None:
+            return SAYS.refuses(
+                f"{self.kind}-{self.area}-{number:03d} belongs in no file this project keeps — "
+                f"neither a file holding {self.kind} in {self.area} nor the one the map names for {self.kind}. "
+                "A file of a project's own is a project's to open",
+            )
+        identifier = f"{self.kind}-{self.area}-{number:03d}"
+        today = datetime.date.today().isoformat()  # noqa: DTZ011 — the day of whoever writes it
+        body = self.draft.dated(today)
+        if body and body[0].strip():
+            body = ["", *body]
+        block = [f"### {identifier} — {self.draft.title()}", *body]
+        follows = placing.at[self.neighbour] if self.neighbour is not None else 0
+        Page(where).written(block, after=follows)
+        rel = Path(where).name
+        return Answer(text=f"{identifier} written into {rel}")
+
+
+# implements: FR-DB-020, FR-DB-040
+# The third operation that writes requirement blocks, and the one a caller
+# reaches for most: a new requirement is the commonest write a specification
+# takes, and the two lookups before it — the number and the file — are what
+# this computes (ADR-0009).
+@operation
+class New:
+    """Write a requirement under the next free number of its type and area."""
+
+    name = "new"
+
+    @classmethod
+    def arguments(cls, parser_: argparse.ArgumentParser) -> None:
+        """The type and the area; the text itself arrives on the standard input."""
+        where = parser_.add_mutually_exclusive_group(required=True)
+        where.add_argument("--area", metavar="AREA", help="an area the project declares; needs --type")
+        # implements: FR-SPEC-100
+        where.add_argument(
+            "--beside", metavar="ID", default="", help="a requirement to write beside, which gives the type and area"
+        )
+        # srs-end: FR-SPEC-100
+        parser_.add_argument("--type", dest="kind", default="", metavar="TYPE", help="FR, NFR, IF, INV or CON")
+
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Write what the standard input carries, or say why it was not written."""
+        try:
+            if args.area and not args.kind:
+                return SAYS.refuses("--area needs --type: a number runs per type within an area")
+            return Written(args.kind, args.area, sys.stdin.read(), beside=args.beside).answer()
+        except check.ConfigurationError as exc:
+            return SAYS.refuses(str(exc))
+
+
+# srs-end: FR-DB-020, FR-DB-040

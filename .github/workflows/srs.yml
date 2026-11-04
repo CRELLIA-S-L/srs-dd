@@ -117,6 +117,9 @@ jobs:
       - name: Set smoke
         run: tests/set-smoke.sh
 
+      - name: New smoke
+        run: tests/new-smoke.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 

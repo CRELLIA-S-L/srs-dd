@@ -256,9 +256,16 @@ cd "$(dirname "$0")/.."
 #               FR-VIEW-430, FR-VIEW-440) — and the third of them left the
 #               guide 21 words over. INV-SKILL-020 raises the number rather
 #               than spending a sentence the guide already carries.
+#   2026-11-04: 2 760 -> 2 800, the same day and for the same reason. Two
+#               operations that write the specification were built — a field
+#               by identifier and a requirement under its next free number
+#               (FR-SPEC-080, FR-SPEC-090) — and FR-SKILL-380 obliges the
+#               guide to name every operation the command performs, so each
+#               one costs the guide a line. The ceiling moves with them;
+#               FR-SKILL-620 lowers it to the file before a release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=2760
+GUIDE=2800
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

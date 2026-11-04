@@ -1,0 +1,171 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# Writing a requirement: the number is the area's next free one, the file is
+# the one whose range holds it, the date is today's, and the caller is told
+# which identifier it got.
+set -eo pipefail
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
+cd "$(dirname "$0")/.."
+. tools/test_lib.sh
+
+LAB=/tmp/srs-new
+rm -rf "$LAB"
+python3 tools/srs_init.py "$LAB" --defaults --area CORE --grounds no --arch no --ci none >/dev/null
+cd "$LAB" || exit 9
+
+# verifies: FR-SPEC-090
+# The area holds FR-CORE-010 and nothing else, so the next free number is 020.
+./srs-dd/spec new --area CORE --type FR > /tmp/new.log <<'BLOCK'
+The second requirement, written by the command
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+```
+The system **shall** be written by the command rather than by a heredoc.
+
+**Rationale.** Its number and its file were computed, not looked up.
+BLOCK
+grep -q "FR-CORE-020" /tmp/new.log \
+    || { echo "FAIL FR-SPEC-090 — the identifier it wrote was not answered with"; cat /tmp/new.log; exit 1; }
+grep -q "^### FR-CORE-020 — The second requirement, written by the command$" specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-090 — the block is not in the area's file under that number"; tail -20 specs/10-fr-core.md; exit 1; }
+grep -q "be written by the command rather than by a heredoc" specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-090 — the statement did not land"; exit 1; }
+grep -qE "^created: [0-9]{4}-[0-9]{2}-[0-9]{2}$" <(sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md) \
+    || { echo "FAIL FR-SPEC-090 — the block carries no date"; sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md; exit 1; }
+
+# The specification still parses, and the requirement is in it.
+./srs-dd/spec check >/tmp/new-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-090 — the checker refuses the specification after the write"; cat /tmp/new-check.log; exit 1; }
+./srs-dd/spec cite FR-CORE-020 | grep -q "written by the command" \
+    || { echo "FAIL FR-SPEC-090 — the written requirement is not in the model"; exit 1; }
+
+# And the next one takes the number after it, read off the file rather than
+# from a count: a second call must not take 020 again.
+printf 'A third one\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** be third.\n' \
+    | ./srs-dd/spec new --area CORE --type FR > /tmp/new2.log
+grep -q "FR-CORE-030" /tmp/new2.log \
+    || { echo "FAIL FR-SPEC-090 — the second call did not take the next number"; cat /tmp/new2.log; exit 1; }
+
+# An area the project does not declare is refused, and nothing is written.
+before=$(cksum specs/10-fr-core.md)
+rc=0; printf 'Nowhere\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** not land.\n' \
+    | ./srs-dd/spec new --area NOSUCH --type FR > /tmp/new-bad.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-090 — an undeclared area was accepted"; cat /tmp/new-bad.log; exit 1; }
+[ "$(cksum specs/10-fr-core.md)" = "$before" ] \
+    || { echo "FAIL FR-SPEC-090 — a refused call wrote into the area's file"; exit 1; }
+# A type the area holds none of goes where the standard's map names, when the
+# project keeps that file: the lab's 30-nfr.md is there and empty.
+rc=0
+printf 'A non-functional one\n```yaml\nstatus: deferred\nverification: I\n```\nThe system **shall** be judged by inspection.\n' \
+    | ./srs-dd/spec new --area CORE --type NFR > /tmp/new-nfr.log 2>&1 || rc=$?
+[ "$rc" = 0 ] \
+    || { echo "FAIL FR-SPEC-090 — a first requirement of its type was refused, exit $rc"; cat /tmp/new-nfr.log; exit 1; }
+grep -q "NFR-CORE-010" /tmp/new-nfr.log \
+    || { echo "FAIL FR-SPEC-090 — a first requirement of its type was not placed"; cat /tmp/new-nfr.log; exit 1; }
+grep -q "^### NFR-CORE-010 — A non-functional one$" specs/30-nfr.md \
+    || { echo "FAIL FR-SPEC-090 — it did not land in the file the map names"; exit 1; }
+./srs-dd/spec check >/dev/null 2>&1 \
+    || { echo "FAIL FR-SPEC-090 — the checker refuses the specification after that write"; exit 1; }
+
+# The record is shaped like the ones beside it: a blank line stands between the
+# heading and the block whatever spacing the caller sent.
+awk '/^### FR-CORE-020 /{getline; if ($0 != "") exit 1}' specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-090 — the heading it wrote is not separated from its block"; exit 1; }
+
+# A title with nothing under it is not a record: written, it leaves a file the
+# checker refuses, so it is refused instead and nothing is written.
+before=$(cksum specs/10-fr-core.md)
+rc=0; printf 'A title and nothing else\n' | ./srs-dd/spec new --area CORE --type FR > /tmp/new-bare.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-090 — a title with no metadata block was written"; cat /tmp/new-bare.log; exit 1; }
+[ "$(cksum specs/10-fr-core.md)" = "$before" ] \
+    || { echo "FAIL FR-SPEC-090 — a refused call left a record the checker cannot read"; exit 1; }
+./srs-dd/spec check >/dev/null 2>&1 \
+    || { echo "FAIL FR-SPEC-090 — the specification no longer parses after that refusal"; exit 1; }
+
+# The map in the operation is a copy of the standard's own table, and this is
+# what holds the two together (PY-100): every name the operation can write to
+# is a name the standard's map states.
+cd - >/dev/null
+python3 - <<'MAPCHECK' || exit 1
+import re, sys
+sys.path.insert(0, "srs-dd/tools")
+sys.dont_write_bytecode = True
+from srs_cli.ops.new import MAP
+
+table = open("srs-dd/standard.md", encoding="utf-8").read()
+missing = []
+for kind, name in sorted(MAP.items()):
+    spelled = name.replace("{area}", "<area>")
+    if ("`%s`" % spelled) not in table:
+        missing.append("%s -> %s" % (kind, spelled))
+if missing:
+    print("FAIL FR-SPEC-090 - the operation's map names a file the standard's map does not: %s" % ", ".join(missing))
+    sys.exit(1)
+MAPCHECK
+cd "$LAB" || exit 9
+# srs-end: FR-SPEC-090
+# verifies: FR-SPEC-100
+# Beside an existing requirement rather than after the last: the area holds
+# 010, 020 and 030, so beside 020 is 025 — in that same file, and with the
+# type and area read off the neighbour rather than given again.
+printf 'Written beside the second\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** stand between two others.\n' \
+    | ./srs-dd/spec new --beside FR-CORE-020 > /tmp/new-beside.log
+grep -q "FR-CORE-025" /tmp/new-beside.log \
+    || { echo "FAIL FR-SPEC-100 — the number between tens was not taken"; cat /tmp/new-beside.log; exit 1; }
+grep -q "^### FR-CORE-025 — Written beside the second$" specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-100 — it did not land in the neighbour's file"; exit 1; }
+
+# Beside on the page as well as in the number: the record stands where its
+# neighbour ends, not at the end of the file, so the headings run in order.
+order=$(grep -o '^### FR-CORE-[0-9]*' specs/10-fr-core.md | sed 's/^### //' | tr '\n' ' ')
+[ "$order" = "FR-CORE-010 FR-CORE-020 FR-CORE-025 FR-CORE-030 " ] \
+    || { echo "FAIL FR-SPEC-100 — it did not stand beside its neighbour on the page: $order"; exit 1; }
+./srs-dd/spec check >/dev/null 2>&1 \
+    || { echo "FAIL FR-SPEC-100 — the checker refuses the specification after that write"; exit 1; }
+
+# Room runs out only where the next number is one away, so the fixture puts
+# one there: between 020 and 021 there is nothing to take.
+cat >> specs/10-fr-core.md <<'MD'
+
+### FR-CORE-021 — The one that leaves no room
+
+```yaml
+status: deferred
+verification: T
+created: 2026-01-05
+```
+
+The system **shall** stand one away from its neighbour.
+MD
+before=$(cksum specs/10-fr-core.md)
+rc=0; printf 'No room\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** not fit.\n' \
+    | ./srs-dd/spec new --beside FR-CORE-020 > /tmp/new-room.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-100 — a call with no room between the two was accepted"; cat /tmp/new-room.log; exit 1; }
+[ "$(cksum specs/10-fr-core.md)" = "$before" ] \
+    || { echo "FAIL FR-SPEC-100 — a refused call wrote into the file"; exit 1; }
+
+# A neighbour the specification does not hold is refused.
+rc=0; printf 'Nowhere\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** not land.\n' \
+    | ./srs-dd/spec new --beside FR-CORE-990 > /tmp/new-ghost.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-100 — an unknown neighbour was accepted"; cat /tmp/new-ghost.log; exit 1; }
+
+# A neighbour that is not an identifier at all is refused for that, before the
+# specification is read for it: the number in it is never assumed to be one.
+rc=0; printf 'Nowhere\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** not land.\n' \
+    | ./srs-dd/spec new --beside FR-CORE-abc > /tmp/new-shape.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-100 — a neighbour that is no identifier was accepted"; cat /tmp/new-shape.log; exit 1; }
+grep -q "is no identifier" /tmp/new-shape.log \
+    || { echo "FAIL FR-SPEC-100 — the refusal does not say what was wrong with the identifier"; cat /tmp/new-shape.log; exit 1; }
+# srs-end: FR-SPEC-100
+
+cd - >/dev/null
+rm -rf "$LAB"
+echo "new-smoke: a requirement is written under the area's next free number, in the file whose range holds it"
