@@ -2364,3 +2364,27 @@ What that buys is a few hundred characters; what it costs when the count falls s
 **An obligation on the explanation, which this specification elsewhere refuses.** `FR-SKILL-980` is written against instruction-as-explanation and obliges the written call instead, because an explanation is what a shortened procedure loses first. There is no written form for "do not", and the shipped instructions already show no cut-down call — searched on 2026-11-04 across both guides and all sixteen procedures — so the form is already right and the sentence is the whole of what is missing. `FR-SKILL-300` is what keeps it through a shortening.
 
 **It arrives after the reading it depends on.** Forbidding the filter before `FR-VIEW-430` exists takes from the agent the thing it was cutting for and offers nothing in its place.
+
+### FR-SKILL-985 — The guide writes the call that searches the specification by word
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-440, FR-VIEW-270]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md, AGENTS.md, skeleton/AGENTS.md]
+tests: [tests/guide-parity.sh]
+created: 2026-11-04
+```
+
+The agent guide the framework ships **shall** write the call that searches the specification's text for a word.
+
+**Rationale.** Measured over one agent session on this repository: of 2 333 calls that touched `specs/`, `arch/` or `grounds/`, 1 083 were a search over those files by hand — 46 per cent — and 760 more read a place in them by line number. The command was asked 151 times, six per cent of the work.
+Of the hand searches, 79 per cent looked for a word in the prose, which is exactly what `FR-VIEW-270` answers: the filter reads the requirements and the documents beside them, and names the file and the line of every hit.
+
+**The instrument was there and the agent wrote its own.** `FR-SKILL-380` holds the guide to naming every operation the command performs and says nothing about the filters of one, so the reading that searches by word is in no instruction the framework ships — and an agent writes the form it was shown, which is the finding `FR-SKILL-980` rests on.
+Writing the call rather than describing the filter, for `FR-SKILL-980`'s reason: an explanation is what a shortened procedure loses first, and a written call is what gets copied.
+
+**Beside `FR-SKILL-980` and `FR-SKILL-990` rather than after them.** All three say what form of call the guide puts in front of an agent — several identifiers in one call, output read whole, a word looked up through the command — and the number says so.

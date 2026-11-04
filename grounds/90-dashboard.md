@@ -76,11 +76,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 189 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 16, SKILL 54, SPEC 9, VIEW 5 |
+| 2026-Q4 | 190 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 16, SKILL 55, SPEC 9, VIEW 5 |
 
 ## Requirements resting on no hypothesis
 
-480 of 513 requirements. Weight is what stands on them: how many
+481 of 514 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -103,10 +103,10 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-090 | 0 | 13 | 13 |
 | FR-GND-010 | 12 | 1 | 13 |
 | FR-SKILL-010 | 12 | 1 | 13 |
+| FR-SKILL-440 | 8 | 4 | 12 |
 | IF-GND-010 | 10 | 2 | 12 |
 | FR-INIT-010 | 10 | 1 | 11 |
 | FR-INIT-320 | 9 | 2 | 11 |
-| FR-SKILL-440 | 7 | 4 | 11 |
 | FR-VIEW-010 | 9 | 2 | 11 |
 | FR-SKILL-100 | 8 | 2 | 10 |
 | FR-SKILL-820 | 8 | 2 | 10 |
@@ -237,6 +237,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-070 | 0 | 4 | 4 |
 | FR-VIEW-110 | 3 | 1 | 4 |
 | FR-VIEW-240 | 3 | 1 | 4 |
+| FR-VIEW-270 | 2 | 2 | 4 |
 | IF-ARCH-060 | 2 | 2 | 4 |
 | IF-ARCH-080 | 2 | 2 | 4 |
 | IF-ARCH-090 | 2 | 2 | 4 |
@@ -301,6 +302,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-760 | 1 | 2 | 3 |
 | FR-SKILL-830 | 2 | 1 | 3 |
 | FR-SKILL-890 | 2 | 1 | 3 |
+| FR-SKILL-985 | 0 | 3 | 3 |
 | FR-SKILL-990 | 0 | 3 | 3 |
 | FR-SPEC-030 | 1 | 2 | 3 |
 | FR-VIEW-030 | 1 | 2 | 3 |
@@ -308,7 +310,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-100 | 1 | 2 | 3 |
 | FR-VIEW-120 | 1 | 2 | 3 |
 | FR-VIEW-250 | 2 | 1 | 3 |
-| FR-VIEW-270 | 1 | 2 | 3 |
 | FR-VIEW-300 | 1 | 2 | 3 |
 | FR-VIEW-310 | 1 | 2 | 3 |
 | FR-VIEW-420 | 1 | 2 | 3 |

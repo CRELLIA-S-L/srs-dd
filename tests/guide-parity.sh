@@ -225,6 +225,26 @@ assert len(whole_gaps("")) == 1
 found += whole_gaps(guide_text)
 
 # srs-end: FR-SKILL-990
+# verifies: FR-SKILL-985
+# The call that searches by word, held by its own literal: over one session an
+# agent searched those files by hand 1 083 times and asked the command 151,
+# and this filter is what answers four fifths of those searches. An agent
+# writes the form it was shown, so the form has to be in the guide.
+BY_WORD = "srs-dd/spec list --grep <word>"
+
+
+def by_word_gaps(guide):
+    if BY_WORD in guide:
+        return []
+    return [("srs-dd/guide.md", "does not write the call that searches by word: %s" % BY_WORD)]
+
+
+assert by_word_gaps("… %s for the requirements holding it …" % BY_WORD) == []
+assert len(by_word_gaps("")) == 1
+
+found += by_word_gaps(guide_text)
+
+# srs-end: FR-SKILL-985
 
 
 # What the installer ships keeps sensitive data out of the repository: the

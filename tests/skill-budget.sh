@@ -248,9 +248,17 @@ cd "$(dirname "$0")/.."
 #               release procedure lowers every budget to its file before a
 #               release (FR-SKILL-620), and until then a guide that cannot
 #               gain a line is a guide that loses one.
+#   2026-11-04: 2 700 -> 2 760. Three readings of the command were written
+#               into the guide in one day — the requirements named in one
+#               call, the same without their rationale and with what their
+#               links name, and the search by word an agent otherwise writes
+#               by hand 1 083 times a session (FR-SKILL-980, FR-SKILL-985,
+#               FR-VIEW-430, FR-VIEW-440) — and the third of them left the
+#               guide 21 words over. INV-SKILL-020 raises the number rather
+#               than spending a sentence the guide already carries.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=2700
+GUIDE=2760
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by
