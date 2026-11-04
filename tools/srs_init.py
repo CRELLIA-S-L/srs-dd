@@ -478,6 +478,29 @@ class Installer(object):
 
     # srs-end: FR-INIT-330, FR-INIT-340
 
+    # implements: FR-INIT-470
+    def against_shipped(self, dst_rel, content):
+        """What a skipped file of ours still says, as a clause for its line.
+
+        Empty for a file that carries no marker of ours: it is the project's
+        own work and there is nothing of this version to compare it with. The
+        marker's version is set aside on both sides, because every release
+        restamps it and a comparison counting it calls every file changed.
+        """
+        try:
+            with open(os.path.join(self.target, dst_rel), "r",
+                      encoding="utf-8", errors="replace") as handle:
+                theirs = handle.read()
+        except OSError:
+            return ""
+        if not RE_MARKER.search(theirs):
+            return ""
+        ours = content if isinstance(content, str) else content.decode("utf-8", "replace")
+        same = RE_MARKER.sub("SRS-DD", theirs) == RE_MARKER.sub("SRS-DD", ours)
+        return ", same as what ships" if same else ", differs from what ships"
+
+    # srs-end: FR-INIT-470
+
     def put(self, dst_rel, content, tooling, executable=False, starter=False):
         """Writes one file. `content` is str (utf-8) or bytes.
 
@@ -493,8 +516,10 @@ class Installer(object):
         if exists:
             # implements: FR-INIT-290, FR-INIT-360
             if starter:
-                self.skipped.append("%s (the project's file — never rewritten)"
-                                    % dst_rel)
+                # implements: FR-INIT-470
+                self.skipped.append("%s (the project's file — never rewritten%s)"
+                                    % (dst_rel, self.against_shipped(dst_rel, content)))
+                # srs-end: FR-INIT-470
                 return
             # srs-end: FR-INIT-290, FR-INIT-360
             # implements: FR-INIT-270
@@ -502,8 +527,10 @@ class Installer(object):
                 self.refreshed.append(dst_rel)
             # srs-end: FR-INIT-270
             else:
-                self.skipped.append("%s (specification content, never overwritten)"
-                                    % dst_rel)
+                # implements: FR-INIT-470
+                self.skipped.append("%s (specification content, never overwritten%s)"
+                                    % (dst_rel, self.against_shipped(dst_rel, content)))
+                # srs-end: FR-INIT-470
                 return
         else:
             self.created.append(dst_rel)
@@ -568,11 +595,26 @@ class Installer(object):
                 rel = os.path.relpath(os.path.join(root, name), self.target)
                 if rel.replace(os.sep, "/") not in ours:
                     found.append(rel.replace(os.sep, "/"))
-        if found:
+        # implements: FR-INIT-460
+        # The marker is who wrote the file, so the walk's one sentence is two:
+        # a path of ours an earlier version wrote is retired, and reading it as
+        # a stranger's work is what leaves a dead tool in a project for ever.
+        retired, strangers = [], []
+        for rel in sorted(found):
+            (retired if self.carries_marker(rel) else strangers).append(rel)
+        if retired:
+            self.notes.append(
+                "these are the framework's, written by an earlier version, and this one "
+                "no longer ships:\n%s\n"
+                "Nothing here was deleted — a hook or a script of yours may still call one, and "
+                "`srs-dd/spec <operation>` performs what each of them did."
+                % "\n".join("  " + f for f in retired))
+        # srs-end: FR-INIT-460
+        if strangers:
             self.notes.append(
                 "these are under %s/ and are not the framework's:\n%s\n"
                 "That directory is the framework's and this run rewrote what it owns "
-                "there; nothing else in it was touched." % (SRS_DIR, "\n".join("  " + f for f in sorted(found))))
+                "there; nothing else in it was touched." % (SRS_DIR, "\n".join("  " + f for f in strangers)))
     # srs-end: FR-INIT-380
 
     def print_notes(self):

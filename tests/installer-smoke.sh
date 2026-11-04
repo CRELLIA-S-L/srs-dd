@@ -555,6 +555,64 @@ fi
 rm -rf /tmp/srs-foreign
 
 # srs-end: FR-INIT-380
+# verifies: FR-INIT-460
+# The same walk, told apart by the marker: a file under the directory that
+# carries the framework's own marker is one an earlier version wrote, and the
+# run names it as retired rather than as somebody else's. Its own lab, with
+# one file of each kind, so neither sentence can be the only one printed.
+rm -rf /tmp/srs-retired
+python3 tools/srs_init.py /tmp/srs-retired --defaults --area CORE --grounds no --arch no --ci none >/dev/null
+printf '# SRS-DD-0.21.0\n"""A tool an earlier install left here."""\n' \
+    > /tmp/srs-retired/srs-dd/tools/srs_view.py
+printf 'mine\n' > /tmp/srs-retired/srs-dd/notes-of-mine.md
+python3 tools/srs_init.py /tmp/srs-retired --defaults > /tmp/retired.log
+python3 - <<'MARK' || exit 1
+import re, sys
+text = open("/tmp/retired.log").read()
+ours = re.search(r"no longer ships:\n((?:  .*\n)+)", text)
+theirs = re.search(r"are not the framework's:\n((?:  .*\n)+)", text)
+if not ours or not theirs:
+    print("FAIL FR-INIT-460 - the run does not carry both lists"); print(text); sys.exit(1)
+if "srs-dd/tools/srs_view.py" not in ours.group(1):
+    print("FAIL FR-INIT-460 - the marked file is not named as ours"); print(text); sys.exit(1)
+if "srs-dd/notes-of-mine.md" not in theirs.group(1):
+    print("FAIL FR-INIT-460 - the unmarked file left the list of what is not ours"); print(text); sys.exit(1)
+if "srs-dd/notes-of-mine.md" in ours.group(1):
+    print("FAIL FR-INIT-460 - a file with no marker was called ours"); print(text); sys.exit(1)
+MARK
+test -f /tmp/srs-retired/srs-dd/tools/srs_view.py \
+    || { echo "FAIL FR-INIT-460 - the retired file was deleted; the run names and never deletes"; exit 1; }
+rm -rf /tmp/srs-retired
+echo "installer-smoke: a retired file of ours is named as ours, a stranger's as theirs"
+# srs-end: FR-INIT-460
+# verifies: FR-INIT-470
+# A file we skipped and wrote ourselves says whether it still says what this
+# version ships (FR-INIT-470). Two of them: the hook, edited by the project,
+# differs; .gitattributes, restamped with another version and otherwise
+# untouched, does not — every release restamps the marker, so a comparison
+# that counted it would call every skipped file changed and say nothing.
+rm -rf /tmp/srs-skipped
+python3 tools/srs_init.py /tmp/srs-skipped --defaults --area CORE --grounds no --arch no --ci none >/dev/null
+printf '\n# A step this project added.\n' >> /tmp/srs-skipped/.githooks/pre-commit
+python3 - /tmp/srs-skipped/.gitattributes <<'STAMP'
+import re, sys
+path = sys.argv[1]
+text = open(path).read()
+assert re.search(r"SRS-DD-\d+\.\d+\.\d+", text), "the fixture needs a marker to restamp"
+open(path, "w").write(re.sub(r"SRS-DD-\d+\.\d+\.\d+", "SRS-DD-0.1.0", text))
+STAMP
+python3 tools/srs_init.py /tmp/srs-skipped --defaults > /tmp/skipped.log
+grep -qE "\.githooks/pre-commit \(.*differs from what ships" /tmp/skipped.log \
+    || { echo "FAIL FR-INIT-470 - the edited hook is not marked as differing"; cat /tmp/skipped.log; exit 1; }
+grep -qE "\.gitattributes \(.*same as what ships" /tmp/skipped.log \
+    || { echo "FAIL FR-INIT-470 - a restamped file was called changed; the marker's version is set aside"; cat /tmp/skipped.log; exit 1; }
+# A file of the project's own carries no marker of ours and gets no clause:
+# there is nothing of this version to compare it with.
+grep -qE "AGENTS\.md \(the project's file — never rewritten\)" /tmp/skipped.log \
+    || { echo "FAIL FR-INIT-470 - a file with no marker of ours was compared anyway"; cat /tmp/skipped.log; exit 1; }
+rm -rf /tmp/srs-skipped
+echo "installer-smoke: a skipped file of ours says whether it still matches what ships"
+# srs-end: FR-INIT-470
 # verifies: FR-INIT-340
 # A project installed before the directory: the standards beside what they
 # govern, each with the marker. The upgrade moves them, deletes the copies,
@@ -650,7 +708,9 @@ done
 python3 tools/srs_init.py "$PT" --defaults > /tmp/starter-guides.log
 for rel in AGENTS.md CLAUDE.md .gitattributes; do
     grep -qF 'theirs, edited' "$PT/$rel" || { echo "FAIL FR-INIT-360 — $rel was rewritten by an upgrade"; exit 1; }
-    grep -qF "$rel (the project's file — never rewritten)" /tmp/starter-guides.log \
+    # Not the closing bracket: FR-INIT-470 adds a clause there for a file of
+    # ours, and what this case is about is the file being named the project's.
+    grep -qF "$rel (the project's file — never rewritten" /tmp/starter-guides.log \
         || { echo "FAIL FR-INIT-360 — $rel was not reported as the project's"; cat /tmp/starter-guides.log; exit 1; }
 done
 # The region: altered inside, it is put back from srs-dd/guide.md; the text around it stays.
@@ -763,7 +823,7 @@ for rel in .github/workflows/srs.yml .githooks/pre-commit; do
     python3 tools/srs_init.py "$PT" --defaults --ci github > /tmp/starter-force.log
     grep -qF 'theirs, edited' "$PT/$rel" \
         || { echo "FAIL FR-INIT-290 — $rel was rewritten under"; exit 1; }
-    grep -qF "$rel (the project's file — never rewritten)" /tmp/starter-force.log \
+    grep -qF "$rel (the project's file — never rewritten" /tmp/starter-force.log \
         || { echo "FAIL FR-INIT-290 — $rel was not reported as never rewritten"; cat /tmp/starter-force.log; exit 1; }
     python3 tools/srs_init.py "$PT" --defaults --ci github --dry-run > /tmp/starter-dry.log
     if grep -qE "^  $rel\$" /tmp/starter-dry.log; then

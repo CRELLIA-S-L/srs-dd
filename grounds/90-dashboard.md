@@ -76,11 +76,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 186 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 14, SKILL 54, SPEC 8, VIEW 5 |
+| 2026-Q4 | 188 | ARCH 85, CHK 2, CI 5, DB 12, GND 1, INIT 16, SKILL 54, SPEC 8, VIEW 5 |
 
 ## Requirements resting on no hypothesis
 
-477 of 510 requirements. Weight is what stands on them: how many
+479 of 512 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -105,6 +105,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-010 | 12 | 1 | 13 |
 | IF-GND-010 | 10 | 2 | 12 |
 | FR-INIT-010 | 10 | 1 | 11 |
+| FR-INIT-320 | 9 | 2 | 11 |
 | FR-SKILL-440 | 7 | 4 | 11 |
 | FR-VIEW-010 | 9 | 2 | 11 |
 | FR-SKILL-100 | 8 | 2 | 10 |
@@ -113,7 +114,6 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-090 | 0 | 10 | 10 |
 | FR-CHK-080 | 7 | 2 | 9 |
 | FR-CI-010 | 4 | 5 | 9 |
-| FR-INIT-320 | 7 | 2 | 9 |
 | FR-SKILL-650 | 7 | 2 | 9 |
 | IF-ARCH-120 | 7 | 2 | 9 |
 | CON-GND-020 | 6 | 2 | 8 |
@@ -283,6 +283,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-170 | 2 | 1 | 3 |
 | FR-INIT-300 | 2 | 1 | 3 |
 | FR-INIT-310 | 2 | 1 | 3 |
+| FR-INIT-340 | 2 | 1 | 3 |
 | FR-SKILL-060 | 1 | 2 | 3 |
 | FR-SKILL-070 | 1 | 2 | 3 |
 | FR-SKILL-110 | 1 | 2 | 3 |
@@ -393,8 +394,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-160 | 1 | 1 | 2 |
 | FR-INIT-180 | 1 | 1 | 2 |
 | FR-INIT-220 | 0 | 2 | 2 |
-| FR-INIT-340 | 1 | 1 | 2 |
 | FR-INIT-440 | 0 | 2 | 2 |
+| FR-INIT-450 | 1 | 1 | 2 |
 | FR-SKILL-190 | 1 | 1 | 2 |
 | FR-SKILL-260 | 1 | 1 | 2 |
 | FR-SKILL-370 | 1 | 1 | 2 |
@@ -515,7 +516,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-400 | 0 | 1 | 1 |
 | FR-INIT-410 | 0 | 1 | 1 |
 | FR-INIT-430 | 0 | 1 | 1 |
-| FR-INIT-450 | 0 | 1 | 1 |
+| FR-INIT-460 | 0 | 1 | 1 |
+| FR-INIT-470 | 0 | 1 | 1 |
 | FR-SKILL-140 | 0 | 1 | 1 |
 | FR-SKILL-150 | 0 | 1 | 1 |
 | FR-SKILL-230 | 0 | 1 | 1 |

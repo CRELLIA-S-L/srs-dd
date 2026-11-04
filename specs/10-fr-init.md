@@ -984,3 +984,49 @@ No released version put a module at the paths that move retired — 0.25.0 shipp
 Its own number rather than a reworded `FR-INIT-340`: that statement also obliges the run to report the path every hook, pipeline and guide has to call, which is true of a tool somebody invokes and false of a module nobody does.
 Two conditions, both of them load-bearing. The file is deleted only where this version's copy is already written, so a half-finished run never leaves the target with neither. And only where it still carries the framework's marker, which is how the installer tells its own file from a project's (`FR-INIT-330`) — a file of that name the project wrote is theirs, and `FR-INIT-380` reports it instead.
 What is not obliged is a tool somebody calls: `srs-dd/tools/srs_grounds.py` and the two beside it were left where an old install put them and reported, because a hook or a script of the project's may still name one, and that remains the answer for an executable.
+
+### FR-INIT-460 — A file the framework's own marker claims is named as ours
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-INIT-320]
+depends_on: [FR-INIT-340, FR-INIT-450]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-11-04
+```
+
+Where a file under the framework's directory in the target carries the framework's marker and this run neither wrote nor skipped it, the installer **shall** name it as a file of the framework an earlier version wrote and this one no longer ships, rather than as a file that is not the framework's.
+
+**Rationale.** The walk `ADR-0040` describes reports every path in that directory the run did not handle, under one sentence: these are not the framework's. It reads the lists the run filled and not the file, so a tool an earlier version installed — carrying this framework's own marker, left behind deliberately because a hook of the project's may still call it — is reported as somebody else's work.
+
+What the project then does is nothing, which is the wrong answer: ten such tools stood under `srs-dd/tools/` in a project upgraded to 0.26.0, every one of them superseded by an operation of the command, and the report said they were not ours.
+
+**Named, still not deleted.** `SRS-DD-ART-030` reserves deleting a file this run did not write, and `FR-INIT-450` deletes only what it has just replaced at a new path; a tool a hook may still call is the case `ADR-0040` decided in favour of naming. What changes is the sentence, not the act.
+
+### FR-INIT-470 — A skipped file says whether it differs from what ships
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-INIT-320]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-11-04
+```
+
+On upgrade, the installer **shall** mark each file it skipped that carries the framework's marker as either the same as what this version ships or different from it, the marker's version aside.
+
+**Rationale.** This obligation was `FR-INIT-240`'s, and it was lost rather than retired: that requirement was superseded by `FR-INIT-320`, which says where the framework's files live and nothing about what the report says of them. A supersession carries the successor's subject, and this one left the sentence behind.
+
+What its absence costs is what it cost before: a project's pre-commit hook stamped `0.21.0` was listed at an upgrade to 0.26.0 as a file of the project's that is never rewritten, with nothing said about its being five releases behind what ships. The hook is deliberately the project's — it carries steps that project added — so refreshing it is not the answer and knowing is.
+
+**Without a flag to earn it back.** `FR-INIT-240` said "for want of `--force`", and the installer has no such flag: it took one when that requirement was written and does not now — `--help` lists none and the word is in none of its code. The mark therefore goes on every skipped file of ours, which is the question the reader had anyway: whether this file differs from what ships, not whether some flag would have overwritten it.
+
+**The marker's version is set aside**, for the reason `ADR-0033` gives: every release restamps it, so a comparison that counted it would call every skipped file changed and the list would say nothing again.
