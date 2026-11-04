@@ -2319,3 +2319,48 @@ The region the installer writes into a project's guide **shall not** name an ope
 An agent is the reader this region exists for, and it has no cheap way to find out that a line of its own guide is wrong. It reads the guide, runs what the guide names, and gets a refusal about a missing file — then has to decide whether the layer is absent, broken or half-installed, which is three readings of one sentence that should never have been there.
 
 The lines are fenced in `srs-dd/guide.md` itself, in comments that name the layer, and the installer drops the fenced lines of a layer the target does not keep. The prose stays where it is written rather than moving into the installer, and a line reworded by somebody who never heard of this rule stays inside its fence. `FR-INIT-370` refreshes the region on every run, so a layer taken later brings its lines back in the same run that brings its operation.
+
+### FR-SKILL-980 — A reading that takes several identifiers is written as one call
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-010]
+depends_on: [FR-SKILL-440]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md, AGENTS.md, skeleton/AGENTS.md, .claude/skills/srs/SKILL.md, .claude/skills/srs-check/SKILL.md, .claude/skills/srs-new/SKILL.md, .claude/skills/srs-page/SKILL.md]
+tests: [tests/guide-parity.sh, tests/skill-instructions.sh]
+created: 2026-11-03
+```
+
+Where a reading of the command accepts several identifiers at once, the agent guide the framework ships and every procedure that prescribes that reading **shall** write it as one call over all of them.
+
+**Rationale.** An agent copies the form it was shown. A guide that writes `srs-dd/spec show <ID>` and leaves the batching to a sentence beside it teaches the call it spelled, and `FR-SKILL-380` obliges the guide to name every operation while saying nothing about how the named one is called.
+
+What that costs is the whole of why this is a requirement rather than a style note. Each call is a request, and each request re-reads the context before it, so a reading asked once per identifier charges the context again per identifier. Measured over 24 runs of the scenarios: 108 full reads standing in 56 consecutive chains, which is 52 requests spent on the shape of the instruction.
+
+The obligation is on the written call and not on an explanation of it, because the explanation is what gets cut when a procedure is shortened — the failure `FR-SKILL-300` exists for — while a command written with three identifiers survives any shortening that keeps the command.
+
+### FR-SKILL-990 — The guide says an operation's output is read whole
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-300, FR-SKILL-440]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md, AGENTS.md, skeleton/AGENTS.md]
+tests: [tests/guide-parity.sh]
+created: 2026-11-04
+```
+
+The agent guide the framework ships **shall** state that the output of an operation of the command is read whole, never through a filter the caller writes around it.
+
+**Rationale.** Over twenty-nine measured runs the agent wrapped a filter around the command's output a hundred times, thirty-seven of every hundred calls it made; of the hundred, seventy-six chose how much to keep by a line count — `head -3`, `head -12`, `head -45` — against a record whose length it had not seen.
+What that buys is a few hundred characters; what it costs when the count falls short is a second call for the same record, which is a whole request and the context before it read again. Five records were read twice that way in those runs.
+
+**An obligation on the explanation, which this specification elsewhere refuses.** `FR-SKILL-980` is written against instruction-as-explanation and obliges the written call instead, because an explanation is what a shortened procedure loses first. There is no written form for "do not", and the shipped instructions already show no cut-down call — searched on 2026-11-04 across both guides and all sixteen procedures — so the form is already right and the sentence is the whole of what is missing. `FR-SKILL-300` is what keeps it through a shortening.
+
+**It arrives after the reading it depends on.** Forbidding the filter before `FR-VIEW-430` exists takes from the agent the thing it was cutting for and offers nothing in its place.

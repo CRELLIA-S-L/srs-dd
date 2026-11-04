@@ -74,3 +74,7 @@ re-read before sending
 # this procedure for an order to build two requirements.
 srs-build
 where the work takes more than one
+srs-dd/spec show <ID>…
+# the radius in the same answer, named where the radius is what the step is for
+# (FR-VIEW-440): reading it a call later is a whole request for 859 tokens of links
+srs-dd/spec show <ID>… --linked

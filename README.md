@@ -249,7 +249,9 @@ What a linter cannot check — behaviour over implementation, verifiability, una
 ## Reading the specification
 
 ```
-srs-dd/spec show FR-CORE-020                     one requirement, links resolved
+srs-dd/spec show <ID>…                           the requirements named, links resolved, in one call
+srs-dd/spec show <ID>… --bare                    the same without the rationale, which is two thirds of it
+srs-dd/spec show <ID>… --linked                  and with the requirements its links name, bare as well
 srs-dd/spec list --code src/app.py               which requirements describe a file
 srs-dd/spec list --code src/app.py --statements  the same, with what each obliges — to choose by
 srs-dd/spec show FR-CORE-020 --where             where it is realized, by line; --source prints the code

@@ -38,3 +38,4 @@ behaviour no requirement covers
 no longer says what is about to be built
 reworded as the loop closes
 settles a rule which will bind the work
+srs-dd/spec show <ID>…

@@ -184,6 +184,49 @@ assert plainness_gaps(" ".join(PLAINNESS[:-1])) \
 assert len(plainness_gaps("")) == 4
 
 
+# verifies: FR-SKILL-980
+# A reading that takes several identifiers is written as one call over all of
+# them: an agent copies the form it was shown, and a call per identifier
+# charges the whole context again per identifier. The ellipsis after the
+# metavariable is the form this guide already uses for the citation.
+BATCHED = ("srs-dd/spec show <ID>…", "srs-dd/spec cite <ID>…")
+
+
+def batched_gaps(guide):
+    return [("srs-dd/guide.md", "does not write it as one call over all of them: %s" % call)
+            for call in BATCHED if call not in guide]
+
+
+assert batched_gaps(" ".join(BATCHED)) == []
+assert batched_gaps(BATCHED[1]) \
+    == [("srs-dd/guide.md", "does not write it as one call over all of them: %s" % BATCHED[0])]
+assert len(batched_gaps("")) == 2
+
+found += batched_gaps(guide_text)
+
+# srs-end: FR-SKILL-980
+# verifies: FR-SKILL-990
+# The sentence that forbids the filter, held by its own literal. The other
+# road — showing no cut-down call — is already true of every shipped
+# instruction and an absence proves nothing, so the sentence is what is
+# checked; FR-SKILL-300 is what holds the procedures to naming the reading.
+WHOLE = "read whole, never through"
+
+
+def whole_gaps(guide):
+    if WHOLE in guide:
+        return []
+    return [("srs-dd/guide.md", "does not say an operation's output is read whole: %s" % WHOLE)]
+
+
+assert whole_gaps("its output is read whole, never through a filter") == []
+assert len(whole_gaps("")) == 1
+
+found += whole_gaps(guide_text)
+
+# srs-end: FR-SKILL-990
+
+
 # What the installer ships keeps sensitive data out of the repository: the
 # guide names the article, and the constitution carries it with each kind
 # of data it names. A guide that drops the line and a constitution that drops

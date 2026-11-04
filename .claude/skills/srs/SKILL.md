@@ -13,14 +13,14 @@ Everything the project writes in `specs/`, and in `grounds/` and `arch/` where i
 ## A question about the system
 
 1. Read what the project says of itself: `specs/00-glossary.md`, `specs/01-introduction.md`, `specs/02-overview.md` — short, and in its own words. A lookup by number needs a number nobody has handed you; a search finds the word you guessed.
-2. Narrow: `srs-dd/spec areas`, then `srs-dd/spec list --area <AREA>`, then `srs-dd/spec show <ID>`, then `srs-dd/spec list --code <path>`.
+2. Narrow: `srs-dd/spec areas`, then `srs-dd/spec list --area <AREA>`, then `srs-dd/spec show <ID>…`, then `srs-dd/spec list --code <path>`.
 3. Where the specification does not say, name the rungs you walked — the area, the words, the paths. Where the question is undecided, `specs/91-open-issues.md` holds it; read an entry whole.
 
 ## Before changing code
 
 1. `srs-dd/spec list --code <path> --statements` — the requirements behind the file, from the `code` and `tests` fields and, for a file, its own annotations, each with what it obliges; a directory works. Without the tool: `grep -rn "<path>" specs/` and the table in `specs/90-traceability.md`, whose *Incoming links* section is every link in one place.
-2. Read what the answer names: `srs-dd/spec show <ID> --where` prints every annotated line that carries the requirement, and `srs-dd/spec show <ID> --where --source` prints the region each marks; where its header says no `srs-end:` ended it, read on in the file. Read those, in one call, before any file whole. A file the fields name that no line speaks for is printed as such, and is the one to open. A search over the repository is the fallback, taken out loud (`AGENTS.md`).
-3. Found some: choose by the statements the ones the change will touch, and read those in full — `srs-dd/spec show <ID>` resolves the links both ways — with what each `derives_from` and `depends_on`. Incoming links are the blast radius; the rest of the list is known by its statements and is not opened.
+2. Read what the answer names: `srs-dd/spec show <ID> --where` prints every annotated line that carries the requirement, and `srs-dd/spec show <ID> --where --source` prints the region each marks; where its header says no `srs-end:` ended it, read on in the file. Read those before any file whole. A file the fields name that no line speaks for is printed as such, and is the one to open. A search over the repository is the fallback, taken out loud (`AGENTS.md`).
+3. Found some: choose by the statements the ones the change will touch, and read those in full — `srs-dd/spec show <ID>…` resolves the links both ways, all of them in one call, and `srs-dd/spec show <ID>… --linked` brings the requirements those links name with them, so what each `derives_from` and `depends_on` arrives in the same answer. Incoming links are the blast radius; the rest of the list is known by its statements and is not opened.
 4. Found nothing: the behaviour is undescribed. Author a requirement first (`srs-new`); never code silently.
 5. With a `grounds/` directory beside `specs/`: `srs-dd/spec grounds --blast <path>` — what the requirements stand on. `refuted` or `expired` is not a stop; it is said, because the change inherits that ground. Procedure: `srs-bet`.
 6. With an `arch/` directory: `grep -n <path> arch/90-map.md`, or the directory above it, since a directory in `carries` owns what is under it — the row names the element the file belongs to, what else it carries and the requirements it holds. A change that moves a responsibility between parts is said, not left for the checker. Procedure: `srs-arch`.
@@ -47,7 +47,7 @@ A fix that adds what the statement is silent about means the statement is wrong.
 
 `withdrawn` cancels with no successor; with one, it is `superseded` and the successor is named. Before the status changes:
 
-1. `srs-dd/spec show <ID>` — the incoming links, grouped by field: `depends_on` loses its meaning, `derives_from` its reason, `refines` the rule it sharpened, `conflicts_with` nothing.
+1. `srs-dd/spec show <ID>…` — the incoming links, grouped by field: `depends_on` loses its meaning, `derives_from` its reason, `refines` the rule it sharpened, `conflicts_with` nothing.
 2. Show the direct dependants in full, count what lies beyond; settle one level per decision — each resolution acts on the direct dependants, and may be a withdrawal with a tree of its own.
 3. Settle each dependant with the maintainer — none is a default: do not withdraw; narrow; supersede; cascade, each dependant back through this section; re-parent; promote and reword; orphan deliberately, and say so; stage it — intent, dependants, withdrawal last.
 4. Set the status and say why in the rationale, its only home. The number stays dead.

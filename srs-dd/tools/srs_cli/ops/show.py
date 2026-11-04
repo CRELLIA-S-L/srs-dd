@@ -2,7 +2,7 @@
 # implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 # srs-end: FR-INIT-280
-"""One requirement: the record itself, where it is realized, or what derives from it."""
+"""Requirements: the records themselves, where one is realized, or what derives from it."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ from srs_cli.read import parse, view
 # a call never has to name both.
 @operation
 class Show:
-    """Print one requirement in full, where it is realized, or what derives from it."""
+    """Print requirements in full, or where one is realized, or what derives from it."""
 
     name = "show"
 
@@ -32,9 +32,10 @@ class Show:
         """The identifier, and which of the readings of it is wanted."""
         parser.add_argument("identifier", metavar="ID", help="a requirement, e.g. FR-CORE-020")
         # implements: FR-VIEW-010
-        # Two identifiers on the line are the commonest way of asking for more than this
-        # reading shows, so they are taken rather than refused by the parser, and answered
-        # with a sentence that names both and says what to type instead.
+        # Several identifiers are one call of the card, because each call is a request and
+        # a request re-reads the context before it, so asking once per identifier charges
+        # that context again per identifier. The parser takes them rather than refusing
+        # them, and a word among them that is no identifier is still refused as a stray.
         parser.add_argument("more", nargs="*", metavar="ID", help=argparse.SUPPRESS)
         # srs-end: FR-VIEW-010
         reading = parser.add_mutually_exclusive_group()
@@ -47,46 +48,78 @@ class Show:
             "--source", action="store_true", help="the region each of those annotations marks; the places come with it"
         )
         reading.add_argument("--tree", action="store_true", help="what derives from it")
+        # implements: FR-VIEW-430
+        reading.add_argument("--bare", action="store_true", help="the same, without the rationale")
+        # srs-end: FR-VIEW-430
         parser.add_argument("--up", action="store_true", help="with --tree: walk to the ancestors instead")
+        # implements: FR-VIEW-440
+        parser.add_argument(
+            "--linked", action="store_true", help="the requirements its links name, bare as well; brings --bare"
+        )
+        # srs-end: FR-VIEW-440
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
-        """Project the reading of that identifier the call asked for."""
-        if args.more:
-            return cls.one_at_a_time(args)
-        # All four readings are one call, because the reading chooses between
-        # them on the same fields this parser already made exclusive; `--up`
-        # outside a tree is dropped where it is read, as the viewer dropped it.
-        return view.answered(
-            lambda terminal: terminal.record(
-                args.identifier, where=args.where, source=args.source, tree=args.tree, up=args.up
+        """Project the reading of those identifiers the call asked for."""
+        stray = cls.stray(args.more)
+        if stray:
+            return Voice(cls.name).refuses(f"unrecognized arguments: {' '.join(stray)}")
+        named = [args.identifier, *args.more]
+        selector = cls.selector(args)
+        if selector:
+            if len(named) > 1:
+                return cls.one_at_a_time(selector, named)
+            # The three selected readings are one call, because the reading
+            # chooses between them on the same fields this parser already made
+            # exclusive; `--up` outside a tree is dropped where it is read, as
+            # the viewer dropped it.
+            return view.answered(
+                lambda terminal: terminal.record(args.identifier, source=args.source, tree=args.tree, up=args.up)
             )
-        )
+        # implements: FR-VIEW-010, FR-VIEW-430, FR-VIEW-440
+        # `--linked` brings `--bare` with it, as `--source` brings `--where`:
+        # the linked records exist to be read beside the one asked for, and at
+        # their rationales a dozen of them is no longer worth one call.
+        bare = args.bare or args.linked
+        return view.answered(lambda terminal: terminal.cards(named, rationale=not bare, linked=args.linked))
+        # srs-end: FR-VIEW-010, FR-VIEW-430, FR-VIEW-440
 
-    # implements: FR-VIEW-010
     @classmethod
-    def one_at_a_time(cls, args: argparse.Namespace) -> Answer:
-        """The sentence a call naming more than one requirement is answered with.
+    def stray(cls, more: list[str]) -> list[str]:
+        """The words beside the first identifier that are no identifier at all.
 
-        Only where every extra word is an identifier: anything else on the
-        line is the stray argument the parser would have refused, and is
-        refused in those words rather than mistaken for a second record.
+        Anything else on the line is the stray argument the parser would have
+        refused, and is refused in those words rather than mistaken for a
+        further record.
         """
         # implements: INV-SPEC-080, IF-SPEC-040
         # The shape the format fixes, whatever an area is called: one joining two words
         # with an underscore is one identifier, not two.
         shaped = re.compile(rf"^[A-Z]+-{parse.AREA}-{parse.NUMBER}$")
-        stray = [word for word in args.more if not shaped.match(word)]
+        return [word for word in more if not shaped.match(word)]
         # srs-end: INV-SPEC-080, IF-SPEC-040
-        if stray:
-            return Voice(cls.name).refuses(f"unrecognized arguments: {' '.join(stray)}")
-        named = " ".join([args.identifier, *args.more])
+
+    @classmethod
+    def selector(cls, args: argparse.Namespace) -> str:
+        """Which of the readings written for one requirement the call asked for, if any."""
+        chosen = [flag for flag in ("where", "source", "tree") if getattr(args, flag)]
+        return f"--{chosen[0]}" if chosen else ""
+
+    # implements: FR-VIEW-030, FR-VIEW-370, FR-VIEW-380
+    @classmethod
+    def one_at_a_time(cls, selector: str, named: list[str]) -> Answer:
+        """The sentence a call naming several requirements under a selector is answered with.
+
+        The card takes several; each of the selected readings is written for
+        one requirement, so the sentence names the selector that refused
+        rather than the operation, which would say the opposite of what the
+        call without one does.
+        """
         return Voice(cls.name).refuses(
-            f"one requirement at a time — {named} is {1 + len(args.more)}; "
-            f"call it once per identifier, or spec cite {named} for the citations"
+            f"{selector} takes one requirement — {' '.join(named)} is {len(named)}; call it once per identifier"
         )
 
-    # srs-end: FR-VIEW-010
+    # srs-end: FR-VIEW-030, FR-VIEW-370, FR-VIEW-380
 
 
 # srs-end: FR-DB-020, FR-DB-040

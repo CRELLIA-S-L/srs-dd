@@ -22,7 +22,7 @@ Every requirement carries a `verification` method and the paths that verify it, 
    Say which paths you gave, not only which requirements came back: a path spelled wrong returns an empty list, and an empty list is also what a change governed by nothing looks like.
 
 2. **Read what each of them asks for.**
-   `srs-dd/spec show <ID>` prints the method and the `tests` field.
+   `srs-dd/spec show <ID>…` prints the method and the `tests` field of each, in one call.
    Sort them into lists:
 
    - **the checker** — always, for every change to `specs/`:

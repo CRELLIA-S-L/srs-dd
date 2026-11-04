@@ -617,8 +617,13 @@ class Terminal:
 
     # srs-end: FR-VIEW-240
     # implements: FR-VIEW-010
-    def card(self, entry: dict) -> None:
-        """One requirement in full: what it says, what it is tied to, and what was decided about it."""
+    def card(self, entry: dict, *, rationale: bool = True) -> None:
+        """One requirement: what it says, what it is tied to, and what was decided about it.
+
+        The rationale is the one part of it a caller is allowed to decline,
+        because it is two thirds of the card and is read once the requirement
+        has been chosen rather than while choosing it.
+        """
         known = by_id(self.model)
         self.writing.line("{} — {}".format(entry["id"], entry["title"]))
         self.writing.line(
@@ -629,9 +634,14 @@ class Terminal:
         if entry["statement"]:
             self.writing.line()
             self.writing.line(wrap(entry["statement"]))
-        if entry["rationale"]:
+        # implements: FR-VIEW-430
+        # Declined rather than cut away: a caller trimming it by a line count
+        # cannot know where it ends, since that moves with every record, and a
+        # count that falls short costs a second call for the same requirement.
+        if rationale and entry["rationale"]:
             self.writing.line()
             self.writing.line(wrap(entry["rationale"]))
+        # srs-end: FR-VIEW-430
         self.writing.line()
         for field in LINK_FIELDS:
             for target in entry[field]:
@@ -764,14 +774,14 @@ class Terminal:
 
     # srs-end: FR-VIEW-300
 
-    def record(
-        self, identifier: str, *, where: bool = False, source: bool = False, tree: bool = False, up: bool = False
-    ) -> int:
-        """One requirement, read the way the call asked for it.
+    def record(self, identifier: str, *, source: bool = False, tree: bool = False, up: bool = False) -> int:
+        """One requirement, read by whichever of the selectors the call named.
 
-        The record itself, the places it is realized, the regions behind
-        those places or its tree; 1 and a line beside the answer where the
-        specification holds no such identifier.
+        The places it is realized, the regions behind those places, or its
+        tree; 1 and a line beside the answer where the specification holds no
+        such identifier. Each of these readings is written for one
+        requirement and the caller holds the call to one; the card is the
+        reading that takes several, and `cards` is it.
         """
         self.problems()
         if tree:
@@ -783,11 +793,65 @@ class Terminal:
         if entry is None:
             self.writing.aside(f"no requirement {identifier}\n")
             return 1
-        if where or source:
-            self.where(entry, source=source)
-            return 0
-        self.card(entry)
+        self.where(entry, source=source)
         return 0
+
+    # implements: FR-VIEW-440
+    def linked_to(self, entry: dict) -> list[str]:
+        """The requirements this one's links name, in the order the card prints them.
+
+        Both directions and every field, because the question the links are
+        read for — what a change here reaches — does not care which end the
+        link is stored at. A requirement named by two fields is one answer.
+        """
+        named = [target for field in LINK_FIELDS for target in entry[field]]
+        if entry["superseded_by"]:
+            named.append(entry["superseded_by"])
+        named += [source for _, source in self.model["incoming"].get(entry["id"], [])]
+        return list(dict.fromkeys(named))
+
+    # srs-end: FR-VIEW-440
+    # implements: FR-VIEW-010
+    def cards(self, identifiers: list[str], *, rationale: bool = True, linked: bool = False) -> int:
+        """The card of every requirement named, in the order the call named them.
+
+        The banner of the specification's own problems once rather than once
+        per identifier, and an identifier the specification does not hold
+        said in its place without taking the rest down with it: a call after
+        three requirements that mistyped one still wants the other two. The
+        code is the one a single unknown identifier already ends on.
+        """
+        self.problems()
+        known = by_id(self.model)
+        printed: set[str] = set()
+        unknown = 0
+        for identifier in identifiers:
+            entry = known.get(identifier)
+            if entry is None:
+                self.writing.aside(f"no requirement {identifier}\n")
+                unknown += 1
+                continue
+            # A record the call named and an earlier one's links already printed
+            # keeps its own links: printed once, walked anyway, or a call naming
+            # two answers with less than the same call split in two.
+            if not linked or identifier not in printed:
+                self.card(entry, rationale=rationale)
+                printed.add(identifier)
+            # implements: FR-VIEW-440
+            # One level: the links of the linked are 3.4 more records apiece,
+            # which is most of an area for one question. Nothing twice, and
+            # only under the request — without it this reading prints what the
+            # call named, however often the call named it.
+            for target in self.linked_to(entry) if linked else []:
+                other = known.get(target)
+                if other is None or target in printed:
+                    continue
+                self.card(other, rationale=rationale)
+                printed.add(target)
+            # srs-end: FR-VIEW-440
+        return 1 if unknown else 0
+
+    # srs-end: FR-VIEW-010
 
     # implements: FR-VIEW-040
     def coverage(self) -> None:

@@ -269,9 +269,71 @@ grep -qE "status implemented +verification T" /tmp/v-card.log
 grep -q "carry a link" /tmp/v-card.log
 grep -qE "derives_from +-> +FR-CORE-010" /tmp/v-card.log
 grep -qE "depends_on +-> +FR-CORE-030" /tmp/v-card.log
+# Several identifiers in one call, which is the whole of why the statement
+# says "one or more": every card whole, in the order the call named them.
+# One call per identifier charges the context again per identifier, and the
+# funnel this reading sits in asks for the requirements behind a file.
+./srs-dd/spec show FR-CORE-020 FR-CORE-010 FR-CORE-030 > /tmp/v-cards.log
+[ "$(grep -c '^  status ' /tmp/v-cards.log)" = 3 ] \
+    || { echo "three identifiers did not come back as three cards"; cat /tmp/v-cards.log; exit 1; }
+[ "$(grep -o '^FR-CORE-0[0-9]*' /tmp/v-cards.log | paste -sd' ' -)" = "FR-CORE-020 FR-CORE-010 FR-CORE-030" ] \
+    || { echo "the cards did not come back in the order the call named them"; cat /tmp/v-cards.log; exit 1; }
+# One statement apiece, so a loop printing the first card three times fails here.
+grep -q "carry a link" /tmp/v-cards.log
+# An unknown identifier among known ones: that one said, the rest still
+# printed, exit 1 — the code one identifier of its own already ends on.
+rc=0; ./srs-dd/spec show FR-CORE-020 FR-CORE-990 > /tmp/v-cards-bad.log 2>&1 || rc=$?
+[ "$rc" = 1 ] || { echo "an unknown identifier among known ones left exit $rc, expected 1"; cat /tmp/v-cards-bad.log; exit 1; }
+grep -q "^FR-CORE-020 — " /tmp/v-cards-bad.log
+grep -q "no requirement FR-CORE-990" /tmp/v-cards-bad.log
+echo "view-smoke: several identifiers are one call, in order, and an unknown one among them is said"
 ./srs-dd/spec show --tree FR-CORE-010 > /tmp/v-tree.log
 grep -q "FR-CORE-030" /tmp/v-tree.log
 # srs-end: FR-VIEW-010
+# verifies: FR-VIEW-430
+# The same card with the expensive half left out (FR-VIEW-430): the
+# metadata, the statement and both directions of the links, and no
+# rationale. The absence is asserted over the rationale's own sentence
+# and not over the word, which stands in the fixture's prose as well.
+./srs-dd/spec show --bare FR-CORE-020 > /tmp/v-bare.log
+grep -qE "status implemented +verification T" /tmp/v-bare.log
+grep -q "carry a link" /tmp/v-bare.log
+grep -qE "derives_from +-> +FR-CORE-010" /tmp/v-bare.log
+grep -qE "refined by +<- +FR-CORE-030" /tmp/v-bare.log
+grep -qE "code +src/app.py" /tmp/v-bare.log
+absent "Exercises the graph" /tmp/v-bare.log
+# Several identifiers, as the reading it narrows already takes them.
+./srs-dd/spec show --bare FR-CORE-020 FR-CORE-010 > /tmp/v-bare-two.log
+[ "$(grep -c '^  status ' /tmp/v-bare-two.log)" = 2 ] \
+    || { echo "--bare over two identifiers came back as $(grep -c '^  status ' /tmp/v-bare-two.log) records"; cat /tmp/v-bare-two.log; exit 1; }
+absent "Exercises the graph" /tmp/v-bare-two.log
+echo "view-smoke: the bare reading drops the rationale and keeps the links"
+# srs-end: FR-VIEW-430
+# verifies: FR-VIEW-440
+# The requirements its links name, printed under it and bare as well
+# (FR-VIEW-440). The fixture is built for the two ways this goes wrong: its
+# record names FR-CORE-010 over two fields and FR-CORE-030 over two more, so
+# a printer with no guard against a repeat prints five records rather than
+# three; and FR-CORE-010 names FR-CORE-080, which this record does not, so a
+# printer that walks a second level prints that one too.
+./srs-dd/spec show --linked FR-CORE-020 > /tmp/v-linked.log
+[ "$(grep -c '^  status ' /tmp/v-linked.log)" = 3 ] \
+    || { echo "--linked came back as $(grep -c '^  status ' /tmp/v-linked.log) records, expected 3"; cat /tmp/v-linked.log; exit 1; }
+grep -q "^FR-CORE-010 — " /tmp/v-linked.log
+grep -q "^FR-CORE-030 — " /tmp/v-linked.log
+absent "^FR-CORE-080 — " /tmp/v-linked.log
+absent "Exercises the graph" /tmp/v-linked.log
+# A record named by the call and already printed as another's link keeps its
+# own links: FR-CORE-010 is what FR-CORE-020 derives from, and FR-CORE-080
+# hangs off FR-CORE-010 alone, so a loop that skips the second identifier
+# whole answers a two-identifier call with less than the same call split.
+./srs-dd/spec show --linked FR-CORE-020 FR-CORE-010 > /tmp/v-linked-both.log
+grep -q "^FR-CORE-080 — " /tmp/v-linked-both.log \
+    || { echo "a named record printed as another's link lost its own links"; cat /tmp/v-linked-both.log; exit 1; }
+[ "$(grep -c '^FR-CORE-010 — ' /tmp/v-linked-both.log)" = 1 ] \
+    || { echo "the record named twice over was printed twice"; cat /tmp/v-linked-both.log; exit 1; }
+echo "view-smoke: the linked requirements come with it, one level, none twice"
+# srs-end: FR-VIEW-440
 # verifies: FR-VIEW-030
 # And the opposite direction under the upward flag (FR-VIEW-030). Only the
 # downward walk was asserted, so `--up` could have printed the same tree, or
@@ -1745,15 +1807,27 @@ rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-990 --where ) > /dev/null 2>/t
     || { echo "--where over an unknown identifier did not refuse it with exit 1"; exit 1; }
 echo "view-smoke: --where says when nothing realizes a requirement, and refuses an unknown one"
 
-# --- Two identifiers on the line are the commonest way of asking for more
-# --- than the card shows: answered with one sentence that names both and
-# --- says what to do, exit 2 — not the usage block. Any other stray
-# --- argument is refused as before.
+# --- The card takes several identifiers; the readings behind the selectors
+# --- are each written for one requirement, so several under one of them is
+# --- answered with a sentence naming the selector, exit 2 — not the usage
+# --- block. Any other stray argument is refused as before.
 rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --where ) > /tmp/srs-two.out 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "two identifiers left the reading with exit $rc, expected 2"; cat /tmp/srs-two.out; exit 1; }
-grep -q "^spec show: one requirement at a time — FR-CORE-010 FR-CORE-020 is 2; call it once per identifier, or spec cite FR-CORE-010 FR-CORE-020 for the citations$" /tmp/srs-two.out \
-    || { echo "two identifiers were not answered with the one-sentence refusal"; cat /tmp/srs-two.out; exit 1; }
+[ "$rc" = 2 ] || { echo "two identifiers under --where left the reading with exit $rc, expected 2"; cat /tmp/srs-two.out; exit 1; }
+grep -q "^spec show: --where takes one requirement — FR-CORE-010 FR-CORE-020 is 2; call it once per identifier$" /tmp/srs-two.out \
+    || { echo "two identifiers under --where were not answered with the sentence naming it"; cat /tmp/srs-two.out; exit 1; }
 absent "usage:" /tmp/srs-two.out
+# The same for the other two selectors, so the sentence names the reading
+# that refused rather than one of them standing for all three.
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --tree ) > /tmp/srs-two-tree.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "^spec show: --tree takes one requirement — " /tmp/srs-two-tree.out \
+    || { echo "two identifiers under --tree were not refused by name"; cat /tmp/srs-two-tree.out; exit 1; }
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --source ) > /tmp/srs-two-src.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "^spec show: --source takes one requirement — " /tmp/srs-two-src.out \
+    || { echo "two identifiers under --source were not refused by name"; cat /tmp/srs-two-src.out; exit 1; }
+# And with no selector the same two come back as two cards, in this target too.
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 ) > /tmp/srs-two-ok.out 2>&1
+[ "$(grep -c '^  status ' /tmp/srs-two-ok.out)" = 2 ] \
+    || { echo "two identifiers with no selector did not come back as two cards"; cat /tmp/srs-two-ok.out; exit 1; }
 rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 --bogus ) > /tmp/srs-bogus.out 2>&1 || rc=$?
 [ "$rc" = 2 ] && grep -q "unrecognized arguments: --bogus" /tmp/srs-bogus.out \
     || { echo "a stray flag is no longer refused as unrecognized"; cat /tmp/srs-bogus.out; exit 1; }
@@ -1765,11 +1839,12 @@ echo "view-smoke: two identifiers get one sentence and exit 2; a stray flag, and
 
 # srs-end: FR-VIEW-370
 # --- verifies: IF-SPEC-040 — an identifier whose area joins two words with an
-# --- underscore is read as one identifier, so the second on the line gets the
-# --- same sentence rather than the usage block.
+# --- underscore is read as one identifier, so the second on the line is taken
+# --- as a record this target does not hold rather than as a stray argument.
 rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-MAP_ILAND-020 ) > /tmp/srs-two-und.out 2>&1 || rc=$?
-[ "$rc" = 2 ] && grep -q "^spec show: one requirement at a time — FR-CORE-010 FR-MAP_ILAND-020 is 2;" /tmp/srs-two-und.out \
+[ "$rc" = 1 ] && grep -q "no requirement FR-MAP_ILAND-020" /tmp/srs-two-und.out \
     || { echo "IF-SPEC-040 — an identifier with an underscore in its area was not read as one"; cat /tmp/srs-two-und.out; exit 1; }
+absent "unrecognized arguments" /tmp/srs-two-und.out
 echo "view-smoke: an area of two words is read as one segment"
 # srs-end: IF-SPEC-040
 # --- verifies: FR-VIEW-380, FR-VIEW-300, FR-VIEW-400 — the region an annotation

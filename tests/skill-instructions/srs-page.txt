@@ -11,3 +11,4 @@ srs-dd/spec page --open
 srs-dd/spec page --link
 srs-dd/spec arch-doc --html
 srs-dd/spec grounds --html
+srs-dd/spec show <ID>…

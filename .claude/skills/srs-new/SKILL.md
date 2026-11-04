@@ -30,7 +30,7 @@ Every step puts what it proposes — the statement, the number, the method, the 
    srs-dd/spec list --area <AREA> --statements
    srs-dd/spec list --grep <word from the statement>
    srs-dd/spec list --code <path the behaviour touches> --statements
-   srs-dd/spec show <ID>  # incoming links: the blast radius
+   srs-dd/spec show <ID>…  # incoming links: the blast radius
    ```
 
    The search over words reads the project's prose beside its requirements, so a term the project uses and no requirement states is found here. Whatever turns up is named as `AGENTS.md` asks at its first mention, from `srs-dd/spec cite <ID>…`. Two questions, neither substituting for the other: whether this is already said somewhere, and what a new obligation lands on top of. Filling the links from memory answers the first badly and the second not at all.

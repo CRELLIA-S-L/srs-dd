@@ -47,5 +47,5 @@ A name that is not one of the three, or the page's own, is refused rather than c
 ## When it is the wrong tool
 
 For a question about one requirement — what it links to, what breaks if it changes — the terminal answers faster:
-`srs-dd/spec show <ID>`, or `srs-dd/spec list --code <path>` from the other end.
+`srs-dd/spec show <ID>…`, or `srs-dd/spec list --code <path>` from the other end.
 The page is for reading a specification, not for interrogating it.

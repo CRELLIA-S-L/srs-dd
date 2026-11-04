@@ -33,3 +33,4 @@ Read that report once before sending it
 # is one of the review's passes, and its description claimed the word
 # review until 2026-10-16.
 Judging the work itself is `srs-review`
+srs-dd/spec show <ID>…

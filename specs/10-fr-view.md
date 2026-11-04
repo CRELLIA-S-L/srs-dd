@@ -2,7 +2,7 @@
 
 The viewer, the reading operations of `srs-dd/spec` over `srs-dd/tools/srs_cli/read/view.py`: the read-only projections of what the checker validates — terminal queries and one self-contained page.
 
-### FR-VIEW-010 — One requirement with its links resolved
+### FR-VIEW-010 — Requirements with their links resolved
 
 ```yaml
 status: implemented
@@ -16,9 +16,13 @@ tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
 
-When given a requirement identifier, the viewer **shall** print that requirement with its metadata, its statement, and its links resolved in both directions, incoming links included.
+When given one or more requirement identifiers, the viewer **shall** print each of them with its metadata, its statement, and its links resolved in both directions, incoming links included.
 
 **Rationale.** Incoming links are the blast radius of a change and are computed, so they exist nowhere in the source files.
+
+**The statement said "a requirement identifier" until 2026-11-03**: one identifier was never decided — no record argues for it — and the operation refused several in those words, so a caller after three requirements paid three requests, each of which re-reads the whole context before it.
+Measured over 24 runs of the scenarios: 108 full reads standing in 56 consecutive chains, which is 52 requests for nothing.
+The three readings behind the selectors each stay written for one requirement — the places, the regions behind them and the tree are their own requirements and say nothing about several — so a call naming several under one of them is refused in a sentence that names the selector.
 
 ### FR-VIEW-020 — Which requirements describe a file
 
@@ -47,7 +51,7 @@ derives_from: []
 depends_on: [FR-VIEW-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -826,7 +830,7 @@ derives_from: [FR-SKILL-220]
 depends_on: [FR-VIEW-010, FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/view.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -851,7 +855,7 @@ derives_from: [FR-VIEW-370]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -976,3 +980,53 @@ Asked for on 2026-10-24, and for the reason `FR-VIEW-200` was: the reader the pa
 A refinement of `FR-VIEW-420` for the branch that renders, with the cost that one names: reword the parent and this is reworded in silence.
 Linked rather than named, because every other reference on the page is a link and a number a reader cannot follow is worse here than in a terminal, where there is at least a path to paste.
 Read from the model (`IF-VIEW-020`), so the page resolves nothing itself.
+
+### FR-VIEW-430 — The same requirement without its rationale
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-220]
+refines: [FR-VIEW-010]
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-04
+```
+
+When asked for the requirement bare, the viewer **shall** print its metadata, its statement and its links resolved in both directions, and not its rationale.
+
+**Rationale.** The rationale is the expensive half, `FR-VIEW-350` says so, and until now the only reading that held it was the one that held everything.
+Over twenty-nine measured runs of the procedures the agent cut the output of the full read a hundred times — three calls of it in four.
+Twenty-four of those cuts named fields; the other seventy-six cut by line number, `head -3`, `head -12`, `head -45`, `tail -25`, because where the rationale ends is not fixed: over eight records the card ran from fourteen to forty-two lines and the links began between line eleven and line twenty-seven.
+A cut that misses is a second call for the same record, and five records were read twice that way.
+Measured on fifteen records of the project under test, the card is 3 584 characters and this reading 913.
+
+**The status is in the metadata and is printed here as everywhere**, at the maintainer's word: a reading that leaves out whether the requirement is built is a reading nobody can act on.
+
+**A projection the caller composes was measured and refused.** Twenty of the twenty-four cuts that named fields asked for one set — `code`, `tests`, `verification` — so a choice of fields buys nothing a fixed reading does not, and costs the guide a dozen field names and the caller one more thing to guess at. The guess is what the cutting by line number already is.
+
+### FR-VIEW-440 — The bare reading can carry the requirements it is linked to
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-430]
+depends_on: [FR-VIEW-220]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-04
+```
+
+When asked for the linked requirements as well, the viewer **shall** print beneath the requirement every requirement its links name, each of them bare, and go no further than those.
+
+**Rationale.** Of a hundred and six measured reads that had links to follow, thirty-six in a hundred were followed by a read of something the record was linked to: the identifiers alone leave the caller a call away from what they name.
+One level of links is 859 tokens on the project under test, where a record names 3.4 others on average; a token that enters the context is re-read by every request after it, 7.9 times on average over a run, so that level costs 6 753 tokens and the call it saves is worth 54 876 — 19 755 of them expected at thirty-six in a hundred.
+
+**On request rather than always, and this is what the measurement settled.** The arithmetic above inverts with the number of links: eight of them cost 13 967 against the same expected 19 755, and eighteen — which this specification has — cost 32 297, half again more than the call they save. Always is cheaper only below about eleven.
+Which reads need the radius is the procedure's to say and not the caller's to guess (`FR-SKILL-300` holds a procedure to naming it), and that is the difference between this request and the cutting it replaces.
+
+**One level, and nothing printed twice.** The links of the linked are a second level, and at 3.4 each a second level is a dozen records for one question; a record already printed in the same answer is not printed again, or a call naming twelve identifiers in one area prints most of that area three times over.
