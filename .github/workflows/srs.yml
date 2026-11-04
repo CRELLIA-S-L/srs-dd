@@ -114,6 +114,9 @@ jobs:
       - name: Dates smoke
         run: tests/dates-smoke.sh
 
+      - name: Set smoke
+        run: tests/set-smoke.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 

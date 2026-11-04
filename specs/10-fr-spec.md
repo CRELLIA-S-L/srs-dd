@@ -47,7 +47,7 @@ Where a requirement carries no `created` date, one command **shall** write the d
 **Rationale.** The date a requirement arrived is a fact git already holds and holds correctly — it cannot be backdated without rewriting history — but it is only reachable by reading the log, which does not scale and is not available to a reader working from a snapshot.
 Written into the block once, every lifecycle reading afterwards comes off the file in front of it.
 
-Its own command rather than a step in the checker, because this writes requirement blocks and nothing else here does.
+Its own command rather than a step in the checker, because it writes requirement blocks and the checker does not. `FR-SPEC-080` writes them too, by identifier and one field at a time; this one is the migration over a whole specification.
 `ADR-0009` puts that beyond the checker deliberately, and the exception is not that this tool is trusted but that a person runs it on purpose, once, the way a baseline is frozen.
 
 Leaving dated requirements untouched is what makes it safe to run twice.
@@ -165,3 +165,26 @@ The standards **shall** name every value their tools define for the reader to wr
 **Rationale.** These lists matched the code on 2026-09-25 — all but the map of `specs/`, which left out the standard itself — and nothing held them: each is a line or a table a person keeps beside a tuple in a tool, which is the shape every list this release found behind had.
 A value a reader cannot find in the standard is one they learn by writing it wrong and reading the refusal.
 The suite compares both ways where a list claims to be the whole set, and asks that each value be named at all where the standard names it in prose.
+
+### FR-SPEC-080 — A field of a requirement is written by identifier
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-040, FR-SPEC-020]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/set.py]
+tests: [tests/set-smoke.sh]
+created: 2026-11-04
+```
+
+Given a requirement's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that requirement's block, leaving every other field of it and every other requirement untouched.
+
+**Rationale.** Measured over one agent session on this repository: 688 calls wrote into `specs/`, `arch/` or `grounds/`, and 1 429 read those same files to find the place to write — 2.1 lookups per write, and every one of them a request whose context is read again.
+Of 140 composition failures in that session, 80 were a replacement that did not find what it was replacing; one of those edits came within a line of landing in a superseded requirement, because the phrase it searched for stands in that requirement and in the new one word for word.
+
+**By identifier, which is what removes both.** An identifier is unique, immutable and never reused (*Identifier*, `srs-dd/standard.md`), so a call that names one needs no search to find its block and cannot land in the neighbouring one. Addressing by text needs the file read first and can hit either; addressing by line number needs it read first and goes stale on the next edit above it.
+
+**What this does not oblige**, each wanting its own number: a run that writes nothing and says what it would, as `FR-SPEC-060` asks of the baseline; what the operation answers when the identifier or the field is not there; writing a requirement's block whole; and replacing its prose.

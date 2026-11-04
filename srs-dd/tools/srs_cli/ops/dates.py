@@ -9,8 +9,9 @@
 
 The date git already holds, written into the block once so later readings come
 off the file. A requirement that carries `created` is left alone, so a second
-run costs nothing. The one operation that writes requirement blocks, run by a
-person and never by a gate, a hook or an installer.
+run costs nothing. The migration over a whole specification, run by a person
+and never by a gate, a hook or an installer; `spec set` writes one field of
+one requirement.
 """
 
 # file implements: FR-SPEC-020
@@ -232,7 +233,7 @@ class Written:
 
 
 # implements: FR-DB-020, FR-DB-040
-# The one operation here that writes requirement blocks, which is why it is
+# The migration over a whole specification, which is why it is
 # run by a person and never by a gate: the dry run is a switch and not the
 # default, because the migration is the reason it exists.
 @operation

@@ -1,0 +1,195 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
+"""Write one field of one requirement, addressed by its identifier.
+
+    srs-dd/spec set FR-CORE-020 status=implemented
+    srs-dd/spec set FR-CORE-020 code=src/app.py,src/other.py
+
+Addressed by the identifier, which is unique, immutable and never reused, so
+the call needs no search to find the block and cannot land in the neighbouring
+record. Everything else in the file — every other field of that block, every
+other requirement, every line of prose — is written back as it was read.
+"""
+
+# file implements: FR-SPEC-080
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+from srs_cli.base.surface import Answer, operation
+from srs_cli.ops.base import Voice
+from srs_cli.read import check, parse
+
+SAYS = Voice("set")
+
+
+class Field:
+    """One field of one requirement, as the block spells it.
+
+    A list field is written in the inline form the format uses — `[a, b]` —
+    and an empty value is the empty list rather than a missing key, because
+    the key's absence is a different fact from its having nothing in it.
+    """
+
+    def __init__(self, name: str, value: str) -> None:
+        """The field named, carrying the value as the call spelled it."""
+        self.name = name
+        self.value = value
+
+    def line(self) -> str:
+        """The line this field occupies inside the metadata block."""
+        if self.name not in check.LIST_FIELDS:
+            return f"{self.name}: {self.value}"
+        items = [item.strip() for item in self.value.split(",") if item.strip()]
+        return f"{self.name}: [{', '.join(items)}]"
+
+
+class Block:
+    """The metadata block of one requirement, rewritten with one field set.
+
+    The file is walked rather than searched: a fenced block anywhere is
+    stepped over whole, as every checker steps over it, and the record is
+    reached by its heading. Nothing outside its own block is rebuilt.
+    """
+
+    def __init__(self, path: Path, identifier: str) -> None:
+        """That file, and the record inside it this write is addressed to."""
+        self.path = path
+        self.identifier = identifier
+        self.lines: list[str] = []
+        self.out: list[str] = []
+        self.index = 0
+        self.written = False
+
+    def set(self, field: Field) -> bool:
+        """Write that field into that record, and say whether the record was found."""
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+        self.out, self.index, self.written = [], 0, False
+        self._walk(field)
+        if self.written:
+            self.path.write_text("\n".join(self.out), encoding="utf-8")
+        return self.written
+
+    def _walk(self, field: Field) -> None:
+        """The file from its first line, copying out until the record is reached."""
+        while self.index < len(self.lines):
+            line = self.lines[self.index]
+            if parse.RE_FENCE.match(line):
+                end = parse.skip_fence(self.lines, self.index)
+                self.out.extend(self.lines[self.index : end])
+                self.index = end
+                continue
+            self.out.append(line)
+            self.index += 1
+            heading = check.RE_HEADING.match(line)
+            if heading and heading.group(1) == self.identifier:
+                self._record(field)
+
+    def _record(self, field: Field) -> None:
+        """From under the heading to the end of the metadata block."""
+        while self.index < len(self.lines):
+            line = self.lines[self.index]
+            if parse.RE_ANY_HEADING.match(line):
+                return  # no block under this heading; nothing to write into
+            if parse.RE_FENCE_OPEN.match(line):
+                self._fields(field)
+                return
+            if parse.RE_FENCE.match(line):
+                end = parse.skip_fence(self.lines, self.index)
+                self.out.extend(self.lines[self.index : end])
+                self.index = end
+                continue
+            self.out.append(line)
+            self.index += 1
+
+    def _fields(self, field: Field) -> None:
+        """The block itself: the field replaced where it stands, appended where it does not."""
+        self.out.append(self.lines[self.index])
+        self.index += 1
+        replaced = False
+        while self.index < len(self.lines):
+            line = self.lines[self.index]
+            if parse.RE_FENCE_CLOSE.match(line):
+                if not replaced:
+                    self.out.append(field.line())
+                self.out.append(line)
+                self.index += 1
+                self.written = True
+                return
+            if line.split(":", 1)[0].strip() == field.name:
+                self.out.append(field.line())
+                replaced = True
+            else:
+                self.out.append(line)
+            self.index += 1
+
+
+class Write:
+    """One call of this operation: where the record is, and what the write says."""
+
+    def __init__(self, identifier: str, assignment: str) -> None:
+        """The record named, and the `field=value` the call carried."""
+        self.identifier = identifier
+        self.assignment = assignment
+        self.specification = check.Specification()
+
+    def answer(self) -> Answer:
+        """The field written, or the reason it was not."""
+        if "=" not in self.assignment:
+            return SAYS.refuses(f"{self.assignment} is not field=value")
+        name, value = self.assignment.split("=", 1)
+        name = name.strip()
+        if name not in check.KNOWN_FIELDS:
+            known = ", ".join(sorted(check.KNOWN_FIELDS))
+            return SAYS.refuses(f"no field {name} — the format declares {known}")
+        where = self._file_of()
+        if where is None:
+            return SAYS.refuses(f"no requirement {self.identifier}")
+        if not Block(where, self.identifier).set(Field(name, value)):
+            return SAYS.refuses(f"{self.identifier} carries no metadata block to write into")
+        return Answer(text=f"{where.as_posix()} — {self.identifier} {name} set")
+
+    def _file_of(self) -> Path | None:
+        """The file that holds the record, read off the specification rather than guessed."""
+        for full, rel in self.specification.files():
+            for record in self.specification.parse_file(full, rel, []):
+                if record.id == self.identifier:
+                    return Path(full)
+        return None
+
+
+# implements: FR-DB-020, FR-DB-040
+# The second operation that writes requirement blocks, and the first a caller
+# runs more than once: what is kept out of a project's specification is the
+# framework writing of its own accord — a gate, a hook, an upgrade — and not a
+# call somebody makes on purpose (ADR-0009).
+@operation
+class Set:
+    """Write one field of one requirement, addressed by its identifier."""
+
+    name = "set"
+
+    @classmethod
+    def arguments(cls, parser_: argparse.ArgumentParser) -> None:
+        """The record, and the field=value to write into it."""
+        parser_.add_argument("identifier", metavar="ID", help="a requirement, e.g. FR-CORE-020")
+        parser_.add_argument("assignment", metavar="FIELD=VALUE", help="e.g. status=implemented")
+
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Write it, or say why it was not written.
+
+        A configuration the checker cannot work with is a call that could not
+        run, as it is for every operation that reads the specification.
+        """
+        try:
+            return Write(args.identifier, args.assignment).answer()
+        except check.ConfigurationError as exc:
+            return SAYS.refuses(str(exc))
+
+
+# srs-end: FR-DB-020, FR-DB-040
