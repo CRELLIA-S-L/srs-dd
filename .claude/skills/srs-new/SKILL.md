@@ -22,7 +22,8 @@ Every step puts what it proposes — the statement, the number, the method, the 
    ```
 
    then open `specs/10-fr-<area>/1000-1999.md` with the area's heading and write the requirement there. Nothing in the moved file changes; `srs-dd/spec check` reports the same requirements as before plus the new one, and `srs-dd/spec diff HEAD` names only the new one. An area already a directory takes the new requirement in the file whose name holds its thousand, opening the next file when the thousand is full. A number between tens — `025` beside `020` — is for a requirement written beside an existing one, goes in the file of its thousand, and never continues the sequence.
-4. **Statement.** Pick the pattern from the *How to phrase* table, a modal verb from the lexicon, and write in the lexicon's language. Then judge what no checker reaches, and say what you found: the checker proves the form — one bolded verb, a resolvable link, a fitting status — and cannot tell whether the sentence describes **one** capability, whether a reader could **confirm** it holds, whether a word like "quickly", "as needed" or "where possible" has made it unfalsifiable, or whether it describes **how** instead of what. Say it — "this names two capabilities, I would split it"; "nothing here says how anyone would check it" — and where it is sound, say that too, in a clause. Two instruments make it cheaper: **count the obligations, not the verbs** — a verb carrying a list of objects is as compound as two verbs (*How to phrase* says what to do), and more than one means more than one requirement, said before the number is chosen, because identifiers are never reused; and **where conditions combine, draw the decision table** — causes down the side, effects across, one row per combination that can occur — which answers whether the statement is singular and what the tests will have to cover; skip it for an unconditional statement.
+4. **Statement.** Pick the pattern from the *How to phrase* table, a modal verb from the lexicon, and write in the lexicon's language. Then judge what no checker reaches, and say what you found: the checker proves the form — one bolded verb, a resolvable link, a fitting status — and cannot tell whether the sentence describes **one** capability, whether a reader could **confirm** it holds, whether a word like "quickly", "as needed" or "where possible" has made it unfalsifiable, whether it describes **how** instead of what, or whether it can be read at all without opening another requirement. Say it — "this names two capabilities, I would split it"; "nothing here says how anyone would check it" — and where it is sound, say that too, in a clause. Two instruments make it cheaper: **count the obligations, not the verbs** — a verb carrying a list of objects is as compound as two verbs (*How to phrase* says what to do), and more than one means more than one requirement, said before the number is chosen, because identifiers are never reused; and **where conditions combine, draw the decision table** — causes down the side, effects across, one row per combination that can occur — which answers whether the statement is singular and what the tests will have to cover; skip it for an unconditional statement.
+   A statement that leans on another record is the one of the five an agent writes on purpose, because the other record already holds the list: inline what this one obliges, and where the set is genuinely that requirement's — splitting it would destroy the claim that these are all of them — name it and put it in a link field in step 7, which is the half the checker sees.
 5. **Verification method.** Ask how conformance will be checked (`T`/`D`/`I`/`A`); no answer means it is not a requirement yet. Then read the statement back against the answer and say where the method has nothing to confirm — `T` over a sentence no test could assert is the usual one, and this is the one moment the question costs nothing.
 6. **What is already written.** Before the links are chosen, resolve which requirements already speak to this behaviour and what points at those, and say what you found — including "nothing". **Say what you searched, not only what came back** — the area, the words, the paths: a text search matches the word you guessed, the project's word may differ, and only the maintainer can tell, in one glance, if the words are in the report.
 
@@ -34,11 +35,37 @@ Every step puts what it proposes — the statement, the number, the method, the 
    ```
 
    The search over words reads the project's prose beside its requirements, so a term the project uses and no requirement states is found here. Whatever turns up is named as `AGENTS.md` asks at its first mention, from `srs-dd/spec cite <ID>…`. Two questions, neither substituting for the other: whether this is already said somewhere, and what a new obligation lands on top of. Filling the links from memory answers the first badly and the second not at all.
-7. **Links.** Propose candidates from what step 6 turned up, for each link field.
+7. **Links.** Propose candidates from what step 6 turned up, for each link field. A requirement the statement itself names belongs here too, in the field that says why it is leaned on: the sentence may name it, the link bears the weight.
 8. **Initial status.** Per the *Lifecycle* section of `srs-dd/standard.md`.
 9. **Rationale.** Ask why this way, if the answer is not obvious; write it down.
 
-Then write the requirement into the file, `created` carrying the date you write it on — nothing recovers that date afterwards, since the history holds the day the commit landed — and run `srs-dd/spec check`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
+Before it goes in, run `srs-dd/spec cite` over every requirement the record itself names — the statement and the rationale both — and read the status that comes back: a `superseded` or `withdrawn` number in your own text is either the successor's number or a sentence that says the old one has gone. The identifiers come from the record you wrote rather than from step 6, which ran before there was a text to read.
+
+Then write it. One operation records the requirement and reads the block on its standard input — the title on the first line, the fields fenced as `yaml`, the statement, the rationale under its marker, which is the order the record keeps in the file. `srs-dd/spec new --beside <ID>` takes the type and the area from that requirement instead of being given them:
+
+````
+srs-dd/spec new --area <AREA> --type <TYPE> <<'BLOCK'
+<the title, on the first line>
+
+```yaml
+status: <per Lifecycle>
+verification: <T|D|I|A>
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: <the date you write it on>
+```
+
+<the statement>
+
+**Rationale.** <why this way>
+BLOCK
+````
+
+It answers with the identifier it wrote. `created` is the one field nothing recovers afterwards, since the history holds the day the commit landed. Then run `srs-dd/spec check`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
 
 ## What it stands on
 

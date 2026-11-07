@@ -93,6 +93,8 @@ RULES = (
     "draft-with-code",
     "rests-on-draft",
     "rests-on-withdrawn",
+    "rests-on-superseded",
+    "statement-link-unlisted",
     "test-missing",
     "unlinked",
     "annotation-unknown-area",
@@ -972,6 +974,7 @@ class Rules:
         self._identity(req)
         self._keys(req)
         self._statement(req)
+        self._statement_links(req)
         self._realization(req)
 
     def _normalize(self, req: Requirement) -> None:
@@ -1061,6 +1064,29 @@ class Rules:
             )
         # srs-end: FR-CHK-020
 
+    # implements: FR-CHK-330
+    # The first paragraph alone, because the statement is one: anything written under it
+    # and above the rationale marker is prose, and prose names what it likes.
+    def _statement_links(self, req: Requirement) -> None:
+        """An identifier the statement names that no link field of that requirement carries."""
+        if req.cancelled or not req.statement:
+            return
+        carried = {target for field in LINK_FIELDS for target in req.links(field)}
+        sentence = req.statement.split("\n\n")[0]
+        for rid in dict.fromkeys(self.configuration.in_text.findall(sentence)):
+            # A number the specification does not carry is not another requirement:
+            # the advice below would turn this warning into a dangling-link error.
+            if rid == req.id or rid in carried or rid not in self.by_id:
+                continue
+            self.findings.rule(
+                "statement-link-unlisted",
+                f"{req.where} — {req.id} names {rid} in its statement and no link field carries it: "
+                "add it to derives_from, depends_on or refines",
+                req,
+            )
+
+    # srs-end: FR-CHK-330
+
     def _realization(self, req: Requirement) -> None:
         """What a status obliges: the code field, the paths it names, and a replacement."""
         # Both realized statuses oblige the code field: they differ by how much is built.
@@ -1123,6 +1149,18 @@ class Rules:
                 "re-point it, promote it, or withdraw it too",
                 req,
             )
+        elif not req.cancelled and field in GROUND_FIELDS and self.by_id[target].status == "superseded":
+            # implements: FR-CHK-320
+            # The successor is in the message because it makes the fix mechanical, which is
+            # the whole difference from a withdrawal, where the resolution is a decision.
+            successor = self.by_id[target].meta.get("superseded_by", "") or "its successor"
+            self.findings.rule(
+                "rests-on-superseded",
+                f"{req.where} — {req.id} is {req.status} and rests on superseded {target} ({field}): "
+                f"re-point it at {successor}",
+                req,
+            )
+            # srs-end: FR-CHK-320
         # Every live status: a deferred requirement whose ground was withdrawn is approved
         # work with nothing under it. `conflicts_with` is out — it stood on nothing.
 

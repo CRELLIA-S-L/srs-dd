@@ -697,7 +697,7 @@ These are the two services the starters are for; a pipeline elsewhere is read by
 status: implemented
 verification: T
 derives_from: [FR-CI-180]
-depends_on: [FR-INIT-270]
+depends_on: [FR-INIT-270, FR-INIT-370]
 refines: []
 conflicts_with: []
 code: [tools/srs_init.py, srs-dd/README.md]
@@ -710,6 +710,9 @@ The installer **shall** put every file that stays the framework's — the tools,
 **Rationale.** After an install two authors wrote into the same places, and the border between them was only implied: a marker in a file, a prefix in a name, a row in a table. Articles of the constitution were numbered by both, each taking the next free number; the guide held the framework's numbered rules and the project's additions in one file that `--force` replaced whole; `tools/` and `.claude/skills/` held files of both with nothing saying which an upgrade rewrites. The first visible case was ART-100, written twice on 2026-09-25 and 2026-09-29 by the framework and by a project; the others are of the same kind.
 Ownership is now a place: what is under `srs-dd/` is the framework's and an upgrade rewrites the files it owns there, naming any other path it finds (`FR-INIT-380`), what is outside is the project's and the framework writes it once as a starter or never. The procedures are the one exception, because the client looks for them under `.claude/skills/` and nowhere else (`FR-SKILL-450`).
 This repository is the first project of its own method, and here the rule is literal: its `srs-dd/` is the source the installer copies, not a copy; `tools/` keeps what never ships — the installer, the release, the measurements, the local self-test — and `skeleton/` keeps only the starters of the project's files.
+
+**The dependency on `FR-INIT-370` was written down on 2026-11-05**, under INV-SPEC-065.
+The statement had leaned on it since it was written — the region is that requirement's to define, and this one names it rather than defining it twice — with nothing in the fields saying so, which is the one case FR-CHK-330 found in this specification on the day it was built.
 
 ### FR-INIT-330 — A directory of that name that is not the framework's is refused
 

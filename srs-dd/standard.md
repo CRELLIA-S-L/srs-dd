@@ -184,6 +184,7 @@ Ready-made patterns (shown with the default English lexicon — substitute your 
 A requirement is obliged to be:
 
 - **singular** — one capability, one verb;
+- **complete** — understood without reading another requirement;
 - **verifiable** — the statement makes it plain how to confirm it holds;
 - **unambiguous** — no “fast”, “convenient”, “if possible”;
 - **about what, not how** — implementation lives in code, only behavior lives here.
@@ -197,8 +198,15 @@ Ask instead whether the items are separable:
 could each be built and called done while the others were missing, with a reader unable to tell?
 That is the compound one.
 
+Complete is the one with a trap in it, because leaning on another requirement reads as economy.
+The other record already defines the list, so why write it twice — and the cost is the one thing a requirement is for: when the behavior turns out wrong, there is no answer to which of the two records was.
+Write what the statement obliges in the statement.
+Where it genuinely delegates a set another requirement defines — the sections a page carries, the exit codes a caller relies on, where splitting the set would destroy the claim that these are all of them — name that requirement and carry it in a link field as well: the sentence may name it, the link bears the weight, and a reading from either end finds the other.
+A relationship between two requirements is data rather than prose.
+
 A rationale is written whenever the requirement is not obvious.
 It answers “why this way” about the statement — why this obligation, this boundary, this number — and six months later it is the only thing that saves you from redoing the debate in circles.
+None of the obligations above binds it: it explains, and what it explains includes what has since changed, so a cancelled number is at home there in a sentence that says so.
 
 ## Line breaks
 
@@ -379,6 +387,8 @@ The framework's own text is not the project's writing either — `srs-dd/`, the 
 | `draft-with-code` | A `draft` requirement whose `code` field is not empty — implementation ahead of approval |
 | `rests-on-draft` | An `implemented` or `partial` requirement that derives from, depends on or refines a `draft` one |
 | `rests-on-withdrawn` | A requirement still in force that derives from, depends on or refines a `withdrawn` one |
+| `rests-on-superseded` | A requirement still in force that derives from, depends on or refines a `superseded` one, with the successor to re-point it at |
+| `statement-link-unlisted` | A requirement whose statement names another requirement that none of its own link fields carries |
 | `test-missing` | An `implemented` or `partial` requirement with `verification: T` and an empty `tests` field |
 | `unlinked` | A requirement linked to nothing that nothing links to |
 | `annotation-unknown-area` | An annotation naming an identifier whose type or area the project does not declare — likely an example |

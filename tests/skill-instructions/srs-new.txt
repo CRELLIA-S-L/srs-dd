@@ -39,3 +39,16 @@ no longer says what is about to be built
 reworded as the loop closes
 settles a rule which will bind the work
 srs-dd/spec show <ID>…
+
+# the call that records the requirement and what it reads on its input, which the
+# procedure wrote nowhere until 2026-11-07 (FR-SKILL-965): six runs of the writing
+# scenario each spent a call on `spec new --help` and two or three more reading
+# `ops/new.py` to find the form.
+srs-dd/spec new --area
+srs-dd/spec new --type
+srs-dd/spec new --beside
+standard input
+on the first line
+verification:
+```yaml
+**Rationale.** <

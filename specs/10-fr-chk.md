@@ -766,3 +766,57 @@ The field alone, because the prose of a record quotes identifiers as examples: `
 A status is not read either. A decision names what it named when it was decided, so a `superseded` or a `withdrawn` requirement still resolves and is not reported — the same reason the first entry of `specs/91-open-issues.md` has stayed open rather than adding a section to the records written before `FR-SPEC-030`.
 
 The head's shape is read through `srs_parse`, where every record shape lives, and not through the viewer's model, which also reads it: the model's part depends on the checker's and a dependency the other way would run against the declared order of parts (`FR-ARCH-590`). That move is `ADR-0064`.
+
+### FR-CHK-320 — A requirement resting on a superseded one is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [INV-SPEC-050]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-05
+```
+
+When a requirement that has not been cancelled derives from, depends on or refines a `superseded` one, the checker **shall** report it as a warning naming both and the successor.
+
+**Rationale.** A rule of its own rather than a widening of FR-CHK-190, because a supersession resolves where a withdrawal does not: the successor exists, ADR-0013 expects the dependants to be re-pointed at it, and a live link still naming the old one is that re-pointing left undone.
+The report carries the successor, so the fix is mechanical where the withdrawn case needs a decision.
+
+Measured on 2026-11-05, no link of this shape exists in this project or in the one its suites run against — 520 and 240 requirements, 4 and 14 of them cancelled.
+That half is clean because the procedure for cancelling walks the links by hand every time, and nothing but the procedure holds it.
+This rule is the latch on a door somebody closes carefully.
+
+A warning and not an error for the reason FR-CHK-190 gives, and `conflicts_with` is not counted for the reason it is not counted there.
+
+### FR-CHK-330 — An identifier a statement names is carried by a link field
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-065]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-05
+```
+
+When a requirement's statement names another requirement that none of that requirement's link fields carries, the checker **shall** report it as a warning naming both.
+
+**Rationale.** The mechanical half of INV-SPEC-065, as FR-CHK-020 is the mechanical half of INV-SPEC-060.
+Whether a reader can understand the statement without the other record is a judgement nothing automates; whether the dependency it leans on is written down where every reading of the specification can see it is not.
+
+A warning under a name rather than an error, for the reason the rule table gives: a rule that can fire on a specification already written arrives with an upgrade, and an error would break every project holding one of these until somebody edited it.
+A `--strict` run still fails on it where a project wants that.
+
+The statement and not the rationale.
+A rationale names other requirements by design — 361 of this project's 516 live records do — and most of those name what happened rather than what the system does now.
+A rule over them would fire where the text is right, and a rule that does that is turned off.
+
+A number the specification does not carry is left alone for a different reason: it is not another requirement, and the one thing the message asks for — put it in a link field — would turn this warning into a dangling-link error.
+A mistyped identifier inside a statement is read by no rule, here or anywhere else, and this is not the rule to make it one.

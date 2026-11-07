@@ -661,6 +661,101 @@ rule "FR-CHK-190 strict fails" 1 "treated as errors" --strict
 silent "FR-CHK-190 ignores conflicts_with" 0 "FR-CORE-030 is deferred"
 
 # srs-end: FR-CHK-190
+# --- verifies: FR-CHK-320 — a live requirement resting on a superseded one, at every
+# --- live status, through each of the three ground fields, with the successor
+# --- named, and not through `conflicts_with`.
+REPLACED='status: superseded
+verification: I
+created: 2026-01-05
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+superseded_by: FR-CORE-060
+code: []
+tests: []'
+CANCELLED="${META/status: deferred/status: withdrawn}"
+spec < <(block FR-CORE-010 "Superseded ground" "$REPLACED" \
+               'The system **shall** have done it the old way.'
+         block FR-CORE-060 "The way it is done now" "$META" \
+               'The system **shall** do it the new way.'
+         block FR-CORE-020 "Deferred, and standing on it" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               'The system **shall** act.'
+         block FR-CORE-030 "Diverging from it on purpose" \
+               "${META/conflicts_with: \[\]/conflicts_with: [FR-CORE-010]}" \
+               'The system **shall** differ.'
+         block FR-CORE-040 "Derives from it" \
+               "${META/derives_from: \[\]/derives_from: [FR-CORE-010]}" \
+               'The system **shall** derive.'
+         block FR-CORE-050 "Refines it" \
+               "${META/refines: \[\]/refines: [FR-CORE-010]}" \
+               'The system **shall** narrow.'
+         block FR-CORE-070 "Cancelled, and still naming it" \
+               "${CANCELLED/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               'The system **shall** have stood on what went.')
+# The successor is in the message because the fix is mechanical, which is the
+# whole difference from FR-CHK-190, where the resolution is a decision.
+rule "FR-CHK-320 names the dependant, the superseded one and the successor" 0 \
+     "FR-CORE-020 is deferred and rests on superseded FR-CORE-010 (depends_on): re-point it at FR-CORE-060"
+rule "FR-CHK-320 covers derives_from" 0 \
+     "FR-CORE-040 is deferred and rests on superseded FR-CORE-010 (derives_from)"
+rule "FR-CHK-320 covers refines" 0 \
+     "FR-CORE-050 is deferred and rests on superseded FR-CORE-010 (refines)"
+rule "FR-CHK-320 strict fails" 1 "treated as errors" --strict
+silent "FR-CHK-320 ignores conflicts_with" 0 "FR-CORE-030 is deferred"
+# A cancelled requirement is outside the rule: its links are history, and there
+# is nothing left to re-point.
+silent "FR-CHK-320 leaves a cancelled dependant alone" 0 "FR-CORE-070 is withdrawn"
+
+# srs-end: FR-CHK-320
+# --- verifies: FR-CHK-330 — an identifier the statement names that no link field of
+# --- that requirement carries, and the three readings that stay quiet: the
+# --- same identifier carried by any of the fields, and one named in the
+# --- rationale, which is prose and under no such rule.
+LEANS='The system **shall** report each kind FR-CORE-010 names.'
+spec < <(block FR-CORE-010 "The set a statement leans on" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               'The system **shall** hold the three kinds.'
+         block FR-CORE-070 "Something for it to stand on" "$META" \
+               'The system **shall** be there.'
+         block FR-CORE-020 "Leaning with nothing written down" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               "$LEANS"
+         block FR-CORE-040 "Leaning, and the dependency written" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               "$LEANS"
+         block FR-CORE-050 "Leaning, and written as what it narrows" \
+               "${META/refines: \[\]/refines: [FR-CORE-010]}" \
+               "$LEANS"
+         block FR-CORE-060 "Naming it in the rationale alone" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               'The system **shall** stand on its own.
+
+**Rationale.** It replaced what FR-CORE-010 used to ask for.')
+rule "FR-CHK-330 names the requirement and what its statement leans on" 0 \
+     "FR-CORE-020 names FR-CORE-010 in its statement and no link field carries it"
+rule "FR-CHK-330 strict fails" 1 "treated as errors" --strict
+silent "FR-CHK-330 spares a dependency that is written down" 0 \
+       "FR-CORE-040 names FR-CORE-010"
+silent "FR-CHK-330 counts every link field, not depends_on alone" 0 \
+       "FR-CORE-050 names FR-CORE-010"
+silent "FR-CHK-330 leaves the rationale alone" 0 \
+       "FR-CORE-060 names FR-CORE-010"
+# A number the specification does not carry is not another requirement, and the
+# advice this rule gives would turn the warning into an error if it were taken.
+spec < <(block FR-CORE-010 "Naming a number nobody wrote" "$META" \
+               'The system **shall** report what FR-CORE-999 names.')
+silent "FR-CHK-330 leaves a number the specification does not carry alone" 0 \
+       "FR-CORE-010 names FR-CORE-999"
+# Its own number is not another requirement either, and a link field carrying it
+# would be the error against a requirement linking to itself.
+spec < <(block FR-CORE-010 "Naming its own number" "$META" \
+               'FR-CORE-010 **shall** be read as itself.')
+silent "FR-CHK-330 leaves a statement naming its own number alone" 0 \
+       "FR-CORE-010 names FR-CORE-010"
+
+# srs-end: FR-CHK-330
 # --- verifies: FR-CHK-160 — what a rule costs is the project's to set. The rule used
 # --- throughout is `unknown-key`, because it needs nothing but a key.
 UNKNOWN='status: deferred
@@ -1031,6 +1126,7 @@ from srs_cli.read import check
 
 published = (
     'unknown-key', 'draft-with-code', 'rests-on-draft', 'rests-on-withdrawn',
+    'rests-on-superseded', 'statement-link-unlisted',
     'test-missing', 'unlinked', 'annotation-unknown-area',
     'annotation-superseded', 'annotation-unlisted', 'annotation-unpaired',
     'annotation-absent', 'baseline-without-row', 'file-range',

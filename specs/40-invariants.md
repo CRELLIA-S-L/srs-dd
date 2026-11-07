@@ -162,6 +162,31 @@ That is the point rather than the cost: a `tests` field is worth reading only wh
 Written after the passage in `srs-dd/standard.md` that carries it, which is the shape FR-SKILL-090 warns about — the rule was sharpened first and only then noticed to have no number to be cited by.
 Recorded that way rather than backdated.
 
+### INV-SPEC-065 — A statement is read without reading another requirement
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md]
+tests: []
+created: 2026-11-05
+```
+
+A requirement's statement **shall** be understandable without reading another requirement.
+
+**Rationale.** This is `C4 - complete` of the guide the standard takes its phrasing rules from, which asks a statement to describe what it obliges "without needing other information to understand the requirement".
+A statement that sends its reader to another number is not one obligation anybody can verify: it is two records read together, and when the behaviour turns out wrong there is no answer to which of the two was.
+
+What a statement may still do is delegate a set another requirement defines — the sections a page carries, the gaps a reading reports — because the alternative is the same list written in two places, and a copy drifts (INV-SPEC-110).
+The reference is then carried by a link field as well, and FR-CHK-330 is where that is checked: the sentence may name it, the link bears the weight.
+A relationship between two requirements is data, and the guide keeps it in an attribute of its own rather than in a sentence.
+
+Measured on 2026-11-05: four of this project's 516 live statements name another requirement, three of them carried by a link field and one not; of the 226 in the project its suites run against, none.
+
 ### INV-GND-010 — Hypothesis identifiers are immutable and never reused
 
 ```yaml

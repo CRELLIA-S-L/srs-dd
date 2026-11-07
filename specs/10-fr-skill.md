@@ -281,7 +281,7 @@ What the procedure adds beyond the commands is what the commands do not say: the
 status: implemented
 verification: I
 derives_from: []
-depends_on: [FR-SKILL-090, INV-SPEC-060]
+depends_on: [FR-SKILL-090, INV-SPEC-060, INV-SPEC-065]
 refines: []
 conflicts_with: []
 code: [.claude/skills/srs-new/SKILL.md, .claude/skills/srs-harvest/SKILL.md, .claude/skills/srs/SKILL.md]
@@ -289,13 +289,17 @@ tests: []
 created: 2026-08-10
 ```
 
-When a statement is written or reworded, the procedure doing so **shall** judge it against the qualities no checker reaches — one capability, verifiable, unambiguous, and about behavior rather than implementation — and say what it found before the text is recorded.
+When a statement is written or reworded, the procedure doing so **shall** judge it against the qualities no checker reaches — one capability, verifiable, unambiguous, about behavior rather than implementation, and understood without reading another requirement — and say what it found before the text is recorded.
 
 **Rationale.** A specification may be written in any language, so a word list is the wrong instrument: what reads as vague depends on the sentence, not on the vocabulary, and a script strict enough to catch "as needed" would reject half of a language it does not know.
 An agent reads the sentence and can judge it, and that judgement is the only thing standing between a requirement and a statement nobody can test.
 It stays out of audit because the cost of fixing a statement is lowest before anything derives from it — but a statement enters through more doors than the authoring dialog.
 One is mined from code in a batch, another is reworded while the loop is closed around changed behavior, and both land in the same file at the same cost.
 Guarding one door and leaving two open protects the requirements least likely to be wrong.
+
+**The fifth quality arrived on 2026-11-05**, with INV-SPEC-065.
+The four this listed were the four the standard listed, and the standard had no rule about a statement that cannot be read without another record — so an agent could write one, pass every check, and leave a requirement whose obligation lives in two places.
+Half of it is mechanical and is FR-CHK-330; this is the half that is not, and it is here for the same reason the other four are: the cheapest moment to fix a statement is before anything derives from it.
 
 ### FR-SKILL-140 — The declared method is checked against the statement
 
@@ -560,6 +564,29 @@ A rule anchored to "the same files" would name a lookup with no input at exactly
 Which files answer it is the procedure's business: the area, the paths the behaviour will touch, the matrix.
 
 Said out loud rather than merely consulted, on the pattern of every other judgement in the authoring dialog: a lookup nobody reports is a lookup nobody can tell was made.
+
+### FR-SKILL-215 — A record's own references are read before it is written
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [FR-SKILL-200]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-new/SKILL.md]
+tests: []
+created: 2026-11-05
+```
+
+Before a requirement is written, the procedure writing it **shall** read the status of every requirement the new record's own text names.
+
+**Rationale.** FR-SKILL-210 asks what is already written about the behaviour.
+This asks about the record being written: the identifiers its own statement and rationale point at, which that lookup never reaches, because they are chosen after it.
+
+The status is the whole of what is read, and the citation already carries it (FR-SKILL-200), so this costs nothing but doing it before the write rather than after.
+Measured on 2026-11-05: an agent authoring a requirement took an identifier out of a neighbouring record's prose, wrote it into its own rationale, learned afterwards that it had been superseded, and went back into the file it had just left.
+That run was the most expensive of six measured, and the one run that wrote once and stopped was the cheapest.
 
 ### FR-SKILL-220 — What to read comes from the specification, not from a search
 
@@ -2297,6 +2324,32 @@ The authoring procedure **shall** have the agent write the date of writing into 
 It is the one field whose value nothing can recover later: a status is read off the lifecycle, a link off the requirement at the other end, and the day a requirement was written leaves no trace at all once the commit's date is the only one left (`FR-SPEC-020`).
 
 Written rather than asked about. The value is today's date, the dialog has nine steps already, and a question whose only answer is something the agent can read for itself is the step that teaches its reader to skip steps.
+
+### FR-SKILL-965 — The authoring procedure writes the call that records a requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: [NFR-SKILL-010]
+depends_on: [FR-SPEC-090, FR-SPEC-100]
+refines: []
+conflicts_with: []
+code: [.claude/skills/srs-new/SKILL.md]
+tests: [tests/skill-instructions.sh]
+created: 2026-11-07
+```
+
+The authoring procedure **shall** write the call that records a new requirement, and what the block that call reads on its standard input holds, in the order it holds it.
+
+**Rationale.** Measured over six runs of the scenario that writes a requirement: the dialog was followed to its last step and then the agent went looking for the operation. `srs-dd/spec new --help` was called once in every one of the six, and in every one the engine's own source was read as well — `ls srs-dd/tools/srs_cli/`, a search for `stdin`, then `ops/new.py` — two to three calls spent reading the implementation of a write the procedure had just asked for.
+Nothing written says what arrives on that input. `srs-dd/standard.md` holds no occurrence of `standard input` or of `stdin`: it describes the record as it lies in a file, which is not the contract of an operation. And the procedure's last step said to write the requirement into the file and named no operation at all, which is why part of those runs wrote the record with an editor instead of the operation `FR-SPEC-090` and `FR-SPEC-100` define.
+Three runs taken after the call was written reached for neither: none called the operation's help, none read its source, and all three wrote the record with the operation rather than with an editor, the specification reading clean after each.
+The reading is of those three facts alone, since the two sides differ in more than the procedure.
+
+**In the procedure rather than in the guide, the help or the vocabulary.** The guide is in the context of every session without a call and has fourteen words of room against its budget; the procedure is read first in every run of that scenario and has four hundred and forty. The help and the source are each a call, and the call is what this removes. `FR-VIEW-360`'s reading prints the words a block may use, and the contract of an operation's input is not a lexicon of words. `ADR-0098` records the comparison.
+
+**Written rather than described**, for the reason `FR-SKILL-985` gives: an explanation is what a shortened procedure loses first, and a written call is what gets copied.
+
 
 ### FR-SKILL-970 — The region names no operation the project cannot run
 

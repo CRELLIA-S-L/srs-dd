@@ -181,7 +181,7 @@ The project being read is named here because that is what decides which files th
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-140, FR-CHK-150, FR-CHK-190, FR-CHK-240, INV-SPEC-050]
+requirements: [FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-140, FR-CHK-150, FR-CHK-190, FR-CHK-240, FR-CHK-320, FR-CHK-330, INV-SPEC-050]
 names: [Rules, Cycles, CYCLE_FIELDS, DEPENDENCY_FIELDS]
 owns: [CYCLE_FIELDS, DEPENDENCY_FIELDS]
 ```
