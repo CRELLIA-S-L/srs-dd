@@ -273,9 +273,21 @@ cd "$(dirname "$0")/.."
 #               and still leaves the guide 37 words over 2 800. Raised rather
 #               than paid for by cutting an instruction, which is
 #               INV-SKILL-020.
+#   2026-11-09: 2 850 -> 2 900, on the maintainer's word. The two operations
+#               that write the specification now refuse what the format
+#               cannot hold — a value outside what it defines for a field,
+#               and a block lacking a field it requires (FR-SPEC-130,
+#               FR-SPEC-140) — and the guide says so where the caller types
+#               the value rather than leaving an agent to learn it by being
+#               refused. The guide stood at 2 838, twelve words under: the
+#               field write's clause took eight of them and the record
+#               write's nine did not fit, which is what moved the number.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
+#               a release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=2850
+GUIDE=2900
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

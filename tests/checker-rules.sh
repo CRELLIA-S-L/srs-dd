@@ -504,6 +504,37 @@ rule "FR-CHK-170 names the other required key" 1 \
      "required key 'status' is missing"
 
 # srs-end: FR-CHK-170
+# --- verifies: FR-CHK-340 — a value outside the set the format declares for a
+# --- key, for each of the two keys the format declares a set for: a loop
+# --- exercised at one entry is a loop that can lose the other quietly.
+spec < <(block FR-CORE-010 "A status of its own invention" \
+               "${META/status: deferred/status: banana}" 'The system **shall** act.')
+rule "FR-CHK-340 names the key and the value" 1 \
+     "status 'banana' is not one of"
+# And names the record rather than the file it is written in: the identifier is
+# what a reading is asked for, and the file is the tools' business. Asserted on
+# the finding's own line, since other findings of the same run do name a file.
+if grep -F "status 'banana'" /tmp/srs-rules.log | grep -q "\.md"; then
+    echo "FAIL FR-CHK-340 — the finding hands out the file the record is written in"
+    cat /tmp/srs-rules.log; exit 1
+fi
+spec < <(block FR-CORE-010 "A method of its own invention" \
+               "${META/verification: I/verification: Q}" 'The system **shall** act.')
+rule "FR-CHK-340 names the other key it declares a set for" 1 \
+     "verification method 'Q' is not one of"
+
+# srs-end: FR-CHK-340
+# --- verifies: FR-CHK-350 — the date is the one key whose form the format
+# --- states rather than a set of values, and a value without that form is an
+# --- error of the value and not of an absent key.
+spec < <(block FR-CORE-010 "A date that is no date" \
+               "${META/created: 2026-01-05/created: not-a-date}" 'The system **shall** act.')
+rule "FR-CHK-350 names the form the format states" 1 \
+     "created 'not-a-date' is not of the form YYYY-MM-DD"
+silent "FR-CHK-350 does not report the key as missing" 1 \
+     "required key 'created' is missing"
+
+# srs-end: FR-CHK-350
 # --- verifies: INV-SPEC-170 — the date is the third key the format requires,
 # --- so a block written without one is refused where it is written rather
 # --- than dated from the history a release later.

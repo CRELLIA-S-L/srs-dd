@@ -133,6 +133,15 @@ CANCELLED = ("superseded", "withdrawn")
 REALIZED = ("implemented", "partial")
 VERIFICATIONS = ("T", "D", "I", "A")
 
+# What the format says a key's value may be: one word out of a set, with the name
+# a message gives that key, or a form spelled the way a reader writes it. The
+# checker's findings and the refusals of the operations that write a block are
+# both read off these, so a value refused at the write is one the read would have
+# refused too, and neither carries a list of its own.
+SETS = {"status": (STATUSES, "status"), "verification": (VERIFICATIONS, "verification method")}
+RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+FORMS = {"created": (RE_DATE, "YYYY-MM-DD")}
+
 LINK_FIELDS = ("derives_from", "refines", "depends_on", "conflicts_with")
 LIST_FIELDS = (*LINK_FIELDS, "code", "tests", "exempt")
 SCALAR_FIELDS = ("status", "verification", "superseded_by", "created")
@@ -424,6 +433,84 @@ class Configuration:
 
 
 # srs-end: FR-CHK-090, FR-CHK-100
+
+
+class Permitted:
+    """What the format allows in a field, asked of the format rather than of a second list.
+
+    One sentence per refusal, read by the checker over a block it parsed and by
+    the operations that write one before they touch the file. A field the format
+    says nothing about — a path, a title — holds whatever it was given.
+    """
+
+    def __init__(self, configuration: Configuration) -> None:
+        """The project whose declared areas an identifier's middle segment is one of."""
+        self.configuration = configuration
+
+    def __repr__(self) -> str:
+        """The project whose grammar it reads an identifier against."""
+        return f"Permitted({self.configuration!r})"
+
+    def refusal(self, name: str, value: str) -> str | None:
+        """Why the format cannot hold that value in that field, or None where it can."""
+        text = value.strip()
+        if name in SETS:
+            return self._of_set(name, text)
+        if name in FORMS:
+            return self._of_form(name, text)
+        if name in LINK_FIELDS:
+            return self._identifiers(name, self.listed(value))
+        if name == "superseded_by":
+            return self._identifiers(name, [text])
+        if name == "exempt":
+            return self._rules(self.listed(value))
+        return None
+
+    @staticmethod
+    def listed(value: str) -> list[str]:
+        """The items of a list field, written inline as a block writes them or separated by commas as a call does.
+
+        Only a matched pair of brackets is taken off, and only from the ends: a
+        path that happens to begin with one is a path and not a list, and a
+        value stripped character by character loses the end of it.
+        """
+        text = value.strip()
+        if text.startswith("[") and text.endswith("]"):
+            text = text[1:-1]
+        return [item.strip() for item in text.split(",") if item.strip()]
+
+    def unknown_rule(self, name: str) -> str:
+        """What is wrong with a rule name no rule of the checker answers to."""
+        return f"exempt names an unknown rule {name!r}; the rules are {', '.join(RULES)}"
+
+    def _of_set(self, name: str, text: str) -> str | None:
+        """The value against the set the format declares for that key."""
+        allowed, naming = SETS[name]
+        if text in allowed:
+            return None
+        return f"{naming} {text!r} is not one of {'/'.join(allowed)}"
+
+    def _of_form(self, name: str, text: str) -> str | None:
+        """The value against the form the format states for that key."""
+        shape, spelled = FORMS[name]
+        if shape.match(text):
+            return None
+        return f"{name} {text!r} is not of the form {spelled}"
+
+    def _identifiers(self, name: str, items: list[str]) -> str | None:
+        """The first item that is no identifier of this project, said as a refusal."""
+        for item in items:
+            if not self.configuration.identifier.match(item):
+                declared = ", ".join(self.configuration.areas)
+                return (
+                    f"{name} names {item!r}, which is no identifier of this project: "
+                    f"one is <TYPE>-<AREA>-<NNN> with an area the project declares ({declared})"
+                )
+        return None
+
+    def _rules(self, items: list[str]) -> str | None:
+        """The first item that names no rule of the checker."""
+        return next((self.unknown_rule(item) for item in items if item not in RULES), None)
 
 
 class Requirement:
@@ -951,6 +1038,7 @@ class Rules:
         self.configuration = run.configuration
         self.findings = run.findings
         self.project = run.project
+        self.permitted = Permitted(run.configuration)
         self.by_id: dict[str, Requirement] = {}
 
     def __repr__(self) -> str:
@@ -1029,22 +1117,33 @@ class Rules:
             # srs-end: FR-CHK-180
         for name in req.exempt:
             if name not in RULES:
-                self.findings.error(
-                    f"{req.where} — exempt names an unknown rule {name!r}; the rules are {', '.join(RULES)}"
-                )
+                self.findings.error(f"{req.where} — {self.permitted.unknown_rule(name)}")
         # A key absent is named absent: the value check would describe the symptom.
         # implements: FR-CHK-170
         missing = {key for key in REQUIRED_FIELDS if key not in req.meta}
         for key in sorted(missing):
             self.findings.error(f"{req.where} — required key {key!r} is missing")
         # srs-end: FR-CHK-170
-        if "status" not in missing and req.status not in STATUSES:
-            self.findings.error(f"{req.where} — status {req.status!r} is not one of {'/'.join(STATUSES)}")
-        verification = req.meta.get("verification", "")
-        if "verification" not in missing and verification not in VERIFICATIONS:
-            self.findings.error(
-                f"{req.where} — verification method {verification!r} is not one of {'/'.join(VERIFICATIONS)}"
-            )
+        self._values(req, missing)
+
+    # implements: FR-CHK-340, FR-CHK-350
+    # Only the keys that are there: one that is absent is named absent by the
+    # rule above, so that the reader is not sent looking for a typo in a value
+    # nobody wrote. What a key may hold is the declaration at the top of this
+    # module, which the operations that write a block refuse against as well.
+    # The finding names the record and not the file it is written in: the
+    # identifier is what a reading of the specification is asked for, and the
+    # file is a thing the tools know and a reader need not.
+    def _values(self, req: Requirement, missing: set[str]) -> None:
+        """Each key whose value the format declares a set or a form for."""
+        for key in (*SETS, *FORMS):
+            if key in missing:
+                continue
+            refusal = self.permitted.refusal(key, req.meta.get(key, ""))
+            if refusal is not None:
+                self.findings.error(f"{req.id} — {refusal}")
+
+    # srs-end: FR-CHK-340, FR-CHK-350
 
     def _statement(self, req: Requirement) -> None:
         """The statement is there, and binds with exactly one verb of the lexicon."""

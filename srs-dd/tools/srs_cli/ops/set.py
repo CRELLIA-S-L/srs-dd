@@ -44,8 +44,7 @@ class Field:
         """The line this field occupies inside the metadata block."""
         if self.name not in check.LIST_FIELDS:
             return f"{self.name}: {self.value}"
-        items = [item.strip() for item in self.value.split(",") if item.strip()]
-        return f"{self.name}: [{', '.join(items)}]"
+        return f"{self.name}: [{', '.join(check.Permitted.listed(self.value))}]"
 
 
 class Block:
@@ -149,9 +148,25 @@ class Write:
         where = self._file_of()
         if where is None:
             return SAYS.refuses(f"no requirement {self.identifier}")
+        # implements: FR-SPEC-130
+        # After the record is found and before its file is opened, in the
+        # format's own words: what a field may hold is declared once where the
+        # checker reads it, so the refusal here and the error a reading would
+        # have raised are the same sentence. The address is answered first — a
+        # call with the wrong identifier is told that, not told about a field of
+        # a record nobody has.
+        refusal = check.Permitted(self.specification.configuration).refusal(name, value)
+        if refusal is not None:
+            return SAYS.refuses(refusal)
+        # srs-end: FR-SPEC-130
         if not Block(where, self.identifier).set(Field(name, value)):
             return SAYS.refuses(f"{self.identifier} carries no metadata block to write into")
-        return Answer(text=f"{where.as_posix()} — {self.identifier} {name} set")
+        # implements: INV-SPEC-190
+        # The record, not the file it sits in: the caller addressed the write by
+        # identifier and the file is the tooling's business — this answer named
+        # it from the root of whatever machine ran the call.
+        return Answer(text=f"{self.identifier} — {name} set")
+        # srs-end: INV-SPEC-190
 
     def _file_of(self) -> Path | None:
         """The file that holds the record, read off the specification rather than guessed."""

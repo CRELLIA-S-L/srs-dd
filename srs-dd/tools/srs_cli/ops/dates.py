@@ -203,7 +203,12 @@ class Written:
         for full, rel in self.files:
             for rid, date in Dating(full, history).run(dry_run=self.dry_run):
                 self.dated.append((rel, rid, date))
-                lines.append(f"{rel} — {rid} created {date}")
+                # implements: INV-SPEC-190
+                # The record it dated, not the file that holds it: the migration
+                # is read as a list of requirements, and the file each sits in is
+                # the tooling's business.
+                lines.append(f"{rid} created {date}")
+                # srs-end: INV-SPEC-190
         lines += self._undated(history)
 
         verb = "would be dated" if self.dry_run else "dated"

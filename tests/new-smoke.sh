@@ -229,6 +229,114 @@ grep -q "^### FR-CORE-2000 " specs/10-fr-core/2000-2999.md \
 ./srs-dd/spec check >/dev/null 2>&1 \
     || { echo "FAIL FR-SPEC-110 — the checker refuses the specification after the second range"; exit 1; }
 # srs-end: FR-SPEC-110, FR-SPEC-120
+# verifies: FR-SPEC-130, FR-SPEC-140
+# The block was written whatever it held, so the operation answered with an
+# identifier for a record the next check refuses. Each case asserts that no file
+# of the area grew: a refusal that wrote the record is no refusal.
+before=$(cat specs/10-fr-core/*.md | wc -l)
+blocked() {
+    local name=$1 says=$2 rc=0
+    ./srs-dd/spec new --area CORE --type FR > /tmp/new-blocked.log 2>&1 || rc=$?
+    [ "$rc" != 0 ] \
+        || { echo "FAIL — $name was written"; cat /tmp/new-blocked.log; exit 1; }
+    grep -qF "$says" /tmp/new-blocked.log \
+        || { echo "FAIL — the refusal of $name does not say what is wrong: $says"; cat /tmp/new-blocked.log; exit 1; }
+    [ "$(cat specs/10-fr-core/*.md | wc -l)" = "$before" ] \
+        || { echo "FAIL — the refused call of $name wrote into the area"; exit 1; }
+}
+blocked "a status of its own invention" "is not one of" <<'BLOCK'
+A status the format does not define
+```yaml
+status: banana
+verification: T
+```
+The system **shall** be refused for its status.
+BLOCK
+blocked "a date that is no date" "is not of the form YYYY-MM-DD" <<'BLOCK'
+A date the format cannot read
+```yaml
+status: deferred
+verification: T
+created: not-a-date
+```
+The system **shall** be refused for its date.
+BLOCK
+blocked "a link to an area the project does not declare" "no identifier of this project" <<'BLOCK'
+A link to nothing this project holds
+```yaml
+status: deferred
+verification: T
+depends_on: [FR-NOPE-999]
+```
+The system **shall** be refused for its link.
+BLOCK
+blocked "a block with no status" "carries no status" <<'BLOCK'
+A record carrying no status at all
+```yaml
+verification: T
+```
+The system **shall** be refused for the key it lacks.
+BLOCK
+blocked "a block with no verification method" "carries no verification" <<'BLOCK'
+A record carrying no verification method
+```yaml
+status: deferred
+```
+The system **shall** be refused for the other key it lacks.
+BLOCK
+blocked "a status written empty" "is not one of" <<'BLOCK'
+A record whose status is there and says nothing
+```yaml
+status:
+verification: T
+```
+The system **shall** be refused for the value and not for the absence.
+BLOCK
+# The refusal for an absent key names every one of them, not the first: a list
+# read one entry at a time is a list that can lose the others quietly.
+rc=0
+./srs-dd/spec new --area CORE --type FR > /tmp/new-bothkeys.log 2>&1 <<'BLOCK' || rc=$?
+A record carrying neither
+```yaml
+derives_from: []
+```
+The system **shall** be refused for both keys.
+BLOCK
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-140 — a block with neither required key was written"; exit 1; }
+grep -qF "carries no status, verification" /tmp/new-bothkeys.log \
+    || { echo "FAIL FR-SPEC-140 — the refusal names only one of the two missing keys"; cat /tmp/new-bothkeys.log; exit 1; }
+# The date is the key the operation supplies itself, so a block without one is
+# written rather than refused for it.
+./srs-dd/spec new --area CORE --type FR > /tmp/new-dated.log 2>&1 <<'BLOCK' \
+    || { echo "FAIL FR-SPEC-140 — a block without the date it is given was refused"; cat /tmp/new-dated.log; exit 1; }
+A record the operation dates itself
+```yaml
+status: deferred
+verification: T
+```
+The system **shall** be written with the date it was given.
+BLOCK
+./srs-dd/spec check >/dev/null 2>&1 \
+    || { echo "FAIL FR-SPEC-130 — the specification no longer parses after those refusals"; exit 1; }
+# srs-end: FR-SPEC-130, FR-SPEC-140
+# verifies: INV-SPEC-190
+# The identifier is what nothing else knows yet; the file it went into is the
+# tooling's business and is no longer answered with.
+./srs-dd/spec new --area CORE --type NFR > /tmp/new-answer.log <<'BLOCK'
+A record whose answer names itself
+```yaml
+status: deferred
+verification: T
+```
+The system **shall** be answered for by its identifier.
+BLOCK
+grep -qE "NFR-CORE-[0-9]+" /tmp/new-answer.log \
+    || { echo "FAIL INV-SPEC-190 — the answer does not name the record it wrote"; cat /tmp/new-answer.log; exit 1; }
+if grep -q "\.md" /tmp/new-answer.log; then
+    echo "FAIL INV-SPEC-190 — the answer hands out the file it wrote into"
+    cat /tmp/new-answer.log; exit 1
+fi
+# srs-end: INV-SPEC-190
 
 cd - >/dev/null
 rm -rf "$LAB"

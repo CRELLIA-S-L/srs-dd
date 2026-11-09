@@ -820,3 +820,43 @@ A rule over them would fire where the text is right, and a rule that does that i
 
 A number the specification does not carry is left alone for a different reason: it is not another requirement, and the one thing the message asks for — put it in a link field — would turn this warning into a dangling-link error.
 A mistyped identifier inside a statement is read by no rule, here or anywhere else, and this is not the rule to make it one.
+
+### FR-CHK-340 — A value outside the set the format declares for a key is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-09
+```
+
+Where a requirement carries a value outside the set the format declares for its key, the checker **shall** report it as an error naming the requirement, the key and the value.
+
+**Rationale.** The rule has run since the first checker and no requirement obliged it: the two findings — a status that is none of the six, a verification method that is none of the four — stand outside every annotation in the file, whose own file-level annotations are about the Python floor, the checker's speed and git. So the behaviour was undescribed, and the register already had its twin in `FR-GND-390` while the specification had none.
+It fires only where the key is there: an absent key belongs to `FR-CHK-170`, which exists so that the reader is not sent looking for a typo in a value nobody wrote.
+`FR-SPEC-130` is this rule at the write, and both read the same declaration rather than two lists of the same words.
+
+### FR-CHK-350 — A value without the form the format states for a key is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-09
+```
+
+Where the format states the form of a key's value rather than a set of values, the checker **shall** report as an error a value of that key that does not have that form.
+
+**Rationale.** The date is the only such key today: the standard's table of the block states `YYYY-MM-DD` for `created`, and no rule of the checker ever read it, so `created: not-a-date` passed every check this repository runs.
+A refusal only at the write would leave the read disagreeing with it — `FR-SPEC-130` refuses the value the moment somebody writes it with the command, and a record edited by hand would still pass, which is the asymmetry this closes.
+It is a rule of its own rather than part of `FR-CHK-340` because a set and a form are two things the format declares differently, and the keys they cover do not overlap.

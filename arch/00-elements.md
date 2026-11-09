@@ -8,7 +8,7 @@ The format is `srs-dd/arch.md`; the map is generated into `90-map.md`.
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/parse.py, specs/90-traceability.md]
-requirements: [CON-SPEC-010, CON-SPEC-030, FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-055, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-080, FR-CHK-090, FR-CHK-100, FR-CHK-110, FR-CHK-120, FR-CHK-130, FR-CHK-140, FR-CHK-150, FR-CHK-160, FR-CHK-170, FR-CHK-180, FR-CHK-190, FR-CHK-200, FR-CHK-210, FR-CHK-220, FR-CHK-230, FR-CHK-240, FR-CHK-250, FR-CHK-260, IF-CI-020, IF-SPEC-010, IF-SPEC-020, INV-SPEC-010, INV-SPEC-020, INV-SPEC-050, INV-SPEC-080, INV-SPEC-090, NFR-CHK-010, NFR-SPEC-010, FR-CHK-270, FR-CHK-280, FR-CHK-290, IF-SPEC-040, FR-CHK-300, FR-CHK-310, IF-SPEC-030, INV-SPEC-170, FR-CHK-320, FR-CHK-330]
+requirements: [CON-SPEC-010, CON-SPEC-030, FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-055, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-080, FR-CHK-090, FR-CHK-100, FR-CHK-110, FR-CHK-120, FR-CHK-130, FR-CHK-140, FR-CHK-150, FR-CHK-160, FR-CHK-170, FR-CHK-180, FR-CHK-190, FR-CHK-200, FR-CHK-210, FR-CHK-220, FR-CHK-230, FR-CHK-240, FR-CHK-250, FR-CHK-260, IF-CI-020, IF-SPEC-010, IF-SPEC-020, INV-SPEC-010, INV-SPEC-020, INV-SPEC-050, INV-SPEC-080, INV-SPEC-090, NFR-CHK-010, NFR-SPEC-010, FR-CHK-270, FR-CHK-280, FR-CHK-290, IF-SPEC-040, FR-CHK-300, FR-CHK-310, IF-SPEC-030, INV-SPEC-170, FR-CHK-320, FR-CHK-330, FR-CHK-340, FR-CHK-350]
 protects: [CON-SPEC-010, NFR-CHK-010]
 depends_on: []
 interface: the reading one call of `srs-dd/spec check` is made of — a `Checker` over a `Project`, answering with the text of its report, what belongs beside it and one of the exit codes `IF-CI-020` publishes, and writing `specs/90-traceability.md`; the record shape in the engine's package, imported by every other tool that reads a record — both layers, the dating command, the installer, the viewer and the citation measurement; and the rest of the module `srs_cli.read.check` — its grammar, its vocabulary, its configuration and its readers of a file — imported by the viewer, which projects what it parses, by the dating command, which edits the blocks it finds, and by the installer, for the identifier grammar and for the validation that stands before an adoption
@@ -60,7 +60,7 @@ Upgrade lives with install because the two share the rules about what is preciou
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py, tools/srs_release.py, CHANGELOG.md]
-requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040, FR-SPEC-080, FR-SPEC-090, FR-SPEC-100, FR-SPEC-110, FR-SPEC-120]
+requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040, FR-SPEC-080, FR-SPEC-090, FR-SPEC-100, FR-SPEC-110, FR-SPEC-120, FR-SPEC-130, FR-SPEC-140, INV-SPEC-190]
 protects: [INV-SPEC-030, INV-SPEC-040]
 depends_on: [E-010, E-110]
 decisions: [ADR-0082, ADR-0083]

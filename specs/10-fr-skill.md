@@ -2456,7 +2456,8 @@ tests: [tests/guide-parity.sh]
 created: 2026-11-08
 ```
 
-The agent guide the framework ships **shall** name every field a reading of the specification can be asked for, and the way a reading is given the fields it is to print.
+The agent guide the framework ships **shall** name every field a reading of the specification can be asked for, in the order a record is printed in, and the way a reading is given the fields it is to print.
 
 **Rationale.** The field names are the one part of a call an agent cannot infer: `--statements`, `--bare` and `--linked` are words no output prints, and a name that is nowhere written is found by asking the command — six runs of six spent a call on the writing operation's help before that call was written into the authoring procedure. The guide carries it rather than the help or the vocabulary of the block because the guide is already in the session when the first call is made, and asking costs the request this exists to save; `ADR-0098` named the guide the near miss for an operation's input and gave the reason as its budget, which the maintainer has since raised. The names and the way they are given are one obligation: the names alone cannot be used and the call alone has nothing to put in it.
+The order belongs to the naming rather than beside it: a reader who takes the guide's sequence for the order a record prints in is right to, so the sequence is that order and not a second list. Naming them alone was green while two pairs stood swapped against what every reading prints.
 What is named is what a call may ask for rather than everything an answer can hold: a place inside a sequence writes its own `file`, `line` and `kind`, and a reading writes a `note` where it has something to say — neither is a field anybody asks for, and the guide would be listing output instead of a vocabulary.

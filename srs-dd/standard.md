@@ -129,6 +129,7 @@ undo history noisy.
 | `created` | **yes** | `YYYY-MM-DD` | The date the requirement was written, written when it is written. `srs-dd/spec dates` dates a specification that predates the key being required, from its own history |
 
 A required key that is absent is an error naming the key.
+A value this table does not allow in a field is an error naming the key and the value, and the operations that write a block refuse it before the file is written.
 An optional one may be left out entirely; the checker reads it as empty. **A key that is neither is not an error** — it is reported as unknown, and only a project running `--strict` fails on it.
 That is deliberate: it is what lets a later version of the format add a key without breaking a specification written against an earlier one.
 Removing or renaming a key is the change that is not compatible, and the checker names the version that did it.
@@ -409,7 +410,7 @@ The framework's own text is not the project's writing either — `srs-dd/`, the 
 srs-dd/spec check
 ```
 
-The script catches uniqueness and well-formedness of identifiers, dangling references, a link naming its own requirement, cycles in the derivation links (`derives_from`, `refines`) and in the dependency links (`depends_on`), an empty `code` field with status `implemented` or `partial`, nonexistent paths, `superseded` without a replacement and a replacement named by anything but a `superseded` requirement, two requirements glued into one sentence, a missing required key, a status or verification value outside the vocabulary, a requirement with no title, statement or bolded modal verb, a field of the wrong shape, a key the format retired, an `exempt` naming no rule, and annotation drift (see *Annotations*).
+The script catches uniqueness and well-formedness of identifiers, dangling references, a link naming its own requirement, cycles in the derivation links (`derives_from`, `refines`) and in the dependency links (`depends_on`), an empty `code` field with status `implemented` or `partial`, nonexistent paths, `superseded` without a replacement and a replacement named by anything but a `superseded` requirement, two requirements glued into one sentence, a missing required key, a status or verification value outside the vocabulary, a value without the form the table of fields states for its key, a requirement with no title, statement or bolded modal verb, a field of the wrong shape, a key the format retired, an `exempt` naming no rule, and annotation drift (see *Annotations*).
 As a side effect, where it finds no error and `--strict` finds no warning, it rewrites `90-traceability.md`.
 
 The `--no-write` flag — check only, generate nothing.

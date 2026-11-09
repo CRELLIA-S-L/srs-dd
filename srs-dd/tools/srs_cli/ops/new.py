@@ -61,9 +61,10 @@ MAP = {
 class Draft:
     """The text a caller wrote: its title, its body, and the date it carries or lacks."""
 
-    def __init__(self, text: str) -> None:
-        """That text, as it arrived on the standard input."""
+    def __init__(self, text: str, today: str) -> None:
+        """That text, as it arrived on the standard input, and the day it is being written on."""
         self.lines = text.replace("\r\n", "\n").split("\n")
+        self.today = today
 
     def title(self) -> str:
         """The first line that says anything, which is the requirement's title."""
@@ -88,7 +89,7 @@ class Draft:
         """
         return any(parse.RE_FENCE_OPEN.match(line) for line in self.body())
 
-    def dated(self, today: str) -> list[str]:
+    def dated(self) -> list[str]:
         """The body with `created` in its metadata block, where the caller left it out.
 
         The standard requires the date of every requirement, and the day meant
@@ -100,8 +101,29 @@ class Draft:
             return body
         for index, line in enumerate(body):
             if line.strip() == "```" and index:
-                return [*body[:index], f"created: {today}", *body[index:]]
+                return [*body[:index], f"created: {self.today}", *body[index:]]
         return body
+
+    def fields(self) -> dict[str, str]:
+        """The metadata of the record this draft would become, keyed by field name.
+
+        Read off the dated body rather than the text as it arrived, so a key the
+        operation supplies is present here exactly as it will be in the file.
+        The block ends where the parser ends it; a line that is no `key: value`
+        is nothing this reads, and the checker has the rules for it.
+        """
+        written: dict[str, str] = {}
+        opened = False
+        for line in self.dated():
+            if parse.RE_FENCE_OPEN.match(line) and not opened:
+                opened = True
+                continue
+            if opened and parse.RE_FENCE_CLOSE.match(line):
+                break
+            if opened and ":" in line:
+                key, value = line.split(":", 1)
+                written[key.strip()] = value.strip()
+        return written
 
 
 class Placing:
@@ -301,7 +323,7 @@ class Written:
         if len(segments) == ID_SEGMENTS and segments[2].isdigit():
             self.kind, self.area, number = segments
             self.neighbour = int(number)
-        self.draft = Draft(text)
+        self.draft = Draft(text, datetime.date.today().isoformat())  # noqa: DTZ011 — the day of whoever writes it
         self.specification = check.Specification()
 
     def _refused(self) -> Answer | None:
@@ -319,6 +341,31 @@ class Written:
             return SAYS.refuses("nothing on the standard input: the title comes first, then the block")
         if not self.draft.opens_a_block():
             return SAYS.refuses("no metadata block under the title: what has none is not a record the checker can read")
+        return self._block(configuration)
+
+    def _block(self, configuration: check.Configuration) -> Answer | None:
+        """What is wrong with the record the draft would become, or None.
+
+        Both rules are the format's own, read where the checker reads them: a
+        record this refuses is one the next check would have refused, and the
+        caller hears it before a file is opened rather than a call later.
+        """
+        written = self.draft.fields()
+        # implements: FR-SPEC-140
+        absent = [key for key in check.REQUIRED_FIELDS if key not in written]
+        if absent:
+            return SAYS.refuses(
+                f"the block carries no {', '.join(absent)} — the format requires "
+                f"{', '.join(check.REQUIRED_FIELDS)} of every requirement",
+            )
+        # srs-end: FR-SPEC-140
+        # implements: FR-SPEC-130
+        permitted = check.Permitted(configuration)
+        for name, value in written.items():
+            refusal = permitted.refusal(name, value)
+            if refusal is not None:
+                return SAYS.refuses(refusal)
+        # srs-end: FR-SPEC-130
         return None
 
     def answer(self) -> Answer:
@@ -351,15 +398,17 @@ class Written:
                 "A file of a project's own is a project's to open",
             )
         identifier = f"{self.kind}-{self.area}-{number:03d}"
-        today = datetime.date.today().isoformat()  # noqa: DTZ011 — the day of whoever writes it
-        body = self.draft.dated(today)
+        body = self.draft.dated()
         if body and body[0].strip():
             body = ["", *body]
         block = [f"### {identifier} — {self.draft.title()}", *body]
         follows = placing.at[self.neighbour] if self.neighbour is not None else 0
         Page(where).written(block, after=follows)
-        rel = Path(where).name
-        return Answer(text=f"{identifier} written into {rel}")
+        # implements: INV-SPEC-190
+        # The identifier alone, which is the one thing about this record nothing
+        # else knows yet; where it landed is the tooling's business.
+        return Answer(text=f"{identifier} written")
+        # srs-end: INV-SPEC-190
 
 
 # implements: FR-DB-020, FR-DB-040

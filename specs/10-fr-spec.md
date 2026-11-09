@@ -275,3 +275,44 @@ created: 2026-11-08
 Where an area keeps all its requirements in one file and the number about to be written lies past that file's range, the operation that records a requirement **shall** move that file whole into a directory of the file's own name, under the name of the range it held, before any file is opened beside it.
 
 **Rationale.** An area has two shapes — a file, and a directory of files named by their ranges — and only the first needs this. The file moves whole with nothing inside it changed, so the checker reports the same requirements as before plus the new one and a difference against the last revision names only the new one. It is a record of its own rather than a clause of the one that opens a file because the two fail differently: a file opened beside an area still kept in one file is the state the range check exists to report, and an area that has already become a directory never performs this half again.
+
+### FR-SPEC-130 — A value the format does not define is refused at the write
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-010]
+refines: [FR-SPEC-080]
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/set-smoke.sh, tests/new-smoke.sh]
+created: 2026-11-09
+```
+
+Where a value written for a field is not one the format defines for that field, the operation writing it **shall** refuse the write, naming the field and what the format defines there.
+
+**Rationale.** The write validated the field's name and never its value: `status=`, `status=banana`, `verification=Q`, `created=not-a-date` and `superseded_by=FR-NOPE-999` were each written into a target's specification, and the next `check` was the first thing to say so — a round trip later, with whatever read the file in between reading a record the format does not allow.
+What the format defines is asked of the format rather than listed here, so a vocabulary that grows is refused at the write without this requirement being touched; `FR-GND-390` is this rule at the register's read, and this is it at the specification's write.
+The refusal stops at the value's own form and never asks whether what the value names exists: a link to a requirement nobody has written yet and a path for a file nobody has created yet are an ordinary order of work, and `FR-CHK-030` and `FR-CHK-055` catch those at the read, where the answer does not depend on the order the work was done in. The date is the one field whose form the format states and no rule of the checker reads, so for `created` the write was the first place that refused it, and `FR-CHK-350` is the checker's own rule on it.
+An empty value is refused where the format says what the field holds and stays legal where the format holds a list, since the empty list is a value `FR-SPEC-080` writes on purpose and not a field left out.
+
+### FR-SPEC-140 — A record is not written without a field the format requires
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-010]
+refines: [FR-SPEC-090]
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-09
+```
+
+Where the record it would write lacks a field the format requires, the operation that records a requirement **shall** refuse the write, naming every field that is missing.
+
+**Rationale.** The status and the verification method are what a caller can leave out of the block: the date the operation supplies itself, and the format declares everything else optional. A block without them is written and answered with an identifier, and the specification stands a `check` away from an error nobody is looking at — the authoring procedure ends at the written requirement, so the next thing to read that file may be a commit.
+Which fields are required is asked of the format, the same list `FR-CHK-170` reports from, rather than kept here.
+An absence and a value the format does not define are two refusals rather than one: `FR-SPEC-130` owns a value that is there and wrong, this one a field that is not there, so a required field left empty is refused as a value and never as an absence.

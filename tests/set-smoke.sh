@@ -66,6 +66,13 @@ grep -qE "^code: \[?src/app\.py\]?" <(sed -n '/^### FR-CORE-020/,/^```$/p' specs
 grep -qE "^verification: T" <(sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md) \
     || { echo "FAIL FR-SPEC-080 — another field of the same block was lost"; sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md; exit 1; }
 
+# A list field written in the block's own spelling, brackets and all, lands as
+# one list: wrapping a bracketed value again wrote `[[FR-CORE-030]]`, which the
+# checker reads as a link to a requirement nobody has.
+./srs-dd/spec set FR-CORE-020 conflicts_with=[FR-CORE-030] >> /tmp/set.log
+grep -qE "^conflicts_with: \[FR-CORE-030\]$" <(sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md) \
+    || { echo "FAIL FR-SPEC-080 — the bracketed spelling of a list was wrapped again"; sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md; exit 1; }
+
 # The prose of the record it wrote into is untouched.
 grep -q "be the one this suite writes into" specs/10-fr-core.md \
     || { echo "FAIL FR-SPEC-080 — the statement was lost"; exit 1; }
@@ -80,6 +87,59 @@ cmp -s /tmp/set-neighbour-before.txt /tmp/set-neighbour-after.txt \
 ./srs-dd/spec check >/tmp/set-check.log 2>&1 \
     || { echo "FAIL FR-SPEC-080 — the checker refuses the file after the write"; cat /tmp/set-check.log; exit 1; }
 # srs-end: FR-SPEC-080
+# verifies: FR-SPEC-130
+# The write validated the field's name and never its value, so a status of its
+# own invention landed in the file and the next check was the first to say so.
+# Each case asserts the file did not move: a refusal that wrote something is no
+# refusal, and the one before this rule wrote and said nothing.
+cp specs/10-fr-core.md /tmp/set-before-refusal.txt
+refused() {
+    local name=$1 assignment=$2 says=$3 rc=0
+    ./srs-dd/spec set FR-CORE-020 "$assignment" > /tmp/set-refused.log 2>&1 || rc=$?
+    [ "$rc" != 0 ] \
+        || { echo "FAIL FR-SPEC-130 — $name was written"; cat /tmp/set-refused.log; exit 1; }
+    grep -qF "$says" /tmp/set-refused.log \
+        || { echo "FAIL FR-SPEC-130 — the refusal of $name does not say what the format defines there"; cat /tmp/set-refused.log; exit 1; }
+    cmp -s /tmp/set-before-refusal.txt specs/10-fr-core.md \
+        || { echo "FAIL FR-SPEC-130 — the refused write of $name changed the file"; diff /tmp/set-before-refusal.txt specs/10-fr-core.md; exit 1; }
+}
+refused "a status of its own invention" status=banana "is not one of"
+refused "a verification method of its own invention" verification=Q "is not one of"
+refused "a date that is no date" created=not-a-date "is not of the form YYYY-MM-DD"
+refused "an identifier whose area the project does not declare" depends_on=FR-NOPE-999 "no identifier of this project"
+refused "a rule name no rule answers to" exempt=no-such-rule "unknown rule"
+# An empty value is refused where the format says what the field holds, and the
+# empty status that printed as a question mark is gone with it.
+refused "an empty status" status= "is not one of"
+refused "an empty successor" superseded_by= "no identifier of this project"
+# The address is answered before the value: a call naming a record nobody has is
+# told that, not told what the format allows in a field of it.
+rc=0
+./srs-dd/spec set FR-NOPE-999 status=banana > /tmp/set-address.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a write to a record nobody has was accepted"; exit 1; }
+grep -qF "no requirement FR-NOPE-999" /tmp/set-address.log \
+    || { echo "FAIL FR-SPEC-130 — the refusal talks about the field instead of the address"; cat /tmp/set-address.log; exit 1; }
+
+# And stays a value where the format holds a list: the key's absence is a
+# different fact from its having nothing in it, which is why clearing works.
+./srs-dd/spec set FR-CORE-020 conflicts_with= > /tmp/set-clear.log 2>&1 \
+    || { echo "FAIL FR-SPEC-130 — the empty list was refused along with the empty scalars"; cat /tmp/set-clear.log; exit 1; }
+grep -qE "^conflicts_with: \[\]" <(sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md) \
+    || { echo "FAIL FR-SPEC-130 — the empty list did not land"; sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md; exit 1; }
+./srs-dd/spec check >/tmp/set-check2.log 2>&1 \
+    || { echo "FAIL FR-SPEC-130 — the specification no longer parses after those refusals"; cat /tmp/set-check2.log; exit 1; }
+# srs-end: FR-SPEC-130
+# verifies: INV-SPEC-190
+# The answer names the record and not the file it wrote into, which it used to
+# name from the root of whatever machine ran it.
+./srs-dd/spec set FR-CORE-020 verification=D > /tmp/set-answer.log
+grep -qF "FR-CORE-020" /tmp/set-answer.log \
+    || { echo "FAIL INV-SPEC-190 — the answer does not name the record"; cat /tmp/set-answer.log; exit 1; }
+if grep -q "\.md" /tmp/set-answer.log; then
+    echo "FAIL INV-SPEC-190 — the answer hands out the file the record is written in"
+    cat /tmp/set-answer.log; exit 1
+fi
+# srs-end: INV-SPEC-190
 
 cd "$FRAMEWORK" 2>/dev/null || cd - >/dev/null
 rm -rf "$LAB"

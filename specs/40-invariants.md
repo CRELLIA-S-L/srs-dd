@@ -997,3 +997,23 @@ What it does not oblige: which package a module belongs to, how many there are, 
 It is checkable because an import is written in the file: the check resolves the package each import names against the package the importing file sits in, and refuses one that is an ancestor.
 The grouping chosen is `ADR-0096`. A rule stated as a list of allowed paths would pass the day a fourteenth module was added at the top.
 What the check does not read is an import composed at runtime, and nothing needs it to while the enclosing package holds no module: a name assembled for `importlib` resolves to the same nothing a written import would.
+
+### INV-SPEC-190 — A write answers with the record, not the file it wrote into
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-080, FR-SPEC-090]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/dates.py]
+tests: [tests/set-smoke.sh, tests/new-smoke.sh, tests/dates-smoke.sh]
+created: 2026-11-09
+```
+
+Where an operation of the framework writes a record, its answer **shall** name that record by its identifier and not the file it was written into.
+
+**Rationale.** A specification read through the tools is addressed by identifier, and which file a record sits in is the tooling's business: an agent given the file reaches for the file, and the next thing it does is edit a block by hand.
+The readings stopped handing out the file a record is written in one release ago, and these two answers were what was left — one of them naming the file relative to the project and the other naming it absolutely, from the root of whatever machine ran it, which is the same fact in a louder voice.
+What the answer owes its caller is the identifier: for the operation that writes a requirement it is the one thing nothing else knows yet, and for the operation that writes a field it is the address the caller already used, said back.

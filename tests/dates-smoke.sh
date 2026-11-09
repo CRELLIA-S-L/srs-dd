@@ -45,6 +45,13 @@ before=$(cksum < "$LAB/specs/10-fr-core.md")
 ( cd "$LAB" && srs-dd/spec dates --dry-run ) > /tmp/dates-dry.log 2>&1
 [ "$(cksum < "$LAB/specs/10-fr-core.md")" = "$before" ] \
     || { echo "FAIL FR-SPEC-020 — --dry-run wrote to the specification"; exit 1; }
+# verifies: INV-SPEC-190
+# The report names the records it dated and not the files they sit in.
+if grep -q "\.md" /tmp/dates-dry.log; then
+    echo "FAIL INV-SPEC-190 — the report hands out the files the records are written in"
+    cat /tmp/dates-dry.log; exit 1
+fi
+# srs-end: INV-SPEC-190
 grep -qF "FR-CORE-010 created 2026-01-15" /tmp/dates-dry.log \
     || { echo "FAIL FR-SPEC-020 — the dry run did not name the date"
          cat /tmp/dates-dry.log; exit 1; }
