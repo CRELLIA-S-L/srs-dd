@@ -26,11 +26,19 @@ class Diff:
     def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The revision to compare against; a baseline version is one."""
         parser.add_argument("revision", metavar="REV", help="a git revision, or a baseline by version (1.2.0)")
+        # implements: FR-VIEW-460
+        parser.add_argument(
+            "--fields",
+            metavar="NAMES",
+            default="",
+            help="the fields of each record to print, comma-separated; --fields=+name adds one and --fields=-name drops one",
+        )
+        # srs-end: FR-VIEW-460
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
         """Compare the working tree against the revision the call named."""
-        return view.answered(lambda terminal: cls.shown(terminal, args.revision))
+        return view.answered(lambda terminal: cls.shown(terminal, args.revision), args.fields)
 
     @staticmethod
     def shown(terminal: view.Terminal, revision: str) -> None:

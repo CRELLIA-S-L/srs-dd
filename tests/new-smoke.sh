@@ -165,6 +165,70 @@ rc=0; printf 'Nowhere\n```yaml\nstatus: deferred\nverification: T\n```\nThe syst
 grep -q "is no identifier" /tmp/new-shape.log \
     || { echo "FAIL FR-SPEC-100 — the refusal does not say what was wrong with the identifier"; cat /tmp/new-shape.log; exit 1; }
 # srs-end: FR-SPEC-100
+# verifies: FR-SPEC-110, FR-SPEC-120
+# The area's numbers run out below the thousand: a requirement at 990 leaves
+# 1000 as the next free one, and no file the area holds has a range for it.
+cat >> specs/10-fr-core.md <<'MD'
+
+### FR-CORE-990 — The last one below the thousand
+
+```yaml
+status: deferred
+verification: T
+created: 2026-01-05
+```
+
+The system **shall** stand at the end of the first thousand.
+MD
+printf 'The first one past the thousand\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** be written past a thousand.\n' \
+    | ./srs-dd/spec new --area CORE --type FR > /tmp/new-thousand.log 2>&1 \
+    || { echo "FAIL FR-SPEC-110 — a number past the thousand was refused"; cat /tmp/new-thousand.log; exit 1; }
+grep -q "FR-CORE-1000" /tmp/new-thousand.log \
+    || { echo "FAIL FR-SPEC-110 — the identifier past the thousand was not answered with"; cat /tmp/new-thousand.log; exit 1; }
+grep -q "^### FR-CORE-1000 — The first one past the thousand$" specs/10-fr-core/1000-1999.md \
+    || { echo "FAIL FR-SPEC-110 — the record did not land in the file of its range"; ls -R specs | head -20; exit 1; }
+head -1 specs/10-fr-core/1000-1999.md | grep -q "^# " \
+    || { echo "FAIL FR-SPEC-110 — the file it opened carries no heading"; head -3 specs/10-fr-core/1000-1999.md; exit 1; }
+
+# The file the area kept everything in moved whole, with nothing in it changed.
+grep -q "^### FR-CORE-010 " specs/10-fr-core/000-999.md \
+    || { echo "FAIL FR-SPEC-120 — the area's own file did not become the first range, or lost what it held"; exit 1; }
+[ ! -e specs/10-fr-core.md ] \
+    || { echo "FAIL FR-SPEC-120 — the file it moved is still where it was"; exit 1; }
+./srs-dd/spec check >/tmp/new-thousand-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-110 — the checker refuses the specification after the split"; cat /tmp/new-thousand-check.log; exit 1; }
+./srs-dd/spec cite FR-CORE-1000 | grep -q "past the thousand" \
+    || { echo "FAIL FR-SPEC-110 — the written requirement is not in the model"; exit 1; }
+
+# The next one goes in the range already open, and nothing is moved again.
+printf 'The second one past the thousand\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** follow it.\n' \
+    | ./srs-dd/spec new --area CORE --type FR > /tmp/new-thousand2.log
+grep -q "^### FR-CORE-1010 " specs/10-fr-core/1000-1999.md \
+    || { echo "FAIL FR-SPEC-090 — the call after the split did not land in the range already open"; cat /tmp/new-thousand2.log; exit 1; }
+
+# And the thousand after that opens beside it: an area already a directory
+# never performs the move again.
+cat >> specs/10-fr-core/1000-1999.md <<'MD'
+
+### FR-CORE-1990 — The last one below the second thousand
+
+```yaml
+status: deferred
+verification: T
+created: 2026-01-05
+```
+
+The system **shall** stand at the end of the second thousand.
+MD
+printf 'The first one past the second thousand\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** open the next range.\n' \
+    | ./srs-dd/spec new --area CORE --type FR > /tmp/new-thousand3.log
+grep -q "^### FR-CORE-2000 " specs/10-fr-core/2000-2999.md \
+    || { echo "FAIL FR-SPEC-110 — the second thousand was not opened for the record"; cat /tmp/new-thousand3.log; exit 1; }
+[ -f specs/10-fr-core/000-999.md ] \
+    || { echo "FAIL FR-SPEC-120 — a file was moved for an area that is already a directory"; exit 1; }
+./srs-dd/spec check >/dev/null 2>&1 \
+    || { echo "FAIL FR-SPEC-110 — the checker refuses the specification after the second range"; exit 1; }
+# srs-end: FR-SPEC-110, FR-SPEC-120
 
 cd - >/dev/null
 rm -rf "$LAB"

@@ -1464,12 +1464,21 @@ grep -q "Requirements: 3\." /tmp/srs-rules.log \
     || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat /tmp/srs-rules.log; exit 1; }
 grep -q "FR-CORE-030" "$LAB/specs/90-traceability.md" \
     && { echo "FAIL FR-CHK-250 — a README.md inside the area was read as requirements"; exit 1; }
-# The file each requirement is written in is the viewer's to print (FR-VIEW-320);
-# the viewer is copied in for this one fixture.
-( cd "$LAB" && ./srs-dd/spec list ) > /tmp/srs-rules-list.log 2>&1
-grep -q "FR-CORE-1000 .*specs/10-fr-core/1000-1999.md" /tmp/srs-rules-list.log \
-    && grep -q "FR-CORE-020 .*specs/10-fr-core/deeper/notes.md" /tmp/srs-rules-list.log \
-    || { echo "FAIL FR-CHK-250 — the listing does not name the files of a directory area"; cat /tmp/srs-rules-list.log; exit 1; }
+# Which file each requirement was read from is the published model's
+# (IF-VIEW-010) and no longer any reading's for a person; the viewer is copied
+# in for this one fixture.
+( cd "$LAB" && ./srs-dd/spec model /tmp/srs-rules-model.json ) > /tmp/srs-rules-list.log 2>&1
+python3 - <<'MODEL' || { cat /tmp/srs-rules-list.log; exit 1; }
+import json, sys
+found = {e["id"]: e["path"] for e in json.load(open("/tmp/srs-rules-model.json"))["requirements"]}
+want = {
+    "FR-CORE-010": "specs/10-fr-core/000-999.md",
+    "FR-CORE-1000": "specs/10-fr-core/1000-1999.md",
+    "FR-CORE-020": "specs/10-fr-core/deeper/notes.md",
+}
+if {key: found.get(key) for key in want} != want:
+    sys.exit("FAIL FR-CHK-250 - the model does not name the files of a directory area: %s" % found)
+MODEL
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-250

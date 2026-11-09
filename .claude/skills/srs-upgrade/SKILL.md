@@ -34,7 +34,7 @@ There is no clone to keep around and no address to look up.
    srs-dd/spec upgrade --yes
    ```
 
-4. **Commit the result** together with the regenerated `specs/90-traceability.md`: the refreshed checker may write a matrix that differs from the committed one, and the CI gate compares it.
+4. **Commit the result** together with every generated file the refreshed checkers rewrite — `specs/90-traceability.md`, and `grounds/90-dashboard.md` and `arch/90-map.md` where the project carries those layers: the gate compares each of them with what git holds, and on a project with all three it refused for the two nobody staged. `srs-dd/spec gate` names the file it refused for; run it until it passes.
 
 ## What it does and does not touch
 

@@ -1325,8 +1325,8 @@ rc=0
 ( cd "$LAB" && ./srs-dd/spec arch --cite E-020 E-010 E-990 ) \
     > /tmp/srs-arch-cite.out 2> /tmp/srs-arch-cite.err || rc=$?
 cat > /tmp/srs-arch-cite.want <<'WANT'
-E-020 — The second, cancelled (arch/00-elements.md, withdrawn)
-E-010 — The first (arch/00-elements.md, built)
+E-020 — The second, cancelled (withdrawn)
+E-010 — The first (built)
 WANT
 diff -u /tmp/srs-arch-cite.want /tmp/srs-arch-cite.out \
     || { echo "FAIL FR-ARCH-270 — --cite printed something other than the form, or lost the order"; exit 1; }

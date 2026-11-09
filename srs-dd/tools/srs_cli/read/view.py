@@ -41,7 +41,6 @@ from srs_cli.read.view_model import (
     Revision,
     ViewError,
     by_id,
-    formatted,
     repo_relative,
 )
 
@@ -58,7 +57,59 @@ DEFAULT_SITE = str(ROOT / ".srs-site")
 PROBLEMS_SHOWN = 10
 
 LINK_FIELDS = check.LINK_FIELDS
+GROUND_FIELDS = check.GROUND_FIELDS
 STATUSES = check.STATUSES
+
+# implements: FR-VIEW-450
+# One record is two spaces of indentation under its identifier, and a field
+# inside one of its own sequences is two more.
+INDENT = "  "
+# What a field holds where the record holds nothing for it. One sign for
+# every kind of value rather than the empty of each kind: `[]` has to be read
+# against which kind of field it is, and a status or a date has no empty of
+# its own. `N/A` rather than `none`, which a record's own text could hold.
+ABSENT = "N/A"
+# The name a block prints an incoming link under: the label the model gives
+# that direction, as one word rather than two.
+INCOMING_FIELD = {field: label.replace(" ", "_") for field, label in INCOMING_LABEL.items()}
+# The order a block keeps whichever reading prints it — what the record is,
+# what it says, what it is tied to, what carries it out, when it was written,
+# and where it is realized. A reading narrows this list; none reorders it, so
+# a caller reading two answers reads the same shape twice.
+BLOCK_ORDER = (
+    "title",
+    "status",
+    "verification",
+    "statement",
+    "rationale",
+    *LINK_FIELDS,
+    "superseded_by",
+    *(INCOMING_FIELD[field] for field in INCOMING_LABEL),
+    "code",
+    "tests",
+    "exempt",
+    "decisions",
+    "created",
+    "where",
+    "note",
+)
+# What each reading prints of a record where the call named no fields of its
+# own: the listing is what a reader chooses by, the card is the record whole,
+# and the places are what the question about a path asked for.
+LISTED = ("status", "title")
+FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note"))
+BARE = tuple(name for name in FULL if name != "rationale")
+PLACES = ("where",)
+REGIONS = ("where", "source")
+# srs-end: FR-VIEW-450
+
+# implements: FR-VIEW-460
+# Every name a call may ask for: the fields a block prints, and `source`,
+# which is the region under a place rather than a field of the record. `note`
+# is not among them — a reading writes one where it has something to say and
+# a caller has nothing to ask for.
+FIELD_NAMES = (*(name for name in BLOCK_ORDER if name != "note"), "source")
+# srs-end: FR-VIEW-460
 
 # implements: FR-VIEW-280
 # Past this the answer stops being read, and what is dropped is stated
@@ -114,7 +165,7 @@ def reading() -> Model:
     return Model.current()
 
 
-def answered(work: Callable[[Terminal], int | None]) -> Answer:
+def answered(work: Callable[[Terminal], int | None], asked: str = "") -> Answer:
     """One reading of the specification, performed and answered for.
 
     The guard every reading shares: a specification that cannot be read at
@@ -124,7 +175,7 @@ def answered(work: Callable[[Terminal], int | None]) -> Answer:
     """
     writing = Writing()
     try:
-        code = work(Terminal(reading(), writing))
+        code = work(Terminal(reading(), writing, asked))
     except ViewError as exc:
         writing.aside(f"{exc}\n")
         return writing.answer(REFUSED)
@@ -219,10 +270,11 @@ def wrap(text: str, width: int = 76, indent: str = "  ") -> str:
 def citation(entry: dict) -> str:
     """The form a requirement is named in outside the specification.
 
-    Identifier, title, file, status — assembled here and nowhere else. No
-    line number: it is wrong after the next edit above it.
+    Identifier, title, status — assembled here and nowhere else. No file and
+    no line: the citation exists so that a person is told precisely which
+    requirement is meant, and the identifier is its name inside `specs/`.
     """
-    return "{} — {} ({}, {})".format(entry["id"], entry["title"], entry["path"], entry["status"] or "?")
+    return "{} — {} ({})".format(entry["id"], entry["title"], entry["status"] or "?")
 
 
 # implements: FR-VIEW-290
@@ -339,23 +391,34 @@ def mark_at(rel: str, lineno: int) -> dict | None:
 
 # srs-end: FR-VIEW-380
 # implements: FR-VIEW-400
+def region_caveat(mark: dict, total: int) -> str:
+    """What is wrong with a region, or nothing where an `srs-end:` ended it.
+
+    Its own sentence rather than part of the range, because a block names the
+    range in a field and has nowhere to hide a caveat.
+    """
+    if mark["how"] == "next":
+        return "no srs-end: stops at the next annotation, line {}; may be incomplete".format(mark["stop"])
+    if mark["how"] == "bound":
+        return f"no srs-end: cut at {check.REGION_BOUND} lines; may be incomplete"
+    if mark["how"] == "eof":
+        return "no srs-end: runs to the end of the file"
+    if mark["how"] == "file":
+        text = f"the whole file, {total} lines"
+        return text + "; the first {} shown".format(mark["last"]) if mark["last"] < total else text
+    return ""
+
+
 def region_note(mark: dict, total: int) -> str:
     """What a reading says of a region: its lines, and where it stopped without an `srs-end:`.
 
     Never among the file's numbered lines.
     """
+    caveat = region_caveat(mark, total)
+    if mark["how"] == "file":
+        return caveat
     text = "lines {}–{}".format(mark["first"], mark["last"])  # noqa: RUF001 — the en dash joins a range
-    if mark["how"] == "next":
-        text += " — no srs-end: stops at the next annotation, line {}; may be incomplete".format(mark["stop"])
-    elif mark["how"] == "bound":
-        text += f" — no srs-end: cut at {check.REGION_BOUND} lines; may be incomplete"
-    elif mark["how"] == "eof":
-        text += " — no srs-end: runs to the end of the file"
-    elif mark["how"] == "file":
-        text = f"the whole file, {total} lines"
-        if mark["last"] < total:
-            text += "; the first {} shown".format(mark["last"])
-    return text
+    return f"{text} — {caveat}" if caveat else text
 
 
 def children_of(model: dict, rid: str) -> list[tuple[str, str]]:
@@ -375,6 +438,291 @@ def parents_of(entry: dict) -> list[tuple[str, str]]:
     return [(target, field) for field in ("derives_from", "refines") for target in entry[field]]
 
 
+# implements: FR-VIEW-460
+class Projection:
+    """Which fields of each record a reading prints: what the call asked for, over the reading's own.
+
+    A reading has three parameters — which records it answers about, which of
+    their fields it prints, and the encoding — and only the first was ever a
+    caller's. This is the second. The names are the ones the output prints,
+    so one answer teaches the next call: given on their own they replace what
+    the reading prints by default, and given with `+` or `-` they widen or
+    narrow it.
+    """
+
+    def __init__(self, asked: str = "") -> None:
+        """The names a call wrote, as it wrote them."""
+        self.asked = [word.strip() for word in (asked or "").split(",") if word.strip()]
+
+    def __repr__(self) -> str:
+        """What was asked for."""
+        return "Projection({})".format(", ".join(self.asked) if self.asked else "the reading's own")
+
+    def over(self, default: tuple) -> tuple:
+        """Those names over that reading's own, in the one order a block keeps.
+
+        A name nothing prints is a refusal naming what there is, which is the
+        guard and not the way a caller is meant to learn them: the fields are
+        written in the guide, and the names are the words the output already
+        prints.
+        """
+        unknown = [name.lstrip("+-") for name in self.asked if name.lstrip("+-") not in FIELD_NAMES]
+        if unknown:
+            named = ", ".join(unknown)
+            refusal = f"no field {named} — a reading prints {', '.join(FIELD_NAMES)}"
+            raise ViewError(refusal)
+        signed = [name for name in self.asked if name[0] in "+-"]
+        bare = [name for name in self.asked if name[0] not in "+-"]
+        if signed and bare:
+            refusal = (
+                "--fields takes either the fields to print or changes to them, not both: "
+                f"{', '.join(bare)} name fields and {', '.join(signed)} change the ones this reading prints"
+            )
+            raise ViewError(refusal)
+        if not self.asked:
+            return default
+        if not signed:
+            wanted = set(self.asked)
+        else:
+            wanted = set(default)
+            wanted |= {name[1:] for name in signed if name.startswith("+")}
+            wanted -= {name[1:] for name in signed if name.startswith("-")}
+        # The region of an annotation is printed beneath that annotation, so a
+        # call asking for the regions is asking for the places too: this is
+        # where `--source` brought `--where` with it when both were flags.
+        if "source" in wanted:
+            wanted.add("where")
+        # In the order a block keeps, whatever order the call named them in,
+        # and `source` after the places it belongs to.
+        return tuple(name for name in FIELD_NAMES if name in wanted)
+
+
+# srs-end: FR-VIEW-460
+# implements: FR-VIEW-450, FR-VIEW-470
+class Block:
+    """A record as every reading of it prints it: the identifier, then its fields.
+
+    One form rather than one per reading, so that a reading differs from its
+    neighbour by which fields it prints and by nothing else, and whoever has
+    read one answer can read the next without learning a second shape. The
+    writing it goes into, the index a link target's status is read from and
+    the decisions nothing else indexes are the state every call repeats, so
+    they are the object's.
+
+    A value is written by what it is: a word on the line, a text as a block
+    under its name, identifiers inline, and anything a field holds several of
+    as a sequence of blocks of this same form.
+    """
+
+    def __init__(self, writing: Writing, known: dict, incoming: dict | None = None) -> None:
+        """Into that answer, reading statuses from that index of the specification."""
+        self.writing = writing
+        self.known = known
+        self.incoming = incoming if incoming is not None else {}
+        self._decisions: dict | None = None
+        self._marker: re.Pattern | None = None
+
+    def __repr__(self) -> str:
+        """What it can name a status for."""
+        return f"Block({len(self.known)} records known)"
+
+    def of(self, entry: dict, fields: tuple | list, *, extra: dict | None = None) -> None:
+        """That record under its identifier: the key, then the fields this reading prints."""
+        self.writing.line("{}:".format(entry["id"]))
+        self.under(self.values(entry, fields, extra=extra), fields, INDENT)
+
+    def moved(self, before: object, after: object) -> tuple:
+        """A field that moved, as one value of it: what it held, then what it holds."""
+        return ("scalar", f"{self.side(before)} -> {self.side(after)}")
+
+    @staticmethod
+    def side(value: object) -> str:
+        """One side of a field that moved: a list in brackets, and a side carrying nothing as the one sign."""
+        if isinstance(value, list):
+            return "[{}]".format(", ".join(value)) if value else ABSENT
+        return str(value) if value else ABSENT
+
+    def under(self, values: dict, fields: tuple | list, indent: str) -> None:
+        """Those values, in the one order, every field this reading prints whether it is carried or not.
+
+        A field printed empty rather than left out: a name the reading was
+        asked for and did not answer is indistinguishable from an answer cut
+        short, and a name missing from a record is indistinguishable from a
+        name this reading does not print.
+        """
+        for name in BLOCK_ORDER:
+            if name not in fields:
+                continue
+            value = values.get(name)
+            self.wrote(name, value if value is not None else ("scalar", ABSENT), indent)
+
+    def wrote(self, name: str, value: tuple, indent: str) -> None:
+        """One field: its name, and its value written the way that kind of value is written.
+
+        The kinds are the ones below, each a method of its own name: a form
+        with seven kinds of value in one branch is a form nobody can add an
+        eighth to (PY-130).
+        """
+        kind, held = value
+        getattr(self, f"_{kind}")(name, held, indent)
+
+    def _scalar(self, name: str, held: str, indent: str) -> None:
+        """A value that is one word or one sentence: on the line of its name."""
+        self.writing.line(f"{indent}{name}: {held}")
+
+    def _ids(self, name: str, held: list, indent: str) -> None:
+        """Identifiers: inline, so that the whole of a link field is read at once."""
+        self.writing.line(f"{indent}{name}: [{', '.join(held)}]{self.statuses(held)}")
+
+    def _text(self, name: str, held: str, indent: str) -> None:
+        """Prose: a block under its name, broken at the width and indented inside it."""
+        self.writing.line(f"{indent}{name}: |")
+        self.writing.line(wrap(held, indent=indent + INDENT))
+
+    def _verbatim(self, name: str, held: list, indent: str) -> None:
+        """Lines of a file: as the file holds them, indentation and all."""
+        self.writing.line(f"{indent}{name}: |")
+        for line in held:
+            # An empty line of the source is written empty: indentation
+            # carrying nothing is whitespace nobody put there.
+            self.writing.line(f"{indent}{INDENT}{line}" if line.strip() else "")
+
+    def _items(self, name: str, held: list, indent: str) -> None:
+        """Things of one kind, one to a line under their name, each opened by a dash."""
+        self.writing.line(f"{indent}{name}:")
+        for item in held:
+            self.writing.line(f"{indent}{INDENT}- {item}")
+
+    def _map(self, name: str, held: list, indent: str) -> None:
+        """Fields of their own under this one's name, which is the form again one level in."""
+        self.writing.line(f"{indent}{name}:")
+        for inner, value in held:
+            self.wrote(inner, value, indent + INDENT)
+
+    def _blocks(self, name: str, held: list, indent: str) -> None:
+        """Several things of one kind, each a block of its own fields."""
+        self.writing.line(f"{indent}{name}:")
+        self.sequence(held, indent + INDENT)
+
+    def sequence(self, blocks: list, indent: str) -> None:
+        """Things of one kind a field holds several of, each a block opened by a dash.
+
+        The dash carries what the identifier carries for a record: where one
+        of them ends and the next begins.
+        """
+        for block in blocks:
+            opening = indent + "- "
+            for name, value in block:
+                self.wrote(name, value, opening)
+                opening = indent + INDENT
+
+    def statuses(self, named: list) -> str:
+        """What is worth saying about the targets of a link: the status of each one not realized.
+
+        Beside the list rather than under it, and only for what a reader has
+        to act on — a dependency still a draft, a target the specification
+        does not hold — because the status of every target is the same word
+        for all but a handful of them.
+        """
+        notes = [f"{rid} {self.status_of(rid)}" for rid in named if self.status_of(rid) != "implemented"]
+        return "  # {}".format(", ".join(notes)) if notes else ""
+
+    def status_of(self, rid: str) -> str:
+        """The status the specification holds for that identifier, or that it holds none."""
+        other = self.known.get(rid)
+        return (other["status"] or "?") if other else "unknown"
+
+    def values(self, entry: dict, fields: tuple | list, *, extra: dict | None = None) -> dict:
+        """Every field of that record this reading asked for, with how each is written.
+
+        Computed for what was asked and nothing else: the decisions naming a
+        requirement are a read of their own, and a listing does not open the
+        decision log.
+        """
+        held: dict[str, tuple] = {}
+        for taken in (self._what, self._says, self._tied, self._pointed_at, self._carries, self._decided):
+            held.update(taken(entry, fields))
+        held.update(extra or {})
+        return held
+
+    @staticmethod
+    def _what(entry: dict, fields: tuple | list) -> dict:
+        """What the record is: its title, where it stands in its life, and when it was written."""
+        held = {}
+        for name in ("title", "status", "verification", "created"):
+            if name in fields and (entry.get(name) or name in ("status", "verification")):
+                held[name] = ("scalar", entry.get(name) or "?")
+        return held
+
+    def _says(self, entry: dict, fields: tuple | list) -> dict:
+        """What it obliges, and why it was written that way."""
+        held = {}
+        if "statement" in fields and entry.get("statement"):
+            held["statement"] = ("text", entry["statement"])
+        if "rationale" in fields and entry.get("rationale"):
+            held["rationale"] = ("text", self.unmarked(entry["rationale"]))
+        return held
+
+    @staticmethod
+    def _tied(entry: dict, fields: tuple | list) -> dict:
+        """What it names: the link fields it carries, and the successor where it has one."""
+        held = {}
+        for field in LINK_FIELDS:
+            if field in fields and entry[field]:
+                held[field] = ("ids", list(entry[field]))
+        if "superseded_by" in fields and entry["superseded_by"]:
+            held["superseded_by"] = ("ids", [entry["superseded_by"]])
+        return held
+
+    def _pointed_at(self, entry: dict, fields: tuple | list) -> dict:
+        """What names it, which is the half no record of its own holds."""
+        held = {}
+        for field, name in INCOMING_FIELD.items():
+            if name not in fields:
+                continue
+            sources = [source for held_field, source in self.incoming.get(entry["id"], []) if held_field == field]
+            if sources:
+                held[name] = ("ids", sources)
+        return held
+
+    @staticmethod
+    def _carries(entry: dict, fields: tuple | list) -> dict:
+        """The files that carry it out, and whatever a rule is exempted on."""
+        held = {}
+        for field in ("code", "tests", "exempt"):
+            if field in fields and entry.get(field):
+                held[field] = ("items", list(entry[field]))
+        return held
+
+    def _decided(self, entry: dict, fields: tuple | list) -> dict:
+        """What was decided about it, each named the way a decision is cited."""
+        if "decisions" not in fields:
+            return {}
+        naming = [citation(record) for record in self.decisions(entry["id"])]
+        return {"decisions": ("items", naming)} if naming else {}
+
+    def unmarked(self, text: str) -> str:
+        """That rationale without the marker opening it, which the name of the field says instead.
+
+        The marker is the project's own word, read from its configuration
+        rather than spelled here, so a project whose lexicon opens a rationale
+        with another word has that word taken off too.
+        """
+        if self._marker is None:
+            self._marker = check.Configuration.declared().rationale
+        return self._marker.sub("", text, count=1).lstrip()
+
+    # implements: FR-VIEW-420
+    def decisions(self, rid: str) -> list:
+        """The decisions whose own field names that requirement, the log read once per answer."""
+        if self._decisions is None:
+            self._decisions = Decisions().index()
+        return Decisions().naming(rid, self._decisions)
+
+    # srs-end: FR-VIEW-420
+
+
+# srs-end: FR-VIEW-450, FR-VIEW-470
 class Terminal:
     """One reading of the specification, projected into an answer a person reads.
 
@@ -383,11 +731,17 @@ class Terminal:
     what it produced is in the writing afterwards.
     """
 
-    def __init__(self, taken: Model, writing: Writing | None = None) -> None:
-        """That reading, written into that answer — a new one where none is given."""
+    def __init__(self, taken: Model, writing: Writing | None = None, asked: str = "") -> None:
+        """That reading, written into that answer — a new one where none is given.
+
+        `asked` is the fields the call named, which every reading below
+        resolves against its own default rather than being handed a list.
+        """
         self.reading = taken
         self.model = taken.data
         self.writing = writing if writing is not None else Writing()
+        self.block = Block(self.writing, by_id(self.model), self.model["incoming"])
+        self.projection = Projection(asked)
 
     def __repr__(self) -> str:
         """What the reading holds."""
@@ -514,23 +868,16 @@ class Terminal:
     # srs-end: FR-VIEW-270, FR-VIEW-280, FR-VIEW-290
     # implements: FR-VIEW-320
     def line(self, entry: dict, *, statements: bool = False) -> None:
-        """One requirement on one line, with what it obliges beneath it on request."""
-        # Identifier, status, title, file — the four parts of a citation, in
-        # the order they are read; the file is the path alone, never the line.
-        self.writing.line(
-            "{}  {:<12} {}  {}".format(
-                "{:<14}".format(entry["id"]), entry["status"] or "?", entry["title"], entry["path"]
-            )
-        )
-        if statements and entry["statement"]:
-            # implements: FR-VIEW-350
-            # The statement beneath the line, on request: what the requirement
-            # obliges, so that the reader chooses by it rather than by the
-            # title — and never the rationale, which is read once the choice
-            # is made, in the card.
-            self.writing.line(wrap(entry["statement"], indent="    "))
-
-            # srs-end: FR-VIEW-350
+        """One requirement as the block a reader chooses by, with what it obliges on request."""
+        # Status and title — what choosing between them is done on. Not where
+        # the record is written: a reader of the specification reaches it by
+        # its identifier, which is its name inside `specs/`.
+        # implements: FR-VIEW-350
+        # The statement on request: what the requirement obliges, so that the
+        # reader chooses by it rather than by the title — and never the
+        # rationale, which is read once the choice is made, in the card.
+        self.printed(entry, (*LISTED, "statement") if statements else LISTED)
+        # srs-end: FR-VIEW-350
 
     # srs-end: FR-VIEW-320
     def listing(self, entries: list, *, statements: bool = False) -> None:
@@ -572,7 +919,8 @@ class Terminal:
         for entry in entries:
             self.line(entry, statements=statements)
         for rid in unknown:
-            self.writing.line("{:<15} {}".format(rid, "annotated here, not in the specification"))
+            self.writing.line(f"{rid}:")
+            self.writing.line(f"{INDENT}note: annotated here, not in the specification")
         self.writing.line(
             f"the whole file answers for {len(whole)} requirement(s) — --code {path} without a line lists them"
         )
@@ -582,134 +930,148 @@ class Terminal:
     # srs-end: FR-VIEW-400
     # implements: FR-VIEW-370
     def where(self, entry: dict, *, source: bool = False) -> None:
-        """Where the requirement is realized, and on request the region behind each place."""
-        places = realized(entry)
-        if not places:
-            self.writing.line("{} names no file and no annotation names it".format(entry["id"]))
-            return
-        # The files no line speaks for come first: under --source the regions run long, and
-        # which file must be opened whole is the fact not to miss.
-        for rel, lineno, _keyword in places:
-            if lineno is None:
-                self.writing.line(f"{rel}  named in the fields, no annotation for {entry['id']}")
-        for rel, lineno, keyword in places:
-            if lineno is None:
-                continue
-            if not source:
-                self.writing.line(f"{rel}:{lineno}  {keyword}")
-                continue
-            # implements: FR-VIEW-380
-            lines = check.Annotated(ROOT / rel).lines()
-            mark = mark_at(rel, lineno)
-            if mark is None:
-                self.writing.line(f"{rel}:{lineno}  {keyword}")
-                self.writing.line()
-                continue
-            self.writing.line(f"{rel}:{lineno}  {keyword}  {region_note(mark, len(lines))}")
-            first, last = mark["first"], mark["last"]
-            width = len(str(last))
-            for number in range(first, last + 1):
-                self.writing.line(f"  {str(number).rjust(width)}  {lines[number - 1]}")
-            self.writing.line()
-            # srs-end: FR-VIEW-380
+        """Where the requirement is realized, and on request the region behind each place.
+
+        The places are one field of the record, holding as many of them as
+        the specification points at, so the answer is the record's own block
+        with that field in it rather than a shape of its own. A requirement
+        nothing realizes is answered by that field standing empty rather than
+        by a sentence of this reading's own: the absence is what was asked
+        about, and the form already has a way to write one.
+        """
+        self.printed(entry, REGIONS if source else PLACES)
+
+    def places(self, places: list, *, source: bool) -> list:
+        """Each place as a block of its own: the file, the line, which half of the pair, the region.
+
+        The files no line speaks for come first: under the regions the answer
+        runs long, and which file must be opened whole is the fact not to
+        miss.
+        """
+        held = [
+            self.place(rel, None, None, source=source, note="named in the fields, no annotation names it")
+            for rel, lineno, _keyword in places
+            if lineno is None
+        ]
+        held += [self.place(rel, lineno, keyword, source=source) for rel, lineno, keyword in places if lineno]
+        return held
+
+    def place(self, rel: str, lineno: int | None, keyword: str | None, *, source: bool, note: str = "") -> list:
+        """One place as a block of the same three fields, absent where the file carries no annotation."""
+        block = [
+            ("file", ("scalar", rel)),
+            ("line", ("scalar", str(lineno) if lineno is not None else ABSENT)),
+            ("kind", ("scalar", keyword or ABSENT)),
+        ]
+        if note:
+            block.append(("note", ("scalar", note)))
+        # implements: FR-VIEW-380
+        if source:
+            region = self.region(rel, lineno) if lineno is not None else []
+            block.append(("source", ("map", region) if region else ("scalar", ABSENT)))
+        # srs-end: FR-VIEW-380
+        return block
+
+    # implements: FR-VIEW-380
+    def region(self, rel: str, lineno: int) -> list:
+        """The region that annotation marks: its lines, what is wrong with it, and the text itself.
+
+        The text as the file holds it, indentation and all: a region that
+        claims to be the source is one somebody can paste back.
+        """
+        lines = check.Annotated(ROOT / rel).lines()
+        mark = mark_at(rel, lineno)
+        if mark is None:
+            return []
+        held = [("lines", ("scalar", "{}-{}".format(mark["first"], mark["last"])))]
+        caveat = region_caveat(mark, len(lines))
+        if caveat:
+            # implements: FR-VIEW-400
+            # In the field that names the region, never among the file's own lines.
+            held.append(("note", ("scalar", caveat)))
+            # srs-end: FR-VIEW-400
+        held.append(("text", ("verbatim", lines[mark["first"] - 1 : mark["last"]])))
+        return held
+
+    # srs-end: FR-VIEW-380
 
     # srs-end: FR-VIEW-370
 
     # srs-end: FR-VIEW-240
     # implements: FR-VIEW-010
     def card(self, entry: dict, *, rationale: bool = True) -> None:
-        """One requirement: what it says, what it is tied to, and what was decided about it.
+        """One requirement whole: what it says, what it is tied to, and what was decided about it.
 
+        The same block the listing prints, widened to every field the record
+        carries — the links in both directions among them, which is what a
+        change to it reaches.
         The rationale is the one part of it a caller is allowed to decline,
         because it is two thirds of the card and is read once the requirement
         has been chosen rather than while choosing it.
         """
-        known = by_id(self.model)
-        self.writing.line("{} — {}".format(entry["id"], entry["title"]))
-        self.writing.line(
-            "  status {}   verification {}   {}".format(
-                entry["status"] or "?", entry["verification"] or "?", "{}:{}".format(entry["path"], entry["line"])
-            )
-        )
-        if entry["statement"]:
-            self.writing.line()
-            self.writing.line(wrap(entry["statement"]))
         # implements: FR-VIEW-430
         # Declined rather than cut away: a caller trimming it by a line count
         # cannot know where it ends, since that moves with every record, and a
         # count that falls short costs a second call for the same requirement.
-        if rationale and entry["rationale"]:
-            self.writing.line()
-            self.writing.line(wrap(entry["rationale"]))
+        self.printed(entry, FULL if rationale else BARE)
         # srs-end: FR-VIEW-430
-        self.writing.line()
-        for field in LINK_FIELDS:
-            for target in entry[field]:
-                other = known.get(target)
-                self.writing.line(
-                    "  {:<14} -> {:<14} {}".format(
-                        field, target, "({})".format(other["status"]) if other else "(unknown)"
-                    )
-                )
-        if entry["superseded_by"]:
-            other = known.get(entry["superseded_by"])
-            self.writing.line(
-                "  {:<14} -> {:<14} {}".format(
-                    "superseded_by", entry["superseded_by"], "({})".format(other["status"]) if other else "(unknown)"
-                )
-            )
-        for field, source in self.model["incoming"].get(entry["id"], []):
-            other = known.get(source)
-            self.writing.line(
-                "  {:<14} <- {:<14} {}".format(
-                    INCOMING_LABEL.get(field, field), source, "({})".format(other["status"]) if other else "(unknown)"
-                )
-            )
-        for field in ("code", "tests"):
-            for path in entry[field]:
-                self.writing.line(f"  {field:<14}    {path}")
-        # implements: FR-VIEW-420
-        # Last, under the links and the files: what was decided about this requirement is read
-        # after what it obliges, and the citation is the line itself so it can be relayed.
-        for decision in Decisions().naming(entry["id"]):
-            self.writing.line("  {:<14}    {}".format("decision", citation(decision)))
-        # srs-end: FR-VIEW-420
+
+    # implements: FR-VIEW-460
+    def printed(self, entry: dict, default: tuple) -> None:
+        """That record in the one form, carrying the fields this call asked for over that default."""
+        fields = self.projection.over(default)
+        self.block.of(entry, fields, extra=self.added(entry, fields))
+
+    def added(self, entry: dict, fields: tuple) -> dict:
+        """What a field names that the record itself does not hold: where it is realized.
+
+        Computed only where it was asked for, because it reads every file the
+        record names and every annotation in them.
+        """
+        if "where" not in fields:
+            return {}
+        places = realized(entry)
+        if not places:
+            return {}
+        return {"where": ("blocks", self.places(places, source="source" in fields))}
+
+    # srs-end: FR-VIEW-460
 
     # srs-end: FR-VIEW-010
 
     # implements: FR-VIEW-030
     def tree(self, rid: str, *, upwards: bool) -> bool:
-        """What derives from that requirement, or what it derives from; false where nothing holds it."""
-        known = by_id(self.model)
+        """What derives from that requirement, or what it derives from; false where nothing holds it.
 
-        def walk(node: str, prefix: str, seen: set) -> None:
-            if upwards:
-                entry = known.get(node)
-                edges = parents_of(entry) if entry else []
-            else:
-                edges = children_of(self.model, node)
-            edges.sort()
-            for index, (other, field) in enumerate(edges):
-                last = index == len(edges) - 1
-                branch = "└── " if last else "├── "
-                entry = known.get(other)
-                status = entry["status"] if entry else "unknown"
-                title = entry["title"] if entry else ""
-                self.writing.line(
-                    "{}{}{}  {:<12} {} {}".format(prefix, branch, f"{other:<14}", status, title, f"({field})")
-                )
-                if other in seen:
-                    self.writing.line(
-                        "{}{}{}".format(prefix, "    " if last else "│   ", "… already shown (link cycle)")
-                    )
-                    continue
-                walk(other, prefix + ("    " if last else "│   "), seen | {other})
-
-        root = known.get(rid)
-        if root is None:
+        The walk is the selection and not the shape of the answer. The
+        derivation is a graph rather than a tree — a requirement derived from
+        two others is under both of them — so a nested form prints such a
+        record once per path and a reader counts it twice. Every record the
+        walk reaches is printed once, as the block of what it is and the links
+        the walk followed, and those links are the shape.
+        """
+        known = self.block.known
+        if known.get(rid) is None:
             return False
-        self.writing.line("{}  {:<12} {}".format(rid, root["status"], root["title"]))
-        walk(rid, "", {rid})
+        default = (*LISTED, "derives_from", "refines") if upwards else (*LISTED, "derived_by", "refined_by")
+        reached = [rid]
+        seen = {rid}
+        index = 0
+        while index < len(reached):
+            node, index = reached[index], index + 1
+            entry = known.get(node)
+            edges = (parents_of(entry) if entry else []) if upwards else children_of(self.model, node)
+            for other, _field in sorted(edges):
+                if other not in seen:
+                    seen.add(other)
+                    reached.append(other)
+        for node in reached:
+            entry = known.get(node)
+            if entry is None:
+                self.writing.line(f"{node}:")
+                self.writing.line(f"{INDENT}note: not in the specification")
+                continue
+            self.printed(entry, default)
         return True
 
     # srs-end: FR-VIEW-030
@@ -856,51 +1218,61 @@ class Terminal:
     # implements: FR-VIEW-040
     def coverage(self) -> None:
         """Every gap the reading holds: no tests, code before approval, a draft underneath, orphan code."""
-        known = by_id(self.model)
         self.counts()
         self.writing.line()
-
-        untested = [
-            e for e in self.model["requirements"] if e["status"] in ("implemented", "partial") and not e["tests"]
-        ]
-        self.writing.line(f"Realized without listed tests: {len(untested)}")
-        for entry in untested:
-            self.writing.line(
-                "  {:<14} {:<12} method {}  {}".format(
-                    entry["id"], entry["status"], entry["verification"] or "?", entry["title"]
-                )
-            )
-
-        ahead = [e for e in self.model["requirements"] if e["status"] == "draft" and e["code"]]
+        self._untested()
         self.writing.line()
-        self.writing.line(f"Draft with code — implementation ahead of approval: {len(ahead)}")
-        for entry in ahead:
-            self.writing.line("  {:<14} {}".format(entry["id"], entry["title"]))
+        self._ahead()
+        self.writing.line()
+        self._resting()
+        self.writing.line()
+        self._orphans()
 
-        resting = []
+    def _untested(self) -> None:
+        """What is built and lists nothing that would catch it breaking."""
+        gap = [e for e in self.model["requirements"] if e["status"] in ("implemented", "partial") and not e["tests"]]
+        self.writing.line(f"Realized without listed tests: {len(gap)}")
+        for entry in gap:
+            self.printed(entry, ("status", "verification", "title"))
+
+    def _ahead(self) -> None:
+        """What carries code while it is still a draft, which is building before approval."""
+        gap = [e for e in self.model["requirements"] if e["status"] == "draft" and e["code"]]
+        self.writing.line(f"Draft with code — implementation ahead of approval: {len(gap)}")
+        for entry in gap:
+            self.printed(entry, ("title", "code"))
+
+    def _resting(self) -> None:
+        """What is built on something nobody has approved, by the field that reaches it."""
+        known = by_id(self.model)
+        gap: dict[str, dict[str, list[str]]] = {}
         for entry in self.model["requirements"]:
             if entry["status"] not in ("implemented", "partial"):
                 continue
-            for field in ("derives_from", "depends_on", "refines"):
+            for field in GROUND_FIELDS:
                 for target in entry[field]:
                     other = known.get(target)
                     if other and other["status"] == "draft":
-                        resting.append((entry["id"], field, target))
-        self.writing.line()
-        # Counted by requirement, listed by link: which field reaches which draft is what a
-        # reader acts on, and counting lines inflated the number an audit starts from.
-        self.writing.line(f"Realized but resting on a draft: {len({rid for rid, _, _ in resting})}")
-        for rid, field, target in resting:
-            self.writing.line(f"  {rid:<14} {field} {target}")
+                        gap.setdefault(entry["id"], {}).setdefault(field, []).append(target)
+        # Counted by requirement and listed by link: which field reaches which draft is what a
+        # reader acts on, and counting the links inflated the number an audit starts from.
+        self.writing.line(f"Realized but resting on a draft: {len(gap)}")
+        for rid, fields in gap.items():
+            # The fields that reach a draft are the block's own set here, and
+            # the targets in them are those drafts rather than every target
+            # the field holds — which is why they are given rather than read.
+            reaching = {field: ("ids", targets) for field, targets in fields.items()}
+            self.block.of(known[rid], tuple(reaching), extra=reaching)
 
-        self.writing.line()
+    def _orphans(self) -> None:
+        """The code no requirement that has not been cancelled points at."""
         self.writing.line(
             "Code files no requirement references: {} of {}".format(
                 len(self.model["orphan_code"]), self.model["code_total"]
             )
         )
         for path in self.model["orphan_code"]:
-            self.writing.line(f"  {path}")
+            self.writing.line(f"{INDENT}- {path}")
 
     # srs-end: FR-VIEW-040
     # implements: FR-VIEW-050
@@ -912,19 +1284,27 @@ class Terminal:
         self.writing.line()
         self.writing.line("added ({})".format(len(diff["added"])))
         for entry in diff["added"]:
-            self.writing.line("  + {:<14} {:<12} {}".format(entry["id"], entry["status"], entry["title"]))
+            self.printed(entry, LISTED)
         self.writing.line()
         self.writing.line("removed ({})".format(len(diff["removed"])))
         for entry in diff["removed"]:
-            self.writing.line("  - {:<14} {:<12} {}".format(entry["id"], entry["status"], entry["title"]))
+            self.printed(entry, LISTED)
         self.writing.line()
         self.writing.line("changed ({})".format(len(diff["changed"])))
         for item in diff["changed"]:
-            self.writing.line("  ~ {:<14} {}".format(item["entry"]["id"], item["entry"]["title"]))
-            for field, before, after in item["fields"]:
-                self.writing.line(f"      {field:<14} {formatted(before)} -> {formatted(after)}")
-            for line in item["statement"]:
-                self.writing.line(f"      {line}")
+            # The group says what happened to the record, so the block says
+            # only what it is and which of its fields moved. A field that
+            # moved is written as a field of the record and not as a line of
+            # this reading's own: one name stands on one line whether the call
+            # asked for it or the comparison found it, and the order is the
+            # order every other reading prints.
+            moved = {field: self.block.moved(before, after) for field, before, after in item["fields"]}
+            fields = self.projection.over(("title", *moved))
+            carried = dict(self.added(item["entry"], fields))
+            carried.update(moved)
+            self.block.of(item["entry"], fields, extra=carried)
+            if item["statement"]:
+                self.block.wrote("statement", ("verbatim", item["statement"]), INDENT)
 
     # srs-end: FR-VIEW-050
 

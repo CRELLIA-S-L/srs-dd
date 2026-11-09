@@ -23,9 +23,21 @@ class Coverage:
     name = "coverage"
 
     @classmethod
+    def arguments(cls, parser: argparse.ArgumentParser) -> None:
+        """Which fields of each record the answer carries; there is nothing else to narrow here."""
+        # implements: FR-VIEW-460
+        parser.add_argument(
+            "--fields",
+            metavar="NAMES",
+            default="",
+            help="the fields of each record to print, comma-separated; --fields=+name adds one and --fields=-name drops one",
+        )
+        # srs-end: FR-VIEW-460
+
+    @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
-        """Project the gaps; this operation takes no arguments."""
-        return view.answered(cls.shown)
+        """Project the gaps."""
+        return view.answered(cls.shown, args.fields)
 
     @staticmethod
     def shown(terminal: view.Terminal) -> None:

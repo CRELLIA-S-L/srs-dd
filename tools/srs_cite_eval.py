@@ -114,18 +114,18 @@ def score(answer, pattern):
             unknown.append(rid)
             continue
         # The citation is what the tool printed, from the identifier on. A
-        # mention that carries the right title, file and status within the
-        # next few hundred characters but not as printed — bold around it,
-        # the file in backticks, something added inside the brackets — was
-        # retyped, and is counted apart: right in substance, and the one form
-        # an invented citation can hide in.
+        # mention that carries the right title and status within the next few
+        # hundred characters but not as printed — bold around it, something
+        # added inside the brackets — was retyped, and is counted apart:
+        # right in substance, and the one form an invented citation can hide
+        # in.
         if answer[first:first + len(known[rid])] == known[rid]:
             cited.append(rid)
         else:
             title, rest = known[rid].split(" — ", 1)[1].rsplit(" (", 1)
-            path, status = rest.rstrip(")").rsplit(", ", 1)
+            status = rest.rstrip(")")
             window = answer[first:first + len(known[rid]) + 200]
-            if title in window and path in window and status in window:
+            if title in window and status in window:
                 retyped.append(rid)
             else:
                 bare.append(rid)

@@ -497,14 +497,16 @@ tests: [tests/view-smoke.sh]
 created: 2026-09-01
 ```
 
-When asked to cite requirements, the viewer **shall** print each one ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite requirements, the viewer **shall** print each one ready to paste: its identifier, its title and its status.
 
 **Rationale.** A citation assembled by hand is a citation invented by hand.
 This project shipped `FR-CORE-020 — Autosave on loss of focus (specs/10-fr-core.md:42)` in the guide of every target it installed — a title belonging to nothing and a file that never existed — inside the example of the very rule that asks for citations, and it stood there until somebody read it against the specification.
 Nothing about that was careless in an unusual way; it is what retyping from memory produces, and it is why the annotation warnings print the line to copy rather than describe it, and why the baseline row is printed rather than composed (FR-VIEW-120).
 
 Titles were never the expensive half — `--list` prints all of them in one call.
-What was missing is a form nobody has to assemble: the identifier, the title, the file and the status in the order they are read, so that what reaches the reader is what the specification says at the moment of asking.
+What was missing is a form nobody has to assemble: the identifier, the title and the status in the order they are read, so that what reaches the reader is what the specification says at the moment of asking.
+
+**The file it is written in went on 2026-11-08.** The citation exists so that a person is told precisely which record is meant, and a path is no part of that: inside `specs/` the identifier is the record's name, and a reader who wants the file has one call. What the path cost is on the other side — every citation an agent printed handed it a way into the file, and reading the file instead of asking the next question is the habit this framework's readings exist to remove.
 
 Several at once, because the plans this exists for cite ten requirements rather than one, and a citation that costs a call each is a citation that gets abbreviated back to the number.
 
@@ -705,7 +707,7 @@ The command line wins over the configuration because the configuration names the
 Written down six weeks after the flag: the behaviour was promised by a requirement about the pipeline the day after the flag arrived, built in the viewer, and described by nothing in this area — which the audit found because the annotation nearest the code named a requirement about baselines.
 Files and requirements in one sentence because one function makes both links and a page with half of them pointing at a clone the reader does not have is a broken page, not half of a working one.
 
-### FR-VIEW-320 — A listed requirement is named where it is written
+### FR-VIEW-320 — A listed requirement carries what a reader chooses by
 
 ```yaml
 status: implemented
@@ -719,13 +721,11 @@ tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
 
-When listing requirements, the viewer **shall** print for each one its identifier, its status, its title and the file it is written in.
+When listing requirements, the viewer **shall** print for each one its identifier, its status and its title.
 
-**Rationale.** The list is what a procedure reads before it names a requirement to a person — the answer to which requirements describe a file, to what an area holds, to a search — and it printed three of the four parts a citation is made of.
-The file was the one left out, so the procedure that had the list in front of it went back for it or, more often, did without.
-`FR-VIEW-240` argues that titles were never the expensive half because the list prints them all in one call; the same list now prints the file, for the same reason.
+**Rationale.** The list is what a procedure reads before it names a requirement to a person — the answer to which requirements describe a file, to what an area holds, to a search — and it is read to choose between records, which is done on the status and the title.
 
-The line stays one line, in the order the parts are read — identifier, status, title, file — and the file is the path alone, not the line: a line number is right for the minute it is written, which is the argument `FR-SKILL-200` makes for keeping it out of a citation.
+**The file it is written in went on 2026-11-08**, with the citation's: a reading of the specification is a reading of a database, and a path in it is an invitation to open the file instead of asking the next question. The one act that genuinely needed the path — opening the file of the next thousand — is the writing operation's since `FR-SPEC-110`, and nothing else that reads a record needs to know where it lies. What the list prints is what choosing is done on; the identifier is the name of the record inside `specs/` and reaches it.
 
 ### FR-VIEW-330 — A decision is cited like a requirement
 
@@ -741,7 +741,7 @@ tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
 
-When asked to cite a decision by its identifier, the viewer **shall** print it ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite a decision by its identifier, the viewer **shall** print it ready to paste: its identifier, its title and its status.
 
 **Rationale.** `FR-SKILL-200` binds a procedure to cite a decision as it cites a requirement, and until now nothing printed the form: an agent naming `ADR-0009` to a person invented one, or gave the number and left the lookup to the reader.
 A decision has the parts a citation needs — its heading carries the identifier and the title, its first lines carry a status — and it lives in `specs/adr/`, which the viewer already reads for a text search (`FR-VIEW-270`), so the viewer is where the citation belongs; the layers cite their own records with their own commands for the reason `FR-SKILL-200` gives.
@@ -791,7 +791,7 @@ tests: [tests/view-smoke.sh]
 created: 2026-09-19
 ```
 
-When asked for the statements, the viewer **shall** print beneath the line of each listed requirement the statement it makes, and not its rationale.
+When asked for the statements, the viewer **shall** print the statement of each listed requirement beside what that listing prints of it already, and not its rationale.
 
 **Rationale.** The list is what a procedure reads to choose what to open.
 A title says what a requirement is about; the statement says what it obliges, and the two differ exactly where the choice is hard.
@@ -886,7 +886,7 @@ tests: [tests/view-smoke.sh]
 created: 2026-09-25
 ```
 
-Where a region the viewer prints or answers from has no `srs-end:`, the viewer **shall** say so in the line that names the region, never among the file's lines, naming where the region stopped instead — the next block, the bound or the end of the file.
+Where a region the viewer prints or answers from has no `srs-end:`, the viewer **shall** say so where it names that region, never among the file's lines, naming where the region stopped instead — the next block, the bound or the end of the file.
 
 **Rationale.** A region without an end marker is the viewer's fallback, and it is right when what the block marks ends where the next block starts and wrong when a block inside it, or code nobody annotated, stands before its end.
 The reader cannot tell which from the lines alone, so the viewer says what it did.
@@ -1030,3 +1030,62 @@ One level of links is 859 tokens on the project under test, where a record names
 Which reads need the radius is the procedure's to say and not the caller's to guess (`FR-SKILL-300` holds a procedure to naming it), and that is the difference between this request and the cutting it replaces.
 
 **One level, and nothing printed twice.** The links of the linked are a second level, and at 3.4 each a second level is a dozen records for one question; a record already printed in the same answer is not printed again, or a call naming twelve identifiers in one area prints most of that area three times over.
+
+### FR-VIEW-450 — One form a record is printed in
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-010, FR-VIEW-320]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+Wherever the viewer prints a record of the specification to the terminal, it **shall** print it in one form — the identifier and a colon on a line of its own, each field of that record beneath it indented by two spaces as `name: value`, one field to a line, the fields in the same order in every reading, every field that reading prints written whether the record carries a value for it or not and `N/A` where it carries none, a value that spans lines opened as a block under its own name and indented within it, and no value padded to a width.
+
+**Rationale.** Every reading of a record printed it in a shape of its own: the listing in columns, the record in labelled lines, the derivation in box drawing, the place in numbered source. An agent that has read one of them has learned nothing about the next, and what it does instead is open the file — which is the cost this removes. The properties are stated together because the claim anything reading the output relies on is that they are all of them: a form missing one of them is a form that has to be learned again at the next reading.
+
+**Amended on 2026-11-08**, before the form had shipped: a field the record carried nothing for was left out, and the three ways of asking where an unrealized requirement is realized answered three different ways — a sentence of prose, a bare identifier with nothing under it, and the card with the field missing from it.
+None of the three can be read as *nothing* rather than as an answer cut short: a field a call named and did not get back is indistinguishable from output that stopped early, and a field left out of a record is indistinguishable from a field that reading does not print, which only a reader who knows the twenty names of a card by heart can tell apart.
+The sign is one word for every kind of value rather than the empty of each kind, because `[]` has to be read against which kind of field it is and a status or a date has no empty of its own, and it is `N/A` rather than `none` because a record's own text could hold that word.
+Measured over the forty-seven requirements of the VIEW area: a card carries 10.6 of the twenty fields it prints, so the answer grew from 1 641 lines to 2 084 and from 76 377 characters to 84 567 — a tenth more for the card, and nothing at all for the listing, whose two fields every record carries.
+
+### FR-VIEW-460 — The fields a reading prints are given to it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-450]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/coverage.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+When given the names of fields, the viewer **shall** print those fields of every record in its answer instead of the ones that reading prints by default, and where a name is given as an addition or a removal, print that default widened or narrowed by it.
+
+**Rationale.** A reading has three parameters nothing had tied together: which records it answers about, which of their fields it prints, and the encoding it prints them in. Most of the readings differ from one another by the second alone, and each took a flag of its own — so a caller wanting a listing with the statements and without the rationale had a flag, a caller wanting one field more had none, and what it did instead was open the file. The verbs stay as `ADR-0075` settled them and the selection stays with them; only the projection becomes a parameter, which is the shape that decision's accepted option left room for. The field names are the names the output prints, so one answer teaches the next call.
+
+### FR-VIEW-470 — What a field holds several of is a sequence of blocks
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-450]
+depends_on: [FR-VIEW-370, FR-VIEW-380]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+Where a field holds not one value but several things of one kind that carry no identifier of their own — the annotations that name a requirement, the regions they mark, the hits a search returned — the viewer **shall** print each of them beneath that field's name as a block whose fields are written as a record's fields are, opened by a dash in place of an identifier.
+
+**Rationale.** The readings that answer where a requirement is realized print several things for one record, and none of them has an identifier to key a block by: an annotation is a file, a line and whether it implements or verifies, and the region under it is a file, two lines and the text between them. Written as prose each was a shape of its own to learn; written as a sequence of blocks they are the shape the record around them already has. The dash carries what the identifier carries for a record — where one of them ends and the next begins.

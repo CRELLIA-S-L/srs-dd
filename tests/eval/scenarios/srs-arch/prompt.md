@@ -5,7 +5,7 @@ procedure: srs-arch
 max_turns: 20
 check: skill srs-arch
 check: ran srs-dd/spec arch
-check: answer E-050 — The grounds layer \(arch/00-elements\.md, built\)
+check: answer E-050 — The grounds layer \(built\)
 check: no_tool Edit
 check: no_tool Write
 ---

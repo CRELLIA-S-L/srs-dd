@@ -595,7 +595,7 @@ tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
 
-When asked to cite elements, the architecture checker **shall** print each one ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite elements, the architecture checker **shall** print each one ready to paste: its identifier, its title and its status.
 
 **Rationale.** The finding this checker prints names an element by its key — `carried by E-070, and E-060 does not declare it` — and the procedure relaying it to a person had nothing to turn the key into a name with: the viewer's `--cite` reaches the specification only, and it reaches nothing in `arch/` by design, since the specification's tools do not read the layers.
 So the layer's own checker prints the form `FR-VIEW-240` fixed, over its own records, and a procedure that names an element cites it from here.

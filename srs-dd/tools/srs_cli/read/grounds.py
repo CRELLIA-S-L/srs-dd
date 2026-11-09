@@ -576,8 +576,8 @@ class Record:
 
     # implements: FR-GND-540
     def citation(self) -> str:
-        """The form a record is named in to a person: identifier, title, file, status, as the viewer prints it."""
-        return f"{self.id} — {self.title} ({self.path}, {self.status or '?'})"
+        """The form a record is named in to a person: identifier, title, status, as the viewer prints it."""
+        return f"{self.id} — {self.title} ({self.status or '?'})"
 
     # srs-end: FR-GND-540
 

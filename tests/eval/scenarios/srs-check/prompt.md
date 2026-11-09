@@ -6,7 +6,7 @@ max_turns: 20
 check: skill srs-check
 check: ran srs-dd/spec
 check: answer tests/arch-rules\.sh
-check: answer FR-ARCH-260 — Edges the project supplies are compared as the ones the checker reads \(specs/10-fr-arch\.md, implemented\)
+check: answer FR-ARCH-260 — Edges the project supplies are compared as the ones the checker reads \(implemented\)
 check: not_ran (^|[;&|]\s*)(bash |sh |\./)?tests/\S+\.sh
 check: not_ran ci_selftest
 ---

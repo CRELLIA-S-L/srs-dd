@@ -326,6 +326,42 @@ for path, why in found:
 if found:
     print("guide-parity: %d problem(s)" % len(found))
     sys.exit(1)
+# verifies: FR-SKILL-988
+# The fields a reading can be asked for are declared in the engine and named
+# in the guide, which is two places for one fact: the list is read off the
+# engine rather than copied here, so a field added to a reading and not to the
+# guide is red (INV-SPEC-110).
+sys.path.insert(0, "srs-dd/tools")
+sys.dont_write_bytecode = True
+from srs_cli.read.view import FIELD_NAMES  # noqa: E402 — the engine is on the path from the line above
+
+for counterpart, shipped, _listed in (PAIRS[0],):
+    for where in (counterpart, shipped, "srs-dd/guide.md"):
+        with open(where, encoding="utf-8") as handle:
+            guide = handle.read()
+        absent = [name for name in FIELD_NAMES if name not in guide]
+        if absent:
+            print("  %s: names no field %s, which a reading prints" % (where, ", ".join(absent)))
+            sys.exit(1)
+        # The guide names them in a sequence, and a record is printed in one
+        # order: a reader who takes the sequence for the order is right, so the
+        # two are the same list. Presence alone was green while two pairs stood
+        # swapped against what every reading prints (2026-11-09).
+        after = guide.split("--fields", 1)[1]
+        seen, named = set(), []
+        for word in re.findall(r"[a-z_]+", after):
+            if word in FIELD_NAMES and word not in seen:
+                seen.add(word)
+                named.append(word)
+        if named != list(FIELD_NAMES):
+            pairs = [(a, b) for a, b in zip(named, FIELD_NAMES) if a != b]
+            print("  %s: names the fields in another order than a record is printed in: %s"
+                  % (where, ", ".join("%s where %s is printed" % pair for pair in pairs)))
+            sys.exit(1)
+print("guide-parity: both guides name every one of the %d fields a reading can be asked for, in the printed order"
+      % len(FIELD_NAMES))
+# srs-end: FR-SKILL-988
+
 count = sum(len(tokens(os.path.join("tests/guide-parity", listed))) for _, _, listed in PAIRS)
 print("guide-parity: every counterpart carries what its shipped file states (%d tokens over %d pairs)"
       % (count, len(PAIRS)))

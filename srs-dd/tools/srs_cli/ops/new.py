@@ -19,8 +19,10 @@ The title comes first, then the block as it stands in the file; a draft with
 no block under its title is refused rather than written, since what has none
 is not a record anything can read back. What the
 caller does not write is what it would otherwise have to look up: the number
-the type is up to in that area, the file of that number's thousand, and the
-date. The identifier comes back, because nothing else knows it yet.
+the type is up to in that area, the file of that number's thousand — opened
+here, and the area's own file moved into a directory of ranges where that is
+the shape it was still in — and the date. The identifier comes back, because
+nothing else knows it yet.
 """
 
 # file implements: FR-SPEC-090
@@ -155,13 +157,11 @@ class Placing:
 
         Read off the rule the checker reports a number outside its file by,
         rather than guessed: a file under `specs/` holds 000-999, and a file
-        in a directory holds the range its name states. An area whose numbers
-        have passed its last range has no file to take the record, and opening
-        the next one is a person's act rather than this operation's.
+        in a directory holds the range its name states. None where the area
+        has outgrown every file it holds, which is what `opened` is for.
         """
         for where in dict.fromkeys(held.values()):
-            rel = str(Path(where).relative_to(self.specification.project.specs.parent))
-            low, high, kind = check.file_range_of(rel)
+            low, high, kind = check.file_range_of(self._rel(Path(where)))
             if kind and low is not None and high is not None and low <= number <= high:
                 return where
         return self._by_map(number)
@@ -183,6 +183,64 @@ class Placing:
         if kind and low is not None and high is not None and low <= number <= high:
             return str(candidate)
         return None
+
+    # implements: FR-SPEC-110, FR-SPEC-120
+    def opened(self, number: int, held: dict[int, str]) -> str | None:
+        """The file that number's range needs, made where the area has outgrown the ones it has.
+
+        The two shapes an area is ever in, and nothing else: one file, which
+        becomes a directory holding the range it held, or a directory of
+        ranges, which gains the next one. An area cut some other way — several
+        files by subject, which the growth rule permits — is left to the
+        project, because the name of the next file is computed and there is no
+        computing which of several files the next range follows.
+        """
+        if not held:
+            return None
+        source = Path(held[max(held)])
+        low, high, kind = check.file_range_of(self._rel(source))
+        if kind == "plain":
+            if len(set(held.values())) > 1 or low is None or high is None:
+                return None
+            source = self._split(source, low, high)
+        elif kind != "named":
+            return None
+        thousand = number - number % check.THOUSAND
+        target = source.parent / f"{thousand:03d}-{thousand + check.THOUSAND - 1:03d}.md"
+        if not target.exists():
+            target.write_text(self._heading(source), encoding="utf-8")
+        return str(target)
+
+    def _split(self, source: Path, low: int, high: int) -> Path:
+        """That file moved whole into a directory of its own name, under the range it held.
+
+        Nothing inside it changes, so the checker reads the same requirements
+        out of it afterwards and git sees the move for what it is.
+        """
+        directory = source.parent / source.stem
+        directory.mkdir()
+        moved = directory / f"{low:03d}-{high:03d}.md"
+        source.rename(moved)
+        return moved
+
+    @staticmethod
+    def _heading(source: Path) -> str:
+        """What a file of this area opens with, taken from the one the area already wrote.
+
+        The area's own heading rather than one worded here: a file of a
+        project's own says what the project calls that area, and the ranges
+        after the first are the same area under another name of file.
+        """
+        for line in source.read_text(encoding="utf-8").split("\n"):
+            if line.startswith("# "):
+                return line + "\n"
+        return ""
+
+    def _rel(self, where: Path) -> str:
+        """That file as the rule about ranges reads a path — from the directory holding `specs/`."""
+        return str(where.relative_to(self.specification.project.specs.parent))
+
+    # srs-end: FR-SPEC-110, FR-SPEC-120
 
 
 # implements: FR-SPEC-100
@@ -285,7 +343,7 @@ class Written:
             # srs-end: FR-SPEC-100
         else:
             number = placing.number(held)
-            where = placing.file_for(number, held)
+            where = placing.file_for(number, held) or placing.opened(number, held)
         if where is None:
             return SAYS.refuses(
                 f"{self.kind}-{self.area}-{number:03d} belongs in no file this project keeps — "

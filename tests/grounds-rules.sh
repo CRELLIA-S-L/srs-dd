@@ -1484,8 +1484,8 @@ rc=0
 ( cd "$LAB" && ./srs-dd/spec grounds --cite U-010 H-010 H-990 ) \
     > /tmp/srs-grounds-cite.out 2> /tmp/srs-grounds-cite.err || rc=$?
 cat > /tmp/srs-grounds-cite.want <<'WANT'
-U-010 — Nobody measured this (grounds/10-h-test.md, active)
-H-010 — Studios keep exporting (grounds/10-h-test.md, assumed)
+U-010 — Nobody measured this (active)
+H-010 — Studios keep exporting (assumed)
 WANT
 diff -u /tmp/srs-grounds-cite.want /tmp/srs-grounds-cite.out \
     || { echo "FAIL FR-GND-540 — --cite printed something other than the form, or lost the order"; exit 1; }

@@ -31,6 +31,14 @@ class List:
         parser.add_argument(
             "--statements", action="store_true", help="print what each requirement obliges beneath its line"
         )
+        # implements: FR-VIEW-460
+        parser.add_argument(
+            "--fields",
+            metavar="NAMES",
+            default="",
+            help="the fields of each record to print, comma-separated; --fields=+name adds one and --fields=-name drops one",
+        )
+        # srs-end: FR-VIEW-460
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
@@ -38,7 +46,7 @@ class List:
         # A filter nobody gave is its own absence: the reading takes all six
         # and narrows by the ones that are there, which is what it did when
         # they were flags.
-        return view.answered(lambda terminal: terminal.selection(args))
+        return view.answered(lambda terminal: terminal.selection(args), args.fields)
 
 
 # srs-end: FR-DB-020, FR-DB-040

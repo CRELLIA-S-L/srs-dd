@@ -94,7 +94,7 @@ created: 2026-09-24
 
 An annotation **shall** stand directly above what carries out the requirement it names, doc comment and attributes included — at the end of the line where that is one line, and with `file` before the keyword where it is the whole file.
 
-**Rationale.** Since `FR-VIEW-380` an annotation's place is what a reader is shown: `--where --source` prints the region under it, and a line parked at the top of a file answers "where is this realized" with the imports.
+**Rationale.** Since `FR-VIEW-380` an annotation's place is what a reader is shown: `--source` prints the region under it, and a line parked at the top of a file answers "where is this realized" with the imports.
 The checker counts per file and cannot hold this, so it is verified by inspection, the way the language of a statement is (ADR-0034).
 The first project to use the framework kept the rule in its own copy of the standard from 0.14 on and asked for it on 2026-09-24; its finer points — a doc comment, an attribute, a computed property — are its language's, and the standard keeps what holds in any.
 
@@ -239,3 +239,39 @@ Eight of this specification's requirements carry such a number, and one of them 
 **Beside on the page, not only in the number.** A record appended to the end of the file is beside nothing a reader can see, and the number alone would make the statement true while the file read out of order; the place the record takes is therefore part of the obligation rather than an implementation of it.
 
 **Where there is no room, it refuses.** Room runs out only when the neighbour and the number after it are one apart — 020 and 021 — and then the refusal says so rather than taking the next ten and pretending the record is beside anything. Two records ten apart leave nine numbers, and a record written between them leaves the rest, so the case is rare and is not the one that matters: what matters is that the operation never answers a call to write beside by writing somewhere else.
+
+### FR-SPEC-110 — The file a new number's range needs is opened by the operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-090]
+depends_on: [FR-CHK-260]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-08
+```
+
+Where the number it is about to write lies past the range of every file the area holds, the operation that records a requirement **shall** open the file whose name states the range that number falls in, carrying the area's heading into it.
+
+**Rationale.** The operation already computes which file a number's range belongs to and refuses where that file is not there, on the ground that opening a file of the project's own is a person's act; `ADR-0028` gave the move to whoever writes the requirement that crosses the thousand. What that costs is a long paragraph of the authoring procedure, which an agent reads whether or not it is ever near a thousand, and a path in the listings it reads to find out where the area lives — for an act that is mechanical in both halves: the file's name is computed from the number and its heading from the area. It is also due rather than hypothetical: one area's requirements of this type stand at 995 with no free number below the thousand, so the next one written there is refused today. Nothing of the prohibition on writing history is touched — a file opened is not a commit.
+
+### FR-SPEC-120 — An area kept in one file becomes a directory when its numbers pass it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-110]
+depends_on: [FR-CHK-250]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-08
+```
+
+Where an area keeps all its requirements in one file and the number about to be written lies past that file's range, the operation that records a requirement **shall** move that file whole into a directory of the file's own name, under the name of the range it held, before any file is opened beside it.
+
+**Rationale.** An area has two shapes — a file, and a directory of files named by their ranges — and only the first needs this. The file moves whole with nothing inside it changed, so the checker reports the same requirements as before plus the new one and a difference against the last revision names only the new one. It is a record of its own rather than a clause of the one that opens a file because the two fail differently: a file opened beside an area still kept in one file is the state the range check exists to report, and an area that has already become a directory never performs this half again.

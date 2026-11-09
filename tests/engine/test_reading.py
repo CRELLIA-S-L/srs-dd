@@ -19,8 +19,8 @@ def test_a_requirement_is_shown_in_full() -> None:
     answer = Command().perform(["show", "FR-DB-010"])
 
     assert answer.severity == 0
-    assert "One command, and the first argument names the operation" in answer.text
-    assert "status implemented" in answer.text
+    assert "title: One command, and the first argument names the operation" in answer.text
+    assert "status: implemented" in answer.text
 
 
 def test_a_requirement_nobody_wrote_is_reported() -> None:
@@ -33,8 +33,8 @@ def test_a_requirement_nobody_wrote_is_reported() -> None:
 def test_where_a_requirement_is_realized() -> None:
     answer = Command().perform(["show", "FR-DB-010", "--where"])
 
-    assert "srs-dd/spec:" in answer.text
-    assert "tests/engine/test_command.py:" in answer.text
+    assert "- file: srs-dd/spec" in answer.text
+    assert "- file: tests/engine/test_command.py" in answer.text
 
 
 def test_the_source_of_a_region_brings_its_places_with_it() -> None:
@@ -44,7 +44,7 @@ def test_the_source_of_a_region_brings_its_places_with_it() -> None:
     # what the checker reads as a claim, and a copy of one in this file would
     # be a claim this file does not make.
     assert "no console script" in answer.text
-    assert "srs-dd/spec:" in answer.text
+    assert "- file: srs-dd/spec" in answer.text
 
 
 def test_what_derives_from_a_requirement() -> None:
@@ -104,10 +104,10 @@ def test_a_listing_is_narrowed_by_status_and_by_method() -> None:
     inspected = Command().perform(["list", "--area", "DB", "--verification", "I"])
 
     assert "FR-DB-010" in built.text
-    # The status column of every line, and nothing else: a title holding the
+    # The status field of every block, and nothing else: a title holding the
     # word — "A deferred requirement no shape is designed for is reported" —
     # makes a search over the whole answer agree with itself either way.
-    assert {line.split()[1] for line in built.text.splitlines() if line[:1].isupper()} == {"implemented"}
+    assert {line for line in built.text.splitlines() if line.startswith("  status:")} == {"  status: implemented"}
     assert "FR-DB-010" in tested.text
     assert "nothing matches" in inspected.text
 

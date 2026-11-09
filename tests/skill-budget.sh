@@ -263,9 +263,19 @@ cd "$(dirname "$0")/.."
 #               guide to name every operation the command performs, so each
 #               one costs the guide a line. The ceiling moves with them;
 #               FR-SKILL-620 lowers it to the file before a release.
+#   2026-11-08: 2 800 -> 2 850, on the maintainer's word. Every reading of a
+#               record now prints it in one form and takes the fields to
+#               print (FR-VIEW-450, FR-VIEW-460), and FR-SKILL-988 obliges
+#               the guide to name those fields: 22 names and the two signs,
+#               which is the one part of a call nothing in an answer teaches.
+#               It arrives beside two sentences the same change took out —
+#               the file in a citation and the two flags the fields replace —
+#               and still leaves the guide 37 words over 2 800. Raised rather
+#               than paid for by cutting an instruction, which is
+#               INV-SKILL-020.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=2800
+GUIDE=2850
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

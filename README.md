@@ -254,7 +254,8 @@ srs-dd/spec show <ID>… --bare                    the same without the rational
 srs-dd/spec show <ID>… --linked                  and with the requirements its links name, bare as well
 srs-dd/spec list --code src/app.py               which requirements describe a file
 srs-dd/spec list --code src/app.py --statements  the same, with what each obliges — to choose by
-srs-dd/spec show FR-CORE-020 --where             where it is realized, by line; --source prints the code
+srs-dd/spec show <ID> --fields status,code       which fields of each record to print; =+name adds, =-name drops
+srs-dd/spec show FR-CORE-020 --where             where it is realized, by line; --source instead prints the code
 srs-dd/spec show FR-CORE-010 --tree              what derives from it
 srs-dd/spec coverage                             no tests, code outside the spec, …
 srs-dd/spec cite <ID>…                           how to name it to a person; an ADR-NNNN too

@@ -1300,7 +1300,7 @@ tests: [tests/grounds-rules.sh]
 created: 2026-09-17
 ```
 
-When asked to cite records, the grounds checker **shall** print each one ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite records, the grounds checker **shall** print each one ready to paste: its identifier, its title and its status.
 
 **Rationale.** A hypothesis, a bet, a frame, an ideology and an unclaimed declaration are all named to a person — in the dashboard's readings, in a blast report, in the answer to what a requirement stands on — and every one of them was named by key, because nothing in the framework could print more: the viewer's `--cite` reaches the specification only, and reaches nothing in `grounds/` by design.
 The form is the one `FR-VIEW-240` fixed; the resolver is this checker's, because the register is its to read.

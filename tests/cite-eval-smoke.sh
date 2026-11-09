@@ -24,7 +24,7 @@ rows = [
                                    % (cite("cite", "FR-VIEW-240"), cite("arch", "E-020"))},
     {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0027"))},
     {"question": "three", "answer": cite("cite", "FR-VIEW-240").replace("implemented", "deferred") + " has a status that moved."},
-    {"question": "four", "answer": "**" + cite("cite", "FR-VIEW-330").replace(" (specs/", "** (`specs/").replace(", implemented)", "`, implemented, created today)") + " is right in substance and retyped."},
+    {"question": "four", "answer": "**" + cite("cite", "FR-VIEW-330").replace(" (implemented)", "** (implemented, created today)") + " is right in substance and retyped."},
     {"question": "five", "answer": "The whole family, `FR-DOC-010` through `FR-DOC-210` and `B-010`–`B-210`, plus CON-GND-010…030, is a set and not a mention; but %s is singled out." % cite("cite", "FR-DOC-140")},
     {"question": "six", "answer": "First as a span end, FR-DOC-020 through FR-DOC-060, and later on its own: %s." % cite("cite", "FR-DOC-020")},
 ]

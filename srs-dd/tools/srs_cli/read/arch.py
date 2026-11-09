@@ -1019,7 +1019,7 @@ class Record:
     # implements: FR-ARCH-270
     def citation(self) -> str:
         """The form an element is named in to a person — the one the viewer prints for a requirement."""
-        return f"{self.id} — {self.title} ({self.path}, {self.status or '?'})"
+        return f"{self.id} — {self.title} ({self.status or '?'})"
 
     # srs-end: FR-ARCH-270
 

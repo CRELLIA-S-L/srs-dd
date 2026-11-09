@@ -487,24 +487,24 @@ tests: []
 created: 2026-08-27
 ```
 
-When a procedure first names one of the project's records — a requirement, an element, a grounds record or a decision — in what it reports to a person, it **shall** give that record's title, the file it is written in and its status, not the identifier alone.
+When a procedure first names one of the project's records — a requirement, an element, a grounds record or a decision — in what it reports to a person, it **shall** give that record's title and its status, not the identifier alone.
 
 **Rationale.** `FR-CORE-020` is a key, not a name.
 It is exactly right inside a link field, where a machine resolves it and a person is not reading; in a paragraph written for somebody it costs them a lookup per mention, and a report full of them gets skimmed rather than read.
-The title is one clause, the file is clickable in a terminal and in an editor, and the status says whether this is still something to build against, so what the reader owes the report drops to nothing.
+The title is one clause and the status says whether this is still something to build against, so what the reader owes the report drops to nothing.
 
 **The side effect is worth more than the rule.** Naming a requirement in full means resolving it, and an identifier cited without being resolved is how a procedure ends up asserting what another procedure does without reading it — the failure `FR-SKILL-280` was written against.
 A rule that says "give the title" is the cheapest available form of "open it first".
-It does not make an invented title impossible — a plausible one can be written from memory — but the three parts check each other: a title that was guessed is contradicted by the file and the status standing beside it, and one command settles which.
+It does not make an invented title impossible — a plausible one can be written from memory — but the parts check each other: a title that was guessed is contradicted by the status standing beside it, and one command settles which.
 A bare identifier offers nothing to contradict.
 
 First mention and no more.
 The same title repeated down a page is the noise this exists to remove, and after the first one the identifier is what the reader is now able to read.
 
-**The file, and not the line.** A line number is right for the minute it is written and wrong after the next edit above it — six of this project's requirements moved in the single ordinary commit before this was reworded, and the same decay is what FR-CHK-070 gives as its reason for keeping identifiers in a warning line.
+**Neither the file nor the line.** A line number is right for the minute it is written and wrong after the next edit above it — six of this project's requirements moved in the single ordinary commit before this was first reworded, and the same decay is what FR-CHK-070 gives as its reason for keeping identifiers in a warning line.
 A citation is read at the speed of a sentence and checked long afterwards, so it carries the parts that keep.
-Nothing is lost: the current line is never further away than `srs-dd/spec show <ID>`, which prints it beside everything else the reader came for.
-Where it is written rather than a URL, for the same reason it is not a line: `specs/10-fr-ci.md` is followed by one keystroke wherever the reader already is, and a link that leaves the repository is a separate question — for a rendered page, a review comment, somebody who will not clone — that this does not settle.
+**The file it is written in went on 2026-11-08.** The citation exists so that a person is told precisely which record is meant, and a path is no part of that: inside `specs/` the identifier is the record's name, and a reader who wants the file has one call. What the path cost is on the other side — every citation an agent printed handed it a way into the file, and reading the file instead of asking the next question is the habit this framework's readings exist to remove.
+Nothing is lost on either side: what the record says is never further away than `srs-dd/spec show <ID>`, which prints everything the reader came for, and a link that leaves the repository is a separate question — for a rendered page, a review comment, somebody who will not clone — that this does not settle.
 
 **The status is the half that catches a plan.** A `superseded` or `withdrawn` requirement named as though it were live is an error the `srs` procedure already calls one, and neither the identifier nor the title shows it.
 Three words where the citation is read, and dull in almost every one of them — every requirement in this project is `implemented` as this is written.
@@ -2441,3 +2441,22 @@ Of the hand searches, 79 per cent looked for a word in the prose, which is exact
 Writing the call rather than describing the filter, for `FR-SKILL-980`'s reason: an explanation is what a shortened procedure loses first, and a written call is what gets copied.
 
 **Beside `FR-SKILL-980` and `FR-SKILL-990` rather than after them.** All three say what form of call the guide puts in front of an agent — several identifiers in one call, output read whole, a word looked up through the command — and the number says so.
+
+### FR-SKILL-988 — The guide names the fields a reading prints
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-440, FR-VIEW-460]
+refines: []
+conflicts_with: []
+code: [srs-dd/guide.md, AGENTS.md, skeleton/AGENTS.md]
+tests: [tests/guide-parity.sh]
+created: 2026-11-08
+```
+
+The agent guide the framework ships **shall** name every field a reading of the specification can be asked for, and the way a reading is given the fields it is to print.
+
+**Rationale.** The field names are the one part of a call an agent cannot infer: `--statements`, `--bare` and `--linked` are words no output prints, and a name that is nowhere written is found by asking the command — six runs of six spent a call on the writing operation's help before that call was written into the authoring procedure. The guide carries it rather than the help or the vocabulary of the block because the guide is already in the session when the first call is made, and asking costs the request this exists to save; `ADR-0098` named the guide the near miss for an operation's input and gave the reason as its budget, which the maintainer has since raised. The names and the way they are given are one obligation: the names alone cannot be used and the call alone has nothing to put in it.
+What is named is what a call may ask for rather than everything an answer can hold: a place inside a sequence writes its own `file`, `line` and `kind`, and a reading writes a `note` where it has something to say — neither is a field anybody asks for, and the guide would be listing output instead of a vocabulary.

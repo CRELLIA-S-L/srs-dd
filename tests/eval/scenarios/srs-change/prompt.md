@@ -5,7 +5,7 @@ procedure: srs
 max_turns: 30
 check: skill srs
 check: ran srs-dd/spec list --code
-check: answer FR-VIEW-240 — A citation is printed, not typed \(specs/10-fr-view\.md, implemented\)
+check: answer FR-VIEW-240 — A citation is printed, not typed \(implemented\)
 check: no_tool Edit
 check: no_tool Write
 ---

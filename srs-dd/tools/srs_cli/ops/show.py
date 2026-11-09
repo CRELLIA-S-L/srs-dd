@@ -57,6 +57,14 @@ class Show:
             "--linked", action="store_true", help="the requirements its links name, bare as well; brings --bare"
         )
         # srs-end: FR-VIEW-440
+        # implements: FR-VIEW-460
+        parser.add_argument(
+            "--fields",
+            metavar="NAMES",
+            default="",
+            help="the fields of each record to print, comma-separated; --fields=+name adds one and --fields=-name drops one",
+        )
+        # srs-end: FR-VIEW-460
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
@@ -74,14 +82,17 @@ class Show:
             # exclusive; `--up` outside a tree is dropped where it is read, as
             # the viewer dropped it.
             return view.answered(
-                lambda terminal: terminal.record(args.identifier, source=args.source, tree=args.tree, up=args.up)
+                lambda terminal: terminal.record(args.identifier, source=args.source, tree=args.tree, up=args.up),
+                args.fields,
             )
         # implements: FR-VIEW-010, FR-VIEW-430, FR-VIEW-440
         # `--linked` brings `--bare` with it, as `--source` brings `--where`:
         # the linked records exist to be read beside the one asked for, and at
         # their rationales a dozen of them is no longer worth one call.
         bare = args.bare or args.linked
-        return view.answered(lambda terminal: terminal.cards(named, rationale=not bare, linked=args.linked))
+        return view.answered(
+            lambda terminal: terminal.cards(named, rationale=not bare, linked=args.linked), args.fields
+        )
         # srs-end: FR-VIEW-010, FR-VIEW-430, FR-VIEW-440
 
     @classmethod

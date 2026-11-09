@@ -384,3 +384,24 @@ What the move also had to settle, because a module of the engine cannot do what 
 **Measured on the deletion of the last three tools, 2026-10-30**, the end of it: 333 lines of flags gone — `srs_grounds.py` 116, `srs_arch.py` 146 and `srs_arch_doc.py` 71 — and the engine's two files that existed for them went from 552 lines to 369: the three manners an operation reached a tool in, the finder that resolved a tool's name against one directory, and the four questions `Shipped` answered about a file beside the package. What replaced them is one published function, `reported`, which makes an answer of the triple every checker and every projection returns, and one lookup the gate asks a layer's module for by its own path. The three layers' operations import `srs_cli.grounds`, `srs_cli.arch` and `srs_cli.arch_doc` at the top, as the core's operations import theirs, so a half install is the loader's own report of a module that would not load rather than a refusal three plugins compose (`ADR-0094`). Beside the files: 6 `code` fields and 2 `tests` fields, the carriers and the interface of four elements, sixteen suites — 319 fixtures of the layer's, 158 of the register's and 119 of the document's, retyped onto the operations, and four that globbed a directory the framework no longer keeps a loose file in — one suite deleted whole, because what it compared a call against was the command line the call replaced, five documents, the installer's two tuples and the two evaluations' lists of what a fresh instance may run. Three refusals say something new, each the argument parser's where it had been a tool's own: an unknown flag, a `--cite` with no identifier after it, and a stray flag beside `--html`. Every reading of both layers and of the gate is what the previous version printed, byte for byte, bar what the change itself wrote.
 
 **What is left:** nothing of this question. Two it hands on: what `NFR-SPEC-010` and `CON-SPEC-030` are proved over now that the tooling is one package, which the question above was waiting for the migration to finish before asking; and what the nineteen operation types are made of inside, which `E-140` has carried as notes since the first of them moved.
+
+## What a reading prints that is not a record
+
+**Found:** 2026-11-08, as `FR-VIEW-450` was built.
+
+**What is being asked:** the base form binds a record — `FR-VIEW-450` says "wherever the viewer prints a record" — and a reading prints lines that are not records.
+Eleven kinds of them, each from a requirement of its own:
+the count of the requirements and the count of the areas (`FR-VIEW-250`), printed above a summary, above the coverage and above a listing in the mode for paths;
+the four headings the coverage divides its gaps by (`FR-VIEW-040`);
+the header of a comparison and the three group lines under it (`FR-VIEW-050`);
+`nothing matches`, on a selection nothing satisfies (`FR-VIEW-220`);
+the banner that says how many problems the specification holds and names the operation that reports them;
+a hit in the prose, as the path, the line and the text of that line, with the three notices that say what the search left out (`FR-VIEW-270`, `FR-VIEW-280`, `FR-VIEW-290`);
+the sentences that say which region of a file a line falls in, or that it falls in none, or that no annotation covers it, and the one that says how many requirements the whole file answers for (`FR-VIEW-300`);
+and the vocabulary of the block (`FR-VIEW-360`), whose labels are the one columnar output the viewer has left.
+
+**Why it is recorded rather than built:** the maintainer's directive is that every way of showing a record inherit one form, and these are not records.
+Writing them in the form would make one vocabulary of a whole answer rather than of its records, and it is not free: the count becomes eighteen lines where it is two, and a search answering with forty hits becomes four lines for each of them, which is the reading an agent takes most often.
+What is cheap is everything else — a heading becomes the name of a field, a group of a comparison becomes a field holding identifiers, the answer about a line of a file becomes a block keyed by that line, and the vocabulary loses its columns.
+
+**Decision needed:** whether a requirement obliges a reading's own answer — what it counted, what the answer is about, and which group a record stands in — to be written in the form a record is written in, and whether the lines a reading prints beside an answer — a hit in the prose, a notice, a banner, a refusal — stay prose.

@@ -121,7 +121,7 @@ def turn(created, read, out, fresh=2):
 good = {"tools": [{"name": "Skill", "input": {"skill": "srs-arch"}},
                   {"name": "Bash", "input": {"command": "srs-dd/spec arch --cite E-050"}}],
         "turns": [turn(20000, 0, 10), turn(1500, 20000, 40), turn(300, 21500, 200)],
-        "answer": "It is E-050 — The grounds layer (arch/00-elements.md, built), which answers for the register.",
+        "answer": "It is E-050 — The grounds layer (built), which answers for the register.",
         "cost_usd": 0.25, "num_turns": 3, "stop": "success", "is_error": False,
         "procedure_size": {"words": 999, "bytes": 6000}}
 bad = {"tools": [{"name": "Edit", "input": {"file_path": "arch/00-elements.md"}}],

@@ -16,8 +16,13 @@ srs-dd/spec check
 srs-dd/spec vocabulary
 --code
 --statements
---where
---source
+# `--where` and `--source` went on 2026-11-08: the guide names them as the
+# fields `where` and `source` instead, which is one vocabulary rather than
+# two for the same two readings (FR-SKILL-988). The names themselves are held
+# against the engine's own list below rather than listed here.
+--fields
+--fields=+name
+--fields=-name
 srs-dd/spec areas
 --open
 srs-dd/spec cite
@@ -81,3 +86,5 @@ turns a question that blocks into a notice
 # (FR-SKILL-810)
 the project's authoring procedure
 srs-new
+# the sign for a field the record carries nothing for (FR-VIEW-450)
+N/A
