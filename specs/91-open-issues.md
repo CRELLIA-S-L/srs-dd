@@ -405,3 +405,18 @@ Writing them in the form would make one vocabulary of a whole answer rather than
 What is cheap is everything else — a heading becomes the name of a field, a group of a comparison becomes a field holding identifiers, the answer about a line of a file becomes a block keyed by that line, and the vocabulary loses its columns.
 
 **Decision needed:** whether a requirement obliges a reading's own answer — what it counted, what the answer is about, and which group a record stands in — to be written in the form a record is written in, and whether the lines a reading prints beside an answer — a hit in the prose, a notice, a banner, a refusal — stay prose.
+
+## The loop is closed by a run that cannot fail on half of it
+
+**Found:** 2026-11-09, closing the loop on `FR-SKILL-1000`.
+
+**What is being asked:** the two-way check has two halves — the requirement's `tests` field names the file, and the file carries `verifies:`.
+The first was written and the second was not. `srs-dd/spec check` prices that finding as a warning and exits zero, so it answered `No errors`, which was true: there was no error, there was an unclosed loop.
+Step 6 of the everyday procedure names that run; `srs-dd/spec gate` is not strict unless asked and this repository's hook runs it unasked; so the first strict run anywhere in the chain is inside the suite set, where the release tool calls the checker with `--strict`.
+A one-line omission surfaced on the twenty-ninth suite of thirty-eight, in a message about a release.
+
+**Why it is recorded rather than built:** every link of that chain is deliberate.
+The price `warn` exists so that a project adopting the framework can annotate what it has gradually — a rule added at `warn` fails `--strict` in every project on the upgrade that brings it, which is why the shipped hook template is not strict either.
+So what is cheap to change is this repository's own instruction and its own hook, and what is not obvious is whether the shipped procedure should name the strict run for every project: a target closing its first loop would then be red for everything it has not annotated yet.
+
+**Decision needed:** whether the loop-closing step of the shipped procedure runs the strict check for every project or only here, and whether this repository's own hook runs its gate strictly, so that a finding of this kind arrives in seconds under its own message rather than on the twenty-ninth suite under somebody else's.

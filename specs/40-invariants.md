@@ -1017,3 +1017,24 @@ Where an operation of the framework writes a record, its answer **shall** name t
 **Rationale.** A specification read through the tools is addressed by identifier, and which file a record sits in is the tooling's business: an agent given the file reaches for the file, and the next thing it does is edit a block by hand.
 The readings stopped handing out the file a record is written in one release ago, and these two answers were what was left — one of them naming the file relative to the project and the other naming it absolutely, from the root of whatever machine ran it, which is the same fact in a louder voice.
 What the answer owes its caller is the identifier: for the operation that writes a requirement it is the one thing nothing else knows yet, and for the operation that writes a field it is the address the caller already used, said back.
+
+### INV-SPEC-200 — A finding about a requirement names the requirement
+
+```yaml
+status: deferred
+verification: T
+derives_from: [INV-SPEC-190]
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-09
+```
+
+Where the framework reports a finding about a requirement, it **shall** address that requirement by its identifier rather than by the file and line it stands at.
+
+**Rationale.** A specification worked through the tools is addressed by identifier, and a reader handed a file and a line opens the file: the next thing done to the record is an edit by hand, past every rule the operations hold.
+Thirty findings of the specification's checker opened with the place, and eleven of those named the identifier after it as well, so the place was the duplicate rather than the address.
+Four findings are not about a requirement and keep their file: `FR-CHK-010` reports an identifier that is no identifier, which nothing can be looked up by, and an identifier used twice, where the two occurrences differ by nothing else; `FR-CHK-260` reports a number past the thousand its file holds and a number outside the range its file's name states, where the file is what the finding is about.
+After this, nothing the framework prints says which file a record is written in, which is the point and not a casualty: the file is the tooling's business.

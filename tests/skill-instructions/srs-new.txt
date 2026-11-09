@@ -52,3 +52,10 @@ on the first line
 verification:
 ```yaml
 **Rationale.** <
+
+# The number the operation assigns and the dialog does not name: a step that
+# computed it read a whole area per requirement authored, and the number named
+# before the write was a guess (FR-SKILL-1000). The phrase below is the step's
+# own heading, so the step coming back under it is red.
+and no number
+!**Number.**

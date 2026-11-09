@@ -22,12 +22,15 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-920, FR-SKILL-940, FR-SKILL-950
 # file verifies: FR-SKILL-980
 # file verifies: FR-SKILL-965
+# file verifies: FR-SKILL-1000
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
 # token per line, `#` for a comment. A command token is `srs-dd/spec <op>`,
 # `tools/x.py`, or either of those with a flag; with a flag it holds when
 # some invocation of that command in the text carries it, whatever else it
 # carries. Every other token is a substring the text must contain as
-# written.
+# written. A token written `!<text>` is the other way round: a phrase the
+# procedure must not carry, for an instruction taken out on purpose that
+# would come back under its own wording.
 python3 - <<'PY'
 import glob, os, re, sys
 
@@ -71,6 +74,13 @@ def missing(text, wanted):
     return lost
 
 
+def sides(lines):
+    """(what the text must name, what it must not) — a line opening with `!`
+    is the second."""
+    return ([line for line in lines if not line.startswith("!")],
+            [line[1:].strip() for line in lines if line.startswith("!")])
+
+
 def check(root):
     """[(list name, problem)] over root: a list for a procedure that does
     not ship, a shipped procedure without a list, a token the text lost."""
@@ -84,11 +94,14 @@ def check(root):
     for name in sorted(shipped & listed):
         with open(os.path.join(root, ".claude/skills", name, "SKILL.md"), encoding="utf-8") as handle:
             text = handle.read()
-        wanted = tokens(os.path.join(root, "tests/skill-instructions", name + ".txt"))
+        wanted, forbidden = sides(tokens(os.path.join(root, "tests/skill-instructions", name + ".txt")))
         if not wanted:
             problems.append((name, "has an empty list, which holds the procedure to nothing"))
         for token in missing(text, wanted):
             problems.append((name, "no longer names `%s`" % token))
+        for token in forbidden:
+            if token in text:
+                problems.append((name, "names `%s` again, which its list took out" % token))
     return problems
 
 
@@ -96,7 +109,7 @@ def check(root):
 # --- or a green over the repository proves nothing.
 import shutil, tempfile
 lab = tempfile.mkdtemp()
-for name in ("kept", "cut", "empty", "unlisted"):
+for name in ("kept", "cut", "empty", "unlisted", "returned"):
     os.makedirs(os.path.join(lab, ".claude/skills", name))
 os.makedirs(os.path.join(lab, "tests/skill-instructions"))
 original = ("# Kept\n\nRun `srs-dd/spec list --code <path>` first; then `srs-dd/spec list --area X`.\n"
@@ -105,19 +118,23 @@ open(os.path.join(lab, ".claude/skills/kept/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/cut/SKILL.md"), "w").write(original.replace("--code <path>", "<path>"))
 open(os.path.join(lab, ".claude/skills/empty/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/unlisted/SKILL.md"), "w").write(original)
+open(os.path.join(lab, ".claude/skills/returned/SKILL.md"), "w").write(original + "\n**Number.** The next free one.\n")
 wanted = "# list\nsrs-dd/spec list\nsrs-dd/spec list --code\nsrs-dd/spec list --area\nSRS-DD-ART-030\nsrs-new\n"
 for name in ("kept", "cut", "stale"):
     open(os.path.join(lab, "tests/skill-instructions", name + ".txt"), "w").write(wanted)
 open(os.path.join(lab, "tests/skill-instructions/empty.txt"), "w").write("# nothing\n")
+open(os.path.join(lab, "tests/skill-instructions/returned.txt"), "w").write(wanted + "!**Number.**\n")
 found = check(lab)
 assert ("cut", "no longer names `srs-dd/spec list --code`") in found, found
 assert not any(name == "kept" for name, _ in found), found       # --area is found in the second invocation
 assert any(name == "stale" and "no procedure" in why for name, why in found), found
 assert any(name == "unlisted" and "no list" in why for name, why in found), found
 assert any(name == "empty" and "empty list" in why for name, why in found), found
-assert len(found) == 4, found
+assert ("returned", "names `**Number.**` again, which its list took out") in found, found
+assert len(found) == 5, found
 shutil.rmtree(lab)
-print("skill-instructions: a lost command, a stale list, an unlisted procedure and an empty list are each red")
+print("skill-instructions: a lost command, a phrase taken out and come back, a stale list, "
+      "an unlisted procedure and an empty list are each red")
 
 # --- Then the repository.
 found = check(".")
