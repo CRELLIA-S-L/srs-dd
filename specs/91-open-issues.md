@@ -420,3 +420,19 @@ The price `warn` exists so that a project adopting the framework can annotate wh
 So what is cheap to change is this repository's own instruction and its own hook, and what is not obvious is whether the shipped procedure should name the strict run for every project: a target closing its first loop would then be red for everything it has not annotated yet.
 
 **Decision needed:** whether the loop-closing step of the shipped procedure runs the strict check for every project or only here, and whether this repository's own hook runs its gate strictly, so that a finding of this kind arrives in seconds under its own message rather than on the twenty-ninth suite under somebody else's.
+
+## Whether the project's settings leave the specification's directory
+
+**Found:** 2026-11-10, settling how the agent stops reading `specs/srs-config.json`.
+
+**What is being asked:** the file holds three kinds of key, and only one of them is read where it stands.
+Nine are the engine's own, read by its checker and by the model its readings build — `areas`, the three lists of the lexicon, `code_roots`, `test_roots`, `code_extensions`, `rules` and `repo_url`.
+Two are answers to the installer's questions, kept so that an upgrade can fill the agent guides again without asking: `project_name` and `line_width` are read by `tools/srs_init.py` and by nothing else, and the width reaches the agent as a sentence the installer writes into `AGENTS.md`, never as a key the agent reads (`FR-INIT-200`).
+And one is the framework's own address, `framework_url`, read by the upgrade.
+None of the three is a specification file, yet the file stands among the markdown `NFR-SPEC-020` calls the specification, so every instruction that says to read `specs/` sweeps it in, and that is how the agent came to read settings at all.
+
+**Why it is recorded rather than built:** the path is named 129 times in 41 files of this repository — fifty-nine times across ten suites that write the file into their own labs, twenty-one in the documentation and the changelog, twelve in the installer, eleven in eight files of the specification, this entry among them, eight in the engine, five across four procedures, five across five decisions, four in the standard, and four in the lists the instruction suite reads.
+Every project already installed would have to move its own file, and the upgrade moves nothing today: it reads `framework_url` out of it and otherwise leaves it alone.
+So the move is a migration, and it is the expensive half of the change, while what the agent reads is settled by the reading `FR-VIEW-480`, `FR-VIEW-490` and `FR-SKILL-1010` give it, which costs nothing to install.
+
+**Decision needed:** whether the project's settings move out of `specs/` and under what name, now that the engine is to own the grounds and the architecture layers as well; and whether the upgrade carries the file across for a project that has one, which is the only way the move reaches anybody who already installed the framework.

@@ -346,3 +346,13 @@ all_of: [H-050]
 ```
 
 A printed list of operations is worth the lines only if the calls it redirects exist to be redirected; H-050 is where that share is measured.
+
+### B-340 — The settings are printed so that the configuration is not read
+
+```yaml
+status: active
+requirement: FR-VIEW-480
+all_of: [H-040]
+```
+
+Seven of the configuration's keys have no reading, so a procedure needing one of them opens the whole file; whether printing them instead keeps a run within its cost is what H-040 measures, as it does for B-220, B-230, B-270 and B-280.

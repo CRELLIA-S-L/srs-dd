@@ -1089,3 +1089,43 @@ created: 2026-11-08
 Where a field holds not one value but several things of one kind that carry no identifier of their own — the annotations that name a requirement, the regions they mark, the hits a search returned — the viewer **shall** print each of them beneath that field's name as a block whose fields are written as a record's fields are, opened by a dash in place of an identifier.
 
 **Rationale.** The readings that answer where a requirement is realized print several things for one record, and none of them has an identifier to key a block by: an annotation is a file, a line and whether it implements or verifies, and the region under it is a file, two lines and the text between them. Written as prose each was a shape of its own to learn; written as a sequence of blocks they are the shape the record around them already has. The dash carries what the identifier carries for a record — where one of them ends and the next begins.
+
+### FR-VIEW-480 — Every setting the project declares is printed by one reading
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-360]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-10
+```
+
+The reading that prints the vocabulary of the format **shall** print the value of every setting the project declares in its configuration.
+
+**Rationale.** Seven of the configuration's keys have no reading at all — `negation_words`, `rationale_markers`, `code_roots`, `test_roots`, `code_extensions`, `rules` with the prices the project set, and `repo_url` — so an agent that needs one of them has nowhere to go but the file, and an agent that opens the file for one key reads the rest of it, including whatever a project wrote there that the format never asked for.
+The widening goes into the reading that already prints the areas and the modal verbs rather than into a reading of its own: a second reading of the same file would print the areas and the verbs twice and leave the caller choosing between two answers, which is a choice on every call.
+`FR-VIEW-360` stays as it is and keeps its own obligation, the words a block may use; the code roots and the rule prices are not the vocabulary of a block, and one statement covering both would carry two obligations.
+
+### FR-VIEW-490 — What the format does not define is not printed
+
+```yaml
+status: deferred
+verification: T
+derives_from: [FR-VIEW-480]
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-10
+```
+
+When it prints the settings the project declares, the viewer **shall not** print a key the configuration format does not define.
+
+**Rationale.** A project may write anything into its configuration, and a reading that hands out the file's keys as it finds them hands out whatever that is — a path of somebody's machine, an address, a note to a colleague — to every agent that asks for the areas.
+The obligation is of a different kind from the one it derives from, which is why it is a record of its own: the first says that nothing the format defines is withheld, this one that nothing else is given, and a reading can meet either without the other.
+What the format defines is the table in `srs-dd/standard.md`, and a key outside it is the project's business and no reading's.
