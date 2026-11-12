@@ -436,3 +436,19 @@ Every project already installed would have to move its own file, and the upgrade
 So the move is a migration, and it is the expensive half of the change, while what the agent reads is settled by the reading `FR-VIEW-480`, `FR-VIEW-490` and `FR-SKILL-1010` give it, which costs nothing to install.
 
 **Decision needed:** whether the project's settings move out of `specs/` and under what name, now that the engine is to own the grounds and the architecture layers as well; and whether the upgrade carries the file across for a project that has one, which is the only way the move reaches anybody who already installed the framework.
+
+## An area cut into files of its own cannot grow past the thousand
+
+**Found:** while building FR-SPEC-180 (2026-11-12).
+
+**What diverged:** nothing in the specification describes what happens to an area a project keeps in several ordinary files of its own choosing — `10-fr-ui-forms.md` and `10-fr-ui-tables.md` beside each other, which the growth rule permits — once that area's numbers reach the next thousand.
+FR-SPEC-120 knows two shapes and no third: one file, which becomes a directory holding the range it held, and a directory of ranges, which gains the next one.
+`Placing.opened` in `srs-dd/tools/srs_cli/ops/new.py` sees that the type's records stand in more than one ordinary file, returns nothing, and the write is refused, because the name of the next file is computed and which of several files the next range follows is not.
+The refusal says exactly that now; before FR-SPEC-180 it said the area held no file at all, which was false for this case.
+
+**Why it is recorded rather than fixed:** the three ways out are three different products.
+The operation could refuse as it does and the standard could say so, which makes a cut the growth rule permits a cut the engine will not write into.
+It could ask which file to grow, which gives the writing operation its first question and a flag to carry the answer.
+It could take the file from the area's own settings, now that an area is an object that may declare them.
+
+**Decision needed:** which of the three, or that the cut stops being permitted.

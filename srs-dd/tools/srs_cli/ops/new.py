@@ -21,7 +21,8 @@ is not a record anything can read back. What the
 caller does not write is what it would otherwise have to look up: the number
 the type is up to in that area, the file of that number's thousand — opened
 here, and the area's own file moved into a directory of ranges where that is
-the shape it was still in — and the date. The identifier comes back, because
+the shape it was still in — the first file of a type the project keeps none of,
+opened here as well, and the date. The identifier comes back, because
 nothing else knows it yet.
 """
 
@@ -56,6 +57,13 @@ MAP = {
     "CON": "40-invariants.md",
 }
 # srs-end: FR-SPEC-090
+
+# implements: FR-SPEC-180
+# What stands between the words for a type and the name of the area in the
+# heading of a file the install writes, and so in the heading of one opened
+# beside it afterwards.
+AREA_MARK = " — "
+# srs-end: FR-SPEC-180
 
 
 class Draft:
@@ -189,22 +197,67 @@ class Placing:
         return self._by_map(number)
 
     def _by_map(self, number: int) -> str | None:
-        """The file the standard's map names for this type, where the area holds none of it yet.
+        """The file the standard's map names for this type, opened where the project keeps none of it.
 
-        Only for a first requirement of its type, and only where that file is
-        already in the project: the names are a convention the project may
-        have cut another way, so a file of ours is never created here.
+        Only for a first requirement of its type: the names are a convention
+        the project may have cut another way, so what the project already uses
+        is read first and this stands behind it.
         """
-        named = MAP.get(self.kind, "").format(area=self.area.lower())
-        if not named:
+        template = MAP.get(self.kind, "")
+        if not template:
+            return None
+        named = template.format(area=self.area.lower())
+        low, high, kind = check.file_range_of(f"{self.specification.project.specs.name}/{named}")
+        if not kind or low is None or high is None or not low <= number <= high:
             return None
         candidate = self.specification.project.specs / named
-        if not candidate.exists():
-            return None
-        low, high, kind = check.file_range_of(f"{self.specification.project.specs.name}/{named}")
-        if kind and low is not None and high is not None and low <= number <= high:
+        if candidate.exists():
             return str(candidate)
-        return None
+        return self._opened_first(candidate, template)
+
+    # implements: FR-SPEC-180
+    def _opened_first(self, candidate: Path, template: str) -> str | None:
+        """That file opened, with the heading a file of this type carries elsewhere in the project.
+
+        An area is declared whenever the project needs one and holds no file
+        until something writes into it, so the first requirement of a type
+        there is what opens the file; opening it by hand is the one step of
+        writing a requirement that was left to the caller.
+        """
+        heading = self._words(template)
+        if not heading:
+            return None
+        candidate.write_text(heading, encoding="utf-8")
+        return str(candidate)
+
+    def _words(self, template: str) -> str:
+        """The heading for a new file of this type, in the words the project gives that type.
+
+        Copied from a file the project already keeps requirements of this type
+        in, because a heading worded here would be the framework's English in
+        a specification that is written in whatever language the project
+        chose. Where the map names one file for the whole type that heading is
+        the whole of it; where it names one file per area, the name of the
+        area follows it as the install wrote the first of them. Nothing of
+        this type anywhere means nothing to copy, and the caller is told that
+        the file is theirs to open.
+        """
+        for full, rel in self.files:
+            if not any(record.id.startswith(f"{self.kind}-") for record in self._records(full, rel)):
+                continue
+            heading = self._heading(Path(full)).strip()
+            if not heading:
+                continue
+            if "{area}" not in template:
+                return heading + "\n"
+            return f"{heading.split(AREA_MARK)[0]}{AREA_MARK}{self.area.lower()}\n"
+        return ""
+
+    def _records(self, full: str, rel: str) -> list[check.Requirement]:
+        """What that file holds, read through the checker's own parser."""
+        return self.specification.parse_file(full, rel, [])
+
+    # srs-end: FR-SPEC-180
 
     # implements: FR-SPEC-110, FR-SPEC-120
     def opened(self, number: int, held: dict[int, str]) -> str | None:
@@ -263,6 +316,29 @@ class Placing:
         return str(where.relative_to(self.specification.project.specs.parent))
 
     # srs-end: FR-SPEC-110, FR-SPEC-120
+
+    def nowhere(self, number: int, held: dict[int, str]) -> str:
+        """Why that number has no file, in the words of whichever of the two reasons it is.
+
+        An area holding none of this type yet has no heading anywhere to copy
+        where the project words that type nowhere; an area already holding
+        some of it is cut into files of the project's own, and which of them
+        the next range follows is not for this to compute. Both end in the
+        same act, and a caller told the wrong reason takes the wrong one.
+        """
+        identifier = f"{self.kind}-{self.area}-{number:03d}"
+        if not held:
+            return (
+                f"{identifier} is the first {self.kind} in {self.area}, and no file of this project "
+                f"holds {self.kind} to take a heading from: the file the map names is not opened "
+                "without one, and the words of a heading are the project's. "
+                "A file of a project's own is a project's to open"
+            )
+        return (
+            f"{identifier} belongs in no file this project keeps — {self.area} is cut into files of its "
+            "own rather than into the ranges that grow by themselves, and which of them the next range "
+            "follows is not for this to compute. A file of a project's own is a project's to open"
+        )
 
 
 # implements: FR-SPEC-100
@@ -392,11 +468,7 @@ class Written:
             number = placing.number(held)
             where = placing.file_for(number, held) or placing.opened(number, held)
         if where is None:
-            return SAYS.refuses(
-                f"{self.kind}-{self.area}-{number:03d} belongs in no file this project keeps — "
-                f"neither a file holding {self.kind} in {self.area} nor the one the map names for {self.kind}. "
-                "A file of a project's own is a project's to open",
-            )
+            return SAYS.refuses(placing.nowhere(number, held))
         identifier = f"{self.kind}-{self.area}-{number:03d}"
         body = self.draft.dated()
         if body and body[0].strip():

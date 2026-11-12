@@ -377,3 +377,21 @@ Where a setting of the configuration is declared in a form an earlier version of
 **Rationale.** An agent in a project that has just upgraded runs the checker before it reads anything, so the refusal is the one text it is certain to see, and a refusal naming only the form the format now wants leaves it to guess whether somebody misconfigured the project or the format moved under it.
 The pointer is to the upgrade notes rather than to the conversion itself: the notes are where the framework already writes what a version expects of a project, and a remedy spelled in the engine's message is a second place to keep it right.
 `areas` is the only setting that has changed form, and the obligation is written for the kind rather than for that key, because the next such change would otherwise ship a message that stops short in the same way.
+
+### FR-SPEC-180 — The first file of an area is opened by the operation that writes into it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-090]
+depends_on: [FR-CHK-250, FR-SPEC-150]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/new.py]
+tests: [tests/new-smoke.sh]
+created: 2026-11-12
+```
+
+Where the project holds no file for the type and area of the requirement it is about to write, the operation that records a requirement **shall** open the file the standard names for that type and area, with a heading in the words the project uses for that type elsewhere.
+
+**Rationale.** An area can be declared after install (FR-SPEC-150), so an area with no file of its own is now an ordinary state rather than a broken one, and the operation refuses in it: the project is told to open the file by hand, which is the one step of writing a requirement the engine hands back. The file the standard names is the only one it may open — the name is not the operation's to choose — and the heading is copied from a file of that type the project already keeps, because a heading written here would be the framework's words in a specification that may be in another language. Where the project keeps no file of that type at all there are no words to copy, and the refusal stands.

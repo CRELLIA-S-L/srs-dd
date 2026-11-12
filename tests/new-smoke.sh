@@ -229,6 +229,41 @@ grep -q "^### FR-CORE-2000 " specs/10-fr-core/2000-2999.md \
 ./srs-dd/spec check >/dev/null 2>&1 \
     || { echo "FAIL FR-SPEC-110 — the checker refuses the specification after the second range"; exit 1; }
 # srs-end: FR-SPEC-110, FR-SPEC-120
+# verifies: FR-SPEC-180
+# An area declared after the install holds no file of its own, and the operation
+# that writes its first requirement opens the one the standard names, with the
+# heading in the words this project gives that type.
+./srs-dd/spec areas --add UI --description 'The screens and what they show' >/dev/null \
+    || { echo "FAIL FR-SPEC-180 — the area the case needs could not be declared"; exit 1; }
+[ ! -e specs/10-fr-ui.md ] \
+    || { echo "FAIL FR-SPEC-180 — the lab already holds the file whose absence the case is about"; exit 1; }
+printf 'The first requirement of a fresh area\n```yaml\nstatus: deferred\nverification: T\n```\nThe system **shall** land in a file nobody opened by hand.\n' \
+    | ./srs-dd/spec new --area UI --type FR > /tmp/new-fresh.log 2>&1 \
+    || { echo "FAIL FR-SPEC-180 — the first requirement of an area with no file was refused"; cat /tmp/new-fresh.log; exit 1; }
+grep -q "FR-UI-010" /tmp/new-fresh.log \
+    || { echo "FAIL FR-SPEC-180 — the identifier it wrote was not answered with"; cat /tmp/new-fresh.log; exit 1; }
+grep -q "^### FR-UI-010 — The first requirement of a fresh area$" specs/10-fr-ui.md \
+    || { echo "FAIL FR-SPEC-180 — the record is not in the file the standard names"; ls specs; exit 1; }
+head -1 specs/10-fr-ui.md | grep -q "^# Functional requirements — ui$" \
+    || { echo "FAIL FR-SPEC-180 — the opened file carries no heading in the project's words for that type"; head -3 specs/10-fr-ui.md; exit 1; }
+./srs-dd/spec check >/tmp/new-fresh-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-180 — the checker refuses the specification after the write"; cat /tmp/new-fresh-check.log; exit 1; }
+# Where the project keeps no file of that type at all there are no words to
+# copy, so the refusal stands and nothing is opened: the lab holds no interface
+# requirement anywhere, and the file the map names is taken away.
+cp specs/20-interfaces.md /tmp/new-interfaces.md
+rm specs/20-interfaces.md
+rc=0
+printf 'An interface with nowhere to go\n```yaml\nstatus: deferred\nverification: I\n```\nThe system **shall** not be written.\n' \
+    | ./srs-dd/spec new --area UI --type IF > /tmp/new-if.log 2>&1 || rc=$?
+[ "$rc" != 0 ] \
+    || { echo "FAIL FR-SPEC-180 — a type the project words nowhere was written anyway"; cat /tmp/new-if.log; exit 1; }
+grep -q "no file of this project holds IF to take a heading from" /tmp/new-if.log \
+    || { echo "FAIL FR-SPEC-180 — the refusal does not say why the file was not opened"; cat /tmp/new-if.log; exit 1; }
+[ ! -e specs/20-interfaces.md ] \
+    || { echo "FAIL FR-SPEC-180 — a file was opened with no heading to put at the top of it"; exit 1; }
+cp /tmp/new-interfaces.md specs/20-interfaces.md
+# srs-end: FR-SPEC-180
 # verifies: FR-SPEC-130, FR-SPEC-140
 # The block was written whatever it held, so the operation answered with an
 # identifier for a record the next check refuses. Each case asserts that no file
