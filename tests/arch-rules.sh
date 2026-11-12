@@ -49,7 +49,7 @@ printf 'x\n' > "$LAB/src/b.py"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py"]
@@ -4601,7 +4601,7 @@ rm -f "$LAB/arch/symbols.json"
 # --- A part this checker reads in half: shell is code in this project, and one part carries some.
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py", ".sh"]

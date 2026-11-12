@@ -635,3 +635,24 @@ No operation has ever had state or an `__init__` — the state of a run lives in
 What the declaration gives is a real ancestor now, so the validation the type carries runs as the declaration does, and the two members are the class's own calls (`ADR-0086`).
 What it does not give is an ancestry the module writes: that spelling was weighed and refused, and the reason is in the decision.
 A family of operations may share a reading through a base of its own — a plain class nothing declared, which is therefore no operation and answers for none of the members, and which is how the loader tells a family's base from its leaves.
+
+### IF-SPEC-060 — An area is declared as an object of its own settings
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-040]
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-10
+```
+
+An area **shall** be declared under its name as an object of that area's own settings, one of which is the sentence saying what the area holds.
+
+**Rationale.** An area is ten bare strings today, and what each one is for is written nowhere: the only per-area prose in the project is the `# ` heading of the area's first file, which exists in three inconsistent spellings and one stale instance, and which the engine cannot read at all before that first file exists.
+A sentence per area is what lets a tool answer what an area holds, and what lets the first requirement of an area be written without a person deciding on the spot what the area was for.
+The object rather than a name beside a sentence: an area will carry more than a description — the folder its files are grouped in, whatever the engine comes to need — and each of those is a key of the same object instead of another parallel list to keep in step.
+The name stays the key, which is what the grammar of `IF-SPEC-040` is about and what makes two declarations of one area impossible to write.

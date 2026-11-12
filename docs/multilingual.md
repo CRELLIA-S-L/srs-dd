@@ -28,7 +28,7 @@ The rule is stated under *Configuration* in `srs-dd/standard.md`, where the lexi
 
 ```json
 {
-  "areas": ["CORE", "UI", "DATA"],
+  "areas": {"CORE": {"description": "Ядро"}, "UI": {}, "DATA": {}},
   "code_roots": ["src"],
   "test_roots": ["tests"],
   "code_extensions": [".swift"],

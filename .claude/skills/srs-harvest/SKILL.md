@@ -6,11 +6,11 @@ description: Mine (extract) a specification from an existing codebase — for pr
 
 # Mining a specification from existing code
 
-The project is initialized (there is a `specs/srs-config.json`) but the code holds behavior the specification does not describe.
+The project is initialized but the code holds behavior the specification does not describe.
 This skill turns that behavior into requirements — always as proposals, never as decisions.
 
 The rules live in `srs-dd/standard.md` — *Requirement block*, *Lifecycle* and *How to phrase* are the sections this procedure uses; `srs-dd/spec vocabulary` prints the words a block may use.
-Read first: `specs/srs-config.json` — the `areas` partition the work, `code_roots` say where to look, and the lexicon defines the modal verbs and the **language the requirements must be written in**.
+Read first: `srs-dd/spec vocabulary` — it prints everything the project declares: the areas partition the work, the code roots say where to look, and the lexicon defines the modal verbs and the **language the requirements must be written in**.
 
 ## Procedure
 

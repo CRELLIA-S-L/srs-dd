@@ -120,6 +120,9 @@ jobs:
       - name: New smoke
         run: tests/new-smoke.sh
 
+      - name: Areas smoke
+        run: tests/areas-smoke.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 

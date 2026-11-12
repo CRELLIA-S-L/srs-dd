@@ -21,7 +21,7 @@ srs-dd/spec vocabulary
 AGENTS.md
 srs-dd/standard.md
 specs/adr/
-specs/srs-config.json
+!specs/srs-config.json
 
 # the field the dialog fills rather than asks about
 created

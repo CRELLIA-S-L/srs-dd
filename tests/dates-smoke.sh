@@ -24,7 +24,7 @@ LAB=/tmp/srs-dates
 rm -rf "$LAB"; mkdir -p "$LAB/srs-dd/tools" "$LAB/specs"
 engine_into "$LAB/srs-dd/tools"
 command_into "$LAB/srs-dd"
-printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]}\n' \
+printf '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"]}\n' \
     > "$LAB/specs/srs-config.json"
 
 block() {   # block <id> <title>
@@ -159,7 +159,7 @@ echo "dates-smoke: a specification is dated from its own history, once"
 # --- verifies: IF-SPEC-040 — a requirement whose area joins two words with an
 # --- underscore is found in the history and dated like any other, in a file
 # --- that lies in a folder grouping areas.
-printf '{"areas": ["CORE", "MAP_ILAND"], "code_roots": ["src"], "test_roots": ["t"]}\n' \
+printf '{"areas": {"CORE": {}, "MAP_ILAND": {}}, "code_roots": ["src"], "test_roots": ["t"]}\n' \
     > "$LAB/specs/srs-config.json"
 mkdir -p "$LAB/specs/MAPS"
 { printf '# map iland\n'; block FR-MAP_ILAND-010 "An island"; } > "$LAB/specs/MAPS/10-fr-map_iland.md"

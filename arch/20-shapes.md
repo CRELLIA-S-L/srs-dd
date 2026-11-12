@@ -150,14 +150,15 @@ One identifier turned into what sorts it: its prefix, then its number compared a
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-090, FR-CHK-100, FR-CHK-160, FR-CHK-300, IF-SPEC-020, INV-SPEC-010, INV-SPEC-170]
-names: [Configuration, ConfigurationError, Findings, DEFAULTS, TYPES, STATUSES, CANCELLED, REALIZED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, GROUND_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_HEADING, SETS, FORMS, RE_DATE, Permitted]
-owns: [DEFAULTS, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS]
+requirements: [FR-CHK-090, FR-CHK-100, FR-CHK-160, FR-CHK-300, FR-SPEC-170, IF-SPEC-020, IF-SPEC-060, INV-SPEC-010, INV-SPEC-170]
+names: [Configuration, ConfigurationError, Area, Findings, DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, TYPES, STATUSES, CANCELLED, REALIZED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, GROUND_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_HEADING, SETS, FORMS, RE_DATE, Permitted]
+owns: [DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS]
 ```
 
 What words a block may use, where they come from, and what each rule costs the project that broke it.
 
 **Rationale.** The project's configuration and the checker's own vocabulary are one form because the second is built out of the first: the areas, the modal verbs and the negations come from the lexicon, and the patterns matched against a statement are compiled from them beside it.
+An area is a type inside this form rather than a form of its own: what an area may be named and what it may declare about itself is decided in one place, and both a reading of the configuration and the operation that writes a declaration into it cross that place — a second spelling of the grammar beside it is the defect the type exists to make unwritable.
 The price of a rule is here too and not beside the rules: what a finding costs is read off the configuration, and a run holds its findings and that reading as one thing (ADR-0090).
 
 ### S-120 — A requirement as the checker holds it

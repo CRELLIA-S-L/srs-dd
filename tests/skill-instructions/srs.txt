@@ -45,7 +45,7 @@ specs/91-open-issues.md
 srs-dd/standard.md
 specs/adr/
 specs/constitution.md
-specs/srs-config.json
+!specs/srs-config.json
 
 # procedures
 srs-arch
@@ -57,7 +57,7 @@ srs-new
 # the project's one language, pointed at the standard (INV-SPEC-150)
 # and the bound on a decision record (INV-SPEC-160)
 short as judging it later allows
-is in the one language the lexicon
+is in the one language the project's lexicon defines
 Name what you chose
 then the `srs-check` procedure
 the checker and the `srs-check` procedure

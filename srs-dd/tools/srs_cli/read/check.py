@@ -70,7 +70,6 @@ SKIP_DIRS = {"archive", "adr"}
 # Fallbacks used for keys absent from specs/srs-config.json. Edit the
 # config, not these constants.
 DEFAULTS = {
-    "areas": ["CORE", "UI", "API", "DATA", "SEC"],
     "code_roots": ["src"],
     "test_roots": ["tests"],
     "code_extensions": [".py", ".ts", ".tsx", ".js", ".swift", ".kt", ".go", ".rs", ".java", ".c", ".cpp", ".h", ".m"],
@@ -78,6 +77,28 @@ DEFAULTS = {
     "negation_words": ["not"],
     "rationale_markers": ["Rationale"],
 }
+
+# The areas a project that declares none is read as declaring, each with no
+# settings of its own. Edit the config, not these constants.
+DEFAULT_AREAS = {"CORE": {}, "UI": {}, "API": {}, "DATA": {}, "SEC": {}}
+
+# Every key this format defines, in the order the standard's table lists
+# them. A key the project wrote beside these is the project's own business:
+# nothing here reads it and no reading hands it out.
+FORMAT_KEYS = (
+    "areas",
+    "rules",
+    "project_name",
+    "line_width",
+    "code_roots",
+    "test_roots",
+    "code_extensions",
+    "framework_url",
+    "repo_url",
+    "modal_verbs",
+    "negation_words",
+    "rationale_markers",
+)
 
 # implements: IF-SPEC-040
 # The grammar every tool reads in an identifier's middle segment, so that
@@ -269,6 +290,64 @@ class ConfigurationError(Exception):
         super().__init__(f"specs/srs-config.json: {message}")
 
 
+# implements: IF-SPEC-060
+# One area as the project declared it: the name is the key an identifier
+# carries, and under it an object of that area's own settings, so a second
+# thing an area says about itself is another key there rather than another
+# list to hold level with the names.
+class Area:
+    """An area the project declared, validated by the name and by what it says of itself."""
+
+    def __init__(self, name: str, settings: object) -> None:
+        """Refuse a name no identifier could carry, and settings of a shape nothing reads."""
+        wrong = self.refusal(name, settings)
+        if wrong is not None:
+            raise ConfigurationError(wrong)
+        self.name = name
+        self.settings = settings
+
+    def __repr__(self) -> str:
+        """The name, so a failure in a lab says which declaration was read."""
+        return f"Area({self.name})"
+
+    @property
+    def description(self) -> str:
+        """What this area holds, in the project's own sentence, or nothing where it wrote none."""
+        return str(self.settings.get("description", ""))
+
+    @staticmethod
+    def refusal(name: str, settings: object) -> str | None:
+        """What a declaration of that name and those settings is wrong about, or nothing.
+
+        Returned rather than raised, because the same sentence answers two
+        callers: a reading, where the file is the source and the complaint is
+        prefixed with it, and a write, where the name came from whoever made
+        the call and no file is to blame for it yet.
+        """
+        if not RE_AREA_NAME.match(name):
+            return (
+                f"area {name!r} must be uppercase letters and digits, beginning with a "
+                "letter, its words joined by single underscores"
+            )
+        # implements: FR-CHK-300
+        # An area grouped into a folder this checker skips would vanish whole.
+        if name.lower() in SKIP_DIRS:
+            return (
+                f"area {name!r} is named like a directory the checker skips under specs/ — "
+                f"specs/{name.lower()}/ — and grouped there it would vanish"
+            )
+        # srs-end: FR-CHK-300
+        if not isinstance(settings, dict):
+            return f"area {name!r} must be declared as an object of its settings"
+        said = settings.get("description")
+        if said is not None and not (isinstance(said, str) and said.strip()):
+            return f"areas[{name!r}].description must be a non-empty string"
+        return None
+
+
+# srs-end: IF-SPEC-060
+
+
 # implements: FR-CHK-090, FR-CHK-100
 # One object for what the project declared: the lexicon, the roots, the
 # extensions and the price of every rule, with the patterns those decide
@@ -282,12 +361,14 @@ class Configuration:
 
     def __init__(self, data: dict) -> None:
         """Validate what was read and build the patterns the lexicon decides."""
+        self.held = data
         self.values = {key: self._listed(data, key, fallback) for key, fallback in DEFAULTS.items()}
-        for key in ("areas", "modal_verbs", "rationale_markers"):
+        self.declarations = self._areas(data)
+        for key in ("modal_verbs", "rationale_markers"):
             if not self.values[key]:
                 raise ConfigurationError(f"{key} must not be empty")
-        for area in self.areas:
-            self._area(area)
+        if not self.declarations:
+            raise ConfigurationError("areas must not be empty")
         self.rules = self._priced(data)
         self.identifier = re.compile(
             "^({})-({})-({})$".format("|".join(TYPES), "|".join(self.areas), parse.NUMBER)
@@ -339,21 +420,24 @@ class Configuration:
         return value
 
     @staticmethod
-    def _area(area: str) -> None:
-        """Refuse an area no identifier could carry, or one the reading would lose."""
-        if not RE_AREA_NAME.match(area):
+    def _areas(data: dict) -> list[Area]:
+        """The areas this project declared, in the order it declared them."""
+        value = data.get("areas", DEFAULT_AREAS)
+        # implements: FR-SPEC-170
+        # The refusal of the form this format used before is the one text an
+        # agent in a project that has just upgraded is certain to see, and
+        # the remedy is kept where the framework already writes what a
+        # version expects of a project rather than spelled a second time
+        # here.
+        if isinstance(value, list):
             raise ConfigurationError(
-                f"area {area!r} must be uppercase letters and digits, beginning with a "
-                "letter, its words joined by single underscores"
+                "areas is a list of names, the form before an area declared its own settings: "
+                "the framework's upgrade notes say how to convert it"
             )
-        # implements: FR-CHK-300
-        # An area grouped into a folder this checker skips would vanish whole.
-        if area.lower() in SKIP_DIRS:
-            raise ConfigurationError(
-                f"area {area!r} is named like a directory the checker skips under specs/ — "
-                f"specs/{area.lower()}/ — and grouped there it would vanish"
-            )
-        # srs-end: FR-CHK-300
+        # srs-end: FR-SPEC-170
+        if not isinstance(value, dict):
+            raise ConfigurationError("areas must be an object of area name to its settings")
+        return [Area(name, settings) for name, settings in value.items()]
 
     @staticmethod
     def _priced(data: dict) -> dict[str, str]:
@@ -389,10 +473,23 @@ class Configuration:
         negations = self._alternation(self.negation_words)
         return rf"\*\*(?:(?:{negations})\s+)?(?:{verbs})(?:\s+(?:{negations}))?\*\*"
 
+    # implements: FR-VIEW-490
+    # Keyed by what the format defines rather than by what the file holds: a
+    # project may write anything into its configuration, and a reading that
+    # walked the file would hand an agent whatever that is — a path of
+    # somebody's machine, an address, a note to a colleague — along with the
+    # areas it asked for.
+    @property
+    def settings(self) -> dict[str, object]:
+        """What this project declared, by the keys this format defines and no others."""
+        return {key: self.held[key] for key in FORMAT_KEYS if key in self.held}
+
+    # srs-end: FR-VIEW-490
+
     @property
     def areas(self) -> list[str]:
-        """The areas this project declared, which an identifier's middle segment is one of."""
-        return self.values["areas"]
+        """The names of what it declared, which an identifier's middle segment is one of."""
+        return [area.name for area in self.declarations]
 
     @property
     def code_roots(self) -> list[str]:

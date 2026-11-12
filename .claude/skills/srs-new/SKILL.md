@@ -7,7 +7,7 @@ description: Invoke when the user wants to add a requirement, and at the moments
 # Authoring a new requirement
 
 The rules live in `srs-dd/standard.md`, not here: *Requirement block*, *Lifecycle* and *How to phrase* are the sections this dialog uses.
-`srs-dd/spec vocabulary` prints the words a block may use — types, statuses, methods, fields, and the areas and modal verbs of `specs/srs-config.json`; the lexicon there defines the specification language, whatever language this file is in.
+`srs-dd/spec vocabulary` prints the words a block may use — types, statuses, methods, fields — and everything the project declares beside them, the areas and the lexicon among it; the lexicon defines the specification language, whatever language this file is in.
 
 ## Dialog
 

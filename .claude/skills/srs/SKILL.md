@@ -8,7 +8,7 @@ description: Working with the project specification (SRS in specs/). Invoke ALWA
 
 The rules of the format are in `srs-dd/standard.md`, by section, and are not restated here.
 `srs-dd/spec vocabulary` prints the words a block may use — statuses, fields, areas, modal verbs; open the standard for a rule, not for a word.
-Everything the project writes in `specs/`, and in `grounds/` and `arch/` where it keeps those layers, is in the one language the lexicon of `specs/srs-config.json` defines, whatever language this file is in; a quotation of somebody else's words is the exception, and *Configuration* in the standard states the rule whole.
+Everything the project writes in `specs/`, and in `grounds/` and `arch/` where it keeps those layers, is in the one language the project's lexicon defines, which `srs-dd/spec vocabulary` prints, whatever language this file is in; a quotation of somebody else's words is the exception, and *Configuration* in the standard states the rule whole.
 
 ## A question about the system
 

@@ -22,7 +22,7 @@ SRS-DD-ART-030
 AGENTS.md
 specs/91-open-issues.md
 srs-dd/standard.md
-specs/srs-config.json
+!specs/srs-config.json
 
 # procedures
 srs-new

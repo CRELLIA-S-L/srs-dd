@@ -44,7 +44,8 @@ import subprocess                                          # noqa: E402
 # this installer, which never ships.
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                 os.pardir, "srs-dd", "tools"))
-from srs_cli.read.check import (DEFAULTS, __version__,      # noqa: E402
+from srs_cli.read.check import (DEFAULTS, DEFAULT_AREAS,    # noqa: E402
+                                __version__,
                                 Checker, Project, Specification,
                                 RE_ANNOTATION, RE_END, TYPES, RE_AREA_NAME,
                                 SKIP_FILES, SKIP_DIRS)
@@ -1590,9 +1591,17 @@ def framework_url():
 
 # implements: FR-INIT-140, FR-INIT-200, FR-CHK-210
 def config_json(settings, adopting=False, name=None):
-    config = dict((key, settings[key]) for key in
-                  ("areas", "code_roots", "test_roots", "code_extensions",
-                   "modal_verbs", "negation_words", "rationale_markers"))
+    # implements: IF-SPEC-060
+    # An area is declared under its name as an object of that area's own
+    # settings. The interview asks for the names and writes nothing under
+    # them: what an area holds is a sentence in the project's own words, and
+    # a sentence this installer invented would be the framework describing
+    # somebody else's areas.
+    config = {"areas": dict((area, {}) for area in settings["areas"])}
+    # srs-end: IF-SPEC-060
+    config.update(dict((key, settings[key]) for key in
+                       ("code_roots", "test_roots", "code_extensions",
+                        "modal_verbs", "negation_words", "rationale_markers")))
     config["framework_url"] = settings.get("framework_url") or framework_url()
     # The guides are filled in from this rather than copied, and an upgrade does not ask
     # again; absent where adoption never asked for a name.
@@ -1615,7 +1624,7 @@ def run_fresh(args, target, batch):
     installer = Installer(target, dry_run=args.dry_run)
     name = args.name or ask("Project name", os.path.basename(target) or
                             "My Project", batch)
-    settings = collect_settings(args, batch, DEFAULTS["areas"])
+    settings = collect_settings(args, batch, list(DEFAULT_AREAS))
     if settings is None:
         return 2
     substitute = substitutions(name, settings)
@@ -1735,7 +1744,7 @@ def install_adopt_files(installer, settings, substitute, target):
 # implements: FR-INIT-030, FR-INIT-050
 def run_adopt(args, target, batch, found_areas):
     installer = Installer(target, dry_run=args.dry_run)
-    settings = collect_settings(args, batch, found_areas or DEFAULTS["areas"])
+    settings = collect_settings(args, batch, found_areas or list(DEFAULT_AREAS))
     if settings is None:
         return 2
     missing_areas = sorted(set(found_areas) - set(settings["areas"]))

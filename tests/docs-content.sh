@@ -104,7 +104,7 @@ else:
         own = own.group(1) if own else ""
         area = own.split("-")[1] if own else "CORE"
         with open(os.path.join(lab, "specs", "srs-config.json"), "w", encoding="utf-8") as handle:
-            handle.write('{"areas": ["%s"], "code_roots": ["src"], "test_roots": ["tests"], '
+            handle.write('{"areas": {"%s": {}}, "code_roots": ["src"], "test_roots": ["tests"], '
                          '"code_extensions": [".py"]}\n' % area)
         stubs = ""
         for rid in sorted(ids - {own}):

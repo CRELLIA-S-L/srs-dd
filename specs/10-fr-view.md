@@ -1093,34 +1093,35 @@ Where a field holds not one value but several things of one kind that carry no i
 ### FR-VIEW-480 — Every setting the project declares is printed by one reading
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-VIEW-360]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
 created: 2026-11-10
 ```
 
-The reading that prints the vocabulary of the format **shall** print the value of every setting the project declares in its configuration.
+The reading that prints the vocabulary of the format **shall** print the value of every setting the project declares in its configuration, and the format's own fallback for a setting the project declares none for.
 
 **Rationale.** Seven of the configuration's keys have no reading at all — `negation_words`, `rationale_markers`, `code_roots`, `test_roots`, `code_extensions`, `rules` with the prices the project set, and `repo_url` — so an agent that needs one of them has nowhere to go but the file, and an agent that opens the file for one key reads the rest of it, including whatever a project wrote there that the format never asked for.
 The widening goes into the reading that already prints the areas and the modal verbs rather than into a reading of its own: a second reading of the same file would print the areas and the verbs twice and leave the caller choosing between two answers, which is a choice on every call.
 `FR-VIEW-360` stays as it is and keeps its own obligation, the words a block may use; the code roots and the rule prices are not the vocabulary of a block, and one statement covering both would carry two obligations.
+The fallback is printed with the declared value because what a caller needs is the value in force: a reading that answered only for the declared keys would send whoever asked about an undeclared one to the file, which is the read this requirement exists to remove, and five of the format's keys have no fallback to print, so for those the sentence obliges nothing.
 
 ### FR-VIEW-490 — What the format does not define is not printed
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [FR-VIEW-480]
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
 created: 2026-11-10
 ```
 

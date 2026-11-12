@@ -316,3 +316,64 @@ Where the record it would write lacks a field the format requires, the operation
 **Rationale.** The status and the verification method are what a caller can leave out of the block: the date the operation supplies itself, and the format declares everything else optional. A block without them is written and answered with an identifier, and the specification stands a `check` away from an error nobody is looking at — the authoring procedure ends at the written requirement, so the next thing to read that file may be a commit.
 Which fields are required is asked of the format, the same list `FR-CHK-170` reports from, rather than kept here.
 An absence and a value the format does not define are two refusals rather than one: `FR-SPEC-130` owns a value that is there and wrong, this one a field that is not there, so a required field left empty is refused as a value and never as an absence.
+
+### FR-SPEC-150 — An area is declared by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-040, IF-SPEC-060]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/areas.py]
+tests: [tests/areas-smoke.sh]
+created: 2026-11-10
+```
+
+When given an area's name and the sentence that says what it holds, one operation **shall** declare that area in the project's configuration and answer with the name it declared.
+
+**Rationale.** An area comes into existence twice today and both times outside the engine: the installer asks for a comma-separated line at install, and after that a person edits the configuration by hand.
+So an agent cannot open an area at all, and a requirement for an area the project has not declared is refused with nothing it can do about it.
+Declaring an area is its own act and not a side effect of writing a requirement into it: the agent declares the area, then works in it, which is the order a store of records is worked in and the order that leaves the description to be given once rather than guessed from the first requirement that lands.
+The answer is the name rather than the file the declaration was written in, as every other operation answers with the record and not the file.
+
+### FR-SPEC-160 — A name no area may carry is refused at the declaration
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-130]
+depends_on: [FR-SPEC-150, FR-CHK-300]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/areas.py]
+tests: [tests/areas-smoke.sh]
+created: 2026-11-10
+```
+
+Where the name given is not one the grammar allows, is a directory the checker skips under `specs/`, or is an area the project already declares, the operation that declares an area **shall** refuse it and name what it found.
+
+**Rationale.** Each of the three is a failure the project already knows about from the other end: the grammar is `IF-SPEC-040`, the collision with a skipped directory is the error `FR-CHK-300` reports and the refusal `FR-INIT-350` makes at install, and a second declaration of one area is impossible to write in the object form but trivial to ask for.
+Answering at the write rather than leaving it to the next check is the rule `FR-SPEC-130` sets for the operations that write a requirement, and a declaration that lands and is then reported is worse than a requirement that does: every identifier written under that area afterwards rests on it.
+A record of its own because declaring and refusing are two obligations, and because the refusal has three inputs to prove where the declaration has one.
+
+### FR-SPEC-170 — A superseded form of a setting is refused with the conversion named
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-060, FR-INIT-110]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-12
+```
+
+Where a setting of the configuration is declared in a form an earlier version of the format used, the refusal **shall** name where the conversion to the current form is written.
+
+**Rationale.** An agent in a project that has just upgraded runs the checker before it reads anything, so the refusal is the one text it is certain to see, and a refusal naming only the form the format now wants leaves it to guess whether somebody misconfigured the project or the format moved under it.
+The pointer is to the upgrade notes rather than to the conversion itself: the notes are where the framework already writes what a version expects of a project, and a remedy spelled in the engine's message is a second place to keep it right.
+`areas` is the only setting that has changed form, and the obligation is written for the kind rather than for that key, because the next such change would otherwise ship a message that stops short in the same way.

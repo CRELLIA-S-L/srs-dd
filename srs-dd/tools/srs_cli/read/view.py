@@ -117,6 +117,48 @@ FIELD_NAMES = (*(name for name in BLOCK_ORDER if name != "note"), "source")
 PROSE_HIT_LIMIT = 40
 # srs-end: FR-VIEW-280
 
+# implements: FR-VIEW-480
+# The project's own settings as this reading prints them: the key the
+# configuration spells, and the label a reader sees under it. The order is
+# the one a reader meets them in — what the specification is divided into,
+# the words a statement is written in, where the code is, then the prices and
+# the addresses — and a key this format gains that this table does not know
+# falls at the end of the answer rather than out of it.
+SETTING_ROWS = (
+    ("areas", "areas"),
+    ("modal_verbs", "modal verbs"),
+    ("negation_words", "negations"),
+    ("rationale_markers", "rationale"),
+    ("code_roots", "code roots"),
+    ("test_roots", "test roots"),
+    ("code_extensions", "extensions"),
+    ("rules", "rules"),
+    ("framework_url", "framework url"),
+    ("repo_url", "repo url"),
+    ("project_name", "project name"),
+    ("line_width", "line width"),
+)
+SETTING_LABELS = dict(SETTING_ROWS)
+SETTING_ORDER = tuple(key for key, _ in SETTING_ROWS)
+
+
+def order_of(setting: tuple[str, object]) -> tuple[int, str]:
+    """Where a setting stands in the answer, a key this reading does not know at the end."""
+    key = setting[0]
+    return (SETTING_ORDER.index(key) if key in SETTING_ORDER else len(SETTING_ORDER), key)
+
+
+def printable(value: object) -> str:
+    """One setting on one line: a list of words, a mapping of names to what each is set to, or a scalar."""
+    if isinstance(value, dict):
+        return " ".join(f"{name}={value[name]}" for name in value)
+    if isinstance(value, list):
+        return " ".join(str(word) for word in value)
+    return str(value)
+
+
+# srs-end: FR-VIEW-480
+
 
 class Writing:
     """An answer as it is made: the lines of it, and the lines beside it.
@@ -805,7 +847,7 @@ class Terminal:
         )
 
     # srs-end: FR-VIEW-250
-    # implements: FR-VIEW-360
+    # implements: FR-VIEW-360, FR-VIEW-490
     def vocabulary(self) -> None:
         """The words the checker accepts in a requirement's block.
 
@@ -821,17 +863,45 @@ class Terminal:
         meets them in.
         """
         declared = check.Configuration.declared()
-        rows = (
+        for label, words in (
             ("types", check.TYPES),
             ("statuses", STATUSES),
             ("verification", check.VERIFICATIONS),
             ("fields", check.SCALAR_FIELDS + check.LIST_FIELDS),
             ("required", check.REQUIRED_FIELDS),
-            ("areas", declared.areas),
-            ("modal verbs", declared.modal_verbs),
-        )
-        for label, words in rows:
-            self.writing.line("{} {}".format(f"{label:<13}", " ".join(words)))
+        ):
+            self._said(label, " ".join(words))
+        # implements: FR-VIEW-480
+        # Everything the project declared, beside the words the checker
+        # accepts: seven of these keys had no reading of their own, so a
+        # procedure that needed the roots, the prices or the lexicon's
+        # negations had the configuration file and nothing else, and an agent
+        # that opens that file for one key reads the rest of it.
+        #
+        # What the tooling will use rather than what the file happens to
+        # carry: a key the project left out is answered by the format's own
+        # fallback and is the lexicon a statement will be read against, so a
+        # row that vanished with the key would send the reader to the file to
+        # find out what it defaulted to. A key the format defines no fallback
+        # for — the prices, the two addresses, the name, the width — prints
+        # where the project declared one and nowhere else.
+        self._declared(declared)
+        for key, value in sorted({**declared.values, **declared.settings}.items(), key=order_of):
+            text = printable(value)
+            if key != "areas" and text:
+                self._said(SETTING_LABELS.get(key, key), text)
+        # srs-end: FR-VIEW-480
+
+    def _said(self, label: str, text: str) -> None:
+        """One row of a reading whose answer is a label and what stands under it."""
+        self.writing.line("{} {}".format(f"{label:<13}", text))
+
+    def _declared(self, declared: check.Configuration) -> None:
+        """The areas by name, and under them a line for each that says what it holds."""
+        self._said("areas", " ".join(area.name for area in declared.declarations))
+        for area in declared.declarations:
+            if area.description:
+                self.writing.line("  {} {}".format(f"{area.name:<11}", area.description))
 
     # srs-end: FR-VIEW-360
 

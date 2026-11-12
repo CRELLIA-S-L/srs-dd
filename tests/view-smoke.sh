@@ -1660,7 +1660,7 @@ UNK=/tmp/srs-view-unknown
 rm -rf "$UNK"; mkdir -p "$UNK/srs-dd/tools" "$UNK/specs"
 engine_into "$UNK/srs-dd/tools"
 command_into "$UNK/srs-dd"
-printf '{"areas": ["CORE"], "rules": {"unknown-key": "off"}}\n' \
+printf '{"areas": {"CORE": {}}, "rules": {"unknown-key": "off"}}\n' \
     > "$UNK/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — X\n\n'
   printf '```yaml\nstatus: deferred\nverification: T\nderives_from: []\n'
@@ -1689,7 +1689,7 @@ CITE=/tmp/srs-view-cite
 rm -rf "$CITE"; mkdir -p "$CITE/srs-dd/tools" "$CITE/specs"
 engine_into "$CITE/srs-dd/tools"
 command_into "$CITE/srs-dd"
-printf '{"areas": ["CORE"]}\n' > "$CITE/specs/srs-config.json"
+printf '{"areas": {"CORE": {}}}\n' > "$CITE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — A live one\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/a.py]\n'
@@ -1822,8 +1822,9 @@ echo "view-smoke: --statements holds in the path mode, the line mode and over an
 # --- tool that enforces it: the checker's types, statuses, methods, fields
 # --- and required fields, with the areas and modal verbs the project
 # --- declares. Asserted character for character in the lab, whose
-# --- configuration declares one area and no verbs — so the verbs are the
-# --- checker's defaults, and the areas are the project's.
+# --- configuration declares one area and nothing else — so every row below
+# --- the areas is the format's own fallback, which is what a statement in
+# --- that project would be read against.
 ( cd "$CITE" && ./srs-dd/spec vocabulary ) > /tmp/srs-vocab.out
 cat > /tmp/srs-vocab.want <<'WANT'
 types         FR NFR IF INV CON
@@ -1833,6 +1834,11 @@ fields        status verification superseded_by created derives_from refines dep
 required      status verification created
 areas         CORE
 modal verbs   shall must should may
+negations     not
+rationale     Rationale
+code roots    src
+test roots    tests
+extensions    .py .ts .tsx .js .swift .kt .go .rs .java .c .cpp .h .m
 WANT
 diff -u /tmp/srs-vocab.want /tmp/srs-vocab.out \
     || { echo "--vocabulary did not print the checker's words, one kind per line"; exit 1; }
@@ -1842,7 +1848,7 @@ echo "view-smoke: --vocabulary prints the checker's vocabulary with the project'
 # configuration are what is printed, in the order declared.
 VOCAB=/tmp/srs-view-vocab
 rm -rf "$VOCAB"; cp -R "$CITE" "$VOCAB"
-printf '{"areas": ["ZWEI", "EINS"], "modal_verbs": ["muss", "soll"]}\n' > "$VOCAB/specs/srs-config.json"
+printf '{"areas": {"ZWEI": {}, "EINS": {}}, "modal_verbs": ["muss", "soll"]}\n' > "$VOCAB/specs/srs-config.json"
 ( cd "$VOCAB" && ./srs-dd/spec vocabulary ) > /tmp/srs-vocab-de.out
 grep -q "^areas         ZWEI EINS$" /tmp/srs-vocab-de.out \
     || { echo "--vocabulary did not print the project's areas in the order declared"; cat /tmp/srs-vocab-de.out; exit 1; }
@@ -1850,6 +1856,60 @@ grep -q "^modal verbs   muss soll$" /tmp/srs-vocab-de.out \
     || { echo "--vocabulary did not print the project's modal verbs"; cat /tmp/srs-vocab-de.out; exit 1; }
 absent "shall" /tmp/srs-vocab-de.out
 echo "view-smoke: --vocabulary prints the lexicon the project declared, not the default"
+
+# --- verifies: FR-VIEW-480, FR-VIEW-490 — every setting the project declares,
+# --- printed by the one reading that already prints the words a block may use.
+# Seven of these keys had no reading at all, so a procedure needing one of
+# them had the file and nothing else; and nothing the format does not define
+# is printed, so a key a project wrote for itself reaches no reader here.
+SETTINGS=/tmp/srs-view-settings
+rm -rf "$SETTINGS"; cp -R "$CITE" "$SETTINGS"
+cat > "$SETTINGS/specs/srs-config.json" <<'JSON'
+{
+  "areas": {"CORE": {"description": "Was der Kern tut"}, "UI": {}},
+  "code_roots": ["src", "lib"],
+  "test_roots": ["t"],
+  "code_extensions": [".py", ".sh"],
+  "rules": {"annotation-unended": "off"},
+  "repo_url": "https://example.invalid/blob/main",
+  "framework_url": "https://example.invalid/srs-dd",
+  "project_name": "Beispiel",
+  "line_width": 100,
+  "modal_verbs": ["muss"],
+  "negation_words": ["nicht"],
+  "rationale_markers": ["Begruendung"],
+  "private_note": "/home/somebody/a path of their own"
+}
+JSON
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > /tmp/srs-settings.out
+while IFS= read -r want; do
+    grep -qF "$want" /tmp/srs-settings.out         || { echo "FAIL FR-VIEW-480 — the reading does not print: $want"; cat /tmp/srs-settings.out; exit 1; }
+done <<'WANT'
+areas         CORE UI
+  CORE        Was der Kern tut
+modal verbs   muss
+negations     nicht
+rationale     Begruendung
+code roots    src lib
+test roots    t
+extensions    .py .sh
+rules         annotation-unended=off
+framework url https://example.invalid/srs-dd
+repo url      https://example.invalid/blob/main
+project name  Beispiel
+line width    100
+WANT
+# An area that declares nothing gets no line of its own: the name in the row
+# above it is the whole of what the project said about it.
+if grep -qE "^  UI " /tmp/srs-settings.out; then
+    echo "FAIL FR-VIEW-480 — an area that declares nothing was given a line"; cat /tmp/srs-settings.out; exit 1
+fi
+# What the format does not define, and the value under it, reach nobody.
+absent "private_note" /tmp/srs-settings.out
+absent "a path of their own" /tmp/srs-settings.out
+echo "view-smoke: --vocabulary prints every setting the project declares, and nothing else the file holds"
+
+# srs-end: FR-VIEW-480, FR-VIEW-490
 
 # The two places the words are spelled cannot drift apart unnoticed: what
 # the viewer prints for the statuses is the Lifecycle section of the
@@ -1891,7 +1951,7 @@ WHERE=/tmp/srs-view-where
 rm -rf "$WHERE"; mkdir -p "$WHERE/srs-dd/tools" "$WHERE/specs" "$WHERE/src/pkg" "$WHERE/tests" "$WHERE/data"
 engine_into "$WHERE/srs-dd/tools"
 command_into "$WHERE/srs-dd"
-printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["tests"], "code_extensions": [".py", ".sh"]}\n' > "$WHERE/specs/srs-config.json"
+printf '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["tests"], "code_extensions": [".py", ".sh"]}\n' > "$WHERE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — Realized in places\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/app.py, src/plain.py, data]\n'
@@ -2035,7 +2095,7 @@ REG=/tmp/srs-view-regions
 rm -rf "$REG"; mkdir -p "$REG/srs-dd/tools" "$REG/specs" "$REG/src" "$REG/t"
 engine_into "$REG/srs-dd/tools"
 command_into "$REG/srs-dd"
-printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".swift", ".yaml", ".sh"]}\n' > "$REG/specs/srs-config.json"
+printf '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".swift", ".yaml", ".sh"]}\n' > "$REG/specs/srs-config.json"
 python3 - "$REG" <<'PY'
 import os, sys
 lab = sys.argv[1]
@@ -2269,7 +2329,7 @@ GRAPH=/tmp/srs-view-graph
 rm -rf "$GRAPH"; mkdir -p "$GRAPH/srs-dd/tools" "$GRAPH/specs"
 engine_into "$GRAPH/srs-dd/tools"
 command_into "$GRAPH/srs-dd"
-printf '{"areas": ["CORE"]}\n' > "$GRAPH/specs/srs-config.json"
+printf '{"areas": {"CORE": {}}}\n' > "$GRAPH/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — The root\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/a.py]\n'

@@ -179,8 +179,10 @@ for phrase in ("`srs-dd/`", "`.claude/skills/srs-*`", "<!-- srs-dd -->", "edited
         found.append("srs-dd/standard.md does not say %s, which FR-SKILL-450 asks of it" % phrase)
 
 # --- The specification's configuration: the keys the tools read, both ways.
-# The checker's defaults name most; five more are read by one tool each, and
-# each is asked of the tool that reads it, so this is no list kept by hand.
+# The keys this format defines are the checker's own table of them, which the
+# reading of the settings walks as well, so the standard's table is compared
+# with one place and not with a list kept by hand. Which tool reads each of
+# the keys the checker holds no fallback for is asked of that tool below.
 READ_ELSEWHERE = {"rules": "srs-dd/tools/srs_cli/read/check.py", "repo_url": "srs-dd/tools/srs_cli/read/view_model.py",
                   "framework_url": "srs-dd/tools/srs_cli/ops/upgrade.py", "line_width": "tools/srs_init.py",
                   "project_name": "tools/srs_init.py"}
@@ -190,7 +192,7 @@ for key, tool in sorted(READ_ELSEWHERE.items()):
 spec_config = section(spec, "Configuration")
 spec_config = spec_config[:spec_config.find("**Rules.**")] if "**Rules.**" in spec_config else spec_config
 found += both_ways("srs-dd/standard.md, the configuration table", table_keys(spec_config),
-                   set(check.DEFAULTS) | set(READ_ELSEWHERE))
+                   set(check.FORMAT_KEYS))
 
 # --- A flag an element's `interface` names is a copy of what the tool it
 # --- carries defines (INV-SPEC-110): the field is prose a person reads, and a

@@ -29,3 +29,6 @@ core.hooksPath
 # where the region landed (FR-SKILL-460)
 holding nothing but
 inside an example
+
+# what a note asks of the project's own files (FR-SKILL-1020)
+before any check of the specification runs

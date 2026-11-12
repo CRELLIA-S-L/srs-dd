@@ -33,7 +33,7 @@ command_into "$LAB/srs-dd"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {"description": "what the system does for its user"}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py"]
@@ -455,8 +455,8 @@ silent "created is a known key" 0 "unknown field"
 spec < <(block FR-CORE-010 "Valid" "$META" 'The system **shall** act.')
 cp "$LAB/specs/srs-config.json" "$LAB/specs/srs-config.json.bak"
 printf '{"areas": "CORE"}\n' > "$LAB/specs/srs-config.json"
-rule "FR-CHK-100 bad type" 2 "areas must be a list of non-empty strings"
-printf '{"areas": ["core"]}\n' > "$LAB/specs/srs-config.json"
+rule "FR-CHK-100 bad type" 2 "areas must be an object of area name to its settings"
+printf '{"areas": {"core": {}}}\n' > "$LAB/specs/srs-config.json"
 rule "FR-CHK-100 bad area" 2 "area 'core' must be uppercase letters and digits"
 # A list of non-empty strings that holds none is still a list of non-empty
 # strings, so the check above passes it. The rule fires on three keys and
@@ -470,9 +470,9 @@ for key in areas modal_verbs rationale_markers; do
     python3 - "$LAB/specs/srs-config.json" "$key" <<'PY2'
 import json
 import sys
-cfg = {"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"],
+cfg = {"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"],
        "code_extensions": [".py"]}
-cfg[sys.argv[2]] = []
+cfg[sys.argv[2]] = {} if sys.argv[2] == "areas" else []
 with open(sys.argv[1], "w", encoding="utf-8") as handle:
     handle.write(json.dumps(cfg) + "\n")
 PY2
@@ -803,17 +803,53 @@ verification: I
 created: 2026-01-05'
 
 config() { printf '%s\n' "$1" > "$LAB/specs/srs-config.json"; }
-BASE='"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]'
+BASE='"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"]'
 
 # --- verifies: FR-CHK-300 — an area named like a directory the checker skips
 # --- is refused at the configuration, before any file is read: grouped into
 # --- its folder it would vanish whole.
 for reserved in ADR ARCHIVE; do
-    config "{\"areas\": [\"$reserved\"], \"code_roots\": [\"src\"], \"test_roots\": [\"t\"]}"
+    config "{\"areas\": {\"$reserved\": {}}, \"code_roots\": [\"src\"], \"test_roots\": [\"t\"]}"
     rule "FR-CHK-300 area $reserved" 2 "is named like a directory the checker skips"
 done
 config "{$BASE}"
 # srs-end: FR-CHK-300
+
+# --- verifies: IF-SPEC-060 — an area is declared under its name as an object
+# --- of that area's own settings, the sentence saying what it holds among
+# --- them. The shape is what makes a second declaration of one area
+# --- unwritable, and what lets an area carry another setting later without a
+# --- second list to keep in step with the names.
+config '{"areas": {"CORE": {"description": "what the system does for its user"}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a declaration carrying a description" 0 "Requirements: 1"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a declaration carrying nothing" 0 "Requirements: 1"
+# The sentence written straight under the name is the shape a hand writes
+# first, and it is refused: the value is the area's settings, of which the
+# sentence is one.
+config '{"areas": {"CORE": "what the system does"}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a sentence in place of the settings" 2 \
+     "area 'CORE' must be declared as an object of its settings"
+config '{"areas": {"CORE": {"description": 7}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a description that is no sentence" 2 \
+     "areas['CORE'].description must be a non-empty string"
+config "{$BASE}"
+# srs-end: IF-SPEC-060
+
+# --- verifies: FR-SPEC-170 — a list of names is what every project installed
+# --- before this shape wrote, and it is refused rather than read. The refusal
+# --- is the one text an agent in such a project is certain to see, so it says
+# --- that the list is the earlier form and sends the reader to the upgrade
+# --- notes, which is where the conversion is written.
+config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]}'
+rule "FR-SPEC-170 a list of names is sent to the upgrade notes" 2 \
+     "the framework's upgrade notes say how to convert it"
+# A value of neither form keeps the plain refusal: there is nothing to convert
+# from, and a message about upgrading would be the wrong advice.
+config '{"areas": 7, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "FR-SPEC-170 a value of neither form" 2 "areas must be an object of area name to its settings"
+config "{$BASE}"
+# srs-end: FR-SPEC-170
 
 spec < <(block FR-CORE-010 "Carries a key nobody knows" "$UNKNOWN" \
                'The system **shall** act.'
@@ -1122,15 +1158,15 @@ grep -q "^note: src/app.py:1 — no \`srs-end:\`" /tmp/srs-rules.log \
 # `unlinked` is silenced in these three runs so that the exit is this rule's alone:
 # the lab's one requirement links nowhere, and --strict would fail on that whatever
 # this rule did.
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
 rule "FR-CHK-280 does not fail --strict by default" 0 "no \`srs-end:\` ends" --strict
 # A project that raises it gets a warning, and --strict fails; one that silences it hears nothing.
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "annotation-unended": "warn"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "annotation-unended": "warn"}}'
 rule "FR-CHK-280 raised to warn" 1 "treated as errors" --strict
 as_warning "FR-CHK-280" "src/app.py:1 — no \`srs-end:\` ends the block"
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"annotation-unended": "off"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"annotation-unended": "off"}}'
 silent "FR-CHK-280 silenced" 0 "no \`srs-end:\` ends"
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
 # An annotation after code marks its line, and a `file` annotation the file:
 # neither is a block, and neither wants a marker.
 { printf 'def act():\n    return 1  %sFR-CORE-010\n' "$A"; } > "$LAB/src/app.py"
@@ -1542,7 +1578,7 @@ config "{$BASE}"
 # A folder of any name that groups areas for a reader: the area's single
 # file in it holds the first thousand as it would directly under specs/,
 # and a piece named by subject beside it is bound by nothing still.
-AREAS2='"areas": ["CORE", "MAP_ILAND"], "code_roots": ["src"], "test_roots": ["t"]'
+AREAS2='"areas": {"CORE": {}, "MAP_ILAND": {}}, "code_roots": ["src"], "test_roots": ["t"]'
 config "{$AREAS2}"
 spec < <(block FR-CORE-010 "The partner" "$PARTNER" 'The system **shall** respond.')
 MAPWIDE='status: deferred
@@ -1586,7 +1622,7 @@ passes=$((passes + 1))
 rule "IF-SPEC-040 an undeclared two-word area is refused by name" 1 "specs/MAPS/10-fr-map_other.md:3 — identifier does not match"
 rm -rf "$LAB/specs/MAPS" "$LAB/src/map.py"
 for bad in MAP_ _MAP MAP__ILAND map_iland MAP-ILAND; do
-    config "{\"areas\": [\"CORE\", \"$bad\"]}"
+    config "{\"areas\": {\"CORE\": {}, \"$bad\": {}}}"
     rule "IF-SPEC-040 config refuses $bad" 2 "its words joined by single underscores"
 done
 config "{$BASE}"

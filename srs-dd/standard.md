@@ -348,7 +348,7 @@ All project settings live in `specs/srs-config.json`; any key absent from the fi
 
 | Key | Default | Meaning |
 |---|---|---|
-| `areas` | `["CORE", "UI", "API", "DATA", "SEC"]` | Requirement areas — the middle segment of every ID. Uppercase letters and digits, words joined by single underscores: `[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*` |
+| `areas` | `{"CORE": {}, "UI": {}, "API": {}, "DATA": {}, "SEC": {}}` | The requirement areas, each declared under its name as an object of that area's own settings. The name is the middle segment of every ID: uppercase letters and digits, words joined by single underscores, `[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)*`. The one setting this format defines is `description`, the sentence saying what the area holds, written in the project's own language; an area that declares nothing is `{}` |
 | `rules` | `{}` | What a rule costs: `warn` (the default for every rule the table of rules does not mark otherwise, and what `--strict` fails on), `report` (said but never fatal), `off` (not said at all). Keys are rule names; `srs-dd/spec check` lists them when you name one it does not know |
 | `project_name` | the target directory's name | The project's name, written at install and read back on upgrade, so that the agent guides can be filled in again without asking |
 | `line_width` | absent | The width this project's code follows, in columns. Written at install from what the project already states elsewhere; absent where it states nothing, and never guessed. Read by the agent guides, not by any gate — checking source formatting is a linter's job |

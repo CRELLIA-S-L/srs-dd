@@ -40,7 +40,7 @@ engine_into "$LAB/srs-dd/tools"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py"],

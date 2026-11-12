@@ -34,7 +34,11 @@ There is no clone to keep around and no address to look up.
    srs-dd/spec upgrade --yes
    ```
 
-4. **Commit the result** together with every generated file the refreshed checkers rewrite — `specs/90-traceability.md`, and `grounds/90-dashboard.md` and `arch/90-map.md` where the project carries those layers: the gate compares each of them with what git holds, and on a project with all three it refused for the two nobody staged. `srs-dd/spec gate` names the file it refused for; run it until it passes.
+4. **Carry out what the notes asked of this project's own files.**
+   An upgrade writes `srs-dd/`, the procedures and the region of the guide, and nothing else; where a note asks for a change in a file it does not write — this project's configuration, its hook, one of its pipelines — make that change now, before any check of the specification runs.
+   Reading a note out is not carrying it out, and where the file is the configuration the refreshed engine cannot read, every reading refuses: the check that would have caught it never runs.
+
+5. **Commit the result** together with every generated file the refreshed checkers rewrite — `specs/90-traceability.md`, and `grounds/90-dashboard.md` and `arch/90-map.md` where the project carries those layers: the gate compares each of them with what git holds, and on a project with all three it refused for the two nobody staged. `srs-dd/spec gate` names the file it refused for; run it until it passes.
 
 ## What it does and does not touch
 
