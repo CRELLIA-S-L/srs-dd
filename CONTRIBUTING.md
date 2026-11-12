@@ -88,6 +88,7 @@ Three things outside this repository depend on what is inside it, and all three 
 - A tool that imports another tool, and a suite that imports one, sets `sys.dont_write_bytecode = True` **before** the import; the local gate fails on a suite that forgets (`FR-CI-160`).
   The loader writes `__pycache__` before a module's body runs, so the flag only works in the importer — and a cached module is validated by modification time and size alone, which a version-string change does not alter.
   Stale bytecode has already made the installer report a version it was not installing.
+  A case that turns the flag off to prove something about it puts back what it found, in a `finally`: the process outlives the case, and a module imported after it — one a later case reaches lazily — leaves its bytecode in the tree.
 
 ## Cutting a release
 

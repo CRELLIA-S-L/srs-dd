@@ -115,7 +115,16 @@ def test_an_import_of_a_tool_writes_no_bytecode_and_puts_the_switch_back() -> No
     """The command may not write into the repository it was run in."""
     from srs_cli.base.tools import quietly
 
-    sys.dont_write_bytecode = False
-    with quietly():
-        assert sys.dont_write_bytecode is True
-    assert sys.dont_write_bytecode is False
+    # The case turns the switch off to see the window turn it on, and puts
+    # back what it found whatever the assertions do. Every import after this
+    # one is in the same process, so left off it is the page's module, which
+    # a later case reaches lazily, that leaves its bytecode in the repository
+    # the suite ran in.
+    writing = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = False
+        with quietly():
+            assert sys.dont_write_bytecode is True
+        assert sys.dont_write_bytecode is False
+    finally:
+        sys.dont_write_bytecode = writing
