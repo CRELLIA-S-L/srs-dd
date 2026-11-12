@@ -885,11 +885,15 @@ class Terminal:
         # find out what it defaulted to. A key the format defines no fallback
         # for — the prices, the two addresses, the name, the width — prints
         # where the project declared one and nowhere else.
+        #
+        # A declared value that prints as nothing keeps its row: an empty row
+        # and no row read the same to whoever is looking for the key, and the
+        # two are not the same answer — the first is what the project set, the
+        # second sends the reader to the format's fallback.
         self._declared(declared)
         for key, value in sorted({**declared.values, **declared.settings}.items(), key=order_of):
-            text = printable(value)
-            if key != "areas" and text:
-                self._said(SETTING_LABELS.get(key, key), text)
+            if key != "areas":
+                self._said(SETTING_LABELS.get(key, key), printable(value))
         # srs-end: FR-VIEW-480
 
     def _said(self, label: str, text: str) -> None:

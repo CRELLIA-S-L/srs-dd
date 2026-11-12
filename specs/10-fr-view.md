@@ -1110,6 +1110,7 @@ The reading that prints the vocabulary of the format **shall** print the value o
 The widening goes into the reading that already prints the areas and the modal verbs rather than into a reading of its own: a second reading of the same file would print the areas and the verbs twice and leave the caller choosing between two answers, which is a choice on every call.
 `FR-VIEW-360` stays as it is and keeps its own obligation, the words a block may use; the code roots and the rule prices are not the vocabulary of a block, and one statement covering both would carry two obligations.
 The fallback is printed with the declared value because what a caller needs is the value in force: a reading that answered only for the declared keys would send whoever asked about an undeclared one to the file, which is the read this requirement exists to remove, and five of the format's keys have no fallback to print, so for those the sentence obliges nothing.
+A setting the project declared empty keeps its row with nothing under it: no row and an empty row read the same to whoever is looking for the key, while the answers behind them differ — one is what the project set, the other sends the reader to the fallback.
 
 ### FR-VIEW-490 — What the format does not define is not printed
 

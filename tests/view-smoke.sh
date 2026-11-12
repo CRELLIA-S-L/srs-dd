@@ -1909,6 +1909,26 @@ absent "private_note" /tmp/srs-settings.out
 absent "a path of their own" /tmp/srs-settings.out
 echo "view-smoke: --vocabulary prints every setting the project declares, and nothing else the file holds"
 
+# A setting declared empty is declared: the row stands with nothing under it,
+# because a row that vanished would read exactly like a key the project never
+# wrote, and the two are answered differently — one is the project's decision,
+# the other is the format's fallback.
+cat > "$SETTINGS/specs/srs-config.json" <<'JSON'
+{
+  "areas": {"CORE": {}},
+  "rules": {},
+  "repo_url": "",
+  "code_roots": []
+}
+JSON
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > /tmp/srs-settings-empty.out
+for label in "rules" "repo url" "code roots"; do
+    grep -qE "^$label +$" /tmp/srs-settings-empty.out \
+        || { echo "FAIL FR-VIEW-480 — a setting declared empty was given no row: $label"
+             cat /tmp/srs-settings-empty.out; exit 1; }
+done
+echo "view-smoke: a setting the project declared empty keeps its row"
+
 # srs-end: FR-VIEW-480, FR-VIEW-490
 
 # The two places the words are spelled cannot drift apart unnoticed: what
