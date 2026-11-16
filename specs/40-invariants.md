@@ -1060,3 +1060,27 @@ Where the framework writes an instruction to change a file of the specification,
 **It binds the instructions rather than the acts.** The acts are not a list this repository holds, so an obligation over all of them is inspected against nothing; what the framework writes to a reader is a list — the files `INV-SPEC-180` carries in its `code` field — and a suite reads them. The two invariants divide the same ground: that one holds an instruction to the operation's name where it names a tool the command reaches, this one where it names a file to be changed.
 
 Naming a file to read is untouched: the entry to the specification is three documents read by name, and the instruction that sends a reader to them asks for no change.
+
+### INV-SPEC-220 — A file that cannot be written is a refusal, not a failure
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/base/command.py]
+tests: [tests/unwritable.sh]
+created: 2026-11-16
+```
+
+Where an operation that writes a file of the specification cannot open that file, it **shall** refuse the call with the file and the reason named, and nothing written.
+
+**Rationale.** Six operations write a file of the specification — the ones that write a requirement, a field, an area, a date, a baseline row and what a file of checks covers — and one of them guards anything: the baseline reads its log inside a guard and answers "there is no baseline log to write to" with the reason. Every write of all six is unguarded, and a document whose permissions forbid writing was measured giving the file system's own error with a traceback where a refusal was owed.
+
+**One requirement over all six rather than one each.** The failure is the same wherever it happens and so is the answer owed for it, and a guard in one operation out of six is the inconsistency a reader trips over rather than a property they can rely on. The code the refusal exits with is the one `IF-DB-010` publishes for a call that could not run at all, which is what a refusal that changed nothing is.
+
+**Nothing is written because the open is where it fails.** A write opens its file before it truncates anything, so a file the system will not open is a file nothing has touched. One of the six writes in more than one step — it may open a directory of ranges, move a file into it and open a file there before the record is written — and all three of those need the one directory above them, so the first of them is where the failure arrives and the two after it never run.
+
+What this does not oblige: the readings, which open far more files than the writes do and answer for them under their own numbers; and a failure arriving after a file has been opened — a disk with no room — which can leave that file truncated, because that is the point at which a write stops being an open.

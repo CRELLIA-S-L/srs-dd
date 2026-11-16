@@ -337,12 +337,13 @@ The modules are imported as part of the `ops` package rather than by their file,
 ```yaml
 status: built
 inside: E-140
-requirements: [FR-DB-010, NFR-DB-010]
-names: [Command]
+requirements: [FR-DB-010, NFR-DB-010, INV-SPEC-220]
+names: [Command, Unwritable]
 shape: [perform, run, parser]
 ```
 
 What becomes of a call before any operation runs: the first argument resolved to an operation, the rest handed to it, and the file reached by its path.
+A file the system would not open comes back the same way, as this form's own refusal rather than as the end of the process: the answer is where every outcome of a call is, so the one the file system decides belongs here and not in each operation that writes.
 The answer and the writing of it are two operations of this form: `perform` answers a caller inside the repository, `run` writes what it answered to the streams a shell gave.
 
 **Rationale.** Kept apart from the register and the operation because this is the only part of the command that is a call rather than a thing, and what the file it lives behind promises — that it runs from a copy with nothing installed — is a property of that file and of no operation.

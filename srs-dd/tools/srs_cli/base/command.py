@@ -30,6 +30,43 @@ class RefusalError(Exception):
         super().__init__(f"{parser.format_usage()}{parser.prog}: error: {complaint}")
 
 
+# implements: INV-SPEC-220
+# Here rather than in each operation that writes, because the failure is the
+# same wherever it happens and so is the answer owed for it: a guard in one of
+# the operations that write a file of the specification is a property nobody
+# can rely on. The prefix a refusal opens with is composed in two places
+# now — where an operation refuses a call of its own, and here — and a suite
+# reads it in both, which is what keeps the two from drifting (ADR-0105).
+class Unwritable:
+    """A file the system would not open, and the refusal this command answers with."""
+
+    def __init__(self, operation: str, failure: OSError) -> None:
+        """The operation that was running, and what the system said about the file."""
+        self.operation = operation
+        self.failure = failure
+
+    def __repr__(self) -> str:
+        """The file, which is what a failure in a lab is about."""
+        return f"Unwritable({self.named})"
+
+    @property
+    def named(self) -> str:
+        """The file the call had to open, as the error carries it.
+
+        An `OSError` raised over no particular file carries none, and the
+        refusal then says that much rather than the word `None`.
+        """
+        return self.failure.filename or "a file this call had to open"
+
+    def answer(self) -> Answer:
+        """The refusal: the operation's own name, the file, and the reason the system gave."""
+        reason = self.failure.strerror or str(self.failure)
+        return Answer(aside=f"{PROGRAM} {self.operation}: {self.named} cannot be opened: {reason}", severity=REFUSED)
+
+
+# srs-end: INV-SPEC-220
+
+
 class Parser(argparse.ArgumentParser):
     """An argument parser that refuses a call instead of ending the process.
 
@@ -85,13 +122,18 @@ class Command:
         This is what a caller inside this repository asks for; `run` is the
         same thing for a caller that is a shell. An operation's answer is
         returned as it came, and a call the parser refuses is an answer of
-        its own, carrying what the parser would have printed.
+        its own, carrying what the parser would have printed. So is a file
+        the system would not open, which is an answer here rather than the
+        end of the process.
         """
         try:
             args = self.parser().parse_args(argv)
         except RefusalError as refusal:
             return Answer(text=str(refusal).rstrip("\n"), severity=REFUSED)
-        answer = args.operation_object.run(args)
+        try:
+            answer = args.operation_object.run(args)
+        except OSError as failure:
+            answer = Unwritable(args.operation, failure).answer()
         return Answer(text=answer.to_json(), severity=answer.severity) if args.json else answer
 
     def run(self, argv: list[str], output: Output | None = None) -> int:

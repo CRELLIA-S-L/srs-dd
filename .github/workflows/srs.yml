@@ -126,6 +126,9 @@ jobs:
       - name: Suite smoke
         run: tests/suite-smoke.sh
 
+      - name: Unwritable
+        run: tests/unwritable.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 
