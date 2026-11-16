@@ -89,6 +89,8 @@ Three things outside this repository depend on what is inside it, and all three 
   The loader writes `__pycache__` before a module's body runs, so the flag only works in the importer — and a cached module is validated by modification time and size alone, which a version-string change does not alter.
   Stale bytecode has already made the installer report a version it was not installing.
   A case that turns the flag off to prove something about it puts back what it found, in a `finally`: the process outlives the case, and a module imported after it — one a later case reaches lazily — leaves its bytecode in the tree.
+- A suite that gains a case gets its row through `srs-dd/spec suite <path> --covers <text>`, which writes the pair into `specs/50-verification.md` (`FR-SPEC-190`).
+  The gate reads whether a file of `tests/` is named there and whether its cell holds anything, never whether the sentence is still true, so a row edited by hand goes out of date silently — which is how one of them came to be a case behind.
 
 ## Cutting a release
 

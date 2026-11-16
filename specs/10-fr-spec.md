@@ -395,3 +395,25 @@ created: 2026-11-12
 Where the project holds no file for the type and area of the requirement it is about to write, the operation that records a requirement **shall** open the file the standard names for that type and area, with a heading in the words the project uses for that type elsewhere.
 
 **Rationale.** An area can be declared after install (FR-SPEC-150), so an area with no file of its own is now an ordinary state rather than a broken one, and the operation refuses in it: the project is told to open the file by hand, which is the one step of writing a requirement the engine hands back. The file the standard names is the only one it may open — the name is not the operation's to choose — and the heading is copied from a file of that type the project already keeps, because a heading written here would be the framework's words in a specification that may be in another language. Where the project keeps no file of that type at all there are no words to copy, and the refusal stands.
+
+### FR-SPEC-190 — A row of the suites table is written by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/suite.py]
+tests: [tests/suite-smoke.sh]
+created: 2026-11-16
+```
+
+Given the path of a file in the project's test roots and the sentence that says what it covers, one operation **shall** write that pair as a row of the verification document's table of suites, replacing the sentence where that file already has a row there.
+
+**Rationale.** The document is where a reader learns what `T` means suite by suite, and `FR-CI-130` holds its table to the directory, so every suite that gains a case means a sentence rewritten in a file nothing writes. The failure is omission rather than damage: the check reads whether a file is named and whether its cell holds anything at all, so a sentence that stopped being true passes it. The row of one suite was a case behind when `FR-SPEC-180` landed, and the review found it rather than the gate.
+
+The row is addressed by the file's path, as a field is addressed by its requirement's identifier (`FR-SPEC-080`): the path is what the row is keyed on, so the write needs no search to find the row and cannot land in the neighbouring one.
+
+**What this does not oblige**, each wanting its own number: opening the table where the document keeps none, as `FR-SPEC-180` opens the first file of a type and area; removing the row of a file that has left the test roots; and the two other tables the document carries, the recorded measurements and the known gaps.

@@ -13,6 +13,8 @@ How the methods in the `verification` field are carried out in this repository.
 
 | Suite | Covers |
 |---|---|
+| `tests/line-width.sh` | Not a suite: the gate `FR-CI-100` names as its own code, refusing a source line wider than 120 columns that no string literal on it answers for |
+| `tests/notice.sh` | Not a suite: the gate `FR-CI-170` names as its own code, refusing a file of code this repository keeps that does not say in its first lines who holds the copyright and under what licence — the starters under `ci/` aside |
 | `tests/spec-check.sh` | This repository's own specification passes strictly, and the committed matrix matches what the checker generates now |
 | `tests/installer-smoke.sh` | Fresh install, upgrade, dry-run honesty, each of the seven kinds of precious file and what `--force` does to it, the exit code of a target the checker rejects, hook coexistence, the map check the installed pipeline carries, the bets the hook names on a commit that changes only code, payload isolation |
 | `tests/adopt-smoke.sh` | Adoption of a non-English specification, transactional rollback, dry-run/real parity, refusal on markdown without requirements |
@@ -50,8 +52,7 @@ How the methods in the `verification` field are carried out in this repository.
 | `tests/standard-sections.sh` | Each section a standard is the only home of a rule in still carries the words that rule is stated in; a ratchet over prose, which holds the sentence the standard was given rather than every way of saying it |
 | `tests/standard-vocabulary.sh` | The standards name the values their tools define — types, methods, unread files, the register's and the layer's vocabularies and configuration, the specification's configuration keys, the severities — every copy one file keeps of a list another defines matches it, the viewer's tables cover the checker's vocabulary, and every account of what an upgrade leaves alone names each kind |
 | `tests/code-field-sets.sh` | The requirements its table names as claiming a set — every procedure, every Python tool, every command, the procedures that name records, the tools that read or order identifiers — name every member of it in their `code` fields |
-| `tests/line-width.sh` | Not a suite: the gate `FR-CI-100` names as its own code, refusing a source line wider than 120 columns that no string literal on it answers for |
-| `tests/notice.sh` | Not a suite: the gate `FR-CI-170` names as its own code, refusing a file of code this repository keeps that does not say in its first lines who holds the copyright and under what licence — the starters under `ci/` aside |
+| `tests/suite-smoke.sh` | Recording what a file of checks covers: the pair is written as a row where the table ends or replaces the sentence of the row that file already has, the answer names the file and not the document, every other line comes back as it was, a pipe in the sentence is left to the table, a root declared with a separator on the end reaches the file under it, and a path under no test root, a path that is no file, an empty sentence, a sentence breaking across two lines and a document holding no such table are each refused with the document untouched |
 
 Every file in the table runs in CI, one step each, and locally through `tools/ci_selftest.sh`, which executes everything in `tests/` rather than a copy of it; `tests/pipeline-suites.sh` holds both the pipeline's steps and this table to the directory.
 `tests/line-width.sh` is among them and is not a suite — it proves no requirement, it is the gate FR-CI-100 names as its own code, and it runs here because this is where the gate already runs.

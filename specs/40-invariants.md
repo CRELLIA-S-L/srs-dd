@@ -1038,3 +1038,25 @@ Where the framework reports a finding about a requirement, it **shall** address 
 Thirty findings of the specification's checker opened with the place, and eleven of those named the identifier after it as well, so the place was the duplicate rather than the address.
 Four findings are not about a requirement and keep their file: `FR-CHK-010` reports an identifier that is no identifier, which nothing can be looked up by, and an identifier used twice, where the two occurrences differ by nothing else; `FR-CHK-260` reports a number past the thousand its file holds and a number outside the range its file's name states, where the file is what the finding is about.
 After this, nothing the framework prints says which file a record is written in, which is the point and not a casualty: the file is the tooling's business.
+
+### INV-SPEC-210 — An instruction names the operation, not the file to edit
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-16
+```
+
+Where the framework writes an instruction to change a file of the specification, it **shall** name the operation that performs the change rather than the file.
+
+**Rationale.** Eight acts on a specification file had no operation when this was written: a record's prose, a key's removal, a record's deletion with the renumbering that follows it, the row of a suite in the verification document, an open issue, a decision record, a setting other than an area, and a line of the glossary. Every one of them was performed by editing the file, and `INV-SPEC-190` already named what that costs — an agent given the file reaches for the file, and the next thing it does is edit a block by hand.
+
+**It binds the instructions rather than the acts.** The acts are not a list this repository holds, so an obligation over all of them is inspected against nothing; what the framework writes to a reader is a list — the files `INV-SPEC-180` carries in its `code` field — and a suite reads them. The two invariants divide the same ground: that one holds an instruction to the operation's name where it names a tool the command reaches, this one where it names a file to be changed.
+
+Naming a file to read is untouched: the entry to the specification is three documents read by name, and the instruction that sends a reader to them asks for no change.

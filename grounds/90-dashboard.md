@@ -77,17 +77,17 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 218 | ARCH 85, CHK 6, CI 5, DB 12, GND 1, INIT 16, SKILL 61, SPEC 23, VIEW 9 |
+| 2026-Q4 | 220 | ARCH 85, CHK 6, CI 5, DB 12, GND 1, INIT 16, SKILL 61, SPEC 25, VIEW 9 |
 
 ## Requirements resting on no hypothesis
 
-509 of 543 requirements. Weight is what stands on them: how many
+511 of 545 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
 |---|---|---|---|
-| FR-INIT-280 | 1 | 50 | 51 |
-| FR-DB-040 | 9 | 23 | 32 |
+| FR-INIT-280 | 1 | 51 | 52 |
+| FR-DB-040 | 9 | 24 | 33 |
 | FR-SKILL-200 | 9 | 19 | 28 |
 | FR-ARCH-010 | 24 | 1 | 25 |
 | FR-ARCH-090 | 24 | 1 | 25 |
@@ -573,6 +573,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-160 | 0 | 1 | 1 |
 | FR-SPEC-170 | 0 | 1 | 1 |
 | FR-SPEC-180 | 0 | 1 | 1 |
+| FR-SPEC-190 | 0 | 1 | 1 |
 | FR-VIEW-090 | 0 | 1 | 1 |
 | FR-VIEW-130 | 0 | 1 | 1 |
 | FR-VIEW-150 | 0 | 1 | 1 |
@@ -592,6 +593,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-ARCH-030 | 0 | 1 | 1 |
 | INV-GND-040 | 0 | 1 | 1 |
 | INV-SPEC-110 | 0 | 1 | 1 |
+| INV-SPEC-210 | 1 | 0 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
 | INV-SPEC-200 | 0 | 0 | 0 |

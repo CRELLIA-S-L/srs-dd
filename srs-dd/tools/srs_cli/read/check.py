@@ -266,6 +266,11 @@ class Project:
         """Where its decisions are recorded."""
         return self.specs / "adr"
 
+    @property
+    def verification(self) -> Path:
+        """Where it says how each of its requirements is verified."""
+        return self.specs / "50-verification.md"
+
 
 # The project this command was installed in, and its paths under the names
 # the readings written against this module know them by: one fact each, so a

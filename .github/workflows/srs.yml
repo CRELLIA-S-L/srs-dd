@@ -123,6 +123,9 @@ jobs:
       - name: Areas smoke
         run: tests/areas-smoke.sh
 
+      - name: Suite smoke
+        run: tests/suite-smoke.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 
