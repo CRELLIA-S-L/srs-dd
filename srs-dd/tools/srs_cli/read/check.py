@@ -291,6 +291,11 @@ class Project:
         """Where it writes down what it has not settled yet."""
         return self.specs / "91-open-issues.md"
 
+    @property
+    def archive(self) -> Path:
+        """Where a document it has absorbed is kept for history, read for nothing."""
+        return self.specs / "archive"
+
 
 # The project this command was installed in, and its paths under the names
 # the readings written against this module know them by: one fact each, so a
@@ -389,7 +394,7 @@ class Configuration:
         self.held = data
         self.values = {key: self._listed(data, key, fallback) for key, fallback in DEFAULTS.items()}
         self.declarations = self._areas(data)
-        for key in ("modal_verbs", "rationale_markers"):
+        for key in ("modal_verbs", "rationale_markers", "decision_markers"):
             if not self.values[key]:
                 raise ConfigurationError(f"{key} must not be empty")
         if not self.declarations:
@@ -407,6 +412,14 @@ class Configuration:
         # srs-end: FR-CHK-310
         self.modal = re.compile(self._modal_pattern(), re.IGNORECASE)
         self.rationale = re.compile(rf"^\s*\*\*(?:{self._alternation(self.rationale_markers)})\.?\*\*")
+        # implements: IF-SPEC-070
+        # What a question has and a requirement does not: the paragraph saying
+        # what has to be decided, marked by a word the project declares as a
+        # rationale's is. Either punctuation inside the bold, because a
+        # paragraph that opens a question reads as well with a colon as with a
+        # full stop and both are in use.
+        self.decision = re.compile(rf"^\s*\*\*(?:{self._alternation(self.decision_markers)})[.:]?\*\*")
+        # srs-end: IF-SPEC-070
 
     def __repr__(self) -> str:
         """The areas, which is what a failure in a lab is usually about."""
@@ -545,6 +558,11 @@ class Configuration:
     def rationale_markers(self) -> list[str]:
         """What marks the end of a statement and the beginning of its reasons."""
         return self.values["rationale_markers"]
+
+    @property
+    def decision_markers(self) -> list[str]:
+        """What marks the paragraph of a question that says what has to be decided."""
+        return self.values["decision_markers"]
 
     # implements: FR-CHK-160
     def severity_of(self, rule: str) -> str:
@@ -1812,6 +1830,7 @@ class Decisions:
 # project that has never written a question hears nothing from this.
 RE_QUESTION_HEADING = re.compile(r"^## (Q-\d{3,}) — (.+?)\s*$")
 RE_DECISION_ID = re.compile(r"^ADR-\d{4}$")
+RE_QUESTION_ID = re.compile(r"^Q-\d{3,}$")
 
 
 class Questions:

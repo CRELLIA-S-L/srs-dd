@@ -24,7 +24,7 @@ SRS-DD-ART-050
 AGENTS.md
 specs/50-verification.md
 specs/90-traceability.md
-specs/91-open-issues.md
+srs-dd/spec ask
 srs-dd/spec check
 
 # the report is re-read before it is sent (FR-SKILL-550)

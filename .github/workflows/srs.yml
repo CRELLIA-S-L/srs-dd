@@ -126,6 +126,9 @@ jobs:
       - name: Suite smoke
         run: tests/suite-smoke.sh
 
+      - name: Ask smoke
+        run: tests/ask-smoke.sh
+
       - name: Unwritable
         run: tests/unwritable.sh
 

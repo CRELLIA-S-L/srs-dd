@@ -56,7 +56,7 @@ Two things do not carry across. The authorisation: SRS-DD-ART-030 gives one run 
 Put it down rather than guessing past the maintainer.
 
 1. **Close the loop on what was built**: `partial` is a status, and a half-built item is never left saying `implemented`; the `code` and `tests` fields say what is true now.
-2. **Write what blocks it**, with the options and what each would cost, into `specs/91-open-issues.md` where the question is the project's, or into the report where it belongs to this run alone.
+2. **Write what blocks it**, with the options and what each would cost: `srs-dd/spec ask` where the question is the project's, the report where it belongs to this run alone.
    **Name which reserved kind the block is** — one of the kinds step 2 of *Each item* lists, by name. A block whose sentence ends in none of them is a judgement call, and that item is taken rather than put down: naming the kind either lands on one or shows that the decision was yours.
 3. **Take the next item.** Never two items open at once: the thing an unattended run leaves behind is a half-built item nobody else can finish.
 

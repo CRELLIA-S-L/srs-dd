@@ -41,5 +41,5 @@ Read the report once before sending it, and delete the clauses that only joined 
 ## Boundaries
 
 - Do not flip statuses, edit requirements or change code during the audit — which side is wrong is the maintainer's call (SRS-DD-ART-010).
-- Write findings into `specs/91-open-issues.md` only with the user's explicit confirmation.
+- Write a finding down as an open question — `srs-dd/spec ask` — only with the user's explicit confirmation.
 - Do not run builds or tests (SRS-DD-ART-030); authoring missing tests on explicit request is the one exception.

@@ -20,7 +20,7 @@ SRS-DD-ART-030
 
 # files
 AGENTS.md
-specs/91-open-issues.md
+srs-dd/spec ask
 srs-dd/standard.md
 !specs/srs-config.json
 

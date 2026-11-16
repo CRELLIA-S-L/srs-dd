@@ -1135,14 +1135,14 @@ What the format defines is the table in `srs-dd/standard.md`, and a key outside 
 ### FR-VIEW-500 — An open question is read by its identifier, through the reading that prints a record
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [IF-SPEC-070]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/read/view_model.py]
+tests: [tests/view-smoke.sh]
 created: 2026-11-16
 ```
 

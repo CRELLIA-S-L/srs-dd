@@ -285,9 +285,21 @@ cd "$(dirname "$0")/.."
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
 #               a release.
+#   2026-11-16: 2 900 -> 3 000, on the maintainer's word, who said the word
+#               count of these documents may rise as the engine takes work
+#               off the agent. An open question became a record the engine
+#               writes, reads and checks (IF-SPEC-070), so the guide names
+#               the operation that writes one and says that a question is
+#               settled by writing its fields rather than by editing the
+#               file — which is the instruction that stops an agent opening
+#               `91-open-issues.md` by hand. The clause the field write
+#               gained, now that it addresses any record, is part of the
+#               same sentence. Raised rather than paid for by cutting an
+#               instruction, which is INV-SKILL-020; FR-SKILL-620 lowers it
+#               to the file before a release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=2900
+GUIDE=3000
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

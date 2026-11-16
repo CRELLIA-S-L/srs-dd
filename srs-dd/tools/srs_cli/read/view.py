@@ -38,6 +38,7 @@ from srs_cli.read.view_model import (
     Difference,
     Model,
     Prose,
+    Questions,
     Revision,
     ViewError,
     by_id,
@@ -82,8 +83,17 @@ BLOCK_ORDER = (
     "verification",
     "statement",
     "rationale",
+    # implements: FR-VIEW-500
+    # What a question has where a requirement has its reasons and its links:
+    # the paragraph saying what must be decided, what it is a question about,
+    # and what settled it. In the one order, so that a reader who has read a
+    # requirement reads a question without learning a second shape.
+    "decision",
     *LINK_FIELDS,
+    "about",
     "superseded_by",
+    "settled_by",
+    # srs-end: FR-VIEW-500
     *(INCOMING_FIELD[field] for field in INCOMING_LABEL),
     "code",
     "tests",
@@ -97,7 +107,20 @@ BLOCK_ORDER = (
 # own: the listing is what a reader chooses by, the card is the record whole,
 # and the places are what the question about a path asked for.
 LISTED = ("status", "title")
-FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note"))
+# The fields one kind of record has and the other has not: a requirement's
+# card prints none of these and a question's prints nothing else, so neither
+# kind is read with the other's shape where the call named no fields.
+QUESTION_ONLY = ("decision", "about", "settled_by")
+FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note", *QUESTION_ONLY))
+# implements: FR-VIEW-500
+# What a question is printed with where the call named no fields: its own,
+# and not the thirteen a requirement has that it has none of — a record whose
+# card is two thirds the one sign for fields of the other kind is a card
+# nobody reads. A call that names fields is answered with those, this kind's
+# or the other's, because a field asked for and carried by nothing is what
+# `N/A` is for.
+QUESTION_FULL = ("title", "status", "statement", "decision", "about", "settled_by", "created")
+# srs-end: FR-VIEW-500
 BARE = tuple(name for name in FULL if name != "rationale")
 PLACES = ("where",)
 REGIONS = ("where", "source")
@@ -564,6 +587,7 @@ class Block:
         self.incoming = incoming if incoming is not None else {}
         self._decisions: dict | None = None
         self._marker: re.Pattern | None = None
+        self._decision_marker: re.Pattern | None = None
 
     def __repr__(self) -> str:
         """What it can name a status for."""
@@ -690,10 +714,18 @@ class Block:
 
     @staticmethod
     def _what(entry: dict, fields: tuple | list) -> dict:
-        """What the record is: its title, where it stands in its life, and when it was written."""
+        """What the record is: its title, where it stands in its life, and when it was written.
+
+        A field the record's own kind requires is printed whether it is
+        carried or not, because its absence is a fault of that record rather
+        than a field it has none of; a question is required to carry a status
+        and has no verification method at all, so one asked for of a question
+        reads as the one sign like any other field it does not hold.
+        """
         held = {}
+        owed = ("status",) if check.RE_QUESTION_ID.match(entry["id"]) else ("status", "verification")
         for name in ("title", "status", "verification", "created"):
-            if name in fields and (entry.get(name) or name in ("status", "verification")):
+            if name in fields and (entry.get(name) or name in owed):
                 held[name] = ("scalar", entry.get(name) or "?")
         return held
 
@@ -704,16 +736,24 @@ class Block:
             held["statement"] = ("text", entry["statement"])
         if "rationale" in fields and entry.get("rationale"):
             held["rationale"] = ("text", self.unmarked(entry["rationale"]))
+        # implements: FR-VIEW-500
+        # The marker opening it is taken off as a rationale's is: the name of
+        # the field says what the paragraph is, in this reading's own words.
+        if "decision" in fields and entry.get("decision"):
+            held["decision"] = ("text", self.asked(entry["decision"]))
+        # srs-end: FR-VIEW-500
         return held
 
     @staticmethod
     def _tied(entry: dict, fields: tuple | list) -> dict:
         """What it names: the link fields it carries, and the successor where it has one."""
         held = {}
-        for field in LINK_FIELDS:
-            if field in fields and entry[field]:
+        # A field the record's own kind does not have is a field it carries
+        # nothing for, which is the one sign a reading prints for that.
+        for field in (*LINK_FIELDS, "about", "settled_by"):
+            if field in fields and entry.get(field):
                 held[field] = ("ids", list(entry[field]))
-        if "superseded_by" in fields and entry["superseded_by"]:
+        if "superseded_by" in fields and entry.get("superseded_by"):
             held["superseded_by"] = ("ids", [entry["superseded_by"]])
         return held
 
@@ -754,6 +794,12 @@ class Block:
         if self._marker is None:
             self._marker = check.Configuration.declared().rationale
         return self._marker.sub("", text, count=1).lstrip()
+
+    def asked(self, text: str) -> str:
+        """That decision paragraph without the marker opening it, for the reason a rationale loses its own."""
+        if self._decision_marker is None:
+            self._decision_marker = check.Configuration.declared().decision
+        return self._decision_marker.sub("", text, count=1).lstrip()
 
     # implements: FR-VIEW-420
     def decisions(self, rid: str) -> list:
@@ -1088,8 +1134,18 @@ class Terminal:
         # Declined rather than cut away: a caller trimming it by a line count
         # cannot know where it ends, since that moves with every record, and a
         # count that falls short costs a second call for the same requirement.
-        self.printed(entry, FULL if rationale else BARE)
+        self.printed(entry, self.own_fields(entry, rationale=rationale))
         # srs-end: FR-VIEW-430
+
+    # implements: FR-VIEW-500
+    @staticmethod
+    def own_fields(entry: dict, *, rationale: bool) -> tuple:
+        """What this record's own kind is printed with where the call named no fields."""
+        if check.RE_QUESTION_ID.match(entry["id"]):
+            return QUESTION_FULL
+        return FULL if rationale else BARE
+
+    # srs-end: FR-VIEW-500
 
     # implements: FR-VIEW-460
     def printed(self, entry: dict, default: tuple) -> None:
@@ -1226,12 +1282,32 @@ class Terminal:
                 self.writing.aside(f"no requirement {identifier}\n")
                 return 1
             return 0
-        entry = by_id(self.model).get(identifier)
+        entry = self.resolving([identifier]).get(identifier)
         if entry is None:
-            self.writing.aside(f"no requirement {identifier}\n")
+            self.writing.aside(self.nothing_holds(identifier))
             return 1
         self.where(entry, source=source)
         return 0
+
+    # implements: FR-VIEW-500
+    # The questions are read only when one is asked for, as the decisions
+    # are: a call after ten requirements does not open the document of what
+    # the specification has not settled, and the identifier says which of the
+    # two this call is about.
+    def resolving(self, wanted: list[str]) -> dict:
+        """The records a call's identifiers resolve in: the requirements, and the questions where one is named."""
+        known = by_id(self.model)
+        if any(check.RE_QUESTION_ID.match(rid) for rid in wanted):
+            known = dict(known, **Questions().index())
+        return known
+
+    @staticmethod
+    def nothing_holds(identifier: str) -> str:
+        """What a reading says about an identifier nothing holds, in the words of the kind it names."""
+        kind = "question" if check.RE_QUESTION_ID.match(identifier) else "requirement"
+        return f"no {kind} {identifier}\n"
+
+    # srs-end: FR-VIEW-500
 
     # implements: FR-VIEW-440
     def linked_to(self, entry: dict) -> list[str]:
@@ -1241,8 +1317,8 @@ class Terminal:
         read for — what a change here reaches — does not care which end the
         link is stored at. A requirement named by two fields is one answer.
         """
-        named = [target for field in LINK_FIELDS for target in entry[field]]
-        if entry["superseded_by"]:
+        named = [target for field in (*LINK_FIELDS, "about", "settled_by") for target in entry.get(field) or []]
+        if entry.get("superseded_by"):
             named.append(entry["superseded_by"])
         named += [source for _, source in self.model["incoming"].get(entry["id"], [])]
         return list(dict.fromkeys(named))
@@ -1259,13 +1335,13 @@ class Terminal:
         code is the one a single unknown identifier already ends on.
         """
         self.problems()
-        known = by_id(self.model)
+        known = self.resolving(identifiers)
         printed: set[str] = set()
         unknown = 0
         for identifier in identifiers:
             entry = known.get(identifier)
             if entry is None:
-                self.writing.aside(f"no requirement {identifier}\n")
+                self.writing.aside(self.nothing_holds(identifier))
                 unknown += 1
                 continue
             # A record the call named and an earlier one's links already printed

@@ -59,8 +59,8 @@ Upgrade lives with install because the two share the rules about what is preciou
 
 ```yaml
 status: built
-carries: [srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/suite.py, tools/srs_release.py, CHANGELOG.md]
-requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040, FR-SPEC-080, FR-SPEC-090, FR-SPEC-100, FR-SPEC-110, FR-SPEC-120, FR-SPEC-130, FR-SPEC-140, FR-SPEC-150, FR-SPEC-160, FR-SPEC-180, FR-SPEC-190, INV-SPEC-190]
+carries: [srs-dd/tools/srs_cli/ops/baseline.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/areas.py, srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/ask.py, tools/srs_release.py, CHANGELOG.md]
+requirements: [CON-SPEC-030, FR-CI-070, FR-INIT-110, FR-SPEC-010, FR-SPEC-020, INV-SPEC-030, INV-SPEC-040, NFR-SPEC-010, FR-SPEC-060, FR-CI-140, IF-SPEC-040, FR-SPEC-080, FR-SPEC-090, FR-SPEC-100, FR-SPEC-110, FR-SPEC-120, FR-SPEC-130, FR-SPEC-140, FR-SPEC-150, FR-SPEC-160, FR-SPEC-180, FR-SPEC-190, FR-SPEC-200, INV-SPEC-190]
 protects: [INV-SPEC-030, INV-SPEC-040]
 depends_on: [E-010, E-110]
 decisions: [ADR-0082, ADR-0083]
@@ -140,7 +140,7 @@ What a person reads before they clone: the landing page, the contribution rules,
 ```yaml
 status: built
 carries: [srs-dd/tools/srs_cli/read/view_model.py]
-requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, FR-VIEW-420, IF-SPEC-030, IF-VIEW-010, IF-VIEW-020, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010]
+requirements: [CON-SPEC-030, FR-INIT-280, FR-VIEW-020, FR-VIEW-040, FR-VIEW-050, FR-VIEW-080, FR-VIEW-100, FR-VIEW-120, FR-VIEW-210, FR-VIEW-220, FR-VIEW-260, FR-VIEW-270, FR-VIEW-280, FR-VIEW-300, FR-VIEW-310, FR-VIEW-330, FR-VIEW-390, FR-VIEW-420, IF-SPEC-030, IF-VIEW-010, IF-VIEW-020, INV-SPEC-040, INV-SPEC-090, NFR-SPEC-010, FR-VIEW-500]
 protects: [IF-VIEW-010, IF-VIEW-020]
 depends_on: [E-010]
 interface: the module `srs_cli.read.view_model` — the `Model` the viewer projects and the questions asked of it, the `Revision` a past one is read as, the `Difference` between two, the `Baselines` a log records and the row that adds to it, the `Decisions` beside the specification, the `Prose` a search reads and the `Carried` path a line is asked about — imported by the two parts that project it and by the baseline command

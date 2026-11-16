@@ -287,7 +287,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: [FR-SPEC-080]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/new.py]
+code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh]
 created: 2026-11-09
 ```
@@ -423,14 +423,14 @@ The row is addressed by the file's path, as a field is addressed by its requirem
 ### FR-SPEC-200 — An open question is written under the next free number by an operation
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [IF-SPEC-070]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/ops/ask.py]
+tests: [tests/ask-smoke.sh]
 created: 2026-11-16
 ```
 

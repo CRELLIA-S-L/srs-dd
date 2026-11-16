@@ -234,6 +234,89 @@ class Prose:
 # srs-end: FR-VIEW-260, FR-VIEW-270, FR-VIEW-280
 
 
+# implements: FR-VIEW-500
+# The questions a project has not settled, read into the form the model
+# publishes a requirement in, so that the reading which prints a record
+# prints one of these without learning a second shape. Here rather than in
+# the model itself because the document is one no requirement is read out
+# of: it is opened when a question is asked for and not when the
+# specification is read (ADR-0106).
+class Questions:
+    """The questions a project wrote down, by identifier, in the form a record is published in."""
+
+    def __init__(self, configuration: check.Configuration | None = None) -> None:
+        """Read the questions in the words that configuration declares."""
+        self.configuration = configuration if configuration is not None else check.Configuration.declared()
+        self.project = check.HERE
+
+    def __repr__(self) -> str:
+        """The document the questions are read from."""
+        return f"Questions({self.project.questions})"
+
+    def index(self) -> dict[str, dict]:
+        """Every question as {id: entry}, the archived ones among them.
+
+        A question moved out of the way keeps its number and keeps resolving,
+        which is what the archive is for; nothing else reads that directory,
+        and this reads it for records of one kind alone.
+        """
+        found: dict[str, dict] = {}
+        for document in self._documents():
+            rel = repo_relative(document)
+            try:
+                text = document.read_text(encoding="utf-8")
+            except (OSError, UnicodeDecodeError):
+                continue
+            for entry in parse.parse_entries(text, rel or str(document), [], check.RE_QUESTION_HEADING):
+                found[entry.id] = self._published(entry, rel)
+        return found
+
+    def _documents(self) -> list[Path]:
+        """The document of open questions, and whatever the archive holds."""
+        held = [self.project.questions] if self.project.questions.is_file() else []
+        archive = self.project.archive
+        return held + (sorted(archive.rglob("*.md")) if archive.is_dir() else [])
+
+    def _published(self, entry: parse.Entry, rel: str | None) -> dict:
+        """One question in the form a record is published in: what it asks, and what it needs decided."""
+        asked, decided = self._split(entry.body)
+        return {
+            "id": entry.id,
+            "title": entry.title,
+            "path": rel,
+            "line": entry.line,
+            "status": str(entry.fields.get("status") or "?"),
+            "created": str(entry.fields.get("created") or ""),
+            "statement": asked,
+            "decision": decided,
+            "about": self._listed(entry.fields.get("about")),
+            "settled_by": self._listed(entry.fields.get("settled_by")),
+        }
+
+    @staticmethod
+    def _listed(value: object) -> list[str]:
+        """A link field of a question as a list, whichever way the block spelled it."""
+        if isinstance(value, list):
+            return [item for item in value if item]
+        return [value] if isinstance(value, str) and value else []
+
+    def _split(self, body: list[str]) -> tuple[str, str]:
+        """What is being asked, and the paragraph saying what has to be decided.
+
+        The marker is the project's own word, as a rationale's is, so a
+        question written in another language splits here as well as this one.
+        A question whose author wrote no such paragraph is all statement,
+        which is what the field reading `N/A` says.
+        """
+        for index, line in enumerate(body):
+            if self.configuration.decision.match(line):
+                return "\n".join(body[:index]).strip(), "\n".join(body[index:]).strip()
+        return "\n".join(body).strip(), ""
+
+
+# srs-end: FR-VIEW-500
+
+
 # implements: FR-VIEW-330, FR-VIEW-420, IF-SPEC-030
 # The decisions beside the specification, read from the head their own file
 # carries so one can be cited by its identifier as a requirement is. One

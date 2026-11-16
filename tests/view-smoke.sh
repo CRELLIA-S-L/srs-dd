@@ -2494,3 +2494,68 @@ echo "view-smoke: a baseline the log holds and git does not is said, not handed 
 
 echo "view-smoke: the page links exactly the published pages its caller named"
 # srs-end: INV-SPEC-130
+
+# --- verifies: FR-VIEW-500 — an open question read by its identifier, through
+# --- the reading that prints a record: its own fields and not a requirement's,
+# --- the records its links name brought with it, and the kind named where
+# --- nothing holds the identifier.
+cat >> "$NAV/specs/91-open-issues.md" <<'MD'
+
+## Q-040 — Whether the thing is read the way a record is read
+
+```yaml
+status: open
+about: [FR-CORE-020]
+settled_by: []
+created: 2026-11-16
+```
+
+**Found:** while reading the specification.
+
+**Decision needed:** whether this is printed by the reading that prints a requirement.
+MD
+( cd "$NAV" && ./srs-dd/spec show Q-040 ) > /tmp/srs-view-question.out 2>&1 \
+    || { echo "FR-VIEW-500 — a question was not read by its identifier"; cat /tmp/srs-view-question.out; exit 1; }
+python3 - <<'PY'
+import sys
+
+printed = open("/tmp/srs-view-question.out", encoding="utf-8").read()
+for owed in ("Q-040:", "title: Whether the thing is read the way a record is read",
+             "status: open", "about: [FR-CORE-020]", "created: 2026-11-16"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-500 - the question was printed without %r:\n%s" % (owed, printed))
+# What is being asked, and the paragraph saying what must be decided, are two
+# fields: one answer carrying the body whole would print the second nowhere.
+if "whether this is printed by the reading that prints a requirement." not in printed.split("decision:")[-1]:
+    sys.exit("FAIL FR-VIEW-500 - what has to be decided is not a field of its own:\n%s" % printed)
+if "while reading the specification." not in printed.split("statement:")[-1].split("decision:")[0]:
+    sys.exit("FAIL FR-VIEW-500 - what is being asked did not come back:\n%s" % printed)
+# The marker opening each paragraph is taken off, as a rationale's is.
+if "**Decision needed:**" in printed:
+    sys.exit("FAIL FR-VIEW-500 - the marker is printed as well as the field name:\n%s" % printed)
+# And none of the thirteen fields a requirement has and a question has not.
+for absent in ("verification:", "code:", "tests:", "depends_on:", "rationale:", "decisions:"):
+    if absent in printed:
+        sys.exit("FAIL FR-VIEW-500 - a field of the other kind was printed: %r\n%s" % (absent, printed))
+PY
+# A field of the other kind asked for by name is answered with the one sign,
+# because a field asked for and carried by nothing is what it is for.
+( cd "$NAV" && ./srs-dd/spec show Q-040 --fields title,verification,code ) > /tmp/srs-view-question.out 2>&1
+grep -qE "^  verification: N/A$" /tmp/srs-view-question.out \
+    || { echo "FR-VIEW-500 — a field the kind does not have was not answered with the one sign"; cat /tmp/srs-view-question.out; exit 1; }
+# The records its links name come with it, which is the question a link is read for.
+( cd "$NAV" && ./srs-dd/spec show Q-040 --linked ) > /tmp/srs-view-question.out 2>&1
+grep -qE "^FR-CORE-020:" /tmp/srs-view-question.out \
+    || { echo "FR-VIEW-500 — the record its link names did not come with it"; cat /tmp/srs-view-question.out; exit 1; }
+# A requirement is read as it was before any of this.
+( cd "$NAV" && ./srs-dd/spec show FR-CORE-020 ) > /tmp/srs-view-question.out 2>&1
+grep -qE "^  verification: " /tmp/srs-view-question.out \
+    || { echo "FR-VIEW-500 — a requirement lost a field of its own"; cat /tmp/srs-view-question.out; exit 1; }
+# An identifier nothing holds is said in the words of the kind it names.
+rc=0
+( cd "$NAV" && ./srs-dd/spec show Q-990 ) > /tmp/srs-view-question.out 2>&1 || rc=$?
+[ "$rc" = 1 ] || { echo "FR-VIEW-500 — a question nobody holds exited $rc, expected 1"; exit 1; }
+grep -qF "no question Q-990" /tmp/srs-view-question.out \
+    || { echo "FR-VIEW-500 — it does not say which kind of record nobody holds"; cat /tmp/srs-view-question.out; exit 1; }
+echo "view-smoke: an open question is read by its identifier, with its own fields and what its links name"
+# srs-end: FR-VIEW-500

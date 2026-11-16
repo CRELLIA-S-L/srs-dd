@@ -18,7 +18,7 @@ srs-new
 
 # files
 srs-dd/method.md
-specs/91-open-issues.md
+srs-dd/spec ask
 AGENTS.md
 
 # commands

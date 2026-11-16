@@ -86,8 +86,8 @@ requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
 |---|---|---|---|
-| FR-INIT-280 | 1 | 51 | 52 |
-| FR-DB-040 | 9 | 24 | 33 |
+| FR-INIT-280 | 1 | 52 | 53 |
+| FR-DB-040 | 9 | 25 | 34 |
 | FR-SKILL-200 | 9 | 19 | 28 |
 | FR-ARCH-010 | 24 | 1 | 25 |
 | FR-ARCH-090 | 24 | 1 | 25 |
@@ -200,6 +200,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-GND-030 | 4 | 1 | 5 |
 | INV-SPEC-070 | 1 | 4 | 5 |
 | INV-SPEC-130 | 1 | 4 | 5 |
+| INV-SPEC-190 | 1 | 4 | 5 |
 | NFR-SPEC-020 | 4 | 1 | 5 |
 | FR-ARCH-260 | 2 | 2 | 4 |
 | FR-ARCH-320 | 2 | 2 | 4 |
@@ -243,6 +244,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-040 | 3 | 1 | 4 |
 | FR-SPEC-070 | 0 | 4 | 4 |
 | FR-SPEC-080 | 3 | 1 | 4 |
+| FR-SPEC-130 | 1 | 3 | 4 |
 | FR-VIEW-110 | 3 | 1 | 4 |
 | FR-VIEW-240 | 3 | 1 | 4 |
 | FR-VIEW-270 | 2 | 2 | 4 |
@@ -254,7 +256,6 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-060 | 3 | 1 | 4 |
 | INV-SPEC-160 | 0 | 4 | 4 |
 | INV-SPEC-170 | 2 | 2 | 4 |
-| INV-SPEC-190 | 1 | 3 | 4 |
 | CON-ARCH-020 | 2 | 1 | 3 |
 | CON-SPEC-040 | 2 | 1 | 3 |
 | FR-ARCH-210 | 2 | 1 | 3 |
@@ -318,7 +319,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-988 | 0 | 3 | 3 |
 | FR-SKILL-990 | 0 | 3 | 3 |
 | FR-SPEC-030 | 1 | 2 | 3 |
-| FR-SPEC-130 | 1 | 2 | 3 |
 | FR-SPEC-150 | 2 | 1 | 3 |
 | FR-VIEW-030 | 1 | 2 | 3 |
 | FR-VIEW-070 | 2 | 1 | 3 |
@@ -440,6 +440,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-400 | 1 | 1 | 2 |
 | FR-VIEW-440 | 0 | 2 | 2 |
 | FR-VIEW-490 | 0 | 2 | 2 |
+| FR-VIEW-500 | 0 | 2 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
 | IF-DB-030 | 1 | 1 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
@@ -576,6 +577,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-170 | 0 | 1 | 1 |
 | FR-SPEC-180 | 0 | 1 | 1 |
 | FR-SPEC-190 | 0 | 1 | 1 |
+| FR-SPEC-200 | 0 | 1 | 1 |
 | FR-VIEW-090 | 0 | 1 | 1 |
 | FR-VIEW-130 | 0 | 1 | 1 |
 | FR-VIEW-150 | 0 | 1 | 1 |
@@ -599,7 +601,5 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-220 | 0 | 1 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
-| FR-SPEC-200 | 0 | 0 | 0 |
 | FR-SPEC-210 | 0 | 0 | 0 |
-| FR-VIEW-500 | 0 | 0 | 0 |
 | INV-SPEC-200 | 0 | 0 | 0 |

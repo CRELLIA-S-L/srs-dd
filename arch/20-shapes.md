@@ -75,6 +75,21 @@ A decision as the head its file carries, so it can be cited by its identifier li
 The architecture layer reads this index too, through `--json` (`IF-VIEW-020`), and resolves nothing of its own.
 Which decisions name a requirement is computed here rather than stored anywhere, because the link is written at the decision's end alone (`INV-SPEC-020`), and the form that reads the head is where that computation has its data.
 
+### S-300 — A question read from the document it was written in
+
+```yaml
+status: built
+inside: E-110
+requirements: [FR-VIEW-500]
+names: [Questions]
+shape: [index]
+```
+
+An open question read into the form a requirement is published in: what it asks, the paragraph saying what has to be decided, and the records its links name — the archive among the documents it reads, because a question moved out of the way keeps its number and keeps resolving.
+
+**Rationale.** A form of its own for the reason `S-050` is one: it reads a file no requirement is read out of, so it goes looking rather than judging what the model parsed, and it is opened when a question is asked for rather than when the specification is read.
+Beside that form and not inside it: the two kinds of record are read from different documents by different headings, and what they share — the shape every record is printed in — is `S-120` and the block that prints it, which neither of them owns.
+
 ### S-060 — A revision of the specification and its baselines
 
 ```yaml

@@ -250,6 +250,7 @@ The paragraph that says what has to be decided opens with a word the project dec
 
 `open` is a question awaiting an answer; `settled` one the maintainer answered, with what answered it in `settled_by`; `withdrawn` one that stopped being a question without being answered — the code it was about is gone, or the premise was wrong.
 A settled question is not deleted and its number stays dead, as a requirement's does: a reference to it from a decision or a discussion has to keep leading to the same place.
+A question is written by `srs-dd/spec` rather than by hand, which gives it the next free number no question of the project carries — counted over the archive as well, since one moved there keeps its number — and writes its block itself: what the caller gives is the title, what is being asked, and the records it is about.
 `srs-dd/spec` moves the settled ones into `archive/` when the document has grown, which is a step somebody takes and never a side effect of settling one.
 
 The checker reports a question that lacks a required key or carries a value this table does not allow as `question-key`, and one whose `about` or `settled_by` names a record the project does not hold as `question-unknown-record`.
