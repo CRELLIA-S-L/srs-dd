@@ -445,14 +445,14 @@ What this does not oblige, each wanting its own number: closing a question, whic
 ### FR-SPEC-210 — The questions a project has settled are moved to its archive by an operation
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [IF-SPEC-070]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/ops/archive.py]
+tests: [tests/archive-smoke.sh]
 created: 2026-11-16
 ```
 

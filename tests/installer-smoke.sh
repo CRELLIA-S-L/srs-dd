@@ -485,12 +485,16 @@ test -f /tmp/srs-bare/srs-dd/method.md && test -f /tmp/srs-bare/srs-dd/guide.md 
 # And the guide that reached it says the same as the command: the lines of a
 # layer it declined are not in the region, and our own marks never travel.
 python3 - /tmp/srs-bare/AGENTS.md <<'PY2'
-import io, sys
+import io, re, sys
 text = io.open(sys.argv[1], encoding="utf-8").read()
 begin = text.index("<!-- srs-dd -->") + len("<!-- srs-dd -->")
 region = text[begin:text.index("<!-- /srs-dd -->")]
+# Each name at a word's end, because an operation of another subject may
+# open with the letters of one of these: `spec archive` moves the questions a
+# project settled and is no part of the architecture layer, and a plain
+# substring would read it as one.
 for named in ("srs-dd/spec grounds", "srs-dd/spec arch", "srs-dd/spec arch-doc", "srs-bet", "srs-arch"):
-    assert named not in region, \
+    assert re.search(re.escape(named) + r"(?![\w-])", region) is None, \
         "FAIL FR-SKILL-970 — the region offers %s to a project that declined its layer" % named
 assert "<!-- srs-dd:" not in text, "FAIL FR-SKILL-970 — a mark of ours travelled into a project"
 assert "srs-dd/spec check" in region, "FAIL FR-SKILL-970 — the region lost the operations the project does have"

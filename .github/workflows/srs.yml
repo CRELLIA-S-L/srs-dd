@@ -129,6 +129,9 @@ jobs:
       - name: Ask smoke
         run: tests/ask-smoke.sh
 
+      - name: Archive smoke
+        run: tests/archive-smoke.sh
+
       - name: Unwritable
         run: tests/unwritable.sh
 

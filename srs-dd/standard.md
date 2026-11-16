@@ -252,6 +252,7 @@ The paragraph that says what has to be decided opens with a word the project dec
 A settled question is not deleted and its number stays dead, as a requirement's does: a reference to it from a decision or a discussion has to keep leading to the same place.
 A question is written by `srs-dd/spec` rather than by hand, which gives it the next free number no question of the project carries — counted over the archive as well, since one moved there keeps its number — and writes its block itself: what the caller gives is the title, what is being asked, and the records it is about.
 `srs-dd/spec` moves the settled ones into `archive/` when the document has grown, which is a step somebody takes and never a side effect of settling one.
+A question there keeps its number and is still read by it: the archive is read for the numbers a new question may not take and for reading one back, and for nothing else.
 
 The checker reports a question that lacks a required key or carries a value this table does not allow as `question-key`, and one whose `about` or `settled_by` names a record the project does not hold as `question-unknown-record`.
 An entry of the document that is not a question — prose under a heading of its own, which is what the document held before this shape existed — is read as nothing and reported as nothing.

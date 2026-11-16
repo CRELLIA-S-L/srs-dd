@@ -27,6 +27,7 @@ def test_the_operations_shipped_are_discovered_without_a_list() -> None:
     assert sorted(registry.operations) == [
         "arch",
         "arch-doc",
+        "archive",
         "areas",
         "ask",
         "baseline",
@@ -63,6 +64,7 @@ def test_every_module_in_the_directory_is_a_file_nobody_listed() -> None:
         "__init__.py",
         "arch.py",
         "arch_doc.py",
+        "archive.py",
         "areas.py",
         "ask.py",
         "baseline.py",

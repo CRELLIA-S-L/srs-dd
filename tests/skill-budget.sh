@@ -297,9 +297,19 @@ cd "$(dirname "$0")/.."
 #               same sentence. Raised rather than paid for by cutting an
 #               instruction, which is INV-SKILL-020; FR-SKILL-620 lowers it
 #               to the file before a release.
+#   2026-11-16: 3 000 -> 3 100, the same word and the same reason. The
+#               operation that moves the settled questions into the archive
+#               is the third of the three the record form needed
+#               (FR-SPEC-210), and the guide names it beside the other two,
+#               because an agent that cannot find it edits the document by
+#               hand — which is the whole of what this form was written to
+#               stop. The guide stood 18 words over 3 000 with that line in
+#               it. Raised rather than paid for by cutting an instruction,
+#               which is INV-SKILL-020; FR-SKILL-620 lowers it to the file
+#               before a release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=3000
+GUIDE=3100
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by
