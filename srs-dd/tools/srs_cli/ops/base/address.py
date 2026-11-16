@@ -2,13 +2,14 @@
 # implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 # srs-end: FR-INIT-280
-"""Which record a call names, and which kind of record it is."""
+"""Which record a call names: its kind, the lines it stands in, and whether the history holds it."""
 
 from __future__ import annotations
 
 import re
 from pathlib import Path
 
+from srs_cli.ops.base.repository import Repository
 from srs_cli.read import check, parse
 
 
@@ -60,3 +61,102 @@ class Addressed:
 
 
 # srs-end: FR-SPEC-080
+
+
+# implements: FR-SPEC-240
+class Published:
+    """Whether the history of the project carries a record, which is what publication means here."""
+
+    def __init__(self, project: check.Project) -> None:
+        """The project whose history is read, and whose specification the record lives under."""
+        self.project = project
+        self.repository = Repository(project.root)
+
+    def __repr__(self) -> str:
+        """The project, so a failure in a lab says whose history was read."""
+        return f"Published({self.project.root})"
+
+    def holds(self, identifier: str) -> bool | None:
+        """Whether any commit of any branch wrote the heading of that record, or None where git could not say.
+
+        The heading rather than the identifier: a number occurs in another
+        record's reasons, in a decision and in a suite's fixture, and none of
+        those is the record being asked about.
+        """
+        under = self.project.specs.relative_to(self.project.root).as_posix()
+        return self.repository.matched(f"^#+ {identifier} ", [under])
+
+
+class Span:
+    """The lines one record stands in, and the file with those lines taken out."""
+
+    def __init__(self, path: Path, identifier: str, heading: object) -> None:
+        """That file, the record inside it, and the heading it stands under."""
+        self.path = path
+        self.identifier = identifier
+        self.heading = heading
+        self.lines: list[str] = []
+
+    def __repr__(self) -> str:
+        """The record, which is what is being cut out."""
+        return f"Span({self.identifier})"
+
+    def text(self) -> list[str] | None:
+        """The lines the record stands in, or None where its heading is nowhere in the file.
+
+        Handed over rather than cut, for the caller that writes the record
+        somewhere else before taking it out of here.
+        """
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+        opened = self._opens()
+        if opened is None:
+            return None
+        held = self.lines[opened : self._ends(opened + 1)]
+        while held and not held[-1].strip():
+            held.pop()
+        return held
+
+    def cut(self) -> bool:
+        """Take the record out of the file, and say whether it was found.
+
+        The blank lines under it go with it and the one above it stays, so
+        the record before it keeps its own shape and the file does not gain a
+        gap where something used to be.
+        """
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+        opened = self._opens()
+        if opened is None:
+            return False
+        ends = self._ends(opened + 1)
+        kept = [*self.lines[:opened], *self.lines[ends:]]
+        while kept and not kept[-1].strip():
+            kept.pop()
+        self.path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+        return True
+
+    def _opens(self) -> int | None:
+        """The index of the record's heading, found by the parser's own walk over fences."""
+        index = 0
+        while index < len(self.lines):
+            if parse.RE_FENCE.match(self.lines[index]):
+                index = parse.skip_fence(self.lines, index)
+                continue
+            found = self.heading.match(self.lines[index])
+            if found and found.group(1) == self.identifier:
+                return index
+            index += 1
+        return None
+
+    def _ends(self, index: int) -> int:
+        """The index the record ends before: the next heading of any kind, or the end of the file."""
+        while index < len(self.lines):
+            if parse.RE_FENCE.match(self.lines[index]):
+                index = parse.skip_fence(self.lines, index)
+                continue
+            if parse.RE_ANY_HEADING.match(self.lines[index]):
+                return index
+            index += 1
+        return len(self.lines)
+
+
+# srs-end: FR-SPEC-240

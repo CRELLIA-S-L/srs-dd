@@ -318,9 +318,21 @@ cd "$(dirname "$0")/.."
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
 #               a release.
+#   2026-11-16: 3 200 -> 3 300, the same word and the same reason, for the
+#               two acts that close the set: deleting a record nobody has
+#               seen and giving one another number (FR-SPEC-240,
+#               FR-SPEC-250). One line names both, because the guard they
+#               share is what a reader has to know — a published identifier
+#               is immutable, and such a record is cancelled rather than
+#               deleted — and an agent that does not find the operation
+#               edits the file, which is what INV-SPEC-210 exists to stop.
+#               The guide stood 15 words over 3 200 with that line in it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
+#               a release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=3200
+GUIDE=3300
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

@@ -16,7 +16,9 @@ and what git says about it, a `Voice` is the name an operation refuses in, a
 `Filter` is one narrowing that can put itself on a parser and read itself
 back off a call, and an `Addressed` is the record an identifier names — which
 file holds it and which kind it is, asked of the specification rather than
-guessed, by every operation that writes one.
+guessed, by every operation that writes one; beside it a `Span` is the lines
+that record stands in and a `Published` is whether the history carries it,
+which is what the two operations that take a record away have to know.
 
 The package sits inside the operations directory on purpose: a plugin imports
 from here downward, and what this package itself needs — the tooling of the
@@ -35,9 +37,9 @@ Nothing here is an operation and nothing here is discovered: the loader reads
 from __future__ import annotations
 
 from srs_cli.base.tools import SHIPPED
-from srs_cli.ops.base.address import Addressed
+from srs_cli.ops.base.address import Addressed, Published, Span
 from srs_cli.ops.base.filters import FILTERS, Filter
 from srs_cli.ops.base.repository import Repository
 from srs_cli.ops.base.voice import Voice
 
-__all__ = ["FILTERS", "SHIPPED", "Addressed", "Filter", "Repository", "Voice"]
+__all__ = ["FILTERS", "SHIPPED", "Addressed", "Filter", "Published", "Repository", "Span", "Voice"]

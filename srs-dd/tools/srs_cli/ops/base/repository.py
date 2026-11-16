@@ -97,6 +97,29 @@ class Repository:
         listed = self._git("tag", "-l", pattern)
         return None if listed.returncode != 0 else listed.stdout.split()
 
+    # implements: FR-SPEC-240
+    # Over every commit of every branch rather than over the files git holds
+    # now: a record added and deleted again was published all the same, and
+    # what the rule about a dead number protects is a reference from an old
+    # discussion, which is older than the current state of any file.
+    def matched(self, pattern: str, paths: list[str]) -> bool | None:
+        """Whether any commit of this repository added or removed a line matching that pattern under those paths.
+
+        A pattern and a path rather than a word anywhere, because the
+        question is always about a line in a place: the identifier of a
+        record occurs in another record's reasons, in a decision and in a
+        suite's fixture, and none of those is the record. Nothing where this
+        is no repository at all: a project outside git has published nothing,
+        and that is an answer rather than a failure. `None` where git was
+        asked and could not say, which is not the same answer as no.
+        """
+        if not self.is_a_repository():
+            return False
+        found = self._git("log", "--all", "-G", pattern, "--format=%H", "-1", "--", *paths)
+        return None if found.returncode != 0 else bool(found.stdout.strip())
+
+    # srs-end: FR-SPEC-240
+
     def history(self, paths: list[str]) -> str | None:
         """Every revision that added or changed those paths, oldest first, with its date and its diff.
 

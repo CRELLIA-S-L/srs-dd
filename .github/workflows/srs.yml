@@ -138,6 +138,12 @@ jobs:
       - name: Rewrite smoke
         run: tests/rewrite-smoke.sh
 
+      - name: Drop smoke
+        run: tests/drop-smoke.sh
+
+      - name: Renumber smoke
+        run: tests/renumber-smoke.sh
+
       - name: Unwritable
         run: tests/unwritable.sh
 

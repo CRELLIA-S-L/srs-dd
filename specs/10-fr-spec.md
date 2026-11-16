@@ -509,3 +509,53 @@ The parts are named as the reading prints them, because a caller who has read an
 The text arrives on the standard input rather than as an argument, because what a record says runs to paragraphs: a value on a command line is one line by convention, and a statement rewritten into one line is a record nobody can read in the file.
 
 **What this does not oblige**, each wanting its own number: writing a record's prose and its block in one call; the title, which stands in the heading beside the identifier; and deleting a record, which is where a number stops being a number.
+
+### FR-SPEC-240 — A record the history does not hold is deleted whole by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/address.py, srs-dd/tools/srs_cli/ops/base/repository.py, srs-dd/tools/srs_cli/ops/drop.py]
+tests: [tests/drop-smoke.sh]
+created: 2026-11-16
+```
+
+Given a record's identifier, one operation **shall** delete that record whole from the file it stands in where no commit of the project carries that identifier, and refuse the call where one does.
+
+**Rationale.** A record written in the wrong place is deleted before anybody has seen it — a requirement authored into the wrong area, a question that turned out to be two, a draft the maintainer rejected in the same sitting — and that deletion is a hand in the file, which is the act this engine was built to take over. It is the one write of a record that cannot be undone, so the guard is the requirement rather than a caution in a procedure.
+
+What the history holds is the whole of the test, because that is what publication means here: an identifier in a commit may be named from an old discussion, from another project's record, from a changelog entry, and the standard's rule that a number stays dead forever rests on exactly that. A record no commit carries was never published and leaves nothing to lead anywhere.
+
+Where the history cannot be read the call is refused rather than taken: a project outside git has no published record of anything and its records are deleted, but git failing to answer is not the same answer as git answering no.
+
+A record the history does hold is cancelled rather than deleted, which is `withdrawn` or `superseded` with the successor named, and the refusal says so — a caller who reaches for this operation on a published record is asking for the one thing the format forbids, and a refusal that only says no leaves them to find the lifecycle themselves.
+
+**What this does not oblige**, each wanting its own number: giving a record another number; what becomes of a link that named the record deleted, which the checker reports as it reports any unresolvable link; and a run that writes nothing and says what it would.
+
+### FR-SPEC-250 — A record the history does not hold is given another number by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: [FR-SPEC-240]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/renumber.py]
+tests: [tests/renumber-smoke.sh]
+created: 2026-11-16
+```
+
+Given a record's identifier and a number no record of its type and area carries, one operation **shall** write that record whole under the new identifier, in the file that number belongs in, taking it out of where it stood, where no commit of the project carries the old identifier, and refuse the call where one does.
+
+**Rationale.** An identifier is immutable once it is published, and before that it is a mistake like any other: a requirement authored into the wrong area, a question numbered in a sitting that produced three more, a record written under the next free number when it belonged beside another. Renumbering such a record is deleting it and writing it again, which is two operations and a hand holding the text in between — and the hand is where the text loses a paragraph.
+
+The move is the point rather than a consequence: a number belongs in the file of its thousand (`FR-SPEC-110`), so a number given from another range leaves the record in a file the checker reports it in, and a renumbering that does not move the record is one the next check refuses. The file the new number belongs in is read the way the operation that writes a record reads it (`FR-SPEC-090`), and a number whose file this project keeps none of is refused rather than opened: a file of a project's own is a project's to open.
+
+The guard is `FR-SPEC-240`'s, for its reasons and read the same way: a record the history carries keeps its number, and the refusal names the lifecycle rather than only saying no.
+
+**What this does not oblige**, each wanting its own number: rewriting what another record's links or prose said about the old identifier, which the checker reports as it reports any unresolvable link; moving a record between areas, which is another identifier's whole middle segment; and a run that writes nothing and says what it would.

@@ -620,7 +620,7 @@ derives_from: [INV-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, tools/srs_init.py, tools/srs_cite_eval.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/arch.py]
+code: [srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/arch.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/parse.py, tools/srs_cite_eval.py, tools/srs_init.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
@@ -1007,7 +1007,7 @@ derives_from: []
 depends_on: [FR-SPEC-080, FR-SPEC-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/drop.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/set.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh, tests/dates-smoke.sh]
 created: 2026-11-09
 ```
