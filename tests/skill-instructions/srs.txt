@@ -62,8 +62,8 @@ Name what you chose
 then the `srs-check` procedure
 the checker and the `srs-check` procedure
 the files in its `code` that restate it
-# an open issue the change settles is removed when the loop is closed (FR-SKILL-400)
-An open issue the change settles leaves
+# an open question the change answers is settled when the loop is closed (FR-SKILL-400)
+An open question the change answers is settled where it stands
 
 # the report is re-read before it is sent (FR-SKILL-550)
 re-read before sending

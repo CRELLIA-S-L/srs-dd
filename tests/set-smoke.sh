@@ -117,8 +117,79 @@ refused "an empty successor" superseded_by= "no identifier of this project"
 rc=0
 ./srs-dd/spec set FR-NOPE-999 status=banana > /tmp/set-address.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a write to a record nobody has was accepted"; exit 1; }
-grep -qF "no requirement FR-NOPE-999" /tmp/set-address.log \
+grep -qF "no record FR-NOPE-999" /tmp/set-address.log \
     || { echo "FAIL FR-SPEC-130 — the refusal talks about the field instead of the address"; cat /tmp/set-address.log; exit 1; }
+
+# verifies: FR-SPEC-080
+# The second kind of record this specification holds, written by this
+# operation and no other: a question is settled by two field writes, the
+# fields of one kind are refused on the other, and the document keeps every
+# line the write was not addressed to.
+cat >> specs/91-open-issues.md <<'MD'
+
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+
+## Q-020 — The question that must not move
+
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Leave it alone.
+MD
+cp specs/91-open-issues.md /tmp/set-questions-before.md
+./srs-dd/spec set Q-010 status=settled > /tmp/set-q.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — a field of a question was not written"; cat /tmp/set-q.log; exit 1; }
+grep -qF "Q-010 — status set" /tmp/set-q.log \
+    || { echo "FAIL FR-SPEC-080 — the answer does not name the question and the field"; cat /tmp/set-q.log; exit 1; }
+./srs-dd/spec set Q-010 settled_by=ADR-0001 > /tmp/set-q.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the field that says what settled it was not written"; cat /tmp/set-q.log; exit 1; }
+python3 - <<'PY2'
+import sys
+
+lines = open("specs/91-open-issues.md", encoding="utf-8").read().split("\n")
+start = lines.index("## Q-010 — Whether the thing is the right thing")
+block = lines[start : start + 9]
+if "status: settled" not in block:
+    sys.exit("FAIL FR-SPEC-080 - the status did not land: %r" % block)
+if "settled_by: [ADR-0001]" not in block:
+    sys.exit("FAIL FR-SPEC-080 - a list field of a question was not written as a list: %r" % block)
+before = open("/tmp/set-questions-before.md", encoding="utf-8").read().split("\n")
+moved = [l for l in before if l not in lines and not l.startswith(("status:", "settled_by:"))]
+if moved:
+    sys.exit("FAIL FR-SPEC-080 - the write moved a line it was not addressed to: %r" % moved[:2])
+PY2
+# The fields of one kind are not the fields of the other, and the refusal says which kind it was asked about.
+rc=0
+./srs-dd/spec set Q-010 verification=T > /tmp/set-q.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-080 — a requirement's field was written into a question"; exit 1; }
+grep -qF "no field verification of a question" /tmp/set-q.log \
+    || { echo "FAIL FR-SPEC-080 — the refusal does not say which kind it was asked about"; cat /tmp/set-q.log; exit 1; }
+rc=0
+./srs-dd/spec set FR-CORE-020 about=FR-CORE-030 > /tmp/set-q.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-080 — a question's field was written into a requirement"; exit 1; }
+grep -qF "no field about of a requirement" /tmp/set-q.log \
+    || { echo "FAIL FR-SPEC-080 — the refusal does not say which kind it was asked about"; cat /tmp/set-q.log; exit 1; }
+rc=0
+./srs-dd/spec set Q-990 status=open > /tmp/set-q.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-080 — a write to a question nobody has was accepted"; exit 1; }
+grep -qF "no record Q-990" /tmp/set-q.log \
+    || { echo "FAIL FR-SPEC-080 — the refusal does not name the record nobody has"; cat /tmp/set-q.log; exit 1; }
+./srs-dd/spec check > /tmp/set-q.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the specification does not pass after the question was settled"; cat /tmp/set-q.log; exit 1; }
+# srs-end: FR-SPEC-080
 
 # And stays a value where the format holds a list: the key's absence is a
 # different fact from its having nothing in it, which is why clearing works.

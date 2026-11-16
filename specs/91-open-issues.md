@@ -1,23 +1,19 @@
 # Open issues
 
 Discrepancies between the specification and the code, unfinished work, unresolved questions.
-Each entry states what diverged, where it was found, and what decision is needed.
-Entries are removed once the maintainer decides which side is right and the fix lands.
+Each question is a record of the shape *Open question* in `srs-dd/standard.md` gives it: what is being asked, what it is about, and the decision it needs.
+A question the maintainer settles keeps its number and says so in its status, and `srs-dd/spec` moves the settled ones into `specs/archive/` when this document has grown.
 
-## Decisions that chose a mechanism before FR-SPEC-030 do not say how it works
+## Q-010 — The graph cannot be pinched
 
-**Found:** by the audit before baseline 0.20.0 (2026-09-24).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-08
+```
 
-**What diverged:** FR-SPEC-030 obliges a decision that chose an algorithm or a mechanism to describe it in words — its steps, the invariants it keeps, the inputs where it stops working — and says nothing of when the decision was written.
-Of the decisions under `specs/adr/`, only those that chose a mechanism from 2026-09-24 on — ADR-0031 and ADR-0033 to ADR-0038 — have a *How it works* section; those written before it that chose a mechanism, ADR-0019 and ADR-0026 among them, describe the choice and not the mechanism, and by the letter of the statement they do not conform.
-
-**Why it is recorded rather than fixed:** a decision is the record of what was decided when it was decided, and adding a section to it afterwards changes that record; narrowing the statement to decisions written from now on is the other way out, and it is a change to what the requirement obliges.
-
-**Decision needed:** narrow FR-SPEC-030 to decisions recorded from 2026-09-24 on; add *How it works* to the earlier decisions that chose a mechanism, as dated notes the way ADR-0012 carries one; or leave both as they are and let the statement stand as the rule for what is written next.
-
-## The graph cannot be pinched
-
-**Found:** while reviewing the explorable graph (2026-08-08).
+**Found:** while reviewing the explorable graph.
 
 **What diverged:** a limit of FR-VIEW-110, deliberate at the time and never written down.
 One finger pans and a wheel zooms, but two fingers do nothing — a touch device can move the graph and not scale it.
@@ -28,9 +24,16 @@ ADR-0012 removed that layout, and the defect went with it.
 **Decision needed:** whether pinch zoom is worth code.
 It is a pointer handler counting two contacts.
 
-## A requirement with no links at all is not in the graph
+## Q-020 — A requirement with no links at all is not in the graph
 
-**Found:** while grouping the graph by area (2026-08-11).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-11
+```
+
+**Found:** while grouping the graph by area.
 
 **What diverged:** FR-VIEW-060 promises a graph of the links between requirements grouped by area, and `build_graph` takes its nodes from the edges — so a requirement no link touches is absent from the drawing rather than standing in it alone.
 Under the layered layout that was one box fewer in a row of sixty-five and nobody could have seen it.
@@ -47,9 +50,16 @@ Whatever is decided here, the two should agree: a requirement the checker has st
 
 **Decision needed:** draw every requirement and let the unlinked ones stand in their lane as islands, or keep the drawing to what has links and say so on the page next to the count of what was left out.
 
-## Calibration is built at a fraction of what the concept describes
+## Q-030 — Calibration is built at a fraction of what the concept describes
 
-**Found:** while planning the grounds layer (2026-08-20).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-20
+```
+
+**Found:** while planning the grounds layer.
 
 **What diverged:** the concept the layer is built from weighs a judgement by its author's measured accuracy, after Cooke's method — calibration questions with known answers, experts scored against them, opinions combined by that score.
 What FR-GND-210 builds is the half that needs no programme: how many of an author's verdicts a later measurement reversed.
@@ -64,9 +74,16 @@ What is missing is the layer's standard — the word calibration does not occur 
 
 **Decision needed:** say in the layer's standard that calibration stops at the reversal count and the weighting is deliberately not attempted; or carry the fuller model as intended work and name what a project would have to run to get it.
 
-## A hypothesis carries one number where the concept carries two
+## Q-040 — A hypothesis carries one number where the concept carries two
 
-**Found:** while reviewing the grounds standard against the concept it is built from (2026-08-20).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-20
+```
+
+**Found:** while reviewing the grounds standard against the concept it is built from.
 
 **What diverged:** the record format has `refuted_if` and nothing else numeric.
 The concept has two numbers and says plainly that confusing them is expensive: the target magnitude is what the thing is being built for, the refutation threshold is the line below which the claim is false, and a result landing between them neither supports nor refutes — it says the claim survived and its magnitude was wrong.
@@ -81,9 +98,16 @@ Writing it into the standard alone would describe machinery nothing obliges, and
 
 **Decision needed:** give the hypothesis record a `target` key beside `refuted_if`, with a rule that the two are not the same number and a verdict of its own for the band between them; or state in the standard that the register records only the refutation line and that the target lives in the plan it justifies, naming where; or accept the collapse and say so, so that nobody reads the single number as if it were the aim.
 
-## Whether the specification could live in a database
+## Q-050 — Whether the specification could live in a database
 
-**Found:** raised by the maintainer (2026-08-20).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-20
+```
+
+**Found:** raised by the maintainer.
 
 **What is being asked:** keep requirements in a database rather than in markdown files, and put a real editing interface on top of it.
 
@@ -134,9 +158,16 @@ This is the only door that gives row-level locking across a large team and offli
 If the answer is "not product managers", the second door is enough and the specification survives intact.
 If the store must move, then which requirement replaces `NFR-SPEC-020`, and what it promises instead about review, history and the gate.
 
-## Four of the register's five kinds have no file
+## Q-060 — Four of the register's five kinds have no file
 
-**Found:** while building the reconfirmation criterion (2026-08-22).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-08-22
+```
+
+**Found:** while building the reconfirmation criterion.
 Narrowed on 2026-08-23, when the first records were written.
 
 **What diverged:** ADR-0018 decided, on 2026-08-19, that this repository would keep a grounds register of its own — option 3 of three, chosen over "ship the layer, do not use it here" on the ground that a format never held by a real entry is a format whose first real entry will want a rename.
@@ -161,9 +192,43 @@ An ideology and a frame say what this project is for and what it will not do, an
 A bet and a declaration follow from requirements that already exist and are written by whoever works the register — `FR-GND-500` bars an agent from inventing a hypothesis, not from recording a bet on one.
 If the kinds are not wanted, the gate should say so out loud rather than passing in silence, and that part is ordinary work.
 
-## Releases on the forge, and when to start them
+## Q-070 — Documents outside a repository, and whether they want a tool of their own
 
-**Found:** raised by the maintainer (2026-09-19), after the first release whose changelog section was held to the installer's summary by a test.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-09-18
+```
+
+**Found:** a working note, written after the landing page was specified (ADR-0027, `FR-DOC-010` to `FR-DOC-210`) and no requirement of that area named a file under `tools/` — the checks it needed are two suites under `tests/` — recorded here on 2026-09-20 and the note discarded.
+
+**What is being asked:** whether the way the landing page is described — the cut into sections recorded as a decision, each section owing its reader something and naming the sources it restates, everything machine-readable held by a test, and currency a hypothesis with a threshold (`H-030`) — should become an instrument of its own for documents that live where there is no code, no specification and no git in front of the author: a company policy over laws and decisions, an onboarding over configuration and an org chart, an API description over code and schemas, in a wiki or a cloud editor.
+
+**What is already settled.** Inside a repository that carries the framework, nothing is missing: any document can be described today with an area of its own, a requirement per section and its checks under `tests/`, and the everyday rule `FR-DOC-200` states — re-read the section when a source it restates moves — rides on the blast radius the links already compute.
+The four principles are not the open part; they are written in the DOC area's rationales.
+
+**Decision taken 2026-09-20:** not a separate instrument while the question it shares with every idea of a product for people outside git — who holds the branch, and how a change reaches a document nobody edits in a repository — stays unanswered.
+Until then the instrument for such a document is this framework installed where the document is put by somebody's hand.
+
+**What stays open, and would have to be answered first:**
+
+- A source outside git — an article of a law, a record in a directory, a schema kept elsewhere — is a link no checker resolves. Whether it wants a layer of external sources of its own, each carrying the date it was last read against, the way a hypothesis carries a term.
+- A document with no single owner: whose decision the cut into sections is.
+- Documents that are meant to drift — a log, a changelog, a protocol — where what can be described is the form of an entry and not a set of sections; a different shape, and possibly a different instrument.
+
+What would be measured, if this were ever taken up, is drafted and not recorded, by the register's rule that a threshold and an owner are set by whoever will answer for the measurement: the currency of a described document against an undescribed one on another corpus, the hours a first description costs per thousand words, and the share of sections whose sources the author named rather than an agent inferred afterwards.
+
+## Q-080 — Releases on the forge, and when to start them
+
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-09-19
+```
+
+**Found:** raised by the maintainer, after the first release whose changelog section was held to the installer's summary by a test.
 
 **What is being asked:** whether the framework's releases should also be published as releases on the forge — a page per `vX.Y.Z` tag with notes, the source archives the forge attaches itself, a "latest" mark, and the releases box on the repository's front page.
 
@@ -183,29 +248,34 @@ Starting or not starting changes no procedure and no requirement.
 A release page is a claim to be read by strangers, and the first part of the version is still zero; the first `1.` is the maintainer's claim that the shape has settled, and the releases page starts with it.
 What stays open until then is only the order of the two acts on that day — the requirement in area CI with its test on the extraction, and the step in `srs-release` that says what the pushed tag will cause.
 
-## Documents outside a repository, and whether they want a tool of their own
+## Q-090 — Decisions that chose a mechanism before FR-SPEC-030 do not say how it works
 
-**Found:** a working note of 2026-09-18, written after the landing page was specified (ADR-0027, `FR-DOC-010` to `FR-DOC-210`) and no requirement of that area named a file under `tools/` — the checks it needed are two suites under `tests/` — recorded here on 2026-09-20 and the note discarded.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-09-24
+```
 
-**What is being asked:** whether the way the landing page is described — the cut into sections recorded as a decision, each section owing its reader something and naming the sources it restates, everything machine-readable held by a test, and currency a hypothesis with a threshold (`H-030`) — should become an instrument of its own for documents that live where there is no code, no specification and no git in front of the author: a company policy over laws and decisions, an onboarding over configuration and an org chart, an API description over code and schemas, in a wiki or a cloud editor.
+**Found:** by the audit before baseline 0.20.0.
 
-**What is already settled.** Inside a repository that carries the framework, nothing is missing: any document can be described today with an area of its own, a requirement per section and its checks under `tests/`, and the everyday rule `FR-DOC-200` states — re-read the section when a source it restates moves — rides on the blast radius the links already compute.
-The four principles are not the open part; they are written in the DOC area's rationales.
+**What diverged:** FR-SPEC-030 obliges a decision that chose an algorithm or a mechanism to describe it in words — its steps, the invariants it keeps, the inputs where it stops working — and says nothing of when the decision was written.
+Of the decisions under `specs/adr/`, only those that chose a mechanism from 2026-09-24 on — ADR-0031 and ADR-0033 to ADR-0038 — have a *How it works* section; those written before it that chose a mechanism, ADR-0019 and ADR-0026 among them, describe the choice and not the mechanism, and by the letter of the statement they do not conform.
 
-**Decision taken 2026-09-20:** not a separate instrument while the question it shares with every idea of a product for people outside git — who holds the branch, and how a change reaches a document nobody edits in a repository — stays unanswered.
-Until then the instrument for such a document is this framework installed where the document is put by somebody's hand.
+**Why it is recorded rather than fixed:** a decision is the record of what was decided when it was decided, and adding a section to it afterwards changes that record; narrowing the statement to decisions written from now on is the other way out, and it is a change to what the requirement obliges.
 
-**What stays open, and would have to be answered first:**
+**Decision needed:** narrow FR-SPEC-030 to decisions recorded from 2026-09-24 on; add *How it works* to the earlier decisions that chose a mechanism, as dated notes the way ADR-0012 carries one; or leave both as they are and let the statement stand as the rule for what is written next.
 
-- A source outside git — an article of a law, a record in a directory, a schema kept elsewhere — is a link no checker resolves. Whether it wants a layer of external sources of its own, each carrying the date it was last read against, the way a hypothesis carries a term.
-- A document with no single owner: whose decision the cut into sections is.
-- Documents that are meant to drift — a log, a changelog, a protocol — where what can be described is the form of an entry and not a set of sections; a different shape, and possibly a different instrument.
+## Q-100 — The framework leans on code where it means any file
 
-What would be measured, if this were ever taken up, is drafted and not recorded, by the register's rule that a threshold and an owner are set by whoever will answer for the measurement: the currency of a described document against an undescribed one on another corpus, the hours a first description costs per thousand words, and the share of sections whose sources the author named rather than an agent inferred afterwards.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-09-25
+```
 
-## The framework leans on code where it means any file
-
-**Found:** 2026-09-25, while the rule for where an annotation stands was being reworked and was found to have been designed around the tooling's own language; `CON-SPEC-040` and ART-080 were written the same day, and each item below is a place where the framework does not yet hold to them.
+**Found:** while the rule for where an annotation stands was being reworked and was found to have been designed around the tooling's own language; `CON-SPEC-040` and ART-080 were written the same day, and each item below is a place where the framework does not yet hold to them.
 
 - `code_extensions` defaults to programming languages only (`.py`, `.ts`, `.tsx`, `.js`, `.swift`, `.kt`, `.go`, `.rs`, `.java`, `.c`, `.cpp`, `.h`, `.m`, in `srs-dd/tools/srs_check.py`), so an annotation in a document or a diagram source is not read unless the project extends the list, and nothing tells it to.
 - `code_roots` defaults to `["src"]`, the layout of a code repository.
@@ -218,9 +288,16 @@ What would be measured, if this were ever taken up, is drafted and not recorded,
 
 **Decision needed:** for each of the four, the change — widen the default extensions and roots, say in the standard what `code` and `tests` hold for a document or a diagram, and give a file that takes no comment a way to be paired — with the upgrade note each needs; or narrow `CON-SPEC-040` to say the framework serves code repositories and leave the defaults as they are.
 
-## A scanner for secrets in the gate
+## Q-110 — A scanner for secrets in the gate
 
-**Found:** 2026-09-25, when SRS-DD-ART-100 was written: the rule is text, and text is what a measured agent follows least.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-09-25
+```
+
+**Found:** when SRS-DD-ART-100 was written: the rule is text, and text is what a measured agent follows least.
 
 **What is being asked:** whether the CI templates in `ci/` should run a secret scanner — gitleaks or an equivalent — over every push, so that a credential committed by mistake is refused rather than found later.
 
@@ -228,9 +305,16 @@ What would be measured, if this were ever taken up, is drafted and not recorded,
 
 **Decision needed:** whether the pipeline starters run a scanner at all and which one, recorded as the dependency ART-040 asks a decision for, with the way a false positive on a fixture is excused; or that SRS-DD-ART-100 stays a rule of text and the starters carry none.
 
-## The specification's own status vocabulary is enforced and nowhere stated
+## Q-120 — The specification's own status vocabulary is enforced and nowhere stated
 
-**Found:** 2026-10-27, while FR-ARCH-035 was being written for the same gap one layer over.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-27
+```
+
+**Found:** while FR-ARCH-035 was being written for the same gap one layer over.
 
 **What diverged:** `srs-dd/tools/srs_check.py:478` refuses a requirement whose `status` is not one of the six, and `:483` one whose `verification` is not one of the four.
 Neither check carries an `implements:` annotation and no requirement states either reading: the CHK area says nothing of the two vocabularies, and a search of every statement for the words of the message returns FR-CHK-170 — the missing key — and nothing else.
@@ -244,9 +328,16 @@ For the architecture layer both halves are held — FR-ARCH-035 states the readi
 
 **Decision needed:** whether the two readings get a requirement each in the CHK area, the mirror of FR-ARCH-035 and written through the authoring procedure; whether FR-SPEC-070 is widened to name the specification's own statuses, which costs one clause there and one comparison in the suite; or whether both stay as they are, on the ground that a list this old has not drifted yet.
 
-## Whether a project is told to put the command on its PATH
+## Q-130 — Whether a project is told to put the command on its PATH
 
-**Found:** 2026-10-28, while the shipped guides and procedures were being switched from the tools to the command.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-28
+```
+
+**Found:** while the shipped guides and procedures were being switched from the tools to the command.
 
 **What is being asked:** the command is reached as `srs-dd/spec <operation>` — a path, from the root of the project — and every instruction the framework ships names it that way.
 A name on `PATH` would make it `spec <operation>` instead, which is what a person types twenty times a day.
@@ -259,9 +350,16 @@ Nothing is blocked: the prose names the path, which works in every project on th
 
 **Decision needed:** whether `docs/install.md` gains a line about an alias of the reader's own, and whether the installer's report mentions it; or whether the framework says nothing and the path is the only spelling it ever writes.
 
-## Whether a project's own call of a tool survives the move into the package
+## Q-140 — Whether a project's own call of a tool survives the move into the package
 
-**Found:** 2026-10-28, while the first tool was being made callable so that its operation could stop delegating (ADR-0078).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-28
+```
+
+**Found:** while the first tool was being made callable so that its operation could stop delegating (ADR-0078).
 
 **What is being asked:** the tools' code is to end up in `srs-dd/tools/srs_cli/`, which the engine's own `srs_cli.tools` says in as many words it is waiting for.
 When a tool's file moves there, `srs-dd/tools/srs_check.py` either stays behind as a few lines that call the operation, or stops existing.
@@ -277,9 +375,16 @@ There is no installation of this framework that its own maintainer did not make,
 
 **What is left to do, before the release that carries the move:** the upgrade note promising that every command already written into a project's files keeps working says instead that a call by a tool's own path becomes a call of the operation, and names the installer's report as what says so per project.
 
-## What rules the tools obey once they are inside the engine's package
+## Q-150 — What rules the tools obey once they are inside the engine's package
 
-**Found:** 2026-10-28, carrying the first tool into `srs-dd/tools/srs_cli/` after the gate became a call.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-28
+```
+
+**Found:** carrying the first tool into `srs-dd/tools/srs_cli/` after the gate became a call.
 
 **What is being asked:** the twelve tools under `srs-dd/tools/` are to end up as modules of the engine's package, which is what `srs_cli.tools` says in as many words it is waiting for and what `ADR-0078` left as its own act.
 `tests/lint.sh` lints that package by directory, and says why in its own words: the engine is linted whole "so a module added to it is covered without this file being edited, and the tools written before the rules existed are left alone deliberately".
@@ -307,9 +412,16 @@ So a tool's move is one change with three parts — the file into the package, t
 
 **Measured on the checker, 2026-10-29**, the first of the four that are a command and a library at once (`ADR-0090`): 1 241 lines reporting 297 findings under the declared configuration — 89 `UP031`, 94 of the annotation family, 15 `PTH118` and its own, five `C901` with three `PLR0912` and two `PLR0915` — and 1 766 lines afterwards beside a plugin of 48, the reading and the judgement in eighteen types where they had been thirty functions and forty-two module constants. Beside the file: 49 `code` fields, eighteen suites, five documents, one procedure and the forms inside `E-010`.
 
-## Which requirements a plugin carries once every tool is one
+## Q-160 — Which requirements a plugin carries once every tool is one
 
-**Found:** 2026-10-29, moving the upgrade into the operations directory.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-29
+```
+
+**Found:** moving the upgrade into the operations directory.
 
 **What is being asked:** `NFR-SPEC-010` and `CON-SPEC-030` name the tooling as a set, `INV-SPEC-100` obliges their `code` fields to name every member of it, and `tests/code-field-sets.sh` computes both sets off `tools/` and `srs-dd/tools/` — the engine's own modules excluded, because the package is held to the floor and to the lint instead.
 A command that moves into a plugin leaves both fields by moving, and `ADR-0085` lets it, widening the scan that proves the second so that it reads the package anyway.
@@ -320,9 +432,16 @@ That holds while most of the tooling is still tools. When the last of the twelve
 
 **What settles it:** the migration finishing, so that the question is asked once about a set nobody expects to move again. Before that, any answer is written against a population that is still changing.
 
-## What a project that declined a layer carries, once a layer's command is a plugin
+## Q-170 — What a project that declined a layer carries, once a layer's command is a plugin
 
-**Found:** 2026-10-29, taking the architecture document as the next tool to move.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-29
+```
+
+**Found:** taking the architecture document as the next tool to move.
 
 **What is being asked:** `ADR-0082` puts a command's code inside its plugin, and it was decided over three commands of the core — the dating command, the baseline writer and the gate — which every project gets anyway.
 Three of the commands left are a layer's: the architecture document, the architecture checker and the grounds register, 5 453 lines between them.
@@ -344,9 +463,16 @@ The first option is also the only one of the three that cannot be taken back qui
 It was a live defect rather than a design question: a target with both layers declined was measured carrying the three plugins and being offered the three operations, against two implemented statements that say declining a layer installs nothing of it (`ADR-0088`).
 The guide region followed on the same day, by `FR-SKILL-970`: the lines of a layer are marked in the guide, and a project that declined it gets the region without them (`ADR-0089`).
 
-## Where a tool's library half lives once its command half moves
+## Q-180 — Where a tool's library half lives once its command half moves
 
-**Found:** 2026-10-29, the same reading.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-10-29
+```
+
+**Found:** the same reading.
 
 **What is being asked:** four of the tools left are a command and a library at once, and the library half has callers.
 `srs_check.py` (1 241 lines) is the `check` command and also the module `srs_view.py`, `srs_view_model.py` and `srs_view_page.py` import and three plugins reach by name — `ROOT`, `SPECS`, the vocabularies, `parse_file`, `read_annotations` and a dozen more.
@@ -385,9 +511,16 @@ What the move also had to settle, because a module of the engine cannot do what 
 
 **What is left:** nothing of this question. Two it hands on: what `NFR-SPEC-010` and `CON-SPEC-030` are proved over now that the tooling is one package, which the question above was waiting for the migration to finish before asking; and what the nineteen operation types are made of inside, which `E-140` has carried as notes since the first of them moved.
 
-## What a reading prints that is not a record
+## Q-190 — What a reading prints that is not a record
 
-**Found:** 2026-11-08, as `FR-VIEW-450` was built.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-08
+```
+
+**Found:** as `FR-VIEW-450` was built.
 
 **What is being asked:** the base form binds a record — `FR-VIEW-450` says "wherever the viewer prints a record" — and a reading prints lines that are not records.
 Eleven kinds of them, each from a requirement of its own:
@@ -406,9 +539,16 @@ What is cheap is everything else — a heading becomes the name of a field, a gr
 
 **Decision needed:** whether a requirement obliges a reading's own answer — what it counted, what the answer is about, and which group a record stands in — to be written in the form a record is written in, and whether the lines a reading prints beside an answer — a hit in the prose, a notice, a banner, a refusal — stay prose.
 
-## The loop is closed by a run that cannot fail on half of it
+## Q-200 — The loop is closed by a run that cannot fail on half of it
 
-**Found:** 2026-11-09, closing the loop on `FR-SKILL-1000`.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-09
+```
+
+**Found:** closing the loop on `FR-SKILL-1000`.
 
 **What is being asked:** the two-way check has two halves — the requirement's `tests` field names the file, and the file carries `verifies:`.
 The first was written and the second was not. `srs-dd/spec check` prices that finding as a warning and exits zero, so it answered `No errors`, which was true: there was no error, there was an unclosed loop.
@@ -421,9 +561,16 @@ So what is cheap to change is this repository's own instruction and its own hook
 
 **Decision needed:** whether the loop-closing step of the shipped procedure runs the strict check for every project or only here, and whether this repository's own hook runs its gate strictly, so that a finding of this kind arrives in seconds under its own message rather than on the twenty-ninth suite under somebody else's.
 
-## Whether the project's settings leave the specification's directory
+## Q-210 — Whether the project's settings leave the specification's directory
 
-**Found:** 2026-11-10, settling how the agent stops reading `specs/srs-config.json`.
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-10
+```
+
+**Found:** settling how the agent stops reading `specs/srs-config.json`.
 
 **What is being asked:** the file holds three kinds of key, and only one of them is read where it stands.
 Nine are the engine's own, read by its checker and by the model its readings build — `areas`, the three lists of the lexicon, `code_roots`, `test_roots`, `code_extensions`, `rules` and `repo_url`.
@@ -437,9 +584,16 @@ So the move is a migration, and it is the expensive half of the change, while wh
 
 **Decision needed:** whether the project's settings move out of `specs/` and under what name, now that the engine is to own the grounds and the architecture layers as well; and whether the upgrade carries the file across for a project that has one, which is the only way the move reaches anybody who already installed the framework.
 
-## An area cut into files of its own cannot grow past the thousand
+## Q-220 — An area cut into files of its own cannot grow past the thousand
 
-**Found:** while building FR-SPEC-180 (2026-11-12).
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-12
+```
+
+**Found:** while building FR-SPEC-180.
 
 **What diverged:** nothing in the specification describes what happens to an area a project keeps in several ordinary files of its own choosing — `10-fr-ui-forms.md` and `10-fr-ui-tables.md` beside each other, which the growth rule permits — once that area's numbers reach the next thousand.
 FR-SPEC-120 knows two shapes and no third: one file, which becomes a directory holding the range it held, and a directory of ranges, which gains the next one.

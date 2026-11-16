@@ -1836,6 +1836,7 @@ areas         CORE
 modal verbs   shall must should may
 negations     not
 rationale     Rationale
+decision      Decision needed
 code roots    src
 test roots    tests
 extensions    .py .ts .tsx .js .swift .kt .go .rs .java .c .cpp .h .m

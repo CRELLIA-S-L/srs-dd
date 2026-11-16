@@ -76,6 +76,7 @@ DEFAULTS = {
     "modal_verbs": ["shall", "must", "should", "may"],
     "negation_words": ["not"],
     "rationale_markers": ["Rationale"],
+    "decision_markers": ["Decision needed"],
 }
 
 # The areas a project that declares none is read as declaring, each with no
@@ -98,6 +99,7 @@ FORMAT_KEYS = (
     "modal_verbs",
     "negation_words",
     "rationale_markers",
+    "decision_markers",
 )
 
 # implements: IF-SPEC-040
@@ -129,6 +131,8 @@ RULES = (
     "annotation-unended",
     "annotation-empty",
     "decision-unknown-requirement",
+    "question-key",
+    "question-unknown-record",
 )
 # srs-end: IF-SPEC-020
 
@@ -162,6 +166,17 @@ VERIFICATIONS = ("T", "D", "I", "A")
 SETS = {"status": (STATUSES, "status"), "verification": (VERIFICATIONS, "verification method")}
 RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 FORMS = {"created": (RE_DATE, "YYYY-MM-DD")}
+
+# implements: IF-SPEC-070
+# The second kind of record this specification holds, declared rather than
+# judged a second time: a question's statuses, the keys it must carry and the
+# keys it knows, read by the same objects that read a requirement's (ADR-0106).
+QUESTION_STATUSES = ("open", "settled", "withdrawn")
+QUESTION_SETS = {"status": (QUESTION_STATUSES, "status")}
+QUESTION_LINKS = ("about", "settled_by")
+QUESTION_REQUIRED = ("status", "created")
+QUESTION_FIELDS = set(QUESTION_LINKS) | {"status", "created"}
+# srs-end: IF-SPEC-070
 
 LINK_FIELDS = ("derives_from", "refines", "depends_on", "conflicts_with")
 LIST_FIELDS = (*LINK_FIELDS, "code", "tests", "exempt")
@@ -270,6 +285,11 @@ class Project:
     def verification(self) -> Path:
         """Where it says how each of its requirements is verified."""
         return self.specs / "50-verification.md"
+
+    @property
+    def questions(self) -> Path:
+        """Where it writes down what it has not settled yet."""
+        return self.specs / "91-open-issues.md"
 
 
 # The project this command was installed in, and its paths under the names
@@ -537,6 +557,32 @@ class Configuration:
 # srs-end: FR-CHK-090, FR-CHK-100
 
 
+# implements: IF-SPEC-070
+class Kind:
+    """One kind of record, as the format declares what its own fields may hold."""
+
+    def __init__(
+        self, name: str, sets: dict, required: tuple[str, ...], known: set[str], lists: tuple[str, ...]
+    ) -> None:
+        """The kind, the sets its values come out of, the keys it must carry, the keys it knows, and which hold a list."""
+        self.name = name
+        self.sets = sets
+        self.required = required
+        self.known = known
+        self.lists = lists
+
+    def __repr__(self) -> str:
+        """The kind, which is what a message about a field names."""
+        return f"Kind({self.name})"
+
+
+REQUIREMENT = Kind("requirement", SETS, REQUIRED_FIELDS, KNOWN_FIELDS, LIST_FIELDS)
+QUESTION = Kind("question", QUESTION_SETS, QUESTION_REQUIRED, QUESTION_FIELDS, QUESTION_LINKS)
+
+
+# srs-end: IF-SPEC-070
+
+
 class Permitted:
     """What the format allows in a field, asked of the format rather than of a second list.
 
@@ -545,18 +591,19 @@ class Permitted:
     says nothing about — a path, a title — holds whatever it was given.
     """
 
-    def __init__(self, configuration: Configuration) -> None:
-        """The project whose declared areas an identifier's middle segment is one of."""
+    def __init__(self, configuration: Configuration, kind: Kind | None = None) -> None:
+        """The project whose declared areas an identifier's middle segment is one of, and the kind of record asked about."""
         self.configuration = configuration
+        self.kind = kind if kind is not None else REQUIREMENT
 
     def __repr__(self) -> str:
-        """The project whose grammar it reads an identifier against."""
-        return f"Permitted({self.configuration!r})"
+        """The project whose grammar it reads an identifier against, and the kind it is judging."""
+        return f"Permitted({self.configuration!r}, {self.kind!r})"
 
     def refusal(self, name: str, value: str) -> str | None:
         """Why the format cannot hold that value in that field, or None where it can."""
         text = value.strip()
-        if name in SETS:
+        if name in self.kind.sets:
             return self._of_set(name, text)
         if name in FORMS:
             return self._of_form(name, text)
@@ -586,8 +633,8 @@ class Permitted:
         return f"exempt names an unknown rule {name!r}; the rules are {', '.join(RULES)}"
 
     def _of_set(self, name: str, text: str) -> str | None:
-        """The value against the set the format declares for that key."""
-        allowed, naming = SETS[name]
+        """The value against the set the format declares for that key of this kind."""
+        allowed, naming = self.kind.sets[name]
         if text in allowed:
             return None
         return f"{naming} {text!r} is not one of {'/'.join(allowed)}"
@@ -1757,6 +1804,102 @@ class Decisions:
 # srs-end: FR-CHK-310
 
 
+# implements: FR-CHK-360
+# The second kind of record, read through the one parser every record of this
+# specification is read through: only the heading it is found by differs, and
+# what its fields mean is judged here, as a decision's are. An entry of that
+# document under a heading of its own is prose and matches nothing, so a
+# project that has never written a question hears nothing from this.
+RE_QUESTION_HEADING = re.compile(r"^## (Q-\d{3,}) — (.+?)\s*$")
+RE_DECISION_ID = re.compile(r"^ADR-\d{4}$")
+
+
+class Questions:
+    """The questions a project has not settled, read as records and judged as records."""
+
+    def __init__(self, run: Run) -> None:
+        """Read that run's questions against the requirements and decisions it found."""
+        self.by_id = run.by_id
+        self.configuration = run.configuration
+        self.findings = run.findings
+        self.project = run.project
+        self.permitted = Permitted(run.configuration, QUESTION)
+
+    def __repr__(self) -> str:
+        """The document the questions are read from."""
+        return f"Questions({self.project.questions})"
+
+    def check(self) -> None:
+        """Every question of the document, where the project keeps one."""
+        document = self.project.questions
+        if not document.is_file():
+            return
+        rel = document.relative_to(self.project.root).as_posix()
+        try:
+            text = document.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            self.findings.error(f"{rel} — cannot read the file: {exc}")
+            return
+        broken: list[str] = []
+        for entry in parse.parse_entries(text, rel, broken, RE_QUESTION_HEADING):
+            self._record(entry)
+        for said in broken:
+            self.findings.rule("question-key", said)
+
+    def _record(self, entry: parse.Entry) -> None:
+        """One question: the keys it carries, the values in them, and the records they name."""
+        for key in QUESTION_REQUIRED:
+            if key not in entry.fields:
+                self.findings.rule("question-key", f"{entry.where} — {entry.id} carries no {key}")
+        for key, value in entry.fields.items():
+            self._field(entry, key, value)
+        if entry.fields.get("status") == "settled" and not entry.fields.get("settled_by"):
+            self.findings.rule(
+                "question-key",
+                f"{entry.where} — {entry.id} is settled and names nothing in settled_by",
+            )
+
+    def _field(self, entry: parse.Entry, key: str, value: str | list[str]) -> None:
+        """One field of one question: known, permitted, and resolving where it names records."""
+        if key not in QUESTION.known:
+            self.findings.rule("unknown-key", f"{entry.where} — {entry.id} carries an unknown key {key!r}")
+            return
+        if isinstance(value, str):
+            wrong = self.permitted.refusal(key, value)
+            if wrong is not None:
+                self.findings.rule("question-key", f"{entry.where} — {entry.id} {wrong}")
+            return
+        for named in value:
+            self._names(entry, key, named)
+
+    def _names(self, entry: parse.Entry, key: str, named: str) -> None:
+        """One record a question's field names, resolved where this checker can resolve it.
+
+        A requirement and a decision are the two kinds it holds itself. An
+        identifier of a layer beside the specification resolves nowhere here
+        and is left alone, as a requirement's own prose leaves one.
+
+        Requirement-shaped is read off the grammar and not off the declared
+        areas, so a question naming an area this project never declared is
+        reported rather than skipped for not looking like a requirement.
+        """
+        if self.configuration.in_text.fullmatch(named):
+            if named not in self.by_id:
+                self.findings.rule(
+                    "question-unknown-record",
+                    f"{entry.where} — {entry.id} names {named} in {key}, which the specification does not carry",
+                )
+            return
+        if RE_DECISION_ID.match(named) and not any(self.project.decisions.glob(f"{named}-*.md")):
+            self.findings.rule(
+                "question-unknown-record",
+                f"{entry.where} — {entry.id} names {named} in {key}, which this project records no decision under",
+            )
+
+
+# srs-end: FR-CHK-360
+
+
 # implements: CON-SPEC-010
 # The matrix is compared byte-for-byte by the gate, so everything here stays
 # deterministic: sorted files and ids, LINK_FIELDS in its fixed order.
@@ -1941,6 +2084,7 @@ class Run:
         mirror.unclaimed(claims)
         Baselines(self).check()
         Decisions(self).check()
+        Questions(self).check()
 
     def said(self, *, write: bool, strict: bool) -> tuple[str, str, int]:
         """The report of this run, and the number its caller branches on."""

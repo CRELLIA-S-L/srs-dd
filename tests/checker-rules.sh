@@ -1676,6 +1676,124 @@ silent "FR-CHK-310 naming none is silent" 0 "ADR-0003"
 rm -rf "$LAB/specs/adr"
 
 # srs-end: FR-CHK-310
+# verifies: FR-CHK-360, IF-SPEC-070
+# The second kind of record this specification holds, one fixture per way a
+# question can be wrong, and two for the silences that matter: a question with
+# nothing wrong, and an entry that is not a question at all — which is what the
+# document of every project installed before this shape held.
+spec < <(block FR-CORE-010 "A thing" "$META" 'The system **shall** do the thing.')
+question() {
+    { printf '# Open issues\n\n'; cat; } > "$LAB/specs/91-open-issues.md"
+}
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: pondering
+about: [FR-CORE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-key (a status the format does not allow)" 0 \
+     "Q-010 status 'pondering' is not one of open/settled/withdrawn"
+as_warning "question-key" "is not one of open/settled/withdrawn"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: []
+settled_by: []
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-key (a required key absent)" 0 "Q-010 carries no created"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+rule "question-key (settled and naming nothing that settled it)" 0 \
+     "Q-010 is settled and names nothing in settled_by"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: [FR-CORE-990, FR-NOPE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-unknown-record (a requirement the specification does not carry)" 0 \
+     "Q-010 names FR-CORE-990 in about, which the specification does not carry"
+rule "question-unknown-record (an area this project never declared)" 0 \
+     "Q-010 names FR-NOPE-010 in about, which the specification does not carry"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-9999]
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+rule "question-unknown-record (a decision this project does not record)" 0 \
+     "Q-010 names ADR-9999 in settled_by, which this project records no decision under"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-16
+pondered_since: 2026-01-01
+```
+
+**Decision needed.** Decide it.
+MD
+rule "unknown-key (a key a question's format does not name)" 0 \
+     "Q-010 carries an unknown key 'pondered_since'"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: [FR-CORE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+silent "a question with nothing wrong" 0 "Q-010"
+question <<'MD'
+## The thing may be the wrong thing
+
+**Found:** by somebody.
+
+**Decision needed:** decide it.
+MD
+silent "an entry that is no question at all" 0 "question"
+# srs-end: FR-CHK-360, IF-SPEC-070
+
 # verifies: IF-CI-020
 # The fourth way the checker cannot run: the record shape is not in the
 # package beside it, as a copy by hand leaves it. Exit 2 and the file named,

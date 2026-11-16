@@ -166,7 +166,7 @@ The standards **shall** name every value their tools define for the reader to wr
 A value a reader cannot find in the standard is one they learn by writing it wrong and reading the refusal.
 The suite compares both ways where a list claims to be the whole set, and asks that each value be named at all where the standard names it in prose.
 
-### FR-SPEC-080 — A field of a requirement is written by identifier
+### FR-SPEC-080 — A field of a record is written by identifier
 
 ```yaml
 status: implemented
@@ -180,14 +180,16 @@ tests: [tests/set-smoke.sh]
 created: 2026-11-04
 ```
 
-Given a requirement's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that requirement's block, leaving every other field of it and every other requirement untouched.
+Given a record's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that record's block, leaving every other field of it and every other record untouched.
 
 **Rationale.** Measured over one agent session on this repository: 688 calls wrote into `specs/`, `arch/` or `grounds/`, and 1 429 read those same files to find the place to write — 2.1 lookups per write, and every one of them a request whose context is read again.
 Of 140 composition failures in that session, 80 were a replacement that did not find what it was replacing; one of those edits came within a line of landing in a superseded requirement, because the phrase it searched for stands in that requirement and in the new one word for word.
 
 **By identifier, which is what removes both.** An identifier is unique, immutable and never reused (*Identifier*, `srs-dd/standard.md`), so a call that names one needs no search to find its block and cannot land in the neighbouring one. Addressing by text needs the file read first and can hit either; addressing by line number needs it read first and goes stale on the next edit above it.
 
-**What this does not oblige**, each wanting its own number: a run that writes nothing and says what it would, as `FR-SPEC-060` asks of the baseline; what the operation answers when the identifier or the field is not there; writing a requirement's block whole; and replacing its prose.
+**Every kind of record this specification holds.** It was a requirement's field when there was one kind of record and reads as any record's now that there are two: a question is settled by this operation and not by one of its own, because the block is the same block and the address is the same address.
+
+**What this does not oblige**, each wanting its own number: a run that writes nothing and says what it would, as `FR-SPEC-060` asks of the baseline; what the operation answers when the identifier or the field is not there; writing a record's block whole; and replacing its prose.
 
 ### FR-SPEC-090 — A requirement is written under the next free number of its type and area
 
@@ -417,3 +419,45 @@ Given the path of a file in the project's test roots and the sentence that says 
 The row is addressed by the file's path, as a field is addressed by its requirement's identifier (`FR-SPEC-080`): the path is what the row is keyed on, so the write needs no search to find the row and cannot land in the neighbouring one.
 
 **What this does not oblige**, each wanting its own number: opening the table where the document keeps none, as `FR-SPEC-180` opens the first file of a type and area; removing the row of a file that has left the test roots; and the two other tables the document carries, the recorded measurements and the known gaps.
+
+### FR-SPEC-200 — An open question is written under the next free number by an operation
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-16
+```
+
+Given a title and the body that states what is being asked, one operation **shall** write an open question under the next free number no question of the project carries, open or archived, and answer with the identifier it wrote.
+
+**Rationale.** The number is the operation's for the reason a requirement's is: one named before the write is a guess, and a wrong one as soon as another question lands there first. It is counted over the archived questions as well as the open ones, because a question that was settled and moved out of the way keeps its number — a number given twice makes two different questions one in every record that names either.
+
+The document a project is installed with says in so many words that it holds none at the moment, and that line is not left standing above the first question written into it: a document that answers its own first entry with "none" is worse than one nobody had opened.
+
+What this does not oblige, each wanting its own number: closing a question, which is the field write every record of this specification already has; moving the settled ones out of the way; and reading one back.
+
+### FR-SPEC-210 — The questions a project has settled are moved to its archive by an operation
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-16
+```
+
+One operation **shall** move every question the project has settled out of the document of its open questions and into its archive, leaving every question still open where it stood and answering with the identifiers it moved.
+
+**Rationale.** A question closed by a status stays where it was written, and a document that keeps every question ever asked stops being the list of what is open — which is the one thing a reader opens it for. Moving the settled ones out is therefore a step of its own, taken when somebody decides the document has grown, and not a side effect of settling one.
+
+The archive is where they go rather than out of the repository, because the number has to stay findable: the operation that writes a question counts the archived ones, a record elsewhere that names a settled question still resolves, and the standard already calls that directory the place for a document absorbed and kept for history. Nothing under it is read for records, which is what makes it the right side of the line.

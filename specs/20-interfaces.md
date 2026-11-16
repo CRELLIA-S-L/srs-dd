@@ -656,3 +656,25 @@ An area **shall** be declared under its name as an object of that area's own set
 A sentence per area is what lets a tool answer what an area holds, and what lets the first requirement of an area be written without a person deciding on the spot what the area was for.
 The object rather than a name beside a sentence: an area will carry more than a description — the folder its files are grouped in, whatever the engine comes to need — and each of those is a key of the same object instead of another parallel list to keep in step.
 The name stays the key, which is what the grammar of `IF-SPEC-040` is about and what makes two declarations of one area impossible to write.
+
+### IF-SPEC-070 — An open question is a record of the same shape as a requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-16
+```
+
+An open question **shall** be written as a level-two heading of the form `Q-NNN — <title>`, a fenced `yaml` metadata block of flat keys with scalar or bracketed-list values whose keys are declared either required or optional, what is being asked, and the decision it needs.
+
+**Rationale.** An open question is prose under a heading today, with everything a tool would want to know about it in bolded lead-ins a person wrote — when it was found, what it is about, what decision it needs — and nothing reads any of it: the document is one of the three the checker skips. So a question cannot be written, read, closed or counted by the engine, and every one of those acts is somebody editing the file.
+
+**The same shape, so the same engine serves it.** The block form every reading of a record is projected through is one, and a kind of record that invents its own is a second mechanism to maintain, a second parser to write and a second thing to teach. `status` and `created` are required of a question as they are of a requirement; `about` is to a question what `depends_on` is to a requirement, the records it is a question about; `settled_by` is its `superseded_by`, and what it names is how the question stopped being one.
+
+The heading is at the second level because that is the level the document already keeps its questions at, and a question is not inside a section the way a requirement is inside its type's file. The identifier carries no area, as a decision's and an element's do not: a question may be about several areas or about none, and whichever it is about is in `about`.

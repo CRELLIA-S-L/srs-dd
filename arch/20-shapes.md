@@ -150,9 +150,9 @@ One identifier turned into what sorts it: its prefix, then its number compared a
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-090, FR-CHK-100, FR-CHK-160, FR-CHK-300, FR-SPEC-170, IF-SPEC-020, IF-SPEC-060, INV-SPEC-010, INV-SPEC-170]
-names: [Configuration, ConfigurationError, Area, Findings, DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, TYPES, STATUSES, CANCELLED, REALIZED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, GROUND_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_HEADING, SETS, FORMS, RE_DATE, Permitted]
-owns: [DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS]
+requirements: [FR-CHK-090, FR-CHK-100, FR-CHK-160, FR-CHK-300, FR-SPEC-170, IF-SPEC-020, IF-SPEC-060, IF-SPEC-070, INV-SPEC-010, INV-SPEC-170]
+names: [Configuration, ConfigurationError, Area, Findings, DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, TYPES, STATUSES, CANCELLED, REALIZED, VERIFICATIONS, LINK_FIELDS, LIST_FIELDS, SCALAR_FIELDS, KNOWN_FIELDS, GROUND_FIELDS, REQUIRED_FIELDS, RETIRED_FIELDS, RULES, SEVERITIES, DEFAULT_SEVERITY, RE_AREA_NAME, RE_HEADING, SETS, FORMS, RE_DATE, Permitted, Kind, REQUIREMENT, QUESTION, QUESTION_STATUSES, QUESTION_SETS, QUESTION_LINKS, QUESTION_REQUIRED, QUESTION_FIELDS]
+owns: [DEFAULTS, DEFAULT_AREAS, FORMAT_KEYS, RULES, SEVERITIES, DEFAULT_SEVERITY, RETIRED_FIELDS, QUESTION_STATUSES, QUESTION_SETS, QUESTION_LINKS, QUESTION_REQUIRED, QUESTION_FIELDS]
 ```
 
 What words a block may use, where they come from, and what each rule costs the project that broke it.
@@ -160,6 +160,7 @@ What words a block may use, where they come from, and what each rule costs the p
 **Rationale.** The project's configuration and the checker's own vocabulary are one form because the second is built out of the first: the areas, the modal verbs and the negations come from the lexicon, and the patterns matched against a statement are compiled from them beside it.
 An area is a type inside this form rather than a form of its own: what an area may be named and what it may declare about itself is decided in one place, and both a reading of the configuration and the operation that writes a declaration into it cross that place — a second spelling of the grammar beside it is the defect the type exists to make unwritable.
 The price of a rule is here too and not beside the rules: what a finding costs is read off the configuration, and a run holds its findings and that reading as one thing (ADR-0090).
+A kind of record is a type inside this form for the same reason an area is one: what each kind's fields may hold is declared once and judged by the one object both the checker and the operations that write a block go through, so a second kind of record is a declaration here rather than a second judge beside it (ADR-0106).
 
 ### S-120 — A requirement as the checker holds it
 
@@ -271,6 +272,21 @@ Which requirements the decisions beside the specification name, and whether thos
 
 **Rationale.** A form of its own for the same reason `S-150` is one: it reads files the part was not given — `adr/` is a directory the walk skips by name, and a rule over what is in it goes looking rather than judging what was parsed.
 The one grammar that finds an identifier inside prose, which the anchored one cannot, is the configuration's own and is built beside the anchored pattern: both are decided by the areas a project declares, and no other form may use the loose one to decide what a line means.
+
+### S-290 — The questions the specification has not settled
+
+```yaml
+status: built
+inside: E-010
+requirements: [FR-CHK-360]
+names: [Questions, RE_QUESTION_HEADING, RE_DECISION_ID]
+owns: [RE_QUESTION_HEADING, RE_DECISION_ID]
+```
+
+Every question a project wrote down, read as records through the one parser and judged against the requirements and the decisions the project holds.
+
+**Rationale.** A form of its own for the reason `S-190` is one: it reads a file the walk skips by name — the document of open questions is among those no requirement is read out of — so a rule over what is in it goes looking rather than judging what was parsed.
+It judges the identifiers a question names itself, as the decisions' form does, because the two kinds of record it can resolve are this part's own and an identifier of a layer beside the specification resolves nowhere here.
 
 ### S-200 — The operation
 

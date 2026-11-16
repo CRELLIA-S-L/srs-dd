@@ -129,6 +129,7 @@ SETTING_ROWS = (
     ("modal_verbs", "modal verbs"),
     ("negation_words", "negations"),
     ("rationale_markers", "rationale"),
+    ("decision_markers", "decision"),
     ("code_roots", "code roots"),
     ("test_roots", "test roots"),
     ("code_extensions", "extensions"),

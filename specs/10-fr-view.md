@@ -1131,3 +1131,23 @@ When it prints the settings the project declares, the viewer **shall not** print
 **Rationale.** A project may write anything into its configuration, and a reading that hands out the file's keys as it finds them hands out whatever that is — a path of somebody's machine, an address, a note to a colleague — to every agent that asks for the areas.
 The obligation is of a different kind from the one it derives from, which is why it is a record of its own: the first says that nothing the format defines is withheld, this one that nothing else is given, and a reading can meet either without the other.
 What the format defines is the table in `srs-dd/standard.md`, and a key outside it is the project's business and no reading's.
+
+### FR-VIEW-500 — An open question is read by its identifier, through the reading that prints a record
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-16
+```
+
+Given the identifier of an open question, the reading that prints a record **shall** print that question with its fields and the records its links name.
+
+**Rationale.** A question written as a record and readable only by opening the file it sits in is a record in name alone, and the instruction that sends a reader to a question today tells them to read the file and the entry whole. One reading over both kinds is also the whole of the reason for giving a question the shape of a requirement: a second reading written beside the first would be the mechanism this record kind exists not to need.
+
+What a question has and a requirement does not — the decision it needs — is printed as a question's own field, the way each kind's fields are printed today.

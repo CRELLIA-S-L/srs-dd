@@ -860,3 +860,23 @@ Where the format states the form of a key's value rather than a set of values, t
 **Rationale.** The date is the only such key today: the standard's table of the block states `YYYY-MM-DD` for `created`, and no rule of the checker ever read it, so `created: not-a-date` passed every check this repository runs.
 A refusal only at the write would leave the read disagreeing with it — `FR-SPEC-130` refuses the value the moment somebody writes it with the command, and a record edited by hand would still pass, which is the asymmetry this closes.
 It is a rule of its own rather than part of `FR-CHK-340` because a set and a form are two things the format declares differently, and the keys they cover do not overlap.
+
+### FR-CHK-360 — An open question that breaks its own form is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-16
+```
+
+The checker **shall** read the document a project keeps its open questions in and report a question that lacks a key the format requires, carries a value the format does not define, or names in its links a record the project does not hold.
+
+**Rationale.** The document is one of the three the checker reads no record out of, which was the right answer while it held prose and is the wrong one the moment it holds records: a question could then name a requirement that does not exist, carry a status nothing defines, or lose the date it was found, and nothing would say so. The same three holes are closed for a requirement by the rules the standard already names, and a record kind the checker does not read is a record kind that drifts until somebody reads the whole file.
+
+A question is reported and the run goes on, because a malformed question stops nothing: unlike a requirement, nothing is built against it, and the severity a project prices this rule at is its own, as every rule's is.

@@ -18,6 +18,7 @@ other requirement, every line of prose — is written back as it was read.
 from __future__ import annotations
 
 import argparse
+import re
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
@@ -35,14 +36,15 @@ class Field:
     the key's absence is a different fact from its having nothing in it.
     """
 
-    def __init__(self, name: str, value: str) -> None:
-        """The field named, carrying the value as the call spelled it."""
+    def __init__(self, name: str, value: str, kind: check.Kind | None = None) -> None:
+        """The field named, the value as the call spelled it, and the kind of record it belongs to."""
         self.name = name
         self.value = value
+        self.kind = kind if kind is not None else check.REQUIREMENT
 
     def line(self) -> str:
         """The line this field occupies inside the metadata block."""
-        if self.name not in check.LIST_FIELDS:
+        if self.name not in self.kind.lists:
             return f"{self.name}: {self.value}"
         return f"{self.name}: [{', '.join(check.Permitted.listed(self.value))}]"
 
@@ -55,10 +57,11 @@ class Block:
     reached by its heading. Nothing outside its own block is rebuilt.
     """
 
-    def __init__(self, path: Path, identifier: str) -> None:
-        """That file, and the record inside it this write is addressed to."""
+    def __init__(self, path: Path, identifier: str, heading: re.Pattern[str] | None = None) -> None:
+        """That file, the record inside it this write is addressed to, and the heading it stands under."""
         self.path = path
         self.identifier = identifier
+        self.heading = heading if heading is not None else check.RE_HEADING
         self.lines: list[str] = []
         self.out: list[str] = []
         self.index = 0
@@ -84,7 +87,7 @@ class Block:
                 continue
             self.out.append(line)
             self.index += 1
-            heading = check.RE_HEADING.match(line)
+            heading = self.heading.match(line)
             if heading and heading.group(1) == self.identifier:
                 self._record(field)
 
@@ -127,6 +130,54 @@ class Block:
             self.index += 1
 
 
+# implements: FR-SPEC-080
+# Which record a call names and which kind it is, asked of the specification
+# rather than guessed from the identifier's shape: the two kinds live in
+# different files and are found by different headings, and everything after
+# this reads both off the answer (ADR-0106).
+class Addressed:
+    """The record a call names: the file that holds it, its kind, and the heading it is found by."""
+
+    def __init__(self, identifier: str, specification: check.Specification) -> None:
+        """That identifier, looked for in that specification."""
+        self.identifier = identifier
+        self.specification = specification
+        self.path: Path | None = None
+        self.kind = check.REQUIREMENT
+        self.heading = check.RE_HEADING
+
+    def __repr__(self) -> str:
+        """The record, which is what a refusal about the address names."""
+        return f"Addressed({self.identifier})"
+
+    def find(self) -> bool:
+        """Look for it among the requirements and then among the questions."""
+        for full, rel in self.specification.files():
+            for record in self.specification.parse_file(full, rel, []):
+                if record.id == self.identifier:
+                    self.path = Path(full)
+                    return True
+        return self._question()
+
+    def _question(self) -> bool:
+        """The questions of the project, read with the heading a question is found by."""
+        document = self.specification.project.questions
+        if not document.is_file():
+            return False
+        rel = document.relative_to(self.specification.project.root).as_posix()
+        text = document.read_text(encoding="utf-8")
+        for entry in parse.parse_entries(text, rel, [], check.RE_QUESTION_HEADING):
+            if entry.id == self.identifier:
+                self.path = document
+                self.kind = check.QUESTION
+                self.heading = check.RE_QUESTION_HEADING
+                return True
+        return False
+
+
+# srs-end: FR-SPEC-080
+
+
 class Write:
     """One call of this operation: where the record is, and what the write says."""
 
@@ -142,12 +193,13 @@ class Write:
             return SAYS.refuses(f"{self.assignment} is not field=value")
         name, value = self.assignment.split("=", 1)
         name = name.strip()
-        if name not in check.KNOWN_FIELDS:
-            known = ", ".join(sorted(check.KNOWN_FIELDS))
-            return SAYS.refuses(f"no field {name} — the format declares {known}")
-        where = self._file_of()
-        if where is None:
-            return SAYS.refuses(f"no requirement {self.identifier}")
+        addressed = Addressed(self.identifier, self.specification)
+        if not addressed.find():
+            return SAYS.refuses(f"no record {self.identifier}")
+        if name not in addressed.kind.known:
+            known = ", ".join(sorted(addressed.kind.known))
+            return SAYS.refuses(f"no field {name} of a {addressed.kind.name} — the format declares {known}")
+        where = addressed.path
         # implements: FR-SPEC-130
         # After the record is found and before its file is opened, in the
         # format's own words: what a field may hold is declared once where the
@@ -155,11 +207,11 @@ class Write:
         # have raised are the same sentence. The address is answered first — a
         # call with the wrong identifier is told that, not told about a field of
         # a record nobody has.
-        refusal = check.Permitted(self.specification.configuration).refusal(name, value)
+        refusal = check.Permitted(self.specification.configuration, addressed.kind).refusal(name, value)
         if refusal is not None:
             return SAYS.refuses(refusal)
         # srs-end: FR-SPEC-130
-        if not Block(where, self.identifier).set(Field(name, value)):
+        if not Block(where, self.identifier, addressed.heading).set(Field(name, value, addressed.kind)):
             return SAYS.refuses(f"{self.identifier} carries no metadata block to write into")
         # implements: INV-SPEC-190
         # The record, not the file it sits in: the caller addressed the write by
@@ -167,14 +219,6 @@ class Write:
         # it from the root of whatever machine ran the call.
         return Answer(text=f"{self.identifier} — {name} set")
         # srs-end: INV-SPEC-190
-
-    def _file_of(self) -> Path | None:
-        """The file that holds the record, read off the specification rather than guessed."""
-        for full, rel in self.specification.files():
-            for record in self.specification.parse_file(full, rel, []):
-                if record.id == self.identifier:
-                    return Path(full)
-        return None
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -184,14 +228,14 @@ class Write:
 # call somebody makes on purpose (ADR-0009).
 @operation
 class Set:
-    """Write one field of one requirement, addressed by its identifier."""
+    """Write one field of one record, addressed by its identifier."""
 
     name = "set"
 
     @classmethod
     def arguments(cls, parser_: argparse.ArgumentParser) -> None:
         """The record, and the field=value to write into it."""
-        parser_.add_argument("identifier", metavar="ID", help="a requirement, e.g. FR-CORE-020")
+        parser_.add_argument("identifier", metavar="ID", help="a record, e.g. FR-CORE-020 or Q-010")
         parser_.add_argument("assignment", metavar="FIELD=VALUE", help="e.g. status=implemented")
 
     @classmethod
