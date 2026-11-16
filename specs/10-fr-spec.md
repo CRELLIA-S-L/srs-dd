@@ -461,3 +461,27 @@ One operation **shall** move every question the project has settled out of the d
 **Rationale.** A question closed by a status stays where it was written, and a document that keeps every question ever asked stops being the list of what is open — which is the one thing a reader opens it for. Moving the settled ones out is therefore a step of its own, taken when somebody decides the document has grown, and not a side effect of settling one.
 
 The archive is where they go rather than out of the repository, because the number has to stay findable: the operation that writes a question counts the archived ones, a record elsewhere that names a settled question still resolves, and the standard already calls that directory the place for a document absorbed and kept for history. Nothing under it is read for records, which is what makes it the right side of the line.
+
+### FR-SPEC-220 — A term of the glossary is written by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/define.py]
+tests: [tests/define-smoke.sh]
+created: 2026-11-16
+```
+
+Given a term and what it means, one operation **shall** write that pair as a row of the project's glossary, replacing the meaning the glossary already holds for that term and leaving every other row where it stood.
+
+**Rationale.** The glossary is the first file an agent is told to read and the last one anything writes: a word the project started using is added by hand, and a meaning that drifted is rewritten by hand, which is the act this engine exists to take over. It is the same act as `FR-SPEC-190` — a row of a two-column table, addressed by what its first cell holds — and the two are not one operation because the tables are found by different means and a caller naming the wrong one would write a term into the suites or a path into the glossary.
+
+The table is found by its shape rather than by the words above it. Every heading and every column name in that file is the project's own, in whatever language its lexicon defines, so a row is recognised as a row of two cells under a separator of two columns and nothing else is read. A document whose glossary table has not been opened is refused rather than given one, because the words of a heading are the project's to write.
+
+The row a starter carries to show the shape of a row is what the first term written takes the place of, for the reason `FR-SPEC-200` gives for the line saying a document holds no question: a glossary that answers its own first term with `*definition*` is worse than one nobody had opened. Only while nothing else stands in the table — afterwards a row of that shape is somebody's own entry — and it is recognised by its shape, every cell one italicised phrase, because its words are the project's.
+
+**What this does not oblige**, each wanting its own number: removing the row of a term the project stopped using; the prose the glossary carries around its table; and the order of the rows, which is thematic in every glossary this framework has seen and is not computable — a term the glossary does not hold yet is appended where the table ends.

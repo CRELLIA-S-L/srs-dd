@@ -132,6 +132,9 @@ jobs:
       - name: Archive smoke
         run: tests/archive-smoke.sh
 
+      - name: Define smoke
+        run: tests/define-smoke.sh
+
       - name: Unwritable
         run: tests/unwritable.sh
 

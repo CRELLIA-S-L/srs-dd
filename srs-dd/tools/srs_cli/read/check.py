@@ -292,6 +292,11 @@ class Project:
         return self.specs / "91-open-issues.md"
 
     @property
+    def glossary(self) -> Path:
+        """Where it writes down the words it uses, in its own terms."""
+        return self.specs / "00-glossary.md"
+
+    @property
     def archive(self) -> Path:
         """Where a document it has absorbed is kept for history, read for nothing."""
         return self.specs / "archive"

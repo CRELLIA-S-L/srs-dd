@@ -26,6 +26,7 @@ Where a word is also an SRS term of art, the meaning here is the one that binds.
 | Ideology / frame | The two kinds of ground no measurement touches: what the product is for, and what it will not do for anyone |
 | Bet | The record joining one requirement to the hypotheses it rests on. Stored in that direction only; the other is computed |
 | Core / fog | The core is the ideologies plus the hypotheses confirmed *and* admitted; the fog is every other hypothesis. The dashboard reads the boundary between them |
+| Open question | A record of the shape *Open question* in the standard gives it: what the specification has not settled, with a status, what it is about and what settled it. Written, read, checked and archived by the engine as a requirement is |
 
 **Binding force** is carried by the modal verb, per the table in the standard: mandatory (**shall**, **must**), recommended (**should**), allowed (**may**).
 The three classes are invariant across languages; which word belongs to which class is the lexicon's business.
