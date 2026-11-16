@@ -175,7 +175,7 @@ derives_from: []
 depends_on: [FR-DB-040, FR-SPEC-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/base/address.py, srs-dd/tools/srs_cli/ops/set.py]
 tests: [tests/set-smoke.sh]
 created: 2026-11-04
 ```
@@ -485,3 +485,27 @@ The table is found by its shape rather than by the words above it. Every heading
 The row a starter carries to show the shape of a row is what the first term written takes the place of, for the reason `FR-SPEC-200` gives for the line saying a document holds no question: a glossary that answers its own first term with `*definition*` is worse than one nobody had opened. Only while nothing else stands in the table — afterwards a row of that shape is somebody's own entry — and it is recognised by its shape, every cell one italicised phrase, because its words are the project's.
 
 **What this does not oblige**, each wanting its own number: removing the row of a term the project stopped using; the prose the glossary carries around its table; and the order of the rows, which is thematic in every glossary this framework has seen and is not computable — a term the glossary does not hold yet is appended where the table ends.
+
+### FR-SPEC-230 — A part of a record's prose is replaced by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/rewrite.py]
+tests: [tests/rewrite-smoke.sh]
+created: 2026-11-16
+```
+
+Given a record's identifier, the name of a part of its prose the format declares and the text, one operation **shall** replace that part of that record's prose, writing the marker the project declares for a part that carries one, and leaving every other part of that record and every other record untouched.
+
+**Rationale.** What a record says is the half of it no operation could write until now: a statement reworded as the loop closes, a rationale that has to say why the thing was built the way it was, a question whose decision was narrowed. The field write addresses the block (`FR-SPEC-080`) and names this as a number of its own, and until it exists an agent told to reword a statement opens the file — which is the one act this engine was built to take over, and the one where a hand in the file is most likely to damage the record below.
+
+The parts are named as the reading prints them, because a caller who has read an answer knows them already: `statement` and `rationale` of a requirement, `statement` and `decision` of a question. The marker opening a rationale or a decision is the operation's and not the caller's, as the metadata block of a question is: it is a word the project declares, the reading takes it off what it prints, and a caller who had to write it back would be writing the framework's English into a specification in another language.
+
+The text arrives on the standard input rather than as an argument, because what a record says runs to paragraphs: a value on a command line is one line by convention, and a statement rewritten into one line is a record nobody can read in the file.
+
+**What this does not oblige**, each wanting its own number: writing a record's prose and its block in one call; the title, which stands in the heading beside the identifier; and deleting a record, which is where a number stops being a number.

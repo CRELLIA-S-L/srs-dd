@@ -22,7 +22,7 @@ import re
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Voice
+from srs_cli.ops.base import Addressed, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("set")
@@ -128,54 +128,6 @@ class Block:
             else:
                 self.out.append(line)
             self.index += 1
-
-
-# implements: FR-SPEC-080
-# Which record a call names and which kind it is, asked of the specification
-# rather than guessed from the identifier's shape: the two kinds live in
-# different files and are found by different headings, and everything after
-# this reads both off the answer (ADR-0106).
-class Addressed:
-    """The record a call names: the file that holds it, its kind, and the heading it is found by."""
-
-    def __init__(self, identifier: str, specification: check.Specification) -> None:
-        """That identifier, looked for in that specification."""
-        self.identifier = identifier
-        self.specification = specification
-        self.path: Path | None = None
-        self.kind = check.REQUIREMENT
-        self.heading = check.RE_HEADING
-
-    def __repr__(self) -> str:
-        """The record, which is what a refusal about the address names."""
-        return f"Addressed({self.identifier})"
-
-    def find(self) -> bool:
-        """Look for it among the requirements and then among the questions."""
-        for full, rel in self.specification.files():
-            for record in self.specification.parse_file(full, rel, []):
-                if record.id == self.identifier:
-                    self.path = Path(full)
-                    return True
-        return self._question()
-
-    def _question(self) -> bool:
-        """The questions of the project, read with the heading a question is found by."""
-        document = self.specification.project.questions
-        if not document.is_file():
-            return False
-        rel = document.relative_to(self.specification.project.root).as_posix()
-        text = document.read_text(encoding="utf-8")
-        for entry in parse.parse_entries(text, rel, [], check.RE_QUESTION_HEADING):
-            if entry.id == self.identifier:
-                self.path = document
-                self.kind = check.QUESTION
-                self.heading = check.RE_QUESTION_HEADING
-                return True
-        return False
-
-
-# srs-end: FR-SPEC-080
 
 
 class Write:

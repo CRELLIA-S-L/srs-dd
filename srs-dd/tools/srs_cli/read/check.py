@@ -584,23 +584,46 @@ class Configuration:
 class Kind:
     """One kind of record, as the format declares what its own fields may hold."""
 
-    def __init__(
-        self, name: str, sets: dict, required: tuple[str, ...], known: set[str], lists: tuple[str, ...]
-    ) -> None:
-        """The kind, the sets its values come out of, the keys it must carry, the keys it knows, and which hold a list."""
+    def __init__(self, name: str, declared: dict) -> None:
+        """The kind, and the declaration of it: one mapping rather than a parameter per key.
+
+        A kind is read from one place and is declared in one, so what it is
+        made of grows by a key in that mapping rather than by an argument
+        every caller of this has to be given.
+        """
         self.name = name
-        self.sets = sets
-        self.required = required
-        self.known = known
-        self.lists = lists
+        self.declared = declared
+        self.sets = declared["sets"]
+        self.required = declared["required"]
+        self.known = declared["known"]
+        self.lists = declared["lists"]
+        self.parts = declared["parts"]
 
     def __repr__(self) -> str:
         """The kind, which is what a message about a field names."""
         return f"Kind({self.name})"
 
 
-REQUIREMENT = Kind("requirement", SETS, REQUIRED_FIELDS, KNOWN_FIELDS, LIST_FIELDS)
-QUESTION = Kind("question", QUESTION_SETS, QUESTION_REQUIRED, QUESTION_FIELDS, QUESTION_LINKS)
+REQUIREMENT = Kind(
+    "requirement",
+    {
+        "sets": SETS,
+        "required": REQUIRED_FIELDS,
+        "known": KNOWN_FIELDS,
+        "lists": LIST_FIELDS,
+        "parts": ("statement", "rationale"),
+    },
+)
+QUESTION = Kind(
+    "question",
+    {
+        "sets": QUESTION_SETS,
+        "required": QUESTION_REQUIRED,
+        "known": QUESTION_FIELDS,
+        "lists": QUESTION_LINKS,
+        "parts": ("statement", "decision"),
+    },
+)
 
 
 # srs-end: IF-SPEC-070

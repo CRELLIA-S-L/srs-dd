@@ -1007,7 +1007,7 @@ derives_from: []
 depends_on: [FR-SPEC-080, FR-SPEC-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/set.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh, tests/dates-smoke.sh]
 created: 2026-11-09
 ```

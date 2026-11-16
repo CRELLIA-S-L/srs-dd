@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# Replacing one part of what a record says: the part named is rewritten in
+# place, the marker opening it is the operation's and keeps the punctuation
+# the record carried, the other part and every record around it are byte for
+# byte what they were, a part the record has none of is written where a
+# reader expects it, and a question's parts are its own.
+set -eo pipefail
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
+cd "$(dirname "$0")/.."
+. tools/test_lib.sh
+LAB=/tmp/srs-rewrite
+rm -rf "$LAB"
+python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$LAB" || exit 9
+
+cat >> specs/10-fr-core.md <<'MD'
+
+### FR-CORE-020 — The one being rewritten
+
+```yaml
+status: deferred
+verification: T
+created: 2026-11-16
+code: []
+tests: []
+```
+
+The system **shall** say what it said when it was written.
+
+**Rationale.** Because somebody wrote it that way.
+
+### FR-CORE-030 — The neighbour that must not move
+
+```yaml
+status: deferred
+verification: T
+created: 2026-11-16
+code: []
+tests: []
+```
+
+The system **shall** stand where it stood.
+
+**Rationale.** It is the control.
+
+### FR-CORE-040 — The one with no reasons written down
+
+```yaml
+status: deferred
+verification: T
+created: 2026-11-16
+code: []
+tests: []
+```
+
+The system **shall** carry no rationale until one is written.
+MD
+
+# verifies: FR-SPEC-230
+cp specs/10-fr-core.md /tmp/rewrite-before.md
+./srs-dd/spec rewrite FR-CORE-020 rationale > /tmp/rewrite.log 2>&1 <<'TEXT'
+Because the first reason stopped being true.
+
+And this one runs to two paragraphs.
+TEXT
+grep -qF "FR-CORE-020 — rationale rewritten" /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the answer does not name the record and the part"; cat /tmp/rewrite.log; exit 1; }
+# The record and the part, not the file they stand in.
+if grep -q "10-fr-core" /tmp/rewrite.log; then
+    echo "FAIL FR-SPEC-230 — the answer hands out the file the record stands in"; cat /tmp/rewrite.log; exit 1
+fi
+./srs-dd/spec rewrite FR-CORE-020 statement > /tmp/rewrite.log 2>&1 <<'TEXT'
+The system **shall** say what it says now.
+TEXT
+grep -qF "statement rewritten" /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the statement was not rewritten"; cat /tmp/rewrite.log; exit 1; }
+python3 - <<'PY'
+import sys
+
+text = open("specs/10-fr-core.md", encoding="utf-8").read()
+lines = text.split("\n")
+first = lines.index("### FR-CORE-020 — The one being rewritten")
+last = lines.index("### FR-CORE-030 — The neighbour that must not move")
+record = lines[first:last]
+for owed in ("The system **shall** say what it says now.",
+             "**Rationale.** Because the first reason stopped being true.",
+             "And this one runs to two paragraphs."):
+    if owed not in record:
+        sys.exit("FAIL FR-SPEC-230 - the record does not carry %r:\n%s" % (owed, "\n".join(record)))
+for gone in ("The system **shall** say what it said when it was written.",
+             "**Rationale.** Because somebody wrote it that way."):
+    if gone in text:
+        sys.exit("FAIL FR-SPEC-230 - what the part said before is still there: %r" % gone)
+# The metadata block of the record is untouched, and so is its heading.
+if "status: deferred" not in record or "created: 2026-11-16" not in record:
+    sys.exit("FAIL FR-SPEC-230 - the block was damaged:\n%s" % "\n".join(record))
+# One blank line between the parts, as a record is written.
+statement = record.index("The system **shall** say what it says now.")
+marker = record.index("**Rationale.** Because the first reason stopped being true.")
+if record[statement + 1 : marker] != [""]:
+    sys.exit("FAIL FR-SPEC-230 - the blank lines between the parts are %r" % record[statement + 1 : marker])
+# One blank line between the last line of the part and the next heading: a
+# record whose prose runs into the heading under it renders as one paragraph.
+if record[-1] != "" or record[-2] == "":
+    sys.exit("FAIL FR-SPEC-230 - the blank lines before the next record are %r" % record[-3:])
+# And every record around it is byte for byte what it was.
+before = open("/tmp/rewrite-before.md", encoding="utf-8").read().split("\n")
+neighbour = before.index("### FR-CORE-030 — The neighbour that must not move")
+if before[neighbour:] != lines[last:]:
+    sys.exit("FAIL FR-SPEC-230 - the records under it moved")
+PY
+./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after the rewriting"; cat /tmp/rewrite-check.log; exit 1; }
+
+# A part the record carries none of is written where a reader expects to meet
+# it, under the part before it, with the marker the project declares.
+./srs-dd/spec rewrite FR-CORE-040 rationale > /tmp/rewrite.log 2>&1 <<'TEXT'
+Because a record with no reasons written down is one nobody can judge later.
+TEXT
+grep -qF "rationale rewritten" /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — a part the record did not carry was not written"; cat /tmp/rewrite.log; exit 1; }
+python3 - <<'PY'
+import sys
+
+lines = open("specs/10-fr-core.md", encoding="utf-8").read().split("\n")
+first = lines.index("### FR-CORE-040 — The one with no reasons written down")
+record = [line for line in lines[first:] if line.strip()]
+if not any(line.startswith("**Rationale.** ") for line in record):
+    sys.exit("FAIL FR-SPEC-230 - the rationale was written without the marker the project declares:\n%s" % record)
+PY
+./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the record does not pass after a part was added"; cat /tmp/rewrite-check.log; exit 1; }
+
+# A question's parts are its own, and the marker it carries keeps the
+# punctuation its author wrote inside the bold.
+./srs-dd/spec ask > /tmp/rewrite.log 2>&1 <<'MD'
+Whether the parts of a question are the parts of a requirement
+
+**Found:** while rewriting prose.
+
+**Decision needed:** they are not.
+MD
+./srs-dd/spec rewrite Q-010 decision > /tmp/rewrite.log 2>&1 <<'TEXT'
+They are not, and this is what has to be decided now.
+TEXT
+grep -qF "decision rewritten" /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the decision of a question was not rewritten"; cat /tmp/rewrite.log; exit 1; }
+./srs-dd/spec rewrite Q-010 statement > /tmp/rewrite.log 2>&1 <<'TEXT'
+**Found:** while rewriting prose, and said again.
+TEXT
+python3 - <<'PY'
+import sys
+
+text = open("specs/91-open-issues.md", encoding="utf-8").read()
+if "**Decision needed:**" not in text:
+    sys.exit("FAIL FR-SPEC-230 - the marker's own punctuation was not kept:\n%s" % text)
+if "**Found:** while rewriting prose, and said again." not in text:
+    sys.exit("FAIL FR-SPEC-230 - what the question asks was not rewritten:\n%s" % text)
+if "**Found:** while rewriting prose.\n" in text:
+    sys.exit("FAIL FR-SPEC-230 - what it asked before is still there:\n%s" % text)
+if "status: open" not in text:
+    sys.exit("FAIL FR-SPEC-230 - the question's block was damaged:\n%s" % text)
+PY
+./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a question was rewritten"; cat /tmp/rewrite-check.log; exit 1; }
+
+# Nothing is written for a part of the other kind, a record nobody holds, or
+# a text that says nothing.
+cp specs/10-fr-core.md /tmp/rewrite-before.md
+refused() {
+    local why="$1" id="$2" part="$3" rc=0
+    ./srs-dd/spec rewrite "$id" "$part" > /tmp/rewrite.log 2>&1 <<< "$4" || rc=$?
+    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — $why was accepted"; cat /tmp/rewrite.log; exit 1; }
+    grep -qF "spec rewrite:" /tmp/rewrite.log \
+        || { echo "FAIL FR-SPEC-230 — the refusal of $why does not name the operation"; cat /tmp/rewrite.log; exit 1; }
+    cmp -s specs/10-fr-core.md /tmp/rewrite-before.md \
+        || { echo "FAIL FR-SPEC-230 — $why changed the file"; exit 1; }
+}
+refused "a part of the other kind" FR-CORE-020 decision "Something"
+refused "a part the format does not declare" FR-CORE-020 banana "Something"
+refused "a record nobody holds" FR-NOPE-999 statement "Something"
+refused "a text of no characters" FR-CORE-020 statement "   "
+rc=0
+./srs-dd/spec rewrite FR-CORE-020 decision > /tmp/rewrite.log 2>&1 <<< "Something" || rc=$?
+grep -qF "no part decision of a requirement — the format declares statement, rationale" /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say which parts the kind has"; cat /tmp/rewrite.log; exit 1; }
+# srs-end: FR-SPEC-230
+
+cd - >/dev/null
+rm -rf "$LAB"
+echo "rewrite-smoke: one part of what a record says is replaced, and nothing else moves"

@@ -1,0 +1,261 @@
+# SRS-DD-VERSION — the framework release this file came from
+# implements: FR-INIT-280
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# srs-end: FR-INIT-280
+"""Replace one part of what a record says.
+
+    srs-dd/spec rewrite FR-CORE-020 rationale <<'TEXT'
+    Why it is built this way, in as many paragraphs as it takes.
+    TEXT
+
+The parts are named as a reading prints them: `statement` and `rationale` of
+a requirement, `statement` and `decision` of a question. The marker opening a
+rationale or a decision is this operation's and not the caller's — it is a
+word the project declares, and a caller writing it back would be writing the
+framework's English into a specification in another language.
+
+Everything else of the record stays as it was: its other part, its metadata
+block, its heading, and every record around it.
+"""
+
+# file implements: FR-SPEC-230
+
+from __future__ import annotations
+
+import argparse
+import re
+import sys
+from pathlib import Path
+
+from srs_cli.base.surface import Answer, operation
+from srs_cli.ops.base import Addressed, Voice
+from srs_cli.read import check, parse
+
+SAYS = Voice("rewrite")
+
+
+class Part:
+    """One part of a record's prose: the lines it stands in, and the marker opening it."""
+
+    def __init__(self, name: str, kind: check.Kind, configuration: check.Configuration) -> None:
+        """The part named, of that kind of record, in the words that configuration declares."""
+        self.name = name
+        self.kind = kind
+        self.configuration = configuration
+
+    def __repr__(self) -> str:
+        """The part, of the kind it belongs to."""
+        return f"Part({self.name} of a {self.kind.name})"
+
+    @property
+    def marker(self) -> re.Pattern[str] | None:
+        """What opens this part, where it is a part a marker opens."""
+        if self.name == "rationale":
+            return self.configuration.rationale
+        if self.name == "decision":
+            return self.configuration.decision
+        return None
+
+    def opens(self, line: str) -> bool:
+        """Whether that line opens this part."""
+        marker = self.marker
+        return marker is not None and marker.match(line) is not None
+
+    def opens_another(self, line: str) -> bool:
+        """Whether that line opens a part of this kind that is not this one."""
+        return any(Part(name, self.kind, self.configuration).opens(line) for name in self.kind.parts)
+
+    def written(self, text: str, standing: str) -> list[str]:
+        """That text as the part's own lines, under the marker this part is opened by.
+
+        The marker a record already carries is kept exactly as it was written:
+        a project may open the paragraph with a full stop inside the bold or
+        with a colon, and which of the two is the author's business rather
+        than this operation's. Where the record carries no such part yet, the
+        first marker the project declares is written with a full stop.
+        """
+        body = text.strip("\n").split("\n")
+        if self.marker is None:
+            return body
+        if standing:
+            opening = standing
+        else:
+            declared = (
+                self.configuration.rationale_markers
+                if self.name == "rationale"
+                else self.configuration.decision_markers
+            )
+            opening = f"**{declared[0]}.**"
+        return [f"{opening} {body[0]}".rstrip(), *body[1:]]
+
+
+# implements: FR-SPEC-230
+class Record:
+    """One record in its file: where its prose stands, and the part of it a call replaces."""
+
+    def __init__(self, path: Path, identifier: str, heading: re.Pattern[str]) -> None:
+        """That file, the record inside it, and the heading it stands under."""
+        self.path = path
+        self.identifier = identifier
+        self.heading = heading
+        self.lines: list[str] = []
+
+    def __repr__(self) -> str:
+        """The record, which is what the call addressed."""
+        return f"Record({self.identifier})"
+
+    def replacing(self, part: Part, text: str) -> bool:
+        """Replace that part with that text, and say whether the record's prose was found."""
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+        opened = self._opens()
+        if opened is None:
+            return False
+        prose = self._prose(opened)
+        if prose is None:
+            return False
+        first, last = prose
+        standing, held = self._part(part, first, last)
+        body = part.written(text, standing)
+        kept = [*self.lines[: held[0]], *body, *self.lines[held[1] :]]
+        self.path.write_text("\n".join(kept), encoding="utf-8")
+        return True
+
+    def _opens(self) -> int | None:
+        """The index of the record's heading, found by the parser's own walk over fences."""
+        index = 0
+        while index < len(self.lines):
+            if parse.RE_FENCE.match(self.lines[index]):
+                index = parse.skip_fence(self.lines, index)
+                continue
+            found = self.heading.match(self.lines[index])
+            if found and found.group(1) == self.identifier:
+                return index
+            index += 1
+        return None
+
+    def _prose(self, opened: int) -> tuple[int, int] | None:
+        """Where the record's prose begins and ends: under its metadata block, up to the next heading.
+
+        A record with no metadata block has no prose this can place, because
+        what stands under its heading is what the block would have been and
+        the checker refuses the record anyway.
+        """
+        index = opened + 1
+        begun = None
+        while index < len(self.lines):
+            line = self.lines[index]
+            if parse.RE_ANY_HEADING.match(line):
+                break
+            if parse.RE_FENCE.match(line):
+                end = parse.skip_fence(self.lines, index)
+                if begun is None:
+                    begun = end
+                index = end
+                continue
+            index += 1
+        return (begun, index) if begun is not None else None
+
+    def _part(self, part: Part, first: int, last: int) -> tuple[str, tuple[int, int]]:
+        """The marker that part already carries, and the lines it stands in.
+
+        A part a marker opens runs from that marker to whatever opens another
+        part of this kind or to the end of the prose; the part with no marker
+        is what stands before the first of them. A part the record does not
+        carry yet is an empty span where it belongs — after the part before
+        it, which is where a reader expects to meet it.
+        """
+        openings = [index for index in range(first, last) if part.opens_another(self.lines[index])]
+        mine = [index for index in range(first, last) if part.opens(self.lines[index])]
+        if part.marker is None:
+            ends = openings[0] if openings else last
+            return "", (self._after(first), self._trimmed(ends))
+        if not mine:
+            return "", (last, last)
+        begins = mine[0]
+        after = [index for index in openings if index > begins]
+        standing = part.marker.match(self.lines[begins])
+        return standing.group(0), (begins, self._trimmed(after[0] if after else last))
+
+    def _after(self, first: int) -> int:
+        """The first line of the prose, past the blank lines under the metadata block."""
+        index = first
+        while index < len(self.lines) and not self.lines[index].strip():
+            index += 1
+        return index
+
+    def _trimmed(self, end: int) -> int:
+        """That end, with the blank lines before it left where they were."""
+        index = end
+        while index > 0 and not self.lines[index - 1].strip():
+            index -= 1
+        return index
+
+
+# srs-end: FR-SPEC-230
+
+
+class Rewritten:
+    """One call: the record, the part of it, and the text that replaces the part."""
+
+    def __init__(self, identifier: str, part: str, text: str) -> None:
+        """The record named, the part named, and the text the call carried."""
+        self.identifier = identifier
+        self.part = part
+        self.text = text.replace("\r\n", "\n")
+        self.specification = check.Specification()
+
+    def __repr__(self) -> str:
+        """The record and the part, which is what the answer names."""
+        return f"Rewritten({self.identifier} {self.part})"
+
+    def answer(self) -> Answer:
+        """The part rewritten, or the reason it was not."""
+        addressed = Addressed(self.identifier, self.specification)
+        if not addressed.find():
+            return SAYS.refuses(f"no record {self.identifier}")
+        if self.part not in addressed.kind.parts:
+            known = ", ".join(addressed.kind.parts)
+            return SAYS.refuses(f"no part {self.part} of a {addressed.kind.name} — the format declares {known}")
+        if not self.text.strip():
+            return SAYS.refuses(
+                f"nothing on the standard input: a {self.part} of no characters is not a rewriting but a deletion"
+            )
+        part = Part(self.part, addressed.kind, self.specification.configuration)
+        record = Record(addressed.path, self.identifier, addressed.heading)
+        if not record.replacing(part, self.text):
+            return SAYS.refuses(f"{self.identifier} carries no metadata block, so it has no prose to rewrite")
+        # implements: INV-SPEC-190
+        # The record and the part, not the file they stand in: the caller
+        # addressed the rewriting by identifier.
+        return Answer(text=f"{self.identifier} — {self.part} rewritten")
+        # srs-end: INV-SPEC-190
+
+
+# implements: FR-DB-020, FR-DB-040
+# The sixth operation that writes a record of the specification, and the one
+# that writes what the record says rather than what it is: a statement
+# reworded as the loop closes is a call somebody makes on purpose (ADR-0009).
+@operation
+class Rewrite:
+    """Replace one part of what a record says."""
+
+    name = "rewrite"
+
+    @classmethod
+    def arguments(cls, parser_: argparse.ArgumentParser) -> None:
+        """The record and the part; the text itself arrives on the standard input."""
+        parser_.add_argument("identifier", metavar="ID", help="a record, e.g. FR-CORE-020 or Q-010")
+        parser_.add_argument(
+            "part", metavar="PART", help="statement or rationale of a requirement, statement or decision of a question"
+        )
+
+    @classmethod
+    def run(cls, args: argparse.Namespace) -> Answer:
+        """Rewrite it, or say why it was not rewritten."""
+        try:
+            return Rewritten(args.identifier, args.part, sys.stdin.read()).answer()
+        except check.ConfigurationError as exc:
+            return SAYS.refuses(str(exc))
+
+
+# srs-end: FR-DB-020, FR-DB-040

@@ -10,11 +10,13 @@ call in, the narrowings a reading takes. Each was written out per plugin, and
 the copies had begun to drift — one of them refused in the name of a tool
 that had been deleted.
 
-Three things rather than a dozen calls, because each of them has state and
+Four things rather than a dozen calls, because each of them has state and
 the operations on it are questions about that state: a `Repository` is a path
 and what git says about it, a `Voice` is the name an operation refuses in, a
 `Filter` is one narrowing that can put itself on a parser and read itself
-back off a call.
+back off a call, and an `Addressed` is the record an identifier names — which
+file holds it and which kind it is, asked of the specification rather than
+guessed, by every operation that writes one.
 
 The package sits inside the operations directory on purpose: a plugin imports
 from here downward, and what this package itself needs — the tooling of the
@@ -33,8 +35,9 @@ Nothing here is an operation and nothing here is discovered: the loader reads
 from __future__ import annotations
 
 from srs_cli.base.tools import SHIPPED
+from srs_cli.ops.base.address import Addressed
 from srs_cli.ops.base.filters import FILTERS, Filter
 from srs_cli.ops.base.repository import Repository
 from srs_cli.ops.base.voice import Voice
 
-__all__ = ["FILTERS", "SHIPPED", "Filter", "Repository", "Voice"]
+__all__ = ["FILTERS", "SHIPPED", "Addressed", "Filter", "Repository", "Voice"]
