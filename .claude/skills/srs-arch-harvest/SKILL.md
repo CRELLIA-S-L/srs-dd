@@ -23,7 +23,7 @@ Every record named to a person is cited at its first mention, as `AGENTS.md` ask
 4. **Judge the batch before showing it.** Against the readings `.claude/skills/srs-arch/SKILL.md` carries: a part whose sentence needs an "and" is two, a part nobody can name is a directory rather than a part, and a part that protects nothing in particular is one to merge into its neighbour. Say which reading each record failed and what you did about it.
 5. **Show the batch, then write it.** The records go into `arch/00-elements.md` only after the maintainer has seen them — the whole batch, as it would be written, in the message that asks.
 6. **Run the checker after every batch**: `srs-dd/spec arch --no-write`. The three readings it prints — a carrier no part claims, a realized requirement no part carries, a part answering to nothing — are the remaining work, and the dependency findings say where the cut you proposed disagrees with the imports.
-7. **Repeat** until no carrier is unclaimed and no realized requirement is uncarried. Then write the decision: why this cut and not the neighbouring one, in `specs/adr/`.
+7. **Repeat** until no carrier is unclaimed and no realized requirement is uncarried. Then write the decision with `srs-dd/spec decide`: why this cut and not the neighbouring one.
 
 ## Recovering the forms inside a part
 

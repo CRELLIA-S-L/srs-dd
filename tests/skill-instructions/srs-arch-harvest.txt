@@ -4,6 +4,7 @@
 # remove one only with the sentence that says why.
 
 # commands
+srs-dd/spec decide
 srs-dd/spec arch --draft
 srs-dd/spec arch --no-write
 srs-dd/spec arch --cite
@@ -21,7 +22,9 @@ protects nothing in particular
 srs-dd/arch.md
 arch/00-elements.md
 arch/90-map.md
-specs/adr/
+# The decisions directory dropped on 2026-11-17: a decision is written by
+# `srs-dd/spec decide`, listed above, and an instruction naming the
+# directory sends an agent to edit the file (INV-SPEC-210).
 
 # the forms inside a part, recovered one part at a time (FR-SKILL-680)
 one part at a time

@@ -287,7 +287,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: [FR-SPEC-080]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh]
 created: 2026-11-09
 ```
@@ -429,7 +429,7 @@ derives_from: []
 depends_on: [IF-SPEC-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/ask.py]
+code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/base/said.py]
 tests: [tests/ask-smoke.sh]
 created: 2026-11-16
 ```
@@ -559,3 +559,26 @@ The move is the point rather than a consequence: a number belongs in the file of
 The guard is `FR-SPEC-240`'s, for its reasons and read the same way: a record the history carries keeps its number, and the refusal names the lifecycle rather than only saying no.
 
 **What this does not oblige**, each wanting its own number: rewriting what another record's links or prose said about the old identifier, which the checker reports as it reports any unresolvable link; moving a record between areas, which is another identifier's whole middle segment; and a run that writes nothing and says what it would.
+
+### FR-SPEC-260 — A decision is written under the next free number by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: [IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/ops/decide.py]
+tests: [tests/decide-smoke.sh]
+created: 2026-11-17
+```
+
+Given a title, the status the decision takes, the requirements it is about and the body of the record, one operation **shall** write a decision under the next free number no decision of the project carries and answer with the identifier it wrote.
+
+**Rationale.** After the requirement, the decision is the record this project writes most often — 104 of them under `specs/adr/` against 559 requirements, because the loop asks for one wherever a requirement could have been met another way — and until this it was the last record an agent wrote by opening a file: the number read by listing the directory, the head typed off the template, the file named by hand.
+
+The number is the operation's for the reason `FR-SPEC-090` gives — one named before the write is a guess, and wrong as soon as another record lands there first — and it is counted over the whole directory rather than over what any one file holds, since a decision is a file of its own.
+The head is not the caller's either: `IF-SPEC-030` defines what a decision is read by, three readings depend on it, and an operation that writes it writes the one shape all three accept, the same way the marker opening a part of a record's prose is the operation's and not its caller's (`FR-SPEC-230`).
+The status inside that head is the caller's, and is asked for rather than defaulted: the format fixes no set of words for it and cites it as written in whatever language the project writes, so a default would be an English word in the records of a project that writes none (`INV-SPEC-150`).
+What may stand in the body is already held by `INV-SPEC-160` and `FR-SPEC-030` and is not said again here: the operation writes the body it is given and judges none of it.

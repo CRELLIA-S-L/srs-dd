@@ -329,7 +329,7 @@ class Decisions:
     def __init__(self, configuration: check.Configuration | None = None) -> None:
         """Read the decisions in the words that configuration declares."""
         self.configuration = configuration if configuration is not None else check.Configuration.declared()
-        self.directory = SPECS / "adr"
+        self.directory = check.HERE.decisions
 
     def __repr__(self) -> str:
         """The directory the decisions are read from."""

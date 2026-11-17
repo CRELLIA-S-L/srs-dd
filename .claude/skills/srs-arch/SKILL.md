@@ -72,7 +72,7 @@ What a cut is drawn from is in *Naming a part*, `srs-dd/arch.md`.
 3. **List the requirements it carries**, from what the specification says realizes those files: `srs-dd/spec list --code <path>`. Where the configuration derives them, *Derived requirements* in `srs-dd/arch.md` says what the record writes instead, and the rationale says why it kept an entry.
 4. **Declare its dependencies** where they are real. `depends_on` is the model a person writes, not derived from the links between requirements — derived that way on the framework's own code it gave twenty-five edges against seven real ones. The checker reads only Python by itself; for any other language the project lists its edges in `arch/edges.json`, or the model has nothing that ever disagrees with it.
 
-Every choice that could have gone another way goes into an ADR in `specs/adr/`: the layer records the cut, the ADR why this cut and not the neighbouring one.
+Every choice that could have gone another way is written by `srs-dd/spec decide`: the layer records the cut, the ADR why this cut and not the neighbouring one.
 
 ## Redrawing a part
 

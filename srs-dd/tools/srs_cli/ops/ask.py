@@ -34,7 +34,7 @@ import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Voice
+from srs_cli.ops.base import Said, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("ask")
@@ -51,34 +51,14 @@ class Asked:
 
     def __init__(self, text: str, about: str) -> None:
         """The text as it arrived on the standard input, and what the call said it is about."""
-        self.lines = text.replace("\r\n", "\n").split("\n")
+        self.said = Said(text)
         self.about = about.strip()
         self.specification = check.Specification()
         self.today = datetime.date.today().isoformat()  # noqa: DTZ011 — the day of whoever writes it
 
     def __repr__(self) -> str:
         """The title, which is what a failure in a lab is about."""
-        return f"Asked({self.title()})"
-
-    def title(self) -> str:
-        """The first line that says anything, which is the question's title."""
-        for line in self.lines:
-            if line.strip():
-                return line.strip()
-        return ""
-
-    def body(self) -> list[str]:
-        """What is being asked: everything under the title, with the blank lines before it dropped."""
-        body: list[str] = []
-        for index, line in enumerate(self.lines):
-            if line.strip():
-                body = self.lines[index + 1 :]
-                break
-        while body and not body[0].strip():
-            body.pop(0)
-        while body and not body[-1].strip():
-            body.pop()
-        return body
+        return f"Asked({self.said.title})"
 
     def answer(self) -> Answer:
         """The identifier written, or the reason nothing was."""
@@ -103,9 +83,9 @@ class Asked:
                 f"this project keeps no {document.name} — a question goes in the document "
                 "a project keeps for them, and the words of its heading are the project's"
             )
-        if not self.title():
+        if not self.said.title:
             return SAYS.refuses("nothing on the standard input: the title comes first, then what is being asked")
-        if not self.body():
+        if not self.said.body:
             return SAYS.refuses(
                 "nothing under the title: a question that does not say what is being asked "
                 "is a heading, and the decision it needs is what somebody opens it for"
@@ -169,7 +149,7 @@ class Asked:
         named = ", ".join(item.strip() for item in self.about.split(",") if item.strip())
         about = f"[{named}]" if named else "[]"
         return [
-            f"## {identifier} — {self.title()}",
+            f"## {identifier} — {self.said.title}",
             "",
             "```yaml",
             "status: open",
@@ -178,7 +158,7 @@ class Asked:
             f"created: {self.today}",
             "```",
             "",
-            *self.body(),
+            *self.said.body,
         ]
 
 

@@ -135,6 +135,9 @@ jobs:
       - name: Define smoke
         run: tests/define-smoke.sh
 
+      - name: Decide smoke
+        run: tests/decide-smoke.sh
+
       - name: Rewrite smoke
         run: tests/rewrite-smoke.sh
 

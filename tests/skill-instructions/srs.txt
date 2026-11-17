@@ -6,6 +6,7 @@
 
 # commands
 srs-dd/spec check
+srs-dd/spec decide
 srs-dd/spec grounds
 srs-dd/spec grounds --blast
 # The bare viewer dropped on 2026-10-28: the procedure reaches every reading
@@ -43,7 +44,9 @@ specs/02-overview.md
 specs/90-traceability.md
 specs/91-open-issues.md
 srs-dd/standard.md
-specs/adr/
+# The decisions directory dropped on 2026-11-17: a decision is written by
+# `srs-dd/spec decide`, listed above, and an instruction naming the
+# directory sends an agent to edit the file (INV-SPEC-210).
 specs/constitution.md
 !specs/srs-config.json
 

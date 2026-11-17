@@ -5,6 +5,7 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
+srs-dd/spec decide
 srs-dd/spec check
 # The bare viewer dropped on 2026-10-28: the procedure reaches every reading
 # through the command's operations, each listed above by its own name.
@@ -20,7 +21,9 @@ srs-dd/spec vocabulary
 # files
 AGENTS.md
 srs-dd/standard.md
-specs/adr/
+# The decisions directory dropped on 2026-11-17: a decision is written by
+# `srs-dd/spec decide`, listed above, and an instruction naming the
+# directory sends an agent to edit the file (INV-SPEC-210).
 !specs/srs-config.json
 
 # the field the dialog fills rather than asks about
