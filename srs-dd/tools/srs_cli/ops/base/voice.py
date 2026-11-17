@@ -9,6 +9,16 @@ from __future__ import annotations
 from srs_cli.base.surface import PROGRAM, REFUSED, Answer
 
 
+def article(word: str) -> str:
+    """The article a word of the format takes in a refusal: `an element`, `a bet`.
+
+    Here rather than in each operation that names a kind of record to a
+    person: two of them refuse by naming the kind, and a refusal that reads
+    `a element` is one somebody has to stop and re-read.
+    """
+    return "an" if word[:1].lower() in "aeiou" else "a"
+
+
 # implements: IF-DB-010, IF-DB-020
 # The name is state, not a parameter: an operation has one and says it in
 # every refusal it makes, and threading it through each call is how four

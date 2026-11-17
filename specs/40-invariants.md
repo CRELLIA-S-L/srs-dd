@@ -475,16 +475,18 @@ tests: [tests/grounds-check.sh]
 created: 2026-08-20
 ```
 
-The grounds layer's commands **shall not** modify a record in the register.
+The grounds layer's commands **shall not** modify a record in the register, except to append a measurement to a hypothesis's evidence.
 
 **Rationale.** `CON-GND-010` draws the boundary of the register and says nothing about what happens inside it, which leaves the tool free to edit the entries themselves.
 That freedom is one the subsystem must not have.
-Evidence is appended and never rewritten; a hypothesis whose term has run out is reported and left alone, because expiry is not a verdict and a tool that changed the status would be answering a question only a measurement can answer.
+A hypothesis whose term has run out is reported and left alone, because expiry is not a verdict and a tool that changed the status would be answering a question only a measurement can answer.
 
 The instinct is the framework's own: `FR-VIEW-080` forbids the viewer to modify anything under `specs/`, and the reason carries over unchanged — authored content belongs to whoever authored it, and a tool that improves it is a tool nobody can trust with the rest.
 
+**The one exception, taken on 2026-11-17.** Evidence is appended and never rewritten, and appending it is the single act in this register where a tool is worth having: the row is five cells of data a measurement produced, the verdict is one of two words, and the moment it is written is the moment the hypothesis was won or lost — which is the one moment the register has to be right about. So that append is permitted, and nothing else is: no status, no field, no sentence of what somebody wrote, and no row already in the table, which `FR-GND-200` catches a person for and this forbids the machinery. A new record is still authored rather than written, which is what the title of this constraint says.
+
 The dashboard is not a record.
-It is generated output living in the register, governed by `CON-GND-020`, and writing it is the one thing these commands do inside `grounds/`.
+It is generated output living in the register, governed by `CON-GND-020`, and writing it is the other thing these commands do inside `grounds/`.
 
 ### INV-ARCH-010 — An element is recorded in one direction only
 
@@ -1007,7 +1009,7 @@ derives_from: []
 depends_on: [FR-SPEC-080, FR-SPEC-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/drop.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/setting.py]
+code: [srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/archive.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/drop.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/setting.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh, tests/dates-smoke.sh]
 created: 2026-11-09
 ```

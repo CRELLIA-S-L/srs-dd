@@ -144,6 +144,9 @@ jobs:
       - name: Architecture write smoke
         run: tests/arch-write-smoke.sh
 
+      - name: Grounds measure smoke
+        run: tests/grounds-measure-smoke.sh
+
       - name: Rewrite smoke
         run: tests/rewrite-smoke.sh
 

@@ -355,6 +355,18 @@ cd "$(dirname "$0")/.."
 #               rather than paid for by cutting an instruction, which is
 #               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
+#   2026-11-17: 3 500 -> 3 600, the same word and the same reason, for the two
+#               writes the optional layers gained: a record of the
+#               architecture layer (FR-ARCH-1005) and the one write the
+#               grounds register permits, a measurement appended to a
+#               hypothesis (FR-GND-590). Each is named in the paragraph of
+#               its own layer, with the one thing a caller has to know — the
+#               kind the record is of, and that a row is appended and never
+#               edited — because an agent that does not find the operation
+#               edits the file. The guide stood 21 words over 3 500 with the
+#               two sentences in it. Raised rather than paid for by cutting
+#               an instruction, which is INV-SKILL-020; FR-SKILL-620 lowers
+#               it to the file before a release.
 OWN=2000
 #   2026-11-17: the transitive budget 9 400 -> 9 500, for the architecture
 #               procedure alone: the layer's three kinds of record are
@@ -365,7 +377,7 @@ OWN=2000
 #               rather than paid for by cutting it, which is INV-SKILL-020;
 #               FR-SKILL-620 lowers it to the file before a release.
 TRANSITIVE=9500
-GUIDE=3500
+GUIDE=3600
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

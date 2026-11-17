@@ -1392,3 +1392,24 @@ When asked for the dashboard as a page, a command of the register's own **shall*
 **Rationale.** The readings the dashboard carries are specified without a form — `FR-GND-130` and its neighbours say what it states — so this adds the form alone.
 Printed and not written: `CON-GND-010` leaves the register's commands nothing to write outside it, and the markdown dashboard the gate compares byte for byte (`FR-GND-370`) stays the one generated file.
 Self-contained for the reason `FR-ARCH-520` gives.
+
+### FR-GND-590 — A measurement is appended to a hypothesis by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [CON-GND-030, FR-GND-200]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/base/address.py]
+tests: [tests/grounds-measure-smoke.sh]
+created: 2026-11-17
+```
+
+Given a hypothesis and the cells of one measurement, one operation **shall** append that row to the hypothesis's evidence, leaving every row already there and every other part of the record as they were, and answer with the hypothesis it wrote under.
+
+**Rationale.** The one act of this register a tool is worth having, and the one `CON-GND-030` was narrowed for on 2026-11-17: a measurement is five cells of data, its verdict is one of two words, and the moment it lands is the moment a hypothesis was won or lost — which is the moment the register has to be right about, and the moment a hand reaches for the file.
+
+What the operation does not do is the rest of what follows a measurement: the status a hypothesis then carries is a judgement, and `CON-GND-030` keeps it with whoever makes it. Whether the verdict is one the sample can carry is the checker's — it computes the interval and says where a row crossed a threshold the sample cannot support (`FR-GND-130`) — so this refuses a row the format cannot hold and judges nothing beyond that.
+Appended under the table the record already carries, found as every reading of this register finds it, by the one column only the evidence table has; a hypothesis carrying no table yet gets one with the heading the format declares.

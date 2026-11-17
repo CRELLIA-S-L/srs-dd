@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation, reported
-from srs_cli.ops.base import Page, Said, Voice
+from srs_cli.ops.base import Page, Said, Voice, article
 from srs_cli.read import arch, parse
 
 SAYS = Voice("arch")
@@ -95,7 +95,7 @@ class Drafted:
             named = KINDS[self.kind][0]
             return SAYS.refuses(
                 "{} {} carries {} and this block has no {}".format(
-                    "an" if named[0] in "aeiou" else "a",
+                    article(named),
                     named,
                     ", ".join(KINDS[self.kind][2]),
                     ", ".join(lost),

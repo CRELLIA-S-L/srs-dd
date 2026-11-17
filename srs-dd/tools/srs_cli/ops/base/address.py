@@ -116,6 +116,29 @@ class Span:
             held.pop()
         return held
 
+    # implements: FR-GND-590
+    # Written for the one write the grounds register permits — a measurement
+    # appended under the table a hypothesis carries — and kept here with the
+    # rest of what a record's span answers, because the next caller that
+    # changes one part of a record will copy it otherwise.
+    def replaced(self, block: list[str]) -> bool:
+        """Write the file back with the record's lines replaced by these, and say whether it was found.
+
+        For the caller that changes one part of a record it has read: the
+        lines around it are written back exactly as they were read, so a
+        record somewhere else in the file cannot move by a line.
+        """
+        self.lines = self.path.read_text(encoding="utf-8").split("\n")
+        opened = self._opens()
+        if opened is None:
+            return False
+        ends = self._ends(opened + 1)
+        kept = [*self.lines[:opened], *block, *self.lines[ends:]]
+        self.path.write_text("\n".join(kept).rstrip("\n") + "\n", encoding="utf-8")
+        return True
+
+    # srs-end: FR-GND-590
+
     def cut(self) -> bool:
         """Take the record out of the file, and say whether it was found.
 

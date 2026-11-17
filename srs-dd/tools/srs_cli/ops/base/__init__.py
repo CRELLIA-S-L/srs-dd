@@ -21,7 +21,8 @@ identifier names — which file holds it and which kind it is, asked of the
 specification rather than guessed, by every operation that writes one;
 beside it a `Span` is the lines that record stands in and a `Published` is
 whether the history carries it, which is what the two operations that take a
-record away have to know.
+record away have to know. Beside the six an `article` is the one word of
+English two refusals need in front of the name of a kind.
 
 The package sits inside the operations directory on purpose: a plugin imports
 from here downward, and what this package itself needs — the tooling of the
@@ -45,6 +46,18 @@ from srs_cli.ops.base.filters import FILTERS, Filter
 from srs_cli.ops.base.page import Page
 from srs_cli.ops.base.repository import Repository
 from srs_cli.ops.base.said import Said
-from srs_cli.ops.base.voice import Voice
+from srs_cli.ops.base.voice import Voice, article
 
-__all__ = ["FILTERS", "SHIPPED", "Addressed", "Filter", "Page", "Published", "Repository", "Said", "Span", "Voice"]
+__all__ = [
+    "FILTERS",
+    "SHIPPED",
+    "Addressed",
+    "Filter",
+    "Page",
+    "Published",
+    "Repository",
+    "Said",
+    "Span",
+    "Voice",
+    "article",
+]

@@ -4,6 +4,7 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
+srs-dd/spec grounds --measured
 srs-dd/spec grounds
 srs-dd/spec grounds --cite
 # The bare viewer dropped on 2026-10-28: the procedure reaches every reading
