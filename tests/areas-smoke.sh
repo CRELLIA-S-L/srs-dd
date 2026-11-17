@@ -84,6 +84,27 @@ refused "a sentence with no area to put it under" "goes with --add" \
         --description "an area nobody named"
 # srs-end: FR-SPEC-160
 
+# verifies: FR-SPEC-150
+# A project the installer never ran in: the first declaration opens the file
+# the project keeps its settings in, so a hand-copied install is configured
+# through the operations rather than by writing that file.
+mkdir -p bare/specs
+cp -R srs-dd bare/
+( cd bare || exit 9
+  ./srs-dd/spec areas --add CORE --description "The core of this project" > /tmp/areas.bare 2>&1 \
+    || { echo "FAIL FR-SPEC-150 - nothing was declared where the project had no configuration"; exit 1; }
+  python3 - <<'ONE'
+import json
+import sys
+held = json.load(open("specs/srs-config.json", encoding="utf-8"))
+if held != {"areas": {"CORE": {"description": "The core of this project"}}}:
+    print("FAIL FR-SPEC-150 - the configuration a first declaration opened holds %r" % held)
+    sys.exit(1)
+ONE
+) || exit 1
+rm -rf bare
+# srs-end: FR-SPEC-150
+
 cd "$FRAMEWORK" 2>/dev/null || cd - >/dev/null
 rm -rf "$LAB"
 echo "areas-smoke: an area is declared by the operation, and a name no area may carry is refused"

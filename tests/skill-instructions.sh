@@ -25,6 +25,7 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-1000
 # file verifies: FR-SKILL-1010
 # file verifies: FR-SKILL-1020
+# file verifies: INV-SPEC-210
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
 # token per line, `#` for a comment. A command token is `srs-dd/spec <op>`,
 # `tools/x.py`, or either of those with a flag; with a flag it holds when

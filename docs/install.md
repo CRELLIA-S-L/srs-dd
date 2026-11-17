@@ -108,5 +108,5 @@ Copied by hand, the tooling arrives as it is written here: with this framework's
 Neither breaks anything while your `code_roots` leave `tools/` out, which the default does.
 Where you do put `tools/` on your code roots, either run the installer instead — it removes them — or take those lines out yourself.
 
-Then write `specs/srs-config.json` by hand — the keys are documented in the Configuration section of `srs-dd/standard.md`.
-Add `framework_url` pointing at the repository you copied from, so `srs-dd/spec upgrade` knows where to go back to.
+Then declare the settings through the command, which opens the file on its first write: `srs-dd/spec areas --add <AREA> --description <text>` for each requirement area, and `srs-dd/spec setting <KEY>=<VALUE>` for every other key — the keys are documented in the Configuration section of `srs-dd/standard.md`.
+Among them `framework_url`, which points at the repository you copied from so that `srs-dd/spec upgrade` knows where to go back to: `srs-dd/spec setting framework_url=<url>`.

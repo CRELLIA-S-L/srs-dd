@@ -49,6 +49,7 @@ as shown above
 # `srs-dd/spec decide`, which both guides name, and an instruction naming
 # the directory sends an agent to edit the file (INV-SPEC-210).
 srs-dd/spec decide
+srs-dd/spec setting
 offer to author
 SRS-DD-ART-060
 trailing parenthesis

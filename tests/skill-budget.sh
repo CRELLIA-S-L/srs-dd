@@ -330,9 +330,22 @@ cd "$(dirname "$0")/.."
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
 #               a release.
+#   2026-11-17: 3 300 -> 3 400, the same word and the same reason, for the
+#               two acts that finish the set INV-SPEC-210 counted: recording
+#               a decision and writing a setting (FR-SPEC-260,
+#               FR-SPEC-270). Each is named where a caller would look for
+#               it, with the one thing a reader has to know before calling
+#               it — that the status of a decision is the project's own word
+#               and that the areas keep their own operation — because an
+#               agent that does not find the operation edits the file, which
+#               is what INV-SPEC-210 exists to stop. The guide stood 65
+#               words over 3 300 with the two lines in it. Raised rather
+#               than paid for by cutting an instruction, which is
+#               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=3300
+GUIDE=3400
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

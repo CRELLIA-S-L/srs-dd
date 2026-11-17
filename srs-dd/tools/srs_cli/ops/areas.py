@@ -32,6 +32,18 @@ class Declarations:
         """The project, so a failure in a lab says whose declarations were read."""
         return f"Declarations({self.project.root})"
 
+    def _held(self) -> dict:
+        """The configuration as the file holds it, or nothing where the project has written none yet.
+
+        A project the installer never ran in has the file to write rather
+        than to edit: the first declaration opens it, as the engine opens the
+        first file of a type a project keeps none of.
+        """
+        config = self.project.config
+        if not config.exists():
+            return {}
+        return json.loads(config.read_text(encoding="utf-8"))
+
     def add(self, name: str, said: str) -> Answer:
         """Declare that area with the sentence saying what it holds, or refuse the name.
 
@@ -41,7 +53,7 @@ class Declarations:
         of it would have raised.
         """
         check.Configuration.load(self.project)
-        held = json.loads(self.project.config.read_text(encoding="utf-8"))
+        held = self._held()
         declared = held.get("areas", {})
         # implements: FR-SPEC-160
         # Before the file is opened for writing, and in the format's own

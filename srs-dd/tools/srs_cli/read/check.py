@@ -321,8 +321,14 @@ class ConfigurationError(Exception):
     """
 
     def __init__(self, message: str) -> None:
-        """The complaint, prefixed with the file it is about, as a reader sees it."""
+        """The complaint, prefixed with the file it is about, as a reader sees it.
+
+        The bare sentence is kept beside it: an operation that refuses a call
+        before the file has been touched says what is wrong with the value it
+        was given, and the file is not to blame for it yet.
+        """
         super().__init__(f"specs/srs-config.json: {message}")
+        self.complaint = message
 
 
 # implements: IF-SPEC-060

@@ -287,7 +287,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: [FR-SPEC-080]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/setting.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh]
 created: 2026-11-09
 ```
@@ -582,3 +582,44 @@ The number is the operation's for the reason `FR-SPEC-090` gives — one named b
 The head is not the caller's either: `IF-SPEC-030` defines what a decision is read by, three readings depend on it, and an operation that writes it writes the one shape all three accept, the same way the marker opening a part of a record's prose is the operation's and not its caller's (`FR-SPEC-230`).
 The status inside that head is the caller's, and is asked for rather than defaulted: the format fixes no set of words for it and cites it as written in whatever language the project writes, so a default would be an English word in the records of a project that writes none (`INV-SPEC-150`).
 What may stand in the body is already held by `INV-SPEC-160` and `FR-SPEC-030` and is not said again here: the operation writes the body it is given and judges none of it.
+
+### FR-SPEC-270 — A setting of the configuration is written by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/setting.py]
+tests: [tests/setting-smoke.sh]
+created: 2026-11-17
+```
+
+Given the name of a setting and the value it takes, one operation **shall** write that setting into the project's configuration and answer with the name it wrote, leaving every other setting as the file held it.
+
+**Rationale.** The last of the eight acts `INV-SPEC-210` counted: an area has had an operation since `FR-SPEC-150`, and every other key of the configuration — the roots, the extensions, the lexicon's words, the price of a rule, the addresses — was written by opening the file, which is the one instruction the framework still gives about a file of the specification rather than about an operation.
+
+The value is judged by the reading that judges the file: a candidate configuration is built and handed to the same object every other reading of this project constructs, and the write happens only where that object accepts it. So a value this refuses is a value the next check would have refused, in the same sentence, and the forms an earlier version of the format used are refused here with the conversion named as `FR-SPEC-170` asks — without this operation holding a second copy of what a setting may be.
+What is written back is the file as it was read with one key replaced, for the reason `FR-SPEC-150` writes a declaration that way: a project keeps its lexicon, its roots and its rules in one file, and a write of one of them is not a rewrite of the rest.
+
+### FR-SPEC-280 — A name no setting carries is refused at the write
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: [FR-SPEC-270]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/setting.py]
+tests: [tests/setting-smoke.sh]
+created: 2026-11-17
+```
+
+Where the name given is no setting this operation writes — one the format does not define, the one an operation of its own declares, or a setting of settings named without the one inside it — the operation that writes a setting **shall** refuse it and name what it found.
+
+**Rationale.** The pair of `FR-SPEC-160`, for the same reason: a name is refused before the file is opened, and the refusal says which of the two it was rather than only saying no.
+The areas are the one key this operation does not write, because `FR-SPEC-150` writes them with a refusal of its own that reads the name against what an identifier may carry and against what the project already declares; two ways into one key is how one of them comes to be the way that skips a check.
+A name the format does not define is refused rather than written, because a key nothing reads is a setting a project believes it has.
