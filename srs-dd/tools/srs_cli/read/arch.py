@@ -3428,7 +3428,7 @@ class Draft:
             f"A draft cut, printed and never written: {len(self.groups):d} "
             f"director{'y' if len(self.groups) == 1 else 'ies'} holding files no part carries.\n"
             "A part has a responsibility and a name, and neither is computable — rename, split and "
-            "merge these, then paste what survives into arch/00-elements.md.\n\n"
+            "merge these, then write what survives with `srs-dd/spec arch --add E`.\n\n"
         )
         number = self.first
         for where in sorted(self.groups):

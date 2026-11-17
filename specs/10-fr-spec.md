@@ -287,7 +287,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: [FR-SPEC-080]
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/setting.py]
+code: [srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/decide.py, srs-dd/tools/srs_cli/ops/new.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/ops/setting.py]
 tests: [tests/set-smoke.sh, tests/new-smoke.sh]
 created: 2026-11-09
 ```
@@ -429,7 +429,7 @@ derives_from: []
 depends_on: [IF-SPEC-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/base/said.py]
+code: [srs-dd/tools/srs_cli/ops/ask.py, srs-dd/tools/srs_cli/ops/base/page.py, srs-dd/tools/srs_cli/ops/base/said.py]
 tests: [tests/ask-smoke.sh]
 created: 2026-11-16
 ```

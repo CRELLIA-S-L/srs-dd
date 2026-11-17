@@ -29,21 +29,15 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import re
 import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Said, Voice
+from srs_cli.ops.base import Page, Said, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("ask")
 STEP = 10
-# A line that is nothing but one italicised sentence: how a document of
-# records that holds none says so, in whatever language it says it in. It is
-# the one line a first question takes the place of, and it is recognised by
-# its shape because its words are the project's.
-RE_PLACEHOLDER = re.compile(r"^\s*\*[^*\s].*\*\s*$")
 
 
 class Asked:
@@ -69,7 +63,7 @@ class Asked:
         held = self._taken(document) | self._archived()
         number = max(held) + STEP if held else STEP
         identifier = f"Q-{number:03d}"
-        Page(document).written(self._block(identifier))
+        Page(document, check.RE_QUESTION_HEADING).written(self._block(identifier))
         # implements: INV-SPEC-190
         # The identifier alone, as every other write of a record answers:
         # which document it landed in is the tooling's business.
@@ -160,37 +154,6 @@ class Asked:
             "",
             *self.said.body,
         ]
-
-
-class Page:
-    """The document the question is written into, at the end of what it already holds."""
-
-    def __init__(self, where: Path) -> None:
-        """That file, read as the lines it holds."""
-        self.path = where
-        self.lines = where.read_text(encoding="utf-8").rstrip("\n").split("\n")
-
-    def __repr__(self) -> str:
-        """The file, so a failure in a lab says which document was written."""
-        return f"Page({self.path})"
-
-    def written(self, block: list[str]) -> None:
-        """That block appended, with the line that said there were none taken out.
-
-        The line a project is installed with says the document holds no
-        question at the moment, and a document that answers its own first
-        entry with that is worse than one nobody had opened. It goes only
-        while nothing stands above it: afterwards such a line is somebody's
-        prose and not a statement about the document.
-        """
-        kept = self.lines if self._holds_one() else [line for line in self.lines if not RE_PLACEHOLDER.match(line)]
-        while kept and not kept[-1].strip():
-            kept.pop()
-        self.path.write_text("\n".join([*kept, "", *block]).rstrip("\n") + "\n", encoding="utf-8")
-
-    def _holds_one(self) -> bool:
-        """Whether the document already holds a question, by the heading one is found by."""
-        return any(check.RE_QUESTION_HEADING.match(line) for line in self.lines)
 
 
 # implements: FR-DB-020, FR-DB-040

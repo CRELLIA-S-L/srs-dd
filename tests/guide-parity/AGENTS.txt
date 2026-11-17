@@ -52,6 +52,7 @@ srs-dd/spec decide
 srs-dd/spec setting
 srs-dd/spec questions
 srs-dd/spec decisions
+srs-dd/spec arch --add
 offer to author
 SRS-DD-ART-060
 trailing parenthesis

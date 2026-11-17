@@ -356,7 +356,15 @@ cd "$(dirname "$0")/.."
 #               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
 OWN=2000
-TRANSITIVE=9400
+#   2026-11-17: the transitive budget 9 400 -> 9 500, for the architecture
+#               procedure alone: the layer's three kinds of record are
+#               written by an operation now (FR-ARCH-1005), and the two
+#               steps that said where a record goes say which call writes it
+#               instead. The pair stood 12 words over 9 400, and the words
+#               are an instruction rather than prose about one — raised
+#               rather than paid for by cutting it, which is INV-SKILL-020;
+#               FR-SKILL-620 lowers it to the file before a release.
+TRANSITIVE=9500
 GUIDE=3500
 
 # What is measured: every shipped procedure, and the two agent guides —

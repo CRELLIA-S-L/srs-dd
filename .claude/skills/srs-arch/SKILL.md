@@ -35,7 +35,7 @@ Four are about a design rather than a description, and are read in the two secti
 A part designed and not yet built is `proposed`, and the layer reads that status three ways: its files need not exist, it owns none of them yet, and it does answer for the obligations it names.
 
 1. **Work against the drivers, not the whole specification.** `srs-dd/spec arch --drivers`.
-2. **Name the parts** as *Naming a part* below says, with `status: proposed` and the paths the files will have.
+2. **Name the parts** as *Naming a part* below says, with `status: proposed` and the paths the files will have, each written with `srs-dd/spec arch --add E`, which gives it the next free number.
 3. **Judge each one before writing it down**, by five readings — a part that fails one is renamed, split or merged, not documented: its sentence names one responsibility; everything it carries serves that sentence; what it leans on is declared and the code agrees; the obligations it answers for can be read in one sitting; crossing into it has a shape, which `interface:` is for — a part nobody can say that of has no boundary; and what it exists to protect is named in `protects:`, or protecting nothing in particular is the answer.
 4. **Close the holes.** The checker lists every approved requirement no part answers for; while that list is not empty the design is unfinished, and each entry is a conversation, not a line to add. A `draft` requirement is not in it and is not designed against.
 5. **Read what the move would cost** before touching anything: `srs-dd/spec arch --plan` prints the files that change hands with both ends, the obligations that change part, the dependencies the design adds, and the parts it empties.
@@ -57,7 +57,7 @@ The record is `S-<NNN>`, in `arch/20-shapes.md` by convention, and its rules are
 
 ## Recording a move
 
-An agreed redraw is a record of its own — `M-<NNN>`, in `arch/10-moves.md` by convention — with `from`, `to`, `moves` and the `adr` it stands on; the format is in the standard. A part cut out of a bigger one is not a move but a design: there is no existing file to re-home. It is written when the redraw is agreed and closed when it is done, and the checker says when that is: a move whose every path is at the receiving end and none at the leaving one is finished. A path at neither end is a move that cannot be carried out as written — the file moved, or it belongs to a part the record never named.
+An agreed redraw is a record of its own — `M-<NNN>`, written with `srs-dd/spec arch --add M` — with `from`, `to`, `moves` and the `adr` it stands on; the format is in the standard. A part cut out of a bigger one is not a move but a design: there is no existing file to re-home. It is written when the redraw is agreed and closed when it is done, and the checker says when that is: a move whose every path is at the receiving end and none at the leaving one is finished. A path at neither end is a move that cannot be carried out as written — the file moved, or it belongs to a part the record never named.
 
 **Moving the files is where a redraw breaks a repository.** One file at a time, and the project's own checks between each: move complete units and never a range of lines; write the new file, verify it, and only then delete the old; keep the original until what replaced it passes; a handful per round, no more.
 

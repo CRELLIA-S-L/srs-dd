@@ -5,6 +5,7 @@
 
 # commands
 srs-dd/spec decide
+srs-dd/spec arch --add
 srs-dd/spec arch --draft
 srs-dd/spec arch --no-write
 srs-dd/spec arch --cite
@@ -28,7 +29,10 @@ arch/90-map.md
 
 # the forms inside a part, recovered one part at a time (FR-SKILL-680)
 one part at a time
-arch/20-shapes.md
+# The file of that kind dropped on 2026-11-17: the record is written by
+# `srs-dd/spec arch --add`, listed above, which puts it in the file the
+# layer keeps that kind in, and an instruction naming the file sends an
+# agent to edit it (INV-SPEC-210).
 
 # the moments another procedure hands this one its work, which arrive mid-task
 # and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped

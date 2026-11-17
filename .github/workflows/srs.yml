@@ -141,6 +141,9 @@ jobs:
       - name: Setting smoke
         run: tests/setting-smoke.sh
 
+      - name: Architecture write smoke
+        run: tests/arch-write-smoke.sh
+
       - name: Rewrite smoke
         run: tests/rewrite-smoke.sh
 
