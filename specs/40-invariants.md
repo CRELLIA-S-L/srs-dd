@@ -1023,14 +1023,14 @@ What the answer owes its caller is the identifier: for the operation that writes
 ### INV-SPEC-200 — A finding about a requirement names the requirement
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [INV-SPEC-190]
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/arch.py]
+tests: [tests/finding-address.sh, tests/arch-rules.sh]
 created: 2026-11-09
 ```
 

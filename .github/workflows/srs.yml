@@ -51,6 +51,9 @@ jobs:
       - name: Checker rules
         run: tests/checker-rules.sh
 
+      - name: Finding address
+        run: tests/finding-address.sh
+
       - name: Specification gate
         run: tests/spec-check.sh
 

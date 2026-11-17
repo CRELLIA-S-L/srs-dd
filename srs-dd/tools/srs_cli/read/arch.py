@@ -1893,7 +1893,9 @@ class RecordRules(Rules):
         if requirement.get("status") in APPROVED and requirement["id"] not in claimed:
             self.findings.rule(
                 "requirement-unassigned",
-                f"{requirement['path']} — {requirement['id']} is {requirement['status']} and no element answers for it",
+                # implements: INV-SPEC-200
+                f"{requirement['id']} is {requirement['status']} and no element answers for it",
+                # srs-end: INV-SPEC-200
             )
         # srs-end: FR-ARCH-320
         if requirement.get("status") not in REALIZED:
@@ -1901,7 +1903,12 @@ class RecordRules(Rules):
         if requirement["id"] not in claimed:
             self.findings.rule(
                 "requirement-uncarried",
-                f"{requirement['path']} — {requirement['id']} is {requirement['status']} and no element carries it",
+                # implements: INV-SPEC-200
+                # The requirement, not the file of the specification it
+                # stands in: this layer reports it and the specification is
+                # where it is answered.
+                f"{requirement['id']} is {requirement['status']} and no element carries it",
+                # srs-end: INV-SPEC-200
             )
         for path in requirement.get("code") or []:
             if owner_of(path, carried) is None:

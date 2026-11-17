@@ -8,9 +8,9 @@ Total requirements: 566.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 1 |
+| `deferred` | 0 |
 | `partial` | 0 |
-| `implemented` | 561 |
+| `implemented` | 562 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -574,7 +574,7 @@ Total requirements: 566.
 | **INV-SPEC-170** A requirement carries the date it was written | `implemented` | T | `srs-dd/standard.md`<br>`srs-dd/tools/srs_cli/read/check.py` | `tests/checker-rules.sh` |
 | **INV-SPEC-180** An instruction names the operation, not the tool behind it | `implemented` | T | `srs-dd/guide.md`<br>`AGENTS.md`<br>`skeleton/AGENTS.md`<br>`srs-dd/standard.md`<br>`srs-dd/arch.md`<br>`srs-dd/grounds.md`<br>`srs-dd/method.md`<br>`.claude/skills`<br>`README.md`<br>`CONTRIBUTING.md`<br>`docs/install.md`<br>`docs/upgrade.md`<br>`.githooks/pre-commit`<br>`ci/pre-commit`<br>`ci/github-workflow.yml`<br>`ci/gitlab-ci.yml`<br>`.github/workflows/srs.yml` | `tests/instruction-operations.sh` |
 | **INV-SPEC-190** A write answers with the record, not the file it wrote into | `implemented` | T | `srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/archive.py`<br>`srs-dd/tools/srs_cli/ops/ask.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/decide.py`<br>`srs-dd/tools/srs_cli/ops/drop.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/new.py`<br>`srs-dd/tools/srs_cli/ops/renumber.py`<br>`srs-dd/tools/srs_cli/ops/rewrite.py`<br>`srs-dd/tools/srs_cli/ops/set.py`<br>`srs-dd/tools/srs_cli/ops/setting.py` | `tests/set-smoke.sh`<br>`tests/new-smoke.sh`<br>`tests/dates-smoke.sh` |
-| **INV-SPEC-200** A finding about a requirement names the requirement | `deferred` | T | — | — |
+| **INV-SPEC-200** A finding about a requirement names the requirement | `implemented` | T | `srs-dd/tools/srs_cli/read/check.py`<br>`srs-dd/tools/srs_cli/read/arch.py` | `tests/finding-address.sh`<br>`tests/arch-rules.sh` |
 | **INV-SPEC-210** An instruction names the operation, not the file to edit | `implemented` | T | `AGENTS.md`<br>`skeleton/AGENTS.md`<br>`srs-dd/guide.md`<br>`docs/install.md`<br>`.claude/skills` | `tests/guide-parity.sh`<br>`tests/skill-instructions.sh` |
 | **INV-SPEC-220** A file that cannot be written is a refusal, not a failure | `implemented` | T | `srs-dd/tools/srs_cli/base/command.py` | `tests/unwritable.sh` |
 | **NFR-CHK-010** Validation stays under a second at 500 requirements | `implemented` | A | `srs-dd/tools/srs_cli/read/check.py` | — |

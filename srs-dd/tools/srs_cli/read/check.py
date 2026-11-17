@@ -1230,6 +1230,18 @@ def file_range_of(rel: str) -> tuple[int | None, int | None, str | None]:
 # configuration and write into the same findings. Written out as one
 # function, those were forty-nine branches over three lists passed to each
 # of them.
+#
+# implements: INV-SPEC-200
+# Every finding here opens with the identifier of the requirement it is
+# about, never with the file and line that requirement stands at: a reader
+# handed a place opens the file, and the next thing done to the record is an
+# edit by hand, past every rule the operations hold. Four keep their place
+# and the requirement's rationale names them — an identifier that is no
+# identifier and one used twice, a number past the thousand its file holds
+# and one outside the range its file's name states — because the file is
+# what those are about. What holds the rule over a finding written later is
+# `tests/finding-address.sh`, which reads the whole output rather than one
+# message.
 class Rules:
     """The judgement: every rule of the standard, over one specification."""
 
@@ -1271,12 +1283,12 @@ class Rules:
         for field in LIST_FIELDS:
             value = req.meta.get(field)
             if value is not None and not isinstance(value, list):
-                self.findings.error(f"{req.where} — {field} must be a bracketed list, e.g. {self._example(field)}")
+                self.findings.error(f"{req.id} — {field} must be a bracketed list, e.g. {self._example(field)}")
                 req.meta[field] = []
         for field in SCALAR_FIELDS:
             value = req.meta.get(field)
             if isinstance(value, list):
-                self.findings.error(f"{req.where} — {field} must be a single value, not a list")
+                self.findings.error(f"{req.id} — {field} must be a single value, not a list")
                 req.meta[field] = value[0] if value else ""
 
     @staticmethod
@@ -1299,7 +1311,7 @@ class Rules:
         if not self.configuration.identifier.match(req.id):
             self.findings.error(f"{req.where} — identifier does not match <TYPE>-<AREA>-<NNN>")
         if not req.title:
-            self.findings.error(f"{req.where} — requirement has no title")
+            self.findings.error(f"{req.id} — requirement has no title")
 
     def _keys(self, req: Requirement) -> None:
         """The keys a block carries: retired, unknown, exempt by name, and the required ones."""
@@ -1308,22 +1320,22 @@ class Rules:
             if key in RETIRED_FIELDS:
                 replacement, version = RETIRED_FIELDS[key]
                 became = f"renamed to {replacement!r}" if replacement else "withdrawn"
-                self.findings.error(f"{req.where} — key {key!r} was {became} in {version}")
+                self.findings.error(f"{req.id} — key {key!r} was {became} in {version}")
             # implements: IF-SPEC-010
             # A key the format declares neither required nor optional is
             # tolerated, which is what lets a later version add one.
             elif key not in KNOWN_FIELDS:
-                self.findings.rule("unknown-key", f"{req.where} — unknown field {key!r}", req)
+                self.findings.rule("unknown-key", f"{req.id} — unknown field {key!r}", req)
             # srs-end: IF-SPEC-010
             # srs-end: FR-CHK-180
         for name in req.exempt:
             if name not in RULES:
-                self.findings.error(f"{req.where} — {self.permitted.unknown_rule(name)}")
+                self.findings.error(f"{req.id} — {self.permitted.unknown_rule(name)}")
         # A key absent is named absent: the value check would describe the symptom.
         # implements: FR-CHK-170
         missing = {key for key in REQUIRED_FIELDS if key not in req.meta}
         for key in sorted(missing):
-            self.findings.error(f"{req.where} — required key {key!r} is missing")
+            self.findings.error(f"{req.id} — required key {key!r} is missing")
         # srs-end: FR-CHK-170
         self._values(req, missing)
 
@@ -1349,7 +1361,7 @@ class Rules:
     def _statement(self, req: Requirement) -> None:
         """The statement is there, and binds with exactly one verb of the lexicon."""
         if not req.statement:
-            self.findings.error(f"{req.where} — no statement")
+            self.findings.error(f"{req.id} — no statement")
             return
         # implements: FR-CHK-020
         # The mechanical half of the rule against a compound statement; one verb carrying a
@@ -1357,11 +1369,9 @@ class Rules:
         found = len(self.configuration.modal.findall(req.statement))
         if found == 0:
             verbs = " / ".join(self.configuration.modal_verbs)
-            self.findings.error(f"{req.where} — no bolded modal verb from the lexicon ({verbs})")
+            self.findings.error(f"{req.id} — no bolded modal verb from the lexicon ({verbs})")
         elif found > 1:
-            self.findings.error(
-                f"{req.where} — {found} modal verbs, expected one: this is two requirements, split them"
-            )
+            self.findings.error(f"{req.id} — {found} modal verbs, expected one: this is two requirements, split them")
         # srs-end: FR-CHK-020
 
     # implements: FR-CHK-330
@@ -1380,7 +1390,7 @@ class Rules:
                 continue
             self.findings.rule(
                 "statement-link-unlisted",
-                f"{req.where} — {req.id} names {rid} in its statement and no link field carries it: "
+                f"{req.id} names {rid} in its statement and no link field carries it: "
                 "add it to derives_from, depends_on or refines",
                 req,
             )
@@ -1393,14 +1403,14 @@ class Rules:
         # implements: FR-CHK-050
         code = req.meta.get("code", [])
         if req.realized and not code:
-            self.findings.error(f"{req.where} — status {req.status} but the code field is empty")
+            self.findings.error(f"{req.id} — status {req.status} but the code field is empty")
         # srs-end: FR-CHK-050
         # Implementation ahead of approval.
         # implements: FR-CHK-070
         if req.status == "draft" and code:
             self.findings.rule(
                 "draft-with-code",
-                f"{req.where} — {req.id} is draft but the code field is not empty: implementation ahead of approval",
+                f"{req.id} is draft but the code field is not empty: implementation ahead of approval",
                 req,
             )
         # srs-end: FR-CHK-070
@@ -1408,15 +1418,15 @@ class Rules:
         for field in ("code", "tests"):
             for rel in req.meta.get(field, []):
                 if not (self.project.root / rel).exists():
-                    self.findings.error(f"{req.where} — {field} points to a nonexistent path {rel}")
+                    self.findings.error(f"{req.id} — {field} points to a nonexistent path {rel}")
         # srs-end: FR-CHK-055
         # Replacement for superseded requirements.
         # implements: FR-CHK-060, INV-SPEC-050
         replacement = req.meta.get("superseded_by", "")
         if req.status == "superseded" and not replacement:
-            self.findings.error(f"{req.where} — status superseded without superseded_by")
+            self.findings.error(f"{req.id} — status superseded without superseded_by")
         if replacement and req.status != "superseded":
-            self.findings.error(f"{req.where} — superseded_by present but status is {req.status!r}")
+            self.findings.error(f"{req.id} — superseded_by present but status is {req.status!r}")
         # srs-end: FR-CHK-060, INV-SPEC-050
 
     # implements: FR-CHK-030, FR-CHK-075, FR-CHK-190
@@ -1433,19 +1443,19 @@ class Rules:
     def _link(self, req: Requirement, field: str, target: str) -> None:
         """One link of one requirement, and what the status at each end makes of it."""
         if target not in self.by_id:
-            self.findings.error(f"{req.where} — link to nonexistent requirement {target}")
+            self.findings.error(f"{req.id} — link to nonexistent requirement {target}")
         elif target == req.id:
-            self.findings.error(f"{req.where} — requirement links to itself")
+            self.findings.error(f"{req.id} — requirement links to itself")
         elif req.realized and field in GROUND_FIELDS and self.by_id[target].status == "draft":
             self.findings.rule(
                 "rests-on-draft",
-                f"{req.where} — {req.id} is {req.status} and rests on draft {target} ({field}): approve or revisit it",
+                f"{req.id} is {req.status} and rests on draft {target} ({field}): approve or revisit it",
                 req,
             )
         elif not req.cancelled and field in GROUND_FIELDS and self.by_id[target].status == "withdrawn":
             self.findings.rule(
                 "rests-on-withdrawn",
-                f"{req.where} — {req.id} is {req.status} and rests on withdrawn {target} ({field}): "
+                f"{req.id} is {req.status} and rests on withdrawn {target} ({field}): "
                 "re-point it, promote it, or withdraw it too",
                 req,
             )
@@ -1456,8 +1466,7 @@ class Rules:
             successor = self.by_id[target].meta.get("superseded_by", "") or "its successor"
             self.findings.rule(
                 "rests-on-superseded",
-                f"{req.where} — {req.id} is {req.status} and rests on superseded {target} ({field}): "
-                f"re-point it at {successor}",
+                f"{req.id} is {req.status} and rests on superseded {target} ({field}): re-point it at {successor}",
                 req,
             )
             # srs-end: FR-CHK-320
@@ -1469,7 +1478,7 @@ class Rules:
         # Only where the method is `T`, and read from this requirement.
         # implements: FR-CHK-140
         if req.realized and req.meta.get("verification") == "T" and not req.meta.get("tests"):
-            self.findings.rule("test-missing", f"{req.where} — {req.id} says verification T and lists no test", req)
+            self.findings.rule("test-missing", f"{req.id} says verification T and lists no test", req)
         # srs-end: FR-CHK-140
 
     def _replacement(self, req: Requirement) -> None:
@@ -1478,9 +1487,9 @@ class Rules:
         if not replacement:
             return
         if replacement not in self.by_id:
-            self.findings.error(f"{req.where} — link to nonexistent requirement {replacement}")
+            self.findings.error(f"{req.id} — link to nonexistent requirement {replacement}")
         elif replacement == req.id:
-            self.findings.error(f"{req.where} — requirement links to itself")
+            self.findings.error(f"{req.id} — requirement links to itself")
 
     # srs-end: FR-CHK-030, FR-CHK-075, FR-CHK-190
 
@@ -1502,7 +1511,7 @@ class Rules:
         for req in self.requirements:
             if req.cancelled or req.id in touched:
                 continue
-            self.findings.rule("unlinked", f"{req.where} — {req.id} is linked to nothing, and nothing links to it", req)
+            self.findings.rule("unlinked", f"{req.id} is linked to nothing, and nothing links to it", req)
 
     # srs-end: FR-CHK-150
 
@@ -1556,6 +1565,7 @@ class Rules:
                 )
 
     # srs-end: FR-CHK-260
+    # srs-end: INV-SPEC-200
 
 
 class Claims:
@@ -1706,12 +1716,16 @@ class Mirror:
                     held = claims.by_field(field)
                     if rel not in held or req.id in held[rel]:
                         continue
+                    # implements: INV-SPEC-200
+                    # The requirement is what this one is about; the three
+                    # findings beside it are about a line of a file, which
+                    # has no identifier to be addressed by.
                     self.findings.rule(
                         "annotation-unpaired",
-                        f"{req.where} — {req.id} names {rel} in {field} and the file does not carry "
-                        f"`{keyword}: {req.id}`",
+                        f"{req.id} names {rel} in {field} and the file does not carry `{keyword}: {req.id}`",
                         req,
                     )
+                    # srs-end: INV-SPEC-200
 
     # srs-end: FR-CHK-200
 

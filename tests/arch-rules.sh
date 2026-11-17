@@ -345,6 +345,16 @@ depends_on: []
 Carries it.
 MD
 rule "FR-ARCH-070 requirement uncarried" 0 "FR-CORE-020 is implemented and no element carries it"
+# verifies: INV-SPEC-200
+# The finding opens with the requirement and not with the file of the
+# specification it stands in: a reader handed a place opens the file, and the
+# answer to this finding is a record of this layer rather than an edit there.
+grep -q "^warning: FR-CORE-020 is implemented and no element carries it" /tmp/srs-arch.log \
+    || { echo "FAIL INV-SPEC-200 — the finding is addressed by something other than the requirement"
+         cat /tmp/srs-arch.log; exit 1; }
+absent "specs/10-fr-core.md — FR-CORE-020" /tmp/srs-arch.log
+passes=$((passes + 1))
+# srs-end: INV-SPEC-200
 
 # srs-end: FR-ARCH-070
 # --- verifies: FR-ARCH-080 — an element carrying no requirement.
@@ -1555,7 +1565,7 @@ depends_on: []
 
 Carries every file and every realized obligation.
 MD
-rule "FR-ARCH-320 a note by default" 0 "note: specs/10-fr-core.md — FR-CORE-070 is deferred"
+rule "FR-ARCH-320 a note by default" 0 "note: FR-CORE-070 is deferred"
 silent "FR-ARCH-320 a strict run passes over the note" 0 "treated as errors" --strict
 printf '{"rules": {"requirement-unassigned": "warn"}}\n' > "$LAB/arch/arch-config.json"
 rule "FR-ARCH-320 priced up, it fails a strict run" 1 "treated as errors" --strict

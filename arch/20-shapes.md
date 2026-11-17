@@ -198,7 +198,7 @@ The project being read is named here because that is what decides which files th
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-140, FR-CHK-150, FR-CHK-190, FR-CHK-240, FR-CHK-320, FR-CHK-330, INV-SPEC-050]
+requirements: [FR-CHK-010, FR-CHK-020, FR-CHK-030, FR-CHK-040, FR-CHK-050, FR-CHK-060, FR-CHK-070, FR-CHK-075, FR-CHK-140, FR-CHK-150, FR-CHK-190, FR-CHK-240, FR-CHK-320, FR-CHK-330, INV-SPEC-050, INV-SPEC-200]
 names: [Rules, Cycles, CYCLE_FIELDS, DEPENDENCY_FIELDS]
 owns: [CYCLE_FIELDS, DEPENDENCY_FIELDS]
 ```
@@ -212,7 +212,7 @@ Every rule that needs more than one requirement to decide: the links, the cycles
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-055, FR-CHK-080, FR-CHK-200, FR-CHK-210, FR-CHK-270, FR-CHK-280, FR-CHK-290]
+requirements: [FR-CHK-055, FR-CHK-080, FR-CHK-200, FR-CHK-210, FR-CHK-270, FR-CHK-280, FR-CHK-290, INV-SPEC-200]
 names: [Annotated, Mirror, Claims, Sources, RE_ANNOTATION, RE_END, RE_FILE_SCOPE, RE_CODE_BEFORE, REGION_BOUND, ANNOTATED_ID, ID_SEGMENTS]
 owns: [REGION_BOUND, ANNOTATED_ID]
 ```
