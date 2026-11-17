@@ -1151,3 +1151,45 @@ Given the identifier of an open question, the reading that prints a record **sha
 **Rationale.** A question written as a record and readable only by opening the file it sits in is a record in name alone, and the instruction that sends a reader to a question today tells them to read the file and the entry whole. One reading over both kinds is also the whole of the reason for giving a question the shape of a requirement: a second reading written beside the first would be the mechanism this record kind exists not to need.
 
 What a question has and a requirement does not — the decision it needs — is printed as a question's own field, the way each kind's fields are printed today.
+
+### FR-VIEW-510 — The questions a project has are listed by a reading
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/questions.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-17
+```
+
+One reading **shall** print every question the project holds, open and settled alike, as a line each carrying its identifier, its status and its title, and only those of one status where the call names one.
+
+**Rationale.** A question is read by its identifier (`FR-VIEW-500`) and nothing answers "what is open" — the number has to come from somewhere, and the only place it was written down is the document, which a reader opens by eye or searches by a word they guessed. That is the shape this engine exists to remove, and it is the half nobody noticed while the writes were being built: the document was still the index.
+
+The settled ones are printed beside the open ones because a settled question keeps its number and is still read by it, and because what a project has already answered is what a reader asks for second; the narrowing by status is how the one question a caller came with is asked instead — the archive of a long-lived project is most of the list.
+A line each rather than a card: the identifier is what the next call takes, and the whole record is one `show` away.
+
+### FR-VIEW-520 — The decisions a project recorded are listed by a reading
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/decisions.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-17
+```
+
+One reading **shall** print every decision the project recorded as a line each carrying its identifier, its status and its title, and only those of one status where the call names one.
+
+**Rationale.** The journal had one index and it was the directory listing: `FR-VIEW-330` cites a decision whose number you already have, the model carries them all as JSON, and nothing printed the list. So the question "what has this project decided" was answered by reading file names — which is why the file name carried the title in the first place, and why taking it out of the name would have left the journal unreadable.
+
+The status is printed as the project wrote it, never translated, for the reason `IF-SPEC-030` gives; the narrowing by status is what finds the superseded ones in a journal of a hundred records.
+Ordered by identifier, which is the order they were decided in, because a journal read from the top is read for what was settled recently.

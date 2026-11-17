@@ -2559,3 +2559,106 @@ grep -qF "no question Q-990" /tmp/srs-view-question.out \
     || { echo "FR-VIEW-500 — it does not say which kind of record nobody holds"; cat /tmp/srs-view-question.out; exit 1; }
 echo "view-smoke: an open question is read by its identifier, with its own fields and what its links name"
 # srs-end: FR-VIEW-500
+
+# --- verifies: FR-VIEW-510 — the questions a project holds, listed: the count
+# --- with the tally of the statuses the format fixes, a line each in the form
+# --- a citation takes, the archived ones among them, and the narrowing to one
+# --- status.
+mkdir -p "$NAV/specs/archive"
+cat > "$NAV/specs/archive/91-open-issues.md" <<'MD'
+# What this project has settled
+
+## Q-020 — Whether a settled question is still listed
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-0001]
+created: 2026-11-16
+```
+
+**Found:** while moving the settled ones out of the way.
+
+**Decision needed:** nothing; this one is answered.
+MD
+( cd "$NAV" && ./srs-dd/spec questions ) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-510 — the questions were not listed"; cat /tmp/srs-view-list.out; exit 1; }
+python3 - <<'PY'
+import sys
+
+printed = open("/tmp/srs-view-list.out", encoding="utf-8").read()
+# The count, and the tally of the three statuses the format fixes for a question.
+if "2 questions   open 1 · settled 1 · withdrawn 0" not in printed:
+    sys.exit("FAIL FR-VIEW-510 - the count and the tally are not what the project holds:\n%s" % printed)
+# A line each, in the form a citation takes, so that a line of this answer is
+# what a report about that question has to carry anyway.
+for owed in ("Q-020 — Whether a settled question is still listed (settled)",
+             "Q-040 — Whether the thing is read the way a record is read (open)"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-510 - the listing does not carry %r:\n%s" % (owed, printed))
+# Ordered by number, which for a question moved to the archive is still its own.
+if printed.index("Q-020 ") > printed.index("Q-040 "):
+    sys.exit("FAIL FR-VIEW-510 - the questions are not ordered by number:\n%s" % printed)
+PY
+( cd "$NAV" && ./srs-dd/spec questions --status settled ) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-510 — the narrowing by status was refused"; cat /tmp/srs-view-list.out; exit 1; }
+grep -qF "1 question settled" /tmp/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-510 — the narrowed count does not name the status"; cat /tmp/srs-view-list.out; exit 1; }
+absent "Q-040 " /tmp/srs-view-list.out
+( cd "$NAV" && ./srs-dd/spec questions --status withdrawn ) > /tmp/srs-view-list.out 2>&1
+grep -qF "no question of that status among the 2 this project holds" /tmp/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-510 — an empty narrowing does not say what the project holds"; cat /tmp/srs-view-list.out; exit 1; }
+echo "view-smoke: the questions are listed with their statuses tallied, the archived ones among them"
+# srs-end: FR-VIEW-510
+
+# --- verifies: FR-VIEW-520 — the decisions a project recorded, listed: a line
+# --- each in the citation's form, ordered by number, the status as the project
+# --- wrote it, and the narrowing to one status.
+( cd "$NAV" && ./srs-dd/spec decide --status принято --about FR-CORE-020 <<'MD'
+Первое решение этого проекта
+
+Тело решения.
+MD
+) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the fixture's first decision was not written"; cat /tmp/srs-view-list.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec decide --status отклонено <<'MD'
+Второе решение этого проекта
+
+Тело решения.
+MD
+) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the fixture's second decision was not written"; cat /tmp/srs-view-list.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec decisions ) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the journal was not listed"; cat /tmp/srs-view-list.out; exit 1; }
+python3 - <<'PY'
+import sys
+
+printed = open("/tmp/srs-view-list.out", encoding="utf-8").read()
+if "2 decisions" not in printed:
+    sys.exit("FAIL FR-VIEW-520 - the count is not what the journal holds:\n%s" % printed)
+# The status as the project wrote it, never translated, and no tally: the
+# format fixes no set of words for a decision's status.
+for owed in ("ADR-0001 — Первое решение этого проекта (принято)",
+             "ADR-0002 — Второе решение этого проекта (отклонено)"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-520 - the journal does not carry %r:\n%s" % (owed, printed))
+if "·" in printed:
+    sys.exit("FAIL FR-VIEW-520 - a tally was printed over statuses the format does not fix:\n%s" % printed)
+if printed.index("ADR-0001 ") > printed.index("ADR-0002 "):
+    sys.exit("FAIL FR-VIEW-520 - the journal is not ordered by number:\n%s" % printed)
+PY
+( cd "$NAV" && ./srs-dd/spec decisions --status отклонено ) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the narrowing by status was refused"; cat /tmp/srs-view-list.out; exit 1; }
+grep -qF "1 decision отклонено" /tmp/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-520 — the narrowed count does not name the status as written"; cat /tmp/srs-view-list.out; exit 1; }
+absent "ADR-0001 " /tmp/srs-view-list.out
+# A file under the log whose first heading is no decision — an index, a
+# template, a draft nobody finished — is in no count and in no line.
+printf '# Notes nobody finished\n' > "$NAV/specs/adr/notes.md"
+( cd "$NAV" && ./srs-dd/spec decisions ) > /tmp/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the journal was not listed beside a file that is no decision"; cat /tmp/srs-view-list.out; exit 1; }
+grep -qF "2 decisions" /tmp/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-520 — a file that is no decision was counted"; cat /tmp/srs-view-list.out; exit 1; }
+absent "Notes nobody finished" /tmp/srs-view-list.out
+echo "view-smoke: the decisions are listed in the citation's form, with the status the project wrote"
+# srs-end: FR-VIEW-520

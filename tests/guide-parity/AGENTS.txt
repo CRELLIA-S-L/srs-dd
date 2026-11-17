@@ -50,6 +50,8 @@ as shown above
 # the directory sends an agent to edit the file (INV-SPEC-210).
 srs-dd/spec decide
 srs-dd/spec setting
+srs-dd/spec questions
+srs-dd/spec decisions
 offer to author
 SRS-DD-ART-060
 trailing parenthesis

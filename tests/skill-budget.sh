@@ -343,9 +343,21 @@ cd "$(dirname "$0")/.."
 #               than paid for by cutting an instruction, which is
 #               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
+#   2026-11-17: 3 400 -> 3 500, the same word and a reason from the other
+#               side: the two readings that were missing (FR-VIEW-510,
+#               FR-VIEW-520). The journal and the open questions had no
+#               listing — one record was read by its number and the whole
+#               set by opening a document or a directory, which is what the
+#               guide sent a reader to do. One line names both, because what
+#               a caller has to know is the same for the two: a line each in
+#               the citation's form, and `--status` to narrow. The guide
+#               stood 32 words over 3 400 with that line in it. Raised
+#               rather than paid for by cutting an instruction, which is
+#               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
 OWN=2000
 TRANSITIVE=9400
-GUIDE=3400
+GUIDE=3500
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

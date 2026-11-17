@@ -956,6 +956,56 @@ class Terminal:
 
     # srs-end: FR-VIEW-360
 
+    # implements: FR-VIEW-510
+    # The questions as lines rather than as cards: what a caller takes from
+    # this is the identifier, and the record itself is one reading away. In
+    # the citation's own form, so that a line of this answer is what a report
+    # about that question has to carry anyway.
+    def questions(self, status: str = "") -> None:
+        """Every question the project holds, open and settled alike, or those of one status."""
+        self._records("question", Questions().index(), status, counted=check.QUESTION_STATUSES)
+
+    # srs-end: FR-VIEW-510
+
+    # implements: FR-VIEW-520
+    # Read when the journal is asked for and not before, as a citation of a
+    # decision is: a listing of the requirements does not open the log.
+    def journal(self, status: str = "") -> None:
+        """Every decision the project recorded, or those whose status is the word the call gave."""
+        self._records("decision", Decisions().index(), status)
+
+    # srs-end: FR-VIEW-520
+
+    def _records(self, named: str, held: dict, status: str, counted: tuple = ()) -> None:
+        """A count of those records, the tally of whatever statuses the format fixes, then a line each.
+
+        Ordered by number and not as text, as every reading orders
+        identifiers; the narrowing is an exact word, because a status is the
+        project's own and this reading translates nothing.
+        """
+        ordered = sorted(held.values(), key=lambda entry: parse.id_key(entry["id"]))
+        wanted = [entry for entry in ordered if not status or entry["status"] == status]
+        self.writing.line(
+            "{} {}{}{}{}".format(
+                len(wanted),
+                named,
+                "" if len(wanted) == 1 else "s",
+                f" {status}" if status else "",
+                self._tally(held, counted) if counted and not status else "",
+            )
+        )
+        for entry in wanted:
+            self.writing.line(citation(entry))
+        if not wanted and held:
+            self.writing.aside(f"no {named} of that status among the {len(held)} this project holds\n")
+
+    @staticmethod
+    def _tally(held: dict, counted: tuple) -> str:
+        """How many of each status the format fixes, which is a tally only where it fixes them."""
+        return "   " + " · ".join(
+            f"{word} {sum(1 for entry in held.values() if entry['status'] == word)}" for word in counted
+        )
+
     # srs-end: FR-VIEW-290
     # implements: FR-VIEW-270, FR-VIEW-280, FR-VIEW-290
     def prose(self, args: object) -> None:
