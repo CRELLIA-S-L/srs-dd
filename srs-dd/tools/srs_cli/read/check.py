@@ -306,6 +306,22 @@ class Project:
 # the readings written against this module know them by: one fact each, so a
 # reading of another project asks that project rather than joining a path of
 # its own.
+# implements: FR-SPEC-290
+# The documents of the specification that are prose rather than records, by
+# the name a caller addresses each by. Here because the format decides which
+# files these are: the operation that replaces a section of one and the
+# reading that says which a project lacks both read it from here, and a
+# second spelling of the set is how one of them comes to know of a document
+# the other does not.
+PROSE = {
+    "glossary": "00-glossary.md",
+    "introduction": "01-introduction.md",
+    "overview": "02-overview.md",
+    "verification": "50-verification.md",
+    "constitution": "constitution.md",
+}
+# srs-end: FR-SPEC-290
+
 HERE = Project(ROOT)
 SPECS = HERE.specs
 TRACE = HERE.matrix

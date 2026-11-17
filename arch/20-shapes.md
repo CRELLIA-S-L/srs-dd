@@ -182,9 +182,9 @@ A kind of record is a type inside this form for the same reason an area is one: 
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-170, FR-CHK-180, FR-CHK-250, FR-CHK-260, FR-CHK-340, FR-CHK-350]
-names: [Requirement, Specification, Project, file_range_of, SKIP_FILES, SKIP_DIRS, RE_RANGE_NAME, RE_MAP_NAME, IN_SPECS, THOUSAND, HERE, ROOT, SPECS, CONFIG]
-owns: [SKIP_FILES, SKIP_DIRS, HERE, ROOT, SPECS, CONFIG]
+requirements: [FR-CHK-170, FR-CHK-180, FR-CHK-250, FR-CHK-260, FR-CHK-340, FR-CHK-350, FR-SPEC-290]
+names: [Requirement, Specification, Project, file_range_of, SKIP_FILES, SKIP_DIRS, RE_RANGE_NAME, RE_MAP_NAME, IN_SPECS, THOUSAND, HERE, ROOT, SPECS, CONFIG, PROSE]
+owns: [SKIP_FILES, SKIP_DIRS, HERE, ROOT, SPECS, CONFIG, PROSE]
 holds: [S-090]
 ```
 

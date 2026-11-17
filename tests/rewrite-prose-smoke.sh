@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# Replacing a section of a prose document: the body of the section named is
+# the text the call carried, whatever else the document holds stays where it
+# stood, the heading is taken as the document spells it — which is the
+# project's own word and not a list this operation carries — and the answer
+# names the document and the section rather than the file they stand in.
+#
+# Seven refusals leave the document byte for byte: a heading the document
+# does not carry, said with the headings it does; a word that is neither a
+# record's identifier nor a document of this specification; nothing on the
+# standard input; a section that holds other sections, where a body replaced
+# would take them with it; a section whose body holds a table an operation of
+# its own writes; one whose body holds a record, which is rewritten by its
+# identifier; and a document the project does not carry.
+set -eo pipefail
+unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
+unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
+cd "$(dirname "$0")/.."
+. tools/test_lib.sh
+LAB=/tmp/srs-rewrite-prose
+rm -rf "$LAB"
+python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$LAB" || exit 9
+HELD=specs/01-introduction.md
+
+writes() {
+    if ! ./srs-dd/spec rewrite "${@:2}" > /tmp/rewrite-prose.log 2>&1; then
+        echo "FAIL FR-SPEC-290 — $1 was refused"; cat /tmp/rewrite-prose.log; exit 1
+    fi
+}
+# Each refusal says which of them it is: a run that refused seven calls for
+# one reason passes every assertion that only counts them.
+refuses() {
+    if ./srs-dd/spec rewrite "${@:3}" > /tmp/rewrite-prose.log 2>&1; then
+        echo "FAIL FR-SPEC-290 — $1 was written rather than refused"; cat /tmp/rewrite-prose.log; exit 1
+    fi
+    grep -qF "spec rewrite: $2" /tmp/rewrite-prose.log \
+        || { echo "FAIL FR-SPEC-290 — $1 was refused in other words than its own"; cat /tmp/rewrite-prose.log; exit 1; }
+}
+
+# verifies: FR-SPEC-290
+# A section in the middle: more than one paragraph survives, and the sections
+# on either side of it stay as they were.
+writes "a section in the middle" introduction "1.2 Scope" <<'TEXT'
+What this project covers, and what it leaves to the people around it.
+
+A second paragraph, which is part of the body.
+TEXT
+grep -qF "introduction — 1.2 Scope rewritten" /tmp/rewrite-prose.log \
+    || { echo "FAIL FR-SPEC-290 — the answer does not name the document and the section"
+         cat /tmp/rewrite-prose.log; exit 1; }
+# The document and the section, not the file of the specification.
+absent "01-introduction" /tmp/rewrite-prose.log
+python3 - <<'PY'
+import sys
+
+held = open("specs/01-introduction.md", encoding="utf-8").read()
+for owed in ("# §1. Introduction", "## 1.1 Purpose", "## 1.2 Scope", "## 1.3 Audience",
+             "What this project covers, and what it leaves to the people around it.",
+             "A second paragraph, which is part of the body."):
+    if owed not in held:
+        sys.exit("FAIL FR-SPEC-290 - the write lost %r:\n%s" % (owed, held))
+if "What is inside the system boundary" in held:
+    sys.exit("FAIL FR-SPEC-290 - the body the starter carried is still there:\n%s" % held)
+if "Who reads this specification" not in held:
+    sys.exit("FAIL FR-SPEC-290 - the section after it lost its body:\n%s" % held)
+PY
+
+# The last section of a document: its body ends at the end of the file, and
+# nothing of the old one is left under the new.
+writes "the last section" introduction "1.3 Audience" <<'TEXT'
+Whoever maintains it, and whatever agent they work through.
+TEXT
+absent "Who reads this specification" "$HELD"
+grep -qF "Whoever maintains it, and whatever agent they work through." "$HELD" \
+    || { echo "FAIL FR-SPEC-290 — the last section was not replaced"; cat "$HELD"; exit 1; }
+
+# Another document of the set, and a heading in the project's own words
+# rather than in any this operation carries.
+cat > specs/02-overview.md <<'MD'
+# §2. Общее описание
+
+## 2.1 Место продукта
+
+Старое место.
+
+## 2.2 Классы пользователей
+
+Старые классы.
+MD
+writes "a heading the project worded itself" overview "2.1 Место продукта" <<'TEXT'
+Новое место продукта, одной строкой.
+TEXT
+grep -qF "Новое место продукта, одной строкой." specs/02-overview.md \
+    || { echo "FAIL FR-SPEC-290 — a heading in the project's own words was not found"
+         cat specs/02-overview.md; exit 1; }
+grep -qF "Старые классы." specs/02-overview.md \
+    || { echo "FAIL FR-SPEC-290 — the section beside it lost its body"; cat specs/02-overview.md; exit 1; }
+
+# A record is still addressed by its identifier through the same operation.
+writes "a record's statement" FR-CORE-010 statement <<'TEXT'
+The system **shall** carry the thing.
+TEXT
+grep -qF "FR-CORE-010 — statement rewritten" /tmp/rewrite-prose.log \
+    || { echo "FAIL FR-SPEC-290 — a record is no longer rewritten by this operation"
+         cat /tmp/rewrite-prose.log; exit 1; }
+
+# Every refusal, with the document left byte for byte.
+BEFORE=$(cksum < "$HELD")
+refuses "a heading the document does not carry" \
+    "no section 'Scope' of the introduction — it carries §1. Introduction, 1.1 Purpose, 1.2 Scope, 1.3 Audience" \
+    introduction "Scope" <<'TEXT'
+Something.
+TEXT
+refuses "a word that is neither a record nor a document" \
+    "intro is neither a record's identifier nor a prose document of this specification" \
+    intro "1.2 Scope" <<'TEXT'
+Something.
+TEXT
+printf '' | refuses "nothing on the standard input" \
+    "nothing on the standard input: a section of no characters is not a rewriting but a deletion" \
+    introduction "1.2 Scope"
+refuses "a section that holds other sections" \
+    "§1. Introduction of the introduction holds the sections 1.1 Purpose, 1.2 Scope, 1.3 Audience" \
+    introduction "§1. Introduction" <<'TEXT'
+Something.
+TEXT
+AFTER=$(cksum < "$HELD")
+[ "$BEFORE" = "$AFTER" ] \
+    || { echo "FAIL FR-SPEC-290 — a refused call wrote into the document"; exit 1; }
+
+# A body an operation of its own writes: the table of a document, and a
+# record standing in its own metadata block.
+cat > specs/50-verification.md <<'MD'
+# Verification
+
+## The suites
+
+| Check | What it covers |
+|---|---|
+| `tests/thing.sh` | the thing |
+
+## Known gaps
+
+Nothing yet.
+MD
+refuses "a section whose body holds a table" \
+    "The suites of the verification holds a table, which the operation that writes its rows writes" \
+    verification "The suites" <<'TEXT'
+Something.
+TEXT
+cat > specs/constitution.md <<'MD'
+# Constitution
+
+## ART-010 — The maintainer decides
+
+```yaml
+status: binding
+```
+
+What it obliges.
+MD
+refuses "a section whose body holds a record" \
+    "ART-010 — The maintainer decides of the constitution holds a record" \
+    constitution "ART-010 — The maintainer decides" <<'TEXT'
+Something.
+TEXT
+rm specs/constitution.md
+refuses "a document the project does not carry" "this project carries no constitution" \
+    constitution "ART-010" <<'TEXT'
+Something.
+TEXT
+# srs-end: FR-SPEC-290
+
+cd - >/dev/null
+rm -rf "$LAB"
+echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and seven calls are refused"

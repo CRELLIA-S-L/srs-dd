@@ -54,6 +54,7 @@ srs-dd/spec questions
 srs-dd/spec decisions
 srs-dd/spec arch --add
 srs-dd/spec grounds --measured
+srs-dd/spec rewrite <DOCUMENT> <SECTION>
 offer to author
 SRS-DD-ART-060
 trailing parenthesis

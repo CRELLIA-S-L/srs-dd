@@ -153,6 +153,9 @@ jobs:
       - name: Rewrite smoke
         run: tests/rewrite-smoke.sh
 
+      - name: Rewrite prose smoke
+        run: tests/rewrite-prose-smoke.sh
+
       - name: Drop smoke
         run: tests/drop-smoke.sh
 

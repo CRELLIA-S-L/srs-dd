@@ -66,7 +66,7 @@ When the target already has an SRS-shaped spec (numbered requirements in `specs/
 4. If validation fails, read the checker's output: wrong or incomplete lexicon (a missing verb form is the most common cause) — extend the lists and re-run; genuine spec defects — report them to the user instead of forcing the lexicon around them.
 5. After success: remind the user to commit `specs/90-traceability.md` with the tooling.
    A README of the project's own under `specs/` stays where it is — the standard lives in `srs-dd/standard.md` — and its rules are sorted the same way: what the standard already says needs nothing; a project rule the standard permits goes to `specs/constitution.md`; a rule the checker refuses is a practice the maintainer has to change — name it and stop.
-   What it said about the system rather than its rules goes to `specs/01-introduction.md` and `specs/00-glossary.md`. The README itself is the project's and is not edited.
+   What it said about the system rather than its rules is written with `srs-dd/spec rewrite introduction <the heading that section carries>` and `srs-dd/spec define <term> --means <what it means>`, each taking the text as the project words it. The README itself is the project's and is not edited.
 
 ## Upgrading
 

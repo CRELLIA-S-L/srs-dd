@@ -623,3 +623,25 @@ Where the name given is no setting this operation writes — one the format does
 **Rationale.** The pair of `FR-SPEC-160`, for the same reason: a name is refused before the file is opened, and the refusal says which of the two it was rather than only saying no.
 The areas are the one key this operation does not write, because `FR-SPEC-150` writes them with a refusal of its own that reads the name against what an identifier may carry and against what the project already declares; two ways into one key is how one of them comes to be the way that skips a check.
 A name the format does not define is refused rather than written, because a key nothing reads is a setting a project believes it has.
+
+### FR-SPEC-290 — A section of a prose document is replaced by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/rewrite-prose-smoke.sh]
+created: 2026-11-17
+```
+
+Given the name of a prose document of the specification, the heading of one of its sections as that document spells it and the text, one operation **shall** replace the body of that section, where that body is prose of the document's own rather than a record, a table or the sections standing under it, leaving every other section of that document and every other document as they were.
+
+**Rationale.** The documents that say what the system is — the introduction and the overview the standard describes as sections of their own — are the last prose of the specification an agent could only write by opening the file, which is what `INV-SPEC-210` was written against. What a section says is still authored: this replaces a body with the text it is given and composes nothing.
+
+The heading is given as the document spells it rather than chosen from a list the operation carries, because the headings are the project's own: this repository writes `## Purpose` where the starter a target receives writes `## 1.1 Purpose`, and a project writing its specification in another language writes its own word. A section the document does not carry is refused rather than opened, because the sections of these documents are their structure and structure is authored.
+
+Three bodies are not this operation's, and the condition in the statement is what keeps them: a section that holds other sections, where a body replaced would take them with it — which is the top heading of every document; a body that is a table, whose rows the operation that writes them writes; and a body that is a record standing in its own metadata block, which is rewritten by its identifier. The constitution's articles and the verification document's table of suites are what the last two guard (ADR-0113).

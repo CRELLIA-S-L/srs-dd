@@ -4,6 +4,7 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
+srs-dd/spec rewrite introduction
 tools/srs_init.py
 
 # files

@@ -367,6 +367,15 @@ cd "$(dirname "$0")/.."
 #               two sentences in it. Raised rather than paid for by cutting
 #               an instruction, which is INV-SKILL-020; FR-SKILL-620 lowers
 #               it to the file before a release.
+#   2026-11-17: 3 600 -> 3 700, for the write that takes the last prose of the
+#               specification away from a hand: a section of a prose document
+#               (FR-SPEC-290), said on the line of the operation it extends
+#               rather than on a line of its own, with the document names,
+#               the refusals a caller meets and the one thing a caller has to
+#               know — the heading is the project's own word. The guide stood
+#               5 words over 3 600 with it. Raised rather than paid for by
+#               cutting an instruction, which is INV-SKILL-020; FR-SKILL-620
+#               lowers it to the file before a release.
 OWN=2000
 #   2026-11-17: the transitive budget 9 400 -> 9 500, for the architecture
 #               procedure alone: the layer's three kinds of record are
@@ -377,7 +386,7 @@ OWN=2000
 #               rather than paid for by cutting it, which is INV-SKILL-020;
 #               FR-SKILL-620 lowers it to the file before a release.
 TRANSITIVE=9500
-GUIDE=3600
+GUIDE=3700
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

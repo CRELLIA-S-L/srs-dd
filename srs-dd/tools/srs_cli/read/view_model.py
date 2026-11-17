@@ -55,7 +55,7 @@ PROSE_EXCLUDED = ("README.md", "90-traceability.md", "91-open-issues.md", "92-ba
 # implements: FR-VIEW-280
 # What the map names as prose, used only to say which a project lacks; the search
 # itself takes whatever is there.
-PROSE_EXPECTED = ("00-glossary.md", "01-introduction.md", "02-overview.md", "50-verification.md", "constitution.md")
+PROSE_EXPECTED = tuple(check.PROSE.values())
 # srs-end: FR-VIEW-280
 
 RE_ADR_ID = re.compile(r"^ADR-\d{4}$")

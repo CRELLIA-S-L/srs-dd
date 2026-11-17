@@ -32,6 +32,9 @@ from srs_cli.ops.base import Addressed, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("rewrite")
+# implements: INV-SPEC-080
+RE_IDENTIFIER = re.compile(rf"^[A-Z]+(?:-[A-Z_]+)?-{parse.NUMBER}$")
+# srs-end: INV-SPEC-080
 
 
 class Part:
@@ -231,6 +234,157 @@ class Rewritten:
         # srs-end: INV-SPEC-190
 
 
+# implements: FR-SPEC-290
+# A heading of any depth: the body of a section runs to the next heading at
+# its own depth or above, so a section carrying subsections carries them as
+# its body and a subsection is addressed as a section of its own.
+RE_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
+# What a body may not be replaced through: a record stands in its own
+# metadata block, and the tables of this format are each written by an
+# operation of its own.
+RE_BLOCK = re.compile(r"^\s*```")
+RE_ROW = re.compile(r"^\s*\|")
+
+
+class Section:
+    """One section of a prose document: where its heading stands, and where its body ends."""
+
+    def __init__(self, heading: str, at: int, depth: int) -> None:
+        """The heading as the document spells it, the line it stands on, and its depth."""
+        self.heading = heading
+        self.at = at
+        self.depth = depth
+        # Where the body ends is known only when the next heading at this
+        # depth or above turns up, and nothing is a sound stand-in for it:
+        # the last section of a document ends at the end of the file, and a
+        # section whose body is empty ends on the line after its heading.
+        self.ends: int | None = None
+
+    def __repr__(self) -> str:
+        """The heading, which is what a call addresses it by."""
+        return f"Section({self.heading})"
+
+    def body(self, held: int) -> slice:
+        """The lines this section's body stands in, in a document of that many lines."""
+        return slice(self.at + 1, self.ends if self.ends is not None else held)
+
+
+class Document:
+    """One prose document of the specification: the file, and the sections it carries."""
+
+    def __init__(self, named: str, project: check.Project) -> None:
+        """The document by the name a call addresses it by, in that project."""
+        self.named = named
+        self.path = project.specs / check.PROSE[named]
+
+    def __repr__(self) -> str:
+        """The name the call used, not the file, which is this operation's business."""
+        return f"Document({self.named})"
+
+    @property
+    def lines(self) -> list[str]:
+        """The document as it stands."""
+        return self.path.read_text(encoding="utf-8").split("\n")
+
+    def sections(self, lines: list[str]) -> list[Section]:
+        """Every section of the document, each knowing where its body ends.
+
+        A heading inside a fenced block is not a heading: a document showing
+        a specification's own markdown shows headings in it.
+        """
+        found: list[Section] = []
+        fenced = False
+        for index, line in enumerate(lines):
+            if RE_BLOCK.match(line):
+                fenced = not fenced
+            if fenced:
+                continue
+            marked = RE_HEADING.match(line)
+            if marked is None:
+                continue
+            depth = len(marked.group(1))
+            for section in found:
+                if section.ends is None and section.depth >= depth:
+                    section.ends = index
+            found.append(Section(marked.group(2), index, depth))
+        return found
+
+    def holds(self, lines: list[str], section: Section) -> str | None:
+        """What an operation of its own writes in that body, or nothing."""
+        body = lines[section.body(len(lines))]
+        if any(RE_BLOCK.match(line) for line in body):
+            return "a record, which is rewritten by its own identifier rather than as a section"
+        if any(RE_ROW.match(line) for line in body):
+            return "a table, which the operation that writes its rows writes"
+        return None
+
+
+class Replaced:
+    """One call: the prose document, the section of it, and the text that replaces the body."""
+
+    def __init__(self, named: str, heading: str, text: str) -> None:
+        """The document named, the section named, and the text the call carried."""
+        self.document = Document(named, check.HERE)
+        self.heading = heading.strip()
+        self.text = text.replace("\r\n", "\n").strip("\n")
+
+    def __repr__(self) -> str:
+        """The document and the section, which is what the answer names."""
+        return f"Replaced({self.document.named} {self.heading})"
+
+    def answer(self) -> Answer:
+        """The section replaced, or the reason it was not."""
+        if not self.text.strip():
+            return SAYS.refuses(
+                "nothing on the standard input: a section of no characters is not a rewriting but a deletion"
+            )
+        if not self.document.path.exists():
+            return SAYS.refuses(f"this project carries no {self.document.named}")
+        lines = self.document.lines
+        held = self.document.sections(lines)
+        wanted = [section for section in held if section.heading == self.heading]
+        if not wanted:
+            return SAYS.refuses(self._unknown(held))
+        section = wanted[0]
+        inside = [
+            other.heading
+            for other in held
+            if section.body(len(lines)).start <= other.at < section.body(len(lines)).stop
+        ]
+        if inside:
+            return SAYS.refuses(
+                f"{self.heading} of the {self.document.named} holds the sections {', '.join(inside)}: "
+                "name one of them, because a body replaced here would take them with it"
+            )
+        carried = self.document.holds(lines, section)
+        if carried is not None:
+            return SAYS.refuses(f"{self.heading} of the {self.document.named} holds {carried}")
+        ends = section.body(len(lines)).stop
+        kept = [*lines[: section.at + 1], "", *self.text.split("\n"), ""]
+        self.document.path.write_text("\n".join([*kept, *lines[ends:]]).rstrip("\n") + "\n", encoding="utf-8")
+        # implements: INV-SPEC-190
+        # The document and the section as the call named them, not the file
+        # of the specification they stand in.
+        return Answer(text=f"{self.document.named} — {self.heading} rewritten")
+        # srs-end: INV-SPEC-190
+
+    def _unknown(self, held: list[Section]) -> str:
+        """Why that heading is no section of this document, in the words the document uses.
+
+        The headings it does carry are said: they are the project's own —
+        one project writes `Purpose` where the starter another receives
+        writes `1.1 Purpose` — so a caller that guessed is told the spelling
+        rather than left to open the file.
+        """
+        if not held:
+            return f"the {self.document.named} carries no sections"
+        named = ", ".join(section.heading for section in held)
+        return f"no section {self.heading!r} of the {self.document.named} — it carries {named}"
+
+
+# srs-end: FR-SPEC-290
+
+
 # implements: FR-DB-020, FR-DB-040
 # The sixth operation that writes a record of the specification, and the one
 # that writes what the record says rather than what it is: a statement
@@ -244,18 +398,47 @@ class Rewrite:
     @classmethod
     def arguments(cls, parser_: argparse.ArgumentParser) -> None:
         """The record and the part; the text itself arrives on the standard input."""
-        parser_.add_argument("identifier", metavar="ID", help="a record, e.g. FR-CORE-020 or Q-010")
         parser_.add_argument(
-            "part", metavar="PART", help="statement or rationale of a requirement, statement or decision of a question"
+            "identifier",
+            metavar="WHAT",
+            help="a record, e.g. FR-CORE-020 or Q-010, or a prose document: " + ", ".join(check.PROSE),
+        )
+        parser_.add_argument(
+            "part",
+            metavar="PART",
+            help=(
+                "statement or rationale of a requirement, statement or decision of a question, "
+                "or the heading of a section of that document"
+            ),
         )
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
         """Rewrite it, or say why it was not rewritten."""
         try:
-            return Rewritten(args.identifier, args.part, sys.stdin.read()).answer()
+            return cls._read(args)
         except check.ConfigurationError as exc:
             return SAYS.refuses(str(exc))
+
+    @classmethod
+    def _read(cls, args: argparse.Namespace) -> Answer:
+        """What the call addressed: a record of the specification, or a document of its prose."""
+        said = sys.stdin.read()
+        if args.identifier in check.PROSE:
+            return Replaced(args.identifier, args.part, said).answer()
+        # implements: INV-SPEC-080
+        # Whether the call addressed a record at all is the grammar of an
+        # identifier, read where it is declared: a word that is no
+        # identifier is a document this specification does not carry, and
+        # saying so beats looking for a record under that name.
+        if not RE_IDENTIFIER.match(args.identifier):
+            named = ", ".join(check.PROSE)
+            return SAYS.refuses(
+                f"{args.identifier} is neither a record's identifier nor a prose document of this "
+                f"specification ({named})"
+            )
+        # srs-end: INV-SPEC-080
+        return Rewritten(args.identifier, args.part, said).answer()
 
 
 # srs-end: FR-DB-020, FR-DB-040
