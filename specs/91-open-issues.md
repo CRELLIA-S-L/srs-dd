@@ -606,3 +606,22 @@ It could ask which file to grow, which gives the writing operation its first que
 It could take the file from the area's own settings, now that an area is an object that may declare them.
 
 **Decision needed:** which of the three, or that the cut stops being permitted.
+
+## Q-230 — Whether a decision's file keeps the title in its name
+
+```yaml
+status: open
+about: [IF-SPEC-030, FR-SPEC-260]
+settled_by: []
+created: 2026-11-17
+```
+
+A decision lands in `specs/adr/ADR-NNNN-<the-title-slugged>.md`, and the operation that writes it builds that name. The number in the heading is the record's name, so the rest of the file name is a convention: nothing reads it, and `srs-dd/spec decisions` and `srs-dd/spec cite` address a decision by its identifier alone.
+
+The question is whether the name should be the identifier and nothing else, now that the log is written and read through operations and the repository is becoming a database with a surface rather than a directory somebody browses.
+
+**What it would cost, measured on 2026-11-17.** No tracked markdown links a decision file: neither `specs/90-traceability.md` nor `arch/90-map.md` carries one, and the published page builds 622 links of the form `<repo_url>/specs/adr/ADR-NNNN-<slug>.md` at render time from the path on disk. So the repository heals itself on the next render, and every address already published dies. A rename therefore needs a decision that declares the old addresses dead, and it belongs at a release boundary rather than in the middle of one.
+
+**What a slug buys.** A directory listing that says what each decision is about without opening it, and a search over file names that finds a decision by a word of its title. Both are readings the operations already give by identifier, which is the argument for dropping it.
+
+**Parked by the maintainer on 2026-11-17** — the slug stays for now, and the question is to be put to them again before the next release is cut. The reminder is the release procedure's, not this entry's: an entry nobody reads at the right moment reminds nobody.
