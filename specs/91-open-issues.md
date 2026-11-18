@@ -625,3 +625,18 @@ The question is whether the name should be the identifier and nothing else, now 
 **What a slug buys.** A directory listing that says what each decision is about without opening it, and a search over file names that finds a decision by a word of its title. Both are readings the operations already give by identifier, which is the argument for dropping it.
 
 **Parked by the maintainer on 2026-11-17** — the slug stays for now, and the question is to be put to them again before the next release is cut. The reminder is the release procedure's, not this entry's: an entry nobody reads at the right moment reminds nobody.
+
+## Q-240 — A cell carrying the character the table is made of ends the table for every later call
+
+```yaml
+status: open
+about: [FR-SPEC-220]
+settled_by: []
+created: 2026-11-18
+```
+
+`srs-dd/spec define Widget --means 'read as a | b'` writes the row with the character escaped, as it should. The next call then answers `00-glossary.md holds no table of terms, and the words of its heading are the project's, not this engine's`: the row is counted by splitting on the raw character, so an escaped one divides a third cell that is not there, the row stops being read as a row, and the table ends above it. Confirmed in a freshly installed lab on 2026-11-18.
+
+The operation that writes a recorded measurement had the same defect and was fixed where it was found, by counting a row at the characters no cell escaped (`FR-SPEC-310`). The operation that writes a row of the suites table does not have it: it filters rather than stopping at the first line that is no row, and a path cannot carry that character.
+
+What has to be settled is whether the glossary's operation is fixed the same way — which leaves two spellings of how a row is counted, in two operations that find their tables by different means — or whether counting a row becomes one thing in the operations' shared base, which is what the rule about two operations needing the same thing would ask for. The second reaches a working operation to change it.

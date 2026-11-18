@@ -12,3 +12,12 @@ How each verification method is carried out in this project.
 Implemented or partially implemented requirements with an empty `tests` field appear in `90-traceability.md` under “Requirements without listed tests”, whatever their method — as a reminder to either add the test or record how the check was performed.
 
 Test files may additionally carry `verifies:` annotations — see the Annotations section of `srs-dd/standard.md`.
+
+## Recorded measurements
+
+| Requirement | Measurement | Date |
+|---|---|---|
+| *ID* | *what was measured, and how* | *YYYY-MM-DD* |
+
+Newest first.
+A measurement is not replaced when it is retaken: the older row is what the newer one is a change from.

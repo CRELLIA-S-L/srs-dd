@@ -135,6 +135,9 @@ jobs:
       - name: Archive smoke
         run: tests/archive-smoke.sh
 
+      - name: Measured smoke
+        run: tests/measured-smoke.sh
+
       - name: Define smoke
         run: tests/define-smoke.sh
 

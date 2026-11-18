@@ -386,7 +386,18 @@ OWN=2000
 #               rather than paid for by cutting it, which is INV-SKILL-020;
 #               FR-SKILL-620 lowers it to the file before a release.
 TRANSITIVE=9500
-GUIDE=3700
+#   2026-11-18: 3 700 -> 3 800, for the two writes that took the last two
+#               files of the specification a hand still opened: an article
+#               of the constitution with its amendment (FR-SPEC-300) and a
+#               recorded measurement (FR-SPEC-310). Each is a line of its
+#               own because neither extends an operation already named, and
+#               each says the one thing a caller has to know — what the
+#               operation reads off the project's own file instead of
+#               carrying. The guide stood 84 words over 3 700 with both.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
+#               a release.
+GUIDE=3800
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

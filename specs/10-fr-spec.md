@@ -671,3 +671,25 @@ The amendment is written by the same call for that reason: a constitution carryi
 The number is read from the file rather than carried by the operation, because the method numbers a project's articles by the project alone; the step between them, the heading they stand under and the shape of the log are the project's too, and each is found in the file as it stands rather than written in the form this repository happens to use.
 
 No file is opened where a project keeps none: `SRS-DD-ART-130` has the framework write no article and ship no such file and `FR-INIT-390` keeps the installer out of it, so a project with no principles of its own is answered rather than given a constitution nobody asked for.
+
+### FR-SPEC-310 — A recorded measurement is written by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/measured.py, skeleton/specs/50-verification.md]
+tests: [tests/measured-smoke.sh]
+created: 2026-11-18
+```
+
+Given a requirement of the specification, what was measured and the day it was measured on, one operation **shall** write that row above the rows the verification document's table of recorded measurements already holds, leaving each of them as it was, and answer with the requirement it wrote under.
+
+**Rationale.** This is the last table of the specification an agent could only write by opening the file. The operation that replaces a prose section refuses a body holding a table, so `FR-SPEC-290` is no way in, and the table beside it has had one since `FR-SPEC-190`.
+
+The section is the format's from here rather than this repository's. `SRS-DD-ART-050` has verification by `D`, `I` or `A` carried out as the verification document describes rather than by assertion, and the framework shipped nowhere to record it: the starter a target receives carried no such section, so the one project keeping the table was the one that wrote the article. The table is found by the shape of its rows, as the glossary's is under `FR-SPEC-220`, so a project whose document is in its own language is written into as readily as this one.
+
+The row goes above those already there, newest first as the baseline log reads, and a measurement retaken is a row of its own rather than a correction of the old one: the older row is what the newer one is a change from, which is why `FR-GND-590` appends rather than replaces in the register. What was measured, and how, is a sentence nobody computes — the operation takes it as the caller's words and writes the day beside it.
