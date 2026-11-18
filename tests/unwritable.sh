@@ -2,7 +2,10 @@
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 # A file of the specification that cannot be opened: every operation that
 # writes one answers a refusal naming that file and the reason, in its own
-# name, with the file left exactly as it was and nothing new opened.
+# name, with the file left exactly as it was and nothing new opened. Five
+# writes, one per kind of file an operation opens: a field of a record, the
+# configuration, the verification document, the constitution and a
+# requirements file, that last one also in a directory not open to it.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -64,6 +67,22 @@ refused "declaring an area" specs/srs-config.json "spec areas:" \
         areas --add OPS --description "whatever it holds"
 refused "recording what a check covers" specs/50-verification.md "spec suite:" \
         suite tests/one.sh --covers "a sentence with nowhere to go"
+# The constitution a project keeps: the one file an operation both raises a
+# version in and appends to, so a refusal here is what keeps a file that was
+# read from being half written.
+cat > specs/constitution.md <<'MD'
+# Constitution
+
+- **Version:** 1.0.0
+- **Ratified:** 2026-01-01 — adopted (v1.0.0)
+
+## ART-010 — The only one
+
+What it obliges.
+MD
+printf 'An article\n\nWhat it obliges.\n' > /tmp/unwritable-article.md
+refused "writing an article" specs/constitution.md "spec article:" \
+        article --reason "why it was added" < /tmp/unwritable-article.md
 printf 'A requirement\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-11-16\n```\n\nThe system **shall** do it.\n' > /tmp/unwritable-block.md
 refused "writing a requirement" specs/10-fr-core.md "spec new:" \
         new --area CORE --type FR < /tmp/unwritable-block.md

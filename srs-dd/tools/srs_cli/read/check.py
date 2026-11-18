@@ -297,6 +297,11 @@ class Project:
         return self.specs / "00-glossary.md"
 
     @property
+    def constitution(self) -> Path:
+        """Where it writes the principles it holds itself to, where it has any of its own."""
+        return self.specs / "constitution.md"
+
+    @property
     def archive(self) -> Path:
         """Where a document it has absorbed is kept for history, read for nothing."""
         return self.specs / "archive"
@@ -306,21 +311,26 @@ class Project:
 # the readings written against this module know them by: one fact each, so a
 # reading of another project asks that project rather than joining a path of
 # its own.
-# implements: FR-SPEC-290
+# implements: FR-SPEC-290, FR-SPEC-300
 # The documents of the specification that are prose rather than records, by
 # the name a caller addresses each by. Here because the format decides which
 # files these are: the operation that replaces a section of one and the
 # reading that says which a project lacks both read it from here, and a
 # second spelling of the set is how one of them comes to know of a document
 # the other does not.
+#
+# The constitution is not among them, and for both readers at once: its
+# sections are articles, which are records with a number and a journal
+# behind them, written by the operation that writes an article; and a
+# project owes one only where it has principles of its own, since the
+# framework ships none, so a project without one lacks nothing.
 PROSE = {
     "glossary": "00-glossary.md",
     "introduction": "01-introduction.md",
     "overview": "02-overview.md",
     "verification": "50-verification.md",
-    "constitution": "constitution.md",
 }
-# srs-end: FR-SPEC-290
+# srs-end: FR-SPEC-290, FR-SPEC-300
 
 HERE = Project(ROOT)
 SPECS = HERE.specs

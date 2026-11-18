@@ -210,6 +210,11 @@ grep -q "prose not searched" /tmp/v-prose-p.log
 mv specs/02-overview.md /tmp/v-overview.md
 ./srs-dd/spec list --grep Zarquon > /tmp/v-prose-m.log
 grep -q "the project has no 02-overview.md" /tmp/v-prose-m.log
+# A project owes a constitution only where it has principles of its own, and
+# the framework ships none, so the one it does not have is not something it
+# lacks. The run above names every document missing in one list, which is
+# where a file wrongly expected would show.
+absent "constitution.md" /tmp/v-prose-m.log
 mv /tmp/v-overview.md specs/02-overview.md
 
 python3 - <<'PY2'

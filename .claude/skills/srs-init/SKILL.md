@@ -65,7 +65,7 @@ When the target already has an SRS-shaped spec (numbered requirements in `specs/
    `--dry-run` lists what would be installed but skips that validation — it needs the checker inside the target — so treat the dry run as a preview of the file list only.
 4. If validation fails, read the checker's output: wrong or incomplete lexicon (a missing verb form is the most common cause) — extend the lists and re-run; genuine spec defects — report them to the user instead of forcing the lexicon around them.
 5. After success: remind the user to commit `specs/90-traceability.md` with the tooling.
-   A README of the project's own under `specs/` stays where it is — the standard lives in `srs-dd/standard.md` — and its rules are sorted the same way: what the standard already says needs nothing; a project rule the standard permits goes to `specs/constitution.md`; a rule the checker refuses is a practice the maintainer has to change — name it and stop.
+   A README of the project's own under `specs/` stays where it is — the standard lives in `srs-dd/standard.md` — and its rules are sorted the same way: what the standard already says needs nothing; a project rule the standard permits is written as an article by `srs-dd/spec article`; a rule the checker refuses is a practice the maintainer has to change — name it and stop.
    What it said about the system rather than its rules is written with `srs-dd/spec rewrite introduction <the heading that section carries>` and `srs-dd/spec define <term> --means <what it means>`, each taking the text as the project words it. The README itself is the project's and is not edited.
 
 ## Upgrading

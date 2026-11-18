@@ -5,6 +5,7 @@
 
 # commands
 srs-dd/spec rewrite introduction
+srs-dd/spec article
 tools/srs_init.py
 
 # files

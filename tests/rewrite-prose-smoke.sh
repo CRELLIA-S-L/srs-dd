@@ -8,12 +8,13 @@
 # inside the fence that looks like a heading read as none, and the answer
 # names the document and the section rather than the file they stand in.
 #
-# Six refusals leave the document byte for byte: a heading the document
+# Seven refusals leave the document byte for byte: a heading the document
 # does not carry, said with the headings it does; a word that is neither a
 # record's identifier nor a document of this specification; nothing on the
 # standard input; a section that holds other sections, where a body replaced
 # would take them with it; a section whose body holds a table an operation of
-# its own writes; and a document the project does not carry.
+# its own writes; the constitution, whose sections are records; and a
+# document the project does not carry.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -30,7 +31,7 @@ writes() {
         echo "FAIL FR-SPEC-290 — $1 was refused"; cat /tmp/rewrite-prose.log; exit 1
     fi
 }
-# Each refusal says which of them it is: a run that refused six calls for
+# Each refusal says which of them it is: a run that refused seven calls for
 # one reason passes every assertion that only counts them.
 refuses() {
     if ./srs-dd/spec rewrite "${@:3}" > /tmp/rewrite-prose.log 2>&1; then
@@ -183,12 +184,23 @@ absent "spec define TERM" specs/00-glossary.md
 grep -qF "A sentence of its own." specs/00-glossary.md \
     || { echo "FAIL FR-SPEC-290 — the section after a fenced example lost its body"
          cat specs/00-glossary.md; exit 1; }
-refuses "a document the project does not carry" "this project carries no constitution" \
-    constitution "ART-010" <<'TEXT'
+# The constitution is no document of this set: its sections are articles,
+# which are records, and the operation that writes one writes them. The
+# refusal names the four documents there are, so a caller is told the set
+# rather than left to guess which word it was.
+refuses "the constitution, whose sections are records" \
+    "constitution is neither a record's identifier nor a prose document of this specification \
+(glossary, introduction, overview, verification)" \
+    constitution "ART-010 — The only one" <<'TEXT'
+Something.
+TEXT
+rm specs/00-glossary.md
+refuses "a document the project does not carry" "this project carries no glossary" \
+    glossary "How a term is written" <<'TEXT'
 Something.
 TEXT
 # srs-end: FR-SPEC-290
 
 cd - >/dev/null
 rm -rf "$LAB"
-echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and six calls are refused"
+echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and seven calls are refused"

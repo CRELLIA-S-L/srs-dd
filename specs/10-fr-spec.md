@@ -651,14 +651,14 @@ A fenced block is not among them. One was refused at first as a record standing 
 ### FR-SPEC-300 — An article of the constitution is written by an operation
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/ops/article.py, srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/article-smoke.sh]
 created: 2026-11-18
 ```
 
