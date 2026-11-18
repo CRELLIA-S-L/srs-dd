@@ -239,10 +239,12 @@ class Rewritten:
 # its own depth or above, so a section carrying subsections carries them as
 # its body and a subsection is addressed as a section of its own.
 RE_HEADING = re.compile(r"^(#{1,6})\s+(.+?)\s*$")
-# What a body may not be replaced through: a record stands in its own
-# metadata block, and the tables of this format are each written by an
-# operation of its own.
+# A fence, which is where a line that looks like a heading is not one.
 RE_BLOCK = re.compile(r"^\s*```")
+# What a body may not be replaced through: the tables of this format are each
+# written by an operation of its own. A fence is not among them — it is an
+# example a document gives, and a record is addressed by its identifier or
+# stands in a document this operation does not accept.
 RE_ROW = re.compile(r"^\s*\|")
 
 
@@ -312,8 +314,6 @@ class Document:
     def holds(self, lines: list[str], section: Section) -> str | None:
         """What an operation of its own writes in that body, or nothing."""
         body = lines[section.body(len(lines))]
-        if any(RE_BLOCK.match(line) for line in body):
-            return "a record, which is rewritten by its own identifier rather than as a section"
         if any(RE_ROW.match(line) for line in body):
             return "a table, which the operation that writes its rows writes"
         return None

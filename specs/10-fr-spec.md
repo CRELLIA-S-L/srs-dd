@@ -638,10 +638,36 @@ tests: [tests/rewrite-prose-smoke.sh]
 created: 2026-11-17
 ```
 
-Given the name of a prose document of the specification, the heading of one of its sections as that document spells it and the text, one operation **shall** replace the body of that section, where that body is prose of the document's own rather than a record, a table or the sections standing under it, leaving every other section of that document and every other document as they were.
+Given the name of a prose document of the specification, the heading of one of its sections as that document spells it and the text, one operation **shall** replace the body of that section, where that body is prose of the document's own rather than a table or the sections standing under it, leaving every other section of that document and every other document as they were.
 
 **Rationale.** The documents that say what the system is — the introduction and the overview the standard describes as sections of their own — are the last prose of the specification an agent could only write by opening the file, which is what `INV-SPEC-210` was written against. What a section says is still authored: this replaces a body with the text it is given and composes nothing.
 
 The heading is given as the document spells it rather than chosen from a list the operation carries, because the headings are the project's own: this repository writes `## Purpose` where the starter a target receives writes `## 1.1 Purpose`, and a project writing its specification in another language writes its own word. A section the document does not carry is refused rather than opened, because the sections of these documents are their structure and structure is authored.
 
-Three bodies are not this operation's, and the condition in the statement is what keeps them: a section that holds other sections, where a body replaced would take them with it — which is the top heading of every document; a body that is a table, whose rows the operation that writes them writes; and a body that is a record standing in its own metadata block, which is rewritten by its identifier. The constitution's articles and the verification document's table of suites are what the last two guard (ADR-0113).
+Two bodies are not this operation's, and the condition in the statement is what keeps them: a section that holds other sections, where a body replaced would take them with it — which is the top heading of every document; and a body that is a table, whose rows the operation that writes them writes, which is the glossary's table of terms and the verification document's table of suites. A record is kept out by what the statement already says — the body is prose of the document's own — and by which documents this operation accepts, `FR-SPEC-300` taking the constitution's articles out of them.
+
+A fenced block is not among them. One was refused at first as a record standing in its own metadata block, which asserted what nothing had checked: no prose document of this specification carries such a block, nor do the articles of this repository's constitution, and what the refusal did reach was a prose section showing an example (ADR-0114, which withdraws that part of ADR-0113).
+
+### FR-SPEC-300 — An article of the constitution is written by an operation
+
+```yaml
+status: deferred
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-11-18
+```
+
+Given a title, the body of the article and the reason for it, one operation **shall** write that article under the next free number no article of the project's constitution carries and record the amendment that file's own procedure requires — the day, the version a minor bump takes and the reason — answering with the identifier it wrote.
+
+**Rationale.** The articles are records rather than prose, and the operation that replaces a prose section replaces an article's body today: `FR-SPEC-290` accepts the constitution among the documents it writes, and the articles of this repository carry no metadata block for that operation's guard to find, so a call naming an article's heading changes what the article says and leaves the file with no line in its log and no version bumped — in breach of the article that governs the file.
+
+The amendment is written by the same call for that reason: a constitution carrying a new article and no record of the amendment is a file in breach of itself, so half of this act is a damaged file rather than a smaller result. What stays a person's is what `SRS-DD-ART-130` leaves them — the ratification, which is the commit, and the reason, which the call carries as text.
+
+The number is read from the file rather than carried by the operation, because the method numbers a project's articles by the project alone; the step between them, the heading they stand under and the shape of the log are the project's too, and each is found in the file as it stands rather than written in the form this repository happens to use.
+
+No file is opened where a project keeps none: `SRS-DD-ART-130` has the framework write no article and ship no such file and `FR-INIT-390` keeps the installer out of it, so a project with no principles of its own is answered rather than given a constitution nobody asked for.

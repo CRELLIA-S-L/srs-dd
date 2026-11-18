@@ -3,16 +3,17 @@
 # Replacing a section of a prose document: the body of the section named is
 # the text the call carried, whatever else the document holds stays where it
 # stood, the heading is taken as the document spells it — which is the
-# project's own word and not a list this operation carries — and the answer
+# project's own word and not a list this operation carries — a body carrying
+# an example in a fenced block is replaced like any other, with the line
+# inside the fence that looks like a heading read as none, and the answer
 # names the document and the section rather than the file they stand in.
 #
-# Seven refusals leave the document byte for byte: a heading the document
+# Six refusals leave the document byte for byte: a heading the document
 # does not carry, said with the headings it does; a word that is neither a
 # record's identifier nor a document of this specification; nothing on the
 # standard input; a section that holds other sections, where a body replaced
 # would take them with it; a section whose body holds a table an operation of
-# its own writes; one whose body holds a record, which is rewritten by its
-# identifier; and a document the project does not carry.
+# its own writes; and a document the project does not carry.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -29,7 +30,7 @@ writes() {
         echo "FAIL FR-SPEC-290 — $1 was refused"; cat /tmp/rewrite-prose.log; exit 1
     fi
 }
-# Each refusal says which of them it is: a run that refused seven calls for
+# Each refusal says which of them it is: a run that refused six calls for
 # one reason passes every assertion that only counts them.
 refuses() {
     if ./srs-dd/spec rewrite "${@:3}" > /tmp/rewrite-prose.log 2>&1; then
@@ -150,23 +151,38 @@ refuses "a section whose body holds a table" \
     verification "The suites" <<'TEXT'
 Something.
 TEXT
-cat > specs/constitution.md <<'MD'
-# Constitution
+# A body of prose carrying an example in a fenced block is this operation's:
+# a fence is not a record, and a record is addressed by its identifier or
+# stands in a document this operation does not accept.
+cat > specs/00-glossary.md <<'MD'
+# Glossary
 
-## ART-010 — The maintainer decides
+## How a term is written
 
-```yaml
-status: binding
+The call that writes one:
+
+```
+## This line only looks like a heading
+spec define TERM --means "what it means"
 ```
 
-What it obliges.
+## What a meaning says
+
+A sentence of its own.
 MD
-refuses "a section whose body holds a record" \
-    "ART-010 — The maintainer decides of the constitution holds a record" \
-    constitution "ART-010 — The maintainer decides" <<'TEXT'
-Something.
+writes "a section whose body carries a fenced example" \
+    glossary "How a term is written" <<'TEXT'
+Plain prose, and the example that stood here went with the body it stood in.
 TEXT
-rm specs/constitution.md
+grep -qF "Plain prose, and the example that stood here went" specs/00-glossary.md \
+    || { echo "FAIL FR-SPEC-290 — a body carrying a fenced example was not replaced"
+         cat specs/00-glossary.md; exit 1; }
+# A line inside a fence is no heading, so the body ended at the section after
+# it and not at the example: the whole block went, and that section stayed.
+absent "spec define TERM" specs/00-glossary.md
+grep -qF "A sentence of its own." specs/00-glossary.md \
+    || { echo "FAIL FR-SPEC-290 — the section after a fenced example lost its body"
+         cat specs/00-glossary.md; exit 1; }
 refuses "a document the project does not carry" "this project carries no constitution" \
     constitution "ART-010" <<'TEXT'
 Something.
@@ -175,4 +191,4 @@ TEXT
 
 cd - >/dev/null
 rm -rf "$LAB"
-echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and seven calls are refused"
+echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and six calls are refused"
