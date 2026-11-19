@@ -340,7 +340,7 @@ tests: []
 created: 2026-09-02
 ```
 
-In markdown written by hand, a line **shall** break where the meaning breaks and nowhere else.
+In markdown this project authors, a generated file aside, a line **shall** break where the meaning breaks and nowhere else.
 
 **Rationale.** It stands on `NFR-SPEC-020`: the specification is stored as markdown a review tool diffs line by line, which is the only reason where a line ends matters at all.
 Width is not a meaning.
@@ -1086,3 +1086,28 @@ Where an operation that writes a file of the specification cannot open that file
 **Nothing is written because the open is where it fails.** A write opens its file before it truncates anything, so a file the system will not open is a file nothing has touched. One of the six writes in more than one step — it may open a directory of ranges, move a file into it and open a file there before the record is written — and all three of those need the one directory above them, so the first of them is where the failure arrives and the two after it never run.
 
 What this does not oblige: the readings, which open far more files than the writes do and answer for them under their own numbers; and a failure arriving after a file has been opened — a disk with no room — which can leave that file truncated, because that is the point at which a write stops being an open.
+
+### INV-SPEC-230 — An example of a record is written as the format it teaches requires
+
+```yaml
+status: partial
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-010, INV-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/grounds.md, srs-dd/arch.md]
+tests: [tests/example-shape.sh]
+created: 2026-11-19
+```
+
+Where a document the framework ships shows an example of a record, that example **shall** be written as the format it teaches requires.
+
+**Rationale.** An example is copied, and a rule is applied: whoever is about to write a record reaches for the nearest thing that looks like one, and the cost of imitating it is nothing while the cost of applying a rule read earlier is attention nobody has at that moment.
+So an example that breaks the format teaches the break, and the document stating the rule is where it teaches it hardest.
+
+`FR-DOC-150` says this of one example — the requirement on the landing page, placed in a project and put through the checker — and the argument in its rationale is this one.
+What it leaves is everything the checker cannot see: `FR-CHK-110` makes a fenced block opaque on purpose, so no checker has ever read an example of the standards, and the three the framework ships drifted from the format each of them documents.
+
+`INV-SPEC-070` is the part that drifts first, because width is the one rule a writer applies to a line rather than copies from one.
+A reader who takes the example at `srs-dd/standard.md` for the shape of a record takes a statement broken in the middle of a sentence for the shape of a statement.

@@ -89,12 +89,9 @@ owner: @kira
 impact: about half the 2027 paid-subscription plan; nothing else drives it
 ```
 
-At least three studios in ten spend more than an hour a week assembling
-time reports by hand.
+At least three studios in ten spend more than an hour a week assembling time reports by hand.
 
-**Rationale.** Six of the eight discovery calls raised it unprompted, which
-is why this is written down at all — and also why it is `class: III`: eight
-calls are not a measurement.
+**Rationale.** Six of the eight discovery calls raised it unprompted, which is why this is written down at all — and also why it is `class: III`: eight calls are not a measurement.
 
 | date | value | n | verdict | by |
 |---|---|---|---|---|

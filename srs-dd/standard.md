@@ -107,12 +107,10 @@ tests: [tests/core/autosave.test.ts]
 created: 2026-02-10
 ```
 
-When the application window loses focus, the system **shall** persist all
-unsaved changes of the active document within 2 seconds.
+When the application window loses focus, the system **shall** persist all unsaved changes of the active document within 2 seconds.
 
 **Rationale.** Users switch apps expecting their work to survive a crash.
-Saving on every keystroke was rejected: it thrashes the disk and makes
-undo history noisy.
+Saving on every keystroke was rejected: it thrashes the disk and makes undo history noisy.
 ````
 
 ### Fields
@@ -229,11 +227,9 @@ created: 2026-02-14
 
 **Found:** while reviewing autosave.
 
-Saving on loss of focus leaves the work unsaved for as long as the window
-keeps it, which is the case the requirement was written for.
+Saving on loss of focus leaves the work unsaved for as long as the window keeps it, which is the case the requirement was written for.
 
-**Decision needed.** Persist on a timer as well; persist on every change; or
-say in the requirement that a focused crash is out of scope.
+**Decision needed.** Persist on a timer as well; persist on every change; or say in the requirement that a focused crash is out of scope.
 ````
 
 ### Fields

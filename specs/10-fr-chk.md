@@ -206,8 +206,7 @@ tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
 
-The checker **shall** cross-check the `implements:` and `verifies:`
-annotations found under the configured code and test roots against the specification, treating an annotation that names an unknown requirement in a declared area as an error and every other mismatch as a warning.
+The checker **shall** cross-check the `implements:` and `verifies:` annotations found under the configured code and test roots against the specification, treating an annotation that names an unknown requirement in a declared area as an error and every other mismatch as a warning.
 
 **Rationale.** An annotation is a claim made at the code, and a claim that resolves to nothing is worse than no claim: it reads as traceability that was never there.
 
