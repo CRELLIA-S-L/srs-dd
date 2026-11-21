@@ -9,9 +9,12 @@ unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
 
 # file verifies: FR-SKILL-290
-# Three answers: a full citation and a bare key beside it; a register record
+# Seven answers: a full citation and a bare key beside it; a register record
 # and a decision cited, a bet bare; a citation whose status is not what the
-# project prints. The tool must count exactly that, from what the command prints.
+# project prints; one retyped; a span, which is one name for a set; a span end
+# named again on its own; and a superseded decision cited, whose citation
+# carries its successor's number — printed by the tool and named by nobody.
+# The tool must count exactly that, from what the command prints.
 CANNED=/tmp/srs-cite-eval.jsonl
 python3 - > "$CANNED" <<'PY'
 import json, subprocess
@@ -22,20 +25,23 @@ def cite(operation, rid):
 rows = [
     {"question": "one", "answer": "Governed by %s; later FR-VIEW-240 again is fine. Also %s, while FR-CHK-010 is bare."
                                    % (cite("cite", "FR-VIEW-240"), cite("arch", "E-020"))},
-    # A decision nothing has superseded: the citation of a superseded one carries
-    # its successor's number, which this scorer reads as a second record named.
-    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0001"))},
+    # ADR-0027 is cited because it is superseded: its citation prints the
+    # successor's number, which the answer never names. Three records here.
+    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0027"))},
     {"question": "three", "answer": cite("cite", "FR-VIEW-240").replace("implemented", "deferred") + " has a status that moved."},
     {"question": "four", "answer": "**" + cite("cite", "FR-VIEW-330").replace(" (implemented)", "** (implemented, created today)") + " is right in substance and retyped."},
     {"question": "five", "answer": "The whole family, `FR-DOC-010` through `FR-DOC-210` and `B-010`–`B-210`, plus CON-GND-010…030, is a set and not a mention; but %s is singled out." % cite("cite", "FR-DOC-140")},
     {"question": "six", "answer": "First as a span end, FR-DOC-020 through FR-DOC-060, and later on its own: %s." % cite("cite", "FR-DOC-020")},
+    # The successor is inside the first citation and cited on its own after it:
+    # the record is named, and named where the answer names it.
+    {"question": "seven", "answer": "%s, which is why %s." % (cite("cite", "ADR-0027"), cite("cite", "ADR-0117"))},
 ]
 for row in rows:
     print(json.dumps(row))
 PY
 python3 tools/srs_cite_eval.py --score "$CANNED" > /tmp/srs-cite-eval.out
-grep -q "^Records named: 10 — cited as printed 6 (60%), retyped 1 (10%), bare 3 (30%)" /tmp/srs-cite-eval.out \
-    || { echo "cite-eval: the score is not 6 cited, 1 retyped, 3 bare of 10 — a span end counted as a mention, or a record scored at its span rather than where it stands alone?"; cat /tmp/srs-cite-eval.out; exit 1; }
+grep -q "^Records named: 12 — cited as printed 8 (67%), retyped 1 (8%), bare 3 (25%)" /tmp/srs-cite-eval.out \
+    || { echo "cite-eval: the score is not 8 cited, 1 retyped, 3 bare of 12 — a span end counted as a mention, a record scored at its span rather than where it stands alone, or a number the tool itself printed inside a citation counted as a record the answer named?"; cat /tmp/srs-cite-eval.out; exit 1; }
 grep -q "bare: FR-CHK-010" /tmp/srs-cite-eval.out && grep -q "bare: B-010" /tmp/srs-cite-eval.out \
     && grep -q "bare: FR-VIEW-240" /tmp/srs-cite-eval.out && grep -q "retyped: FR-VIEW-330" /tmp/srs-cite-eval.out \
     || { echo "cite-eval: the bare and retyped records are not the ones expected"; cat /tmp/srs-cite-eval.out; exit 1; }

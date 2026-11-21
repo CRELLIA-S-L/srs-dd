@@ -85,17 +85,42 @@ SPAN = r"`?(ID)`?\s*(?:through|to|…|\.\.\.|–|—|-)\s*`?(?:(ID)|\d{3,})`?"
 
 
 def mentions(answer, mention, span):
-    """Where each record is first named on its own, {id: offset}; the ends of a span are
-    one name for a set, so an occurrence inside one is passed over."""
-    order = {}
+    """Where each record is named on its own, {id: [offsets]} in the order they stand; the
+    ends of a span are one name for a set, so an occurrence inside one is passed over."""
+    places = {}
     for match in mention.finditer(answer):
         rid = match.group(1)
-        if rid in order:
-            continue
         around = answer[max(0, match.start() - 40):match.end() + 40]
         if any(rid in (g for g in m.groups() if g) for m in span.finditer(around)):
             continue
-        order[rid] = match.start()
+        places.setdefault(rid, []).append(match.start())
+    return places
+
+
+def printed(answer, known):
+    """Where a citation stands in the answer exactly as a tool printed it, as (start, end).
+    A citation carries the record's own title and status, and a status may carry another
+    record's number — a superseded decision names its successor — so an identifier inside
+    one of these was printed by the tool and is not a record the answer names."""
+    where = []
+    for line in known.values():
+        at = answer.find(line)
+        while at >= 0:
+            where.append((at, at + len(line)))
+            at = answer.find(line, at + 1)
+    return where
+
+
+def authored(places, where):
+    """Where each record is first named by whoever wrote the answer, {id: offset}: the
+    first occurrence that falls inside no citation but its own. A record occurring
+    nowhere else was never named — the tool printed its number, and it is not counted."""
+    order = {}
+    for rid, offsets in places.items():
+        for at in offsets:
+            if not any(start < at < end for start, end in where):
+                order[rid] = at
+                break
     return order
 
 
@@ -104,10 +129,12 @@ def score(answer, pattern):
     first mention with the citation the project prints; the ones named with
     the right title, file and status but not as printed; the ones named bare
     or with a citation the project does not print; and the identifiers that
-    are nobody's record here. The ends of a span are not mentions."""
+    are nobody's record here. The ends of a span are not mentions, and neither
+    is a number a tool printed inside a citation."""
     mention, span = pattern
-    order = mentions(answer, mention, span)
-    known = citations(list(order))
+    places = mentions(answer, mention, span)
+    known = citations(list(places))
+    order = authored(places, printed(answer, known))
     cited, retyped, bare, unknown = [], [], [], []
     for rid, first in order.items():
         if rid not in known:
