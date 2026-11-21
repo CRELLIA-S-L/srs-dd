@@ -493,7 +493,6 @@ Names and not identifiers of this layer: the file speaks the project's own vocab
 `taken` and `source` are required because a fact whose age and origin are unknown cannot be weighed against a model, and `life` is optional because a project may have no idea how fast its own answer rots — that admission is better recorded than guessed at.
 `links` is optional: a project may know what it runs long before it knows what talks to what.
 
-
 ### IF-ARCH-110 — The shape record is a stable format
 
 ```yaml

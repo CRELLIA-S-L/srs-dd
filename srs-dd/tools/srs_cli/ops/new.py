@@ -367,6 +367,19 @@ class Page:
             index += 1
         return len(self.lines)
 
+    @staticmethod
+    def _apart(lines: list[str]) -> list[str]:
+        """Those lines with the blank ones at their end taken off.
+
+        One blank line stands between two records, and it is this write that
+        puts it there: an end that already carried one and a record that
+        arrived carrying one would otherwise add up to two.
+        """
+        kept = list(lines)
+        while kept and not kept[-1].strip():
+            kept.pop()
+        return kept
+
     def written(self, block: list[str], after: int = 0) -> None:
         """That block put in after the record opening at that line, or at the end of the file where none.
 
@@ -375,11 +388,8 @@ class Page:
         can see.
         """
         at = self.ends(after) if after else len(self.lines)
-        kept = self.lines[:at]
-        while kept and not kept[-1].strip():
-            kept.pop()
         tail = self.lines[at:]
-        body = [*kept, "", *block]
+        body = [*self._apart(self.lines[:at]), "", *self._apart(block)]
         if tail:
             body += ["", *tail]
         self.path.write_text("\n".join(body).rstrip("\n") + "\n", encoding="utf-8")

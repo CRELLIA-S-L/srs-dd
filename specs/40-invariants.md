@@ -325,7 +325,6 @@ On 2026-09-25 the rule for where an annotation stands was designed around Python
 The same leaning is older than that rule: the default `code_extensions` name only programming languages, the default `code_roots` is `src`, the standard never says what `code` and `tests` hold when the files are not code, and a format that takes no comment cannot carry an annotation at all — each is recorded in `specs/91-open-issues.md` as work this constraint asks for.
 Inspection, as `FR-SPEC-040` is: whether a rule means the same for a diagram as for a function is read off the rule, and no suite can enumerate the kinds of file it would have to hold for.
 
-
 ### INV-SPEC-070 — A line in markdown breaks where the meaning breaks
 
 ```yaml
@@ -507,7 +506,6 @@ The architecture layer **shall** record which requirements a part carries in the
 **Rationale.** The same rule `INV-SPEC-020` states for links between requirements, and the register keeps for bets:
 a link written on both ends is a link that eventually disagrees with itself, and only one of the two copies is ever updated.
 It also keeps the layer optional in the way that matters — a requirement file says nothing about elements, so removing `arch/` removes the layer and leaves the specification exactly as it was.
-
 
 ### INV-ARCH-020 — A path belongs to one part by one rule
 

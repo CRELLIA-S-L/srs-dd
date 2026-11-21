@@ -161,7 +161,6 @@ The instrument and the day are part of what the section owes, because a number n
 What the numbers do not establish is part of it for the same reason: the outcome of the control arm was never scored, the per-scenario figures are noisy at three runs each, and a reader who finds that out anywhere but here has been given a reason to disbelieve the rest of the page.
 The method is not in the statement — which tasks, which weighting, how many runs — because those are the instrument's and change with it, and a section held to them would break on every improvement to the measurement.
 
-
 ### FR-DOC-070 — The grounds section says what the register and the layer add, and when not to keep one
 
 ```yaml

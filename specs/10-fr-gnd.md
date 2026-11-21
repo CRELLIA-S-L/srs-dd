@@ -1307,7 +1307,6 @@ The form is the one `FR-VIEW-240` fixed; the resolver is this checker's, because
 All five kinds, because the rule is about naming a record to a person and does not care which kind; a `U` declaration cited in full says what it stands in for, which is the whole point of citing it.
 An unknown identifier is refused in the same run, naming it.
 
-
 ### FR-GND-550 — A class III verdict is the reader's, not the arithmetic's
 
 ```yaml

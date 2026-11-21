@@ -225,7 +225,6 @@ instrument: yes
 
 Holds the image the page shows to the file the pipeline publishes; the picture itself is regenerated at every deploy, which is the whole point of not keeping one.
 
-
 ### B-220 — The listing carries statements so that the file is not opened
 
 ```yaml

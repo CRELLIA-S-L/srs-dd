@@ -354,7 +354,6 @@ Nobody looks for a tool they have not heard of, and an upgrade is the one moment
 Said and not done, for the reason nothing else here writes a requirement block unasked.
 An installer that edited a hundred requirements because it noticed a missing field would be the tool taking a decision that belongs to whoever owns the specification, and a project that wants no dates at all is not a project in error.
 
-
 ### FR-INIT-180 — The tooling arrives without this framework's annotations
 
 ```yaml

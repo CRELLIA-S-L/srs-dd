@@ -128,6 +128,13 @@ grep -q "^### FR-CORE-025 — Written beside the second$" specs/10-fr-core.md \
 order=$(grep -o '^### FR-CORE-[0-9]*' specs/10-fr-core.md | sed 's/^### //' | tr '\n' ' ')
 [ "$order" = "FR-CORE-010 FR-CORE-020 FR-CORE-025 FR-CORE-030 " ] \
     || { echo "FAIL FR-SPEC-100 — it did not stand beside its neighbour on the page: $order"; exit 1; }
+
+# One blank line stands between what it wrote and the record after it, as one
+# stands between every other pair: the text arrived with a line end of its own,
+# and a write that keeps that as well as its own separator leaves two.
+blanks=$(awk 'BEGIN{b=0} /^$/{b++;next} /^### FR-CORE-030 /{print b; exit} {b=0}' specs/10-fr-core.md)
+[ "$blanks" = "1" ] \
+    || { echo "FAIL FR-SPEC-100 — $blanks blank lines stand before the next record, not one"; exit 1; }
 ./srs-dd/spec check >/dev/null 2>&1 \
     || { echo "FAIL FR-SPEC-100 — the checker refuses the specification after that write"; exit 1; }
 
