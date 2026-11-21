@@ -6,6 +6,7 @@
 
     srs-dd/spec set FR-CORE-020 status=implemented
     srs-dd/spec set FR-CORE-020 code=src/app.py,src/other.py
+    srs-dd/spec set FR-CORE-020 title=Autosave on loss of focus
 
 Addressed by the identifier, which is unique, immutable and never reused, so
 the call needs no search to find the block and cannot land in the neighbouring
@@ -130,6 +131,56 @@ class Block:
             self.index += 1
 
 
+class Name:
+    """The heading of one record, rewritten with another title under the same identifier.
+
+    The line is rebuilt from where its own title starts, so the hashes, the
+    spacing and the dash the record was written with are the ones it keeps: a
+    write that composed the heading itself would quietly normalise a project's
+    own spelling. A heading written with no separator at all is given the one
+    the format shows, because there is nothing there to keep.
+    """
+
+    def __init__(self, path: Path, identifier: str, heading: re.Pattern[str] | None = None) -> None:
+        """That file, the record whose heading this write is addressed to, and the heading it is found by."""
+        self.path = path
+        self.identifier = identifier
+        self.heading = heading if heading is not None else check.RE_HEADING
+
+    def __repr__(self) -> str:
+        """The record, which is what a refusal about this write names."""
+        return f"Name({self.identifier})"
+
+    def set(self, title: str) -> bool:
+        """Write that title into that record's heading, and say whether the heading was found."""
+        lines = self.path.read_text(encoding="utf-8").split("\n")
+        out: list[str] = []
+        index, written = 0, False
+        while index < len(lines):
+            line = lines[index]
+            if parse.RE_FENCE.match(line):
+                end = parse.skip_fence(lines, index)
+                out.extend(lines[index:end])
+                index = end
+                continue
+            found = self.heading.match(line)
+            if not written and found is not None and found.group(1) == self.identifier:
+                out.append(self._line(line, found, title))
+                written = True
+            else:
+                out.append(line)
+            index += 1
+        if written:
+            self.path.write_text("\n".join(out), encoding="utf-8")
+        return written
+
+    @staticmethod
+    def _line(line: str, found: re.Match[str], title: str) -> str:
+        """The heading with its title replaced, and with the separator it already carried."""
+        between = line[found.end(1) : found.start(2)]
+        return line[: found.end(1)] + (between if between.strip() else " — ") + title
+
+
 class Write:
     """One call of this operation: where the record is, and what the write says."""
 
@@ -148,8 +199,8 @@ class Write:
         addressed = Addressed(self.identifier, self.specification)
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
-        if name not in addressed.kind.known:
-            known = ", ".join(sorted(addressed.kind.known))
+        if name != addressed.kind.named and name not in addressed.kind.known:
+            known = ", ".join(sorted({*addressed.kind.known, addressed.kind.named}))
             return SAYS.refuses(f"no field {name} of a {addressed.kind.name} — the format declares {known}")
         where = addressed.path
         # implements: FR-SPEC-130
@@ -163,7 +214,14 @@ class Write:
         if refusal is not None:
             return SAYS.refuses(refusal)
         # srs-end: FR-SPEC-130
-        if not Block(where, self.identifier, addressed.heading).set(Field(name, value, addressed.kind)):
+        return self._written(where, addressed, name, value)
+
+    def _written(self, where: Path, addressed: Addressed, name: str, value: str) -> Answer:
+        """The write itself: into the heading where that is the field it carries, into the block otherwise."""
+        if name == addressed.kind.named:
+            if not Name(where, self.identifier, addressed.heading).set(value.strip()):
+                return SAYS.refuses(f"{self.identifier} carries no heading to write into")
+        elif not Block(where, self.identifier, addressed.heading).set(Field(name, value, addressed.kind)):
             return SAYS.refuses(f"{self.identifier} carries no metadata block to write into")
         # implements: INV-SPEC-190
         # The record, not the file it sits in: the caller addressed the write by

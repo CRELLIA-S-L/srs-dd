@@ -182,6 +182,11 @@ LINK_FIELDS = ("derives_from", "refines", "depends_on", "conflicts_with")
 LIST_FIELDS = (*LINK_FIELDS, "code", "tests", "exempt")
 SCALAR_FIELDS = ("status", "verification", "superseded_by", "created")
 KNOWN_FIELDS = set(LIST_FIELDS) | set(SCALAR_FIELDS)
+# The one field a record carries outside its block: a heading names the record,
+# and every reading prints that name as a field of it. Declared beside the keys a
+# block may carry rather than among them, because inside a block it is a key the
+# checker reports as unknown, and the write that sets it rewrites the heading.
+NAMED_FIELD = "title"
 # The three that say why a requirement exists or what it is meaningless
 # without; `conflicts_with` is none of those and stands on nothing.
 GROUND_FIELDS = ("derives_from", "depends_on", "refines")
@@ -630,6 +635,7 @@ class Kind:
         self.known = declared["known"]
         self.lists = declared["lists"]
         self.parts = declared["parts"]
+        self.named = declared["named"]
 
     def __repr__(self) -> str:
         """The kind, which is what a message about a field names."""
@@ -644,6 +650,7 @@ REQUIREMENT = Kind(
         "known": KNOWN_FIELDS,
         "lists": LIST_FIELDS,
         "parts": ("statement", "rationale"),
+        "named": NAMED_FIELD,
     },
 )
 QUESTION = Kind(
@@ -654,6 +661,7 @@ QUESTION = Kind(
         "known": QUESTION_FIELDS,
         "lists": QUESTION_LINKS,
         "parts": ("statement", "decision"),
+        "named": NAMED_FIELD,
     },
 )
 
@@ -666,7 +674,7 @@ class Permitted:
 
     One sentence per refusal, read by the checker over a block it parsed and by
     the operations that write one before they touch the file. A field the format
-    says nothing about — a path, a title — holds whatever it was given.
+    says nothing about — a path — holds whatever it was given.
     """
 
     def __init__(self, configuration: Configuration, kind: Kind | None = None) -> None:
@@ -680,9 +688,15 @@ class Permitted:
 
     def refusal(self, name: str, value: str) -> str | None:
         """Why the format cannot hold that value in that field, or None where it can."""
+        if name == self.kind.named:
+            return self._of_name(name, value)
         text = value.strip()
         if name in self.kind.sets:
             return self._of_set(name, text)
+        return self._of_spelling(name, value, text)
+
+    def _of_spelling(self, name: str, value: str, text: str) -> str | None:
+        """The value against the shapes the format spells out: a date, an identifier, a rule's name."""
         if name in FORMS:
             return self._of_form(name, text)
         if name in LINK_FIELDS:
@@ -709,6 +723,19 @@ class Permitted:
     def unknown_rule(self, name: str) -> str:
         """What is wrong with a rule name no rule of the checker answers to."""
         return f"exempt names an unknown rule {name!r}; the rules are {', '.join(RULES)}"
+
+    def _of_name(self, name: str, value: str) -> str | None:
+        """The name a heading would carry: one line, and the record is read by it.
+
+        Checked against the value as the call spelled it rather than against a
+        stripped copy: what makes a heading unreadable is a line break inside
+        it, which stripping the ends does not remove.
+        """
+        if not value.strip():
+            return f"{name} would be empty, and the format reads a record by the name its heading carries"
+        if "\n" in value or "\r" in value:
+            return f"{name} {value!r} is not one line, and a heading is one line"
+        return None
 
     def _of_set(self, name: str, text: str) -> str | None:
         """The value against the set the format declares for that key of this kind."""

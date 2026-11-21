@@ -212,6 +212,74 @@ if grep -q "\.md" /tmp/set-answer.log; then
 fi
 # srs-end: INV-SPEC-190
 
+# verifies: FR-SPEC-080
+# The one field a record carries outside its block. A heading names the record,
+# and what every reading prints as its title is written by identifier like any
+# other field: the hashes, the spacing, the identifier and the record's own dash
+# stay, and the file keeps every other line.
+cat >> specs/10-fr-core.md <<'MD'
+
+### FR-CORE-040 - The one whose heading is written off a plain dash
+
+```yaml
+status: deferred
+verification: T
+created: 2026-01-05
+```
+
+The system **shall** keep the dash its own heading was written with.
+
+**Rationale.** A write that normalises the separator rewrites a project's own spelling.
+MD
+cp specs/10-fr-core.md /tmp/set-title-before.md
+./srs-dd/spec set FR-CORE-020 title="The one this suite renamed" > /tmp/set-title.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the title was not written"; cat /tmp/set-title.log; exit 1; }
+grep -qF '### FR-CORE-020 — The one this suite renamed' specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-080 — the heading does not carry the title that was written"; grep -n '^### FR-CORE-020' specs/10-fr-core.md; exit 1; }
+grep -qF "FR-CORE-020 — title set" /tmp/set-title.log \
+    || { echo "FAIL FR-SPEC-080 — the answer does not name the record and the field"; cat /tmp/set-title.log; exit 1; }
+# What a citation pastes is read off the heading, so the reading answers with it.
+./srs-dd/spec cite FR-CORE-020 | grep -qF 'FR-CORE-020 — The one this suite renamed (' \
+    || { echo "FAIL FR-SPEC-080 — the citation does not carry the written title"; ./srs-dd/spec cite FR-CORE-020; exit 1; }
+# Written where the record is named and nowhere else: a key inside the block is
+# what the checker reports as unknown, and this write does not create one.
+if sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md | grep -q '^title:'; then
+    echo "FAIL FR-SPEC-080 — the write put a title key inside the metadata block"
+    sed -n '/^### FR-CORE-020/,/^```$/p' specs/10-fr-core.md; exit 1
+fi
+changed=$(diff /tmp/set-title-before.md specs/10-fr-core.md | grep -c '^[<>]' || true)
+[ "$changed" = 2 ] \
+    || { echo "FAIL FR-SPEC-080 — the write moved $changed lines where it owed one"; diff /tmp/set-title-before.md specs/10-fr-core.md || true; exit 1; }
+# The record's own separator, not the one this tool would have chosen.
+./srs-dd/spec set FR-CORE-040 title="The one written off a plain dash" > /tmp/set-title.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the title of a record written off a plain dash was refused"; cat /tmp/set-title.log; exit 1; }
+grep -qF '### FR-CORE-040 - The one written off a plain dash' specs/10-fr-core.md \
+    || { echo "FAIL FR-SPEC-080 — the write normalised the dash the heading was written with"; grep -n '^### FR-CORE-040' specs/10-fr-core.md; exit 1; }
+# Both kinds this operation addresses, since a question is named by its heading too.
+./srs-dd/spec set Q-010 title="Whether the thing is still the right thing" > /tmp/set-title.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the title of a question was not written"; cat /tmp/set-title.log; exit 1; }
+grep -qF '## Q-010 — Whether the thing is still the right thing' specs/91-open-issues.md \
+    || { echo "FAIL FR-SPEC-080 — the question's heading does not carry the title that was written"; grep -n '^## Q-010' specs/91-open-issues.md; exit 1; }
+# srs-end: FR-SPEC-080
+# verifies: FR-SPEC-130
+# A title the format cannot hold is refused before the file is opened: a record
+# with no name, and a name carrying a line break, which would end the record.
+cksum_before=$(cksum < specs/10-fr-core.md)
+rc=0
+./srs-dd/spec set FR-CORE-020 title= > /tmp/set-title.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a record was left with no name"; exit 1; }
+grep -qF "title" /tmp/set-title.log \
+    || { echo "FAIL FR-SPEC-130 — the refusal does not name the field"; cat /tmp/set-title.log; exit 1; }
+rc=0
+./srs-dd/spec set FR-CORE-020 "title=One line
+and another" > /tmp/set-title.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a title carrying a line break was written"; exit 1; }
+[ "$(cksum < specs/10-fr-core.md)" = "$cksum_before" ] \
+    || { echo "FAIL FR-SPEC-130 — a refused title changed the file"; exit 1; }
+./srs-dd/spec check > /tmp/set-title.log 2>&1 \
+    || { echo "FAIL FR-SPEC-130 — the specification does not pass after the titles were written"; cat /tmp/set-title.log; exit 1; }
+# srs-end: FR-SPEC-130
+
 cd "$FRAMEWORK" 2>/dev/null || cd - >/dev/null
 rm -rf "$LAB"
 echo "set-smoke: one field of one requirement is written by identifier, and nothing else moves"

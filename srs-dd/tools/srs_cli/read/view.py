@@ -914,7 +914,7 @@ class Terminal:
             ("types", check.TYPES),
             ("statuses", STATUSES),
             ("verification", check.VERIFICATIONS),
-            ("fields", check.SCALAR_FIELDS + check.LIST_FIELDS),
+            ("fields", (check.NAMED_FIELD, *check.SCALAR_FIELDS, *check.LIST_FIELDS)),
             ("required", check.REQUIRED_FIELDS),
         ):
             self._said(label, " ".join(words))

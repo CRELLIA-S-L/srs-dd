@@ -91,6 +91,7 @@ The table above shows the default English lexicon; the three force classes — m
 ## Requirement block
 
 A level-three heading, then a metadata block, then the statement, then the rationale.
+The heading carries the identifier and, after it, the record's name: that name is the `title` field, the one field of a record written and read outside the metadata block, and a `title` key inside the block is an unknown key like any other the table below does not name.
 
 ````markdown
 ### FR-CORE-020 — Autosave on loss of focus
@@ -117,6 +118,7 @@ Saving on every keystroke was rejected: it thrashes the disk and makes undo hist
 
 | Field | Required | Values | Meaning |
 |---|---|---|---|
+| `title` | no | one line of text | The record's name, carried by the heading rather than the block, so the block never requires the key; a requirement with no name is an error of its own. Written by identifier as every other field is |
 | `status` | **yes** | `draft` `deferred` `partial` `implemented` `superseded` `withdrawn` | Lifecycle stage — see *Lifecycle* |
 | `verification` | **yes** | `T` `D` `I` `A` | Test · demonstration · inspection · analysis |
 | `derives_from` | no | list of identifiers | Which higher-level requirement it is derived from |
@@ -236,6 +238,7 @@ Saving on loss of focus leaves the work unsaved for as long as the window keeps 
 
 | Field | Required | Values | Meaning |
 |---|---|---|---|
+| `title` | no | one line of text | The record's name, carried by the heading rather than the block, so the block never requires the key; a heading carrying none is not read as a question at all. Written by identifier as every other field is |
 | `status` | **yes** | `open` `settled` `withdrawn` | Whether it still needs an answer |
 | `about` | no | list of identifiers | The records it is a question about — what `depends_on` is to a requirement |
 | `settled_by` | no | list of identifiers | What settled it: a decision, a requirement, or both. Mandatory for `status: settled` |

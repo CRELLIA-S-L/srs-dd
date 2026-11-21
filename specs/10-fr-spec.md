@@ -180,7 +180,9 @@ tests: [tests/set-smoke.sh]
 created: 2026-11-04
 ```
 
-Given a record's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that record's block, leaving every other field of it and every other record untouched.
+Given a record's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that record, in the place the format keeps that field — its block, or the heading that names it — leaving every other field of it and every other record untouched.
+
+**The statement named the block alone until 2026-11-20**: the title was a field of every reading, of the published model and of the comparison between revisions, and of nothing that writes, so it was the one field an agent had to open the file to change.
 
 **Rationale.** Measured over one agent session on this repository: 688 calls wrote into `specs/`, `arch/` or `grounds/`, and 1 429 read those same files to find the place to write — 2.1 lookups per write, and every one of them a request whose context is read again.
 Of 140 composition failures in that session, 80 were a replacement that did not find what it was replacing; one of those edits came within a line of landing in a superseded requirement, because the phrase it searched for stands in that requirement and in the new one word for word.
@@ -188,6 +190,11 @@ Of 140 composition failures in that session, 80 were a replacement that did not 
 **By identifier, which is what removes both.** An identifier is unique, immutable and never reused (*Identifier*, `srs-dd/standard.md`), so a call that names one needs no search to find its block and cannot land in the neighbouring one. Addressing by text needs the file read first and can hit either; addressing by line number needs it read first and goes stale on the next edit above it.
 
 **Every kind of record this specification holds.** It was a requirement's field when there was one kind of record and reads as any record's now that there are two: a question is settled by this operation and not by one of its own, because the block is the same block and the address is the same address.
+
+**The field the heading carries is written here and not by the operation that rewrites prose.**
+A title is the name a record is read by, and the alternative was to declare it a part of a record's prose beside the statement and the rationale — one word in a declaration either way.
+One address for every field is what was chosen: whoever knows `set <ID> status=…` knows `set <ID> title=…`, and every reading already printed `title` beside `status`, which had made the title a field everywhere except where records are written.
+The heading is rebuilt from where its own title starts, so a record keeps the dash it was written with rather than the one this tooling would have chosen.
 
 **What this does not oblige**, each wanting its own number: a run that writes nothing and says what it would, as `FR-SPEC-060` asks of the baseline; what the operation answers when the identifier or the field is not there; writing a record's block whole; and replacing its prose.
 
