@@ -1,8 +1,12 @@
 # ADR-0027 — The landing page is cut into eleven sections, in the order a stranger's questions arise
 
-- **Status:** accepted
+- **Status:** superseded by ADR-0117
 - **Date:** 2026-09-18
 - **Related requirements:** FR-DOC-010, FR-DOC-020, FR-DOC-210, FR-DOC-030, FR-DOC-040, FR-DOC-050, FR-DOC-060, FR-DOC-070, FR-DOC-080, FR-DOC-090, FR-DOC-100, FR-DOC-110, FR-DOC-120, FR-DOC-130, FR-DOC-140, FR-DOC-150, FR-DOC-160, FR-DOC-170, FR-DOC-180, FR-DOC-190, FR-DOC-200, IF-SKILL-010
+
+> **Superseded on 2026-11-20.** The cut this record describes was right in everything but its count.
+> ADR-0117 adds a twelfth section, *What it costs in tokens*, between *What you get back* and *Why the thing exists, not only what it does*, and replaces this record in the count, that section and its place.
+> What survives is the rest of it, which ADR-0117 names rather than restates: the order is the reader's path, the sections are named by heading, each one carries a requirement saying what it owes, and the last paragraph of the decision below — that the cut is meant to be measured — is what the new section acts on.
 
 ## Context and problem statement
 

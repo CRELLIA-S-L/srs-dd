@@ -3,7 +3,7 @@
 What this repository's own documentation — the landing page and `docs/` — answers, and what it may claim.
 The standard for the specification is `srs-dd/standard.md` and is not documentation in this sense; the guides for agents are the `SKILL` area's.
 
-### FR-DOC-010 — The landing page consists of eleven sections, in the order a reader's questions arise
+### FR-DOC-010 — The landing page consists of twelve sections, in the order a reader's questions arise
 
 ```yaml
 status: implemented
@@ -17,14 +17,14 @@ tests: []
 created: 2026-09-18
 ```
 
-The repository's landing page **shall** consist, in this order, of an opening without a heading and the sections *What breaks without it*, *What it looks like*, *A requirement, and what the tooling does with it*, *What you get back*, *Why the thing exists, not only what it does*, *Install*, *Handing this to an agent* with *What you then tell the agent to do* under it, *The loop*, *Reading the specification* and *Where things are*, and of no other section.
+The repository's landing page **shall** consist, in this order, of an opening without a heading and the sections *What breaks without it*, *What it looks like*, *A requirement, and what the tooling does with it*, *What you get back*, *What it costs in tokens* with *How it was measured* under it, *Why the thing exists, not only what it does*, *Install*, *Handing this to an agent* with *What you then tell the agent to do* under it, *The loop*, *Reading the specification* and *Where things are*, and of no other section.
 
-**Rationale.** Which sections and in what order is a decision, and ADR-0027 records it with the alternatives it was chosen over — a short page that links out, and a page that is an index.
-The order is the reader's path from stranger to maintainer: why, what it looks like, what, what I get, why the register, how to install, how to hand it to an agent, how a day goes, how to read, where things are; each section answers the question the one before it raised, which is why a section moved is a page broken even when nothing in it changed.
+**Rationale.** Which sections and in what order is a decision, and ADR-0117 records it with the alternatives it was chosen over — the numbers in the opening, and the numbers nowhere on the page — as ADR-0027 before it recorded the cut into eleven.
+The order is the reader's path from stranger to maintainer: why, what it looks like, what, what I get, what it costs, why the register, how to install, how to hand it to an agent, how a day goes, how to read, where things are; each section answers the question the one before it raised, which is why a section moved is a page broken even when nothing in it changed.
 The picture stands second because a reader who has just recognised the problem wants to see the thing before being told what a requirement is; demonstration before argument is the one place the path bends toward the adopter rather than the stranger.
 
 Named by heading rather than by question, because the headings are what a test can hold and what a reader scans, and because the decision is about this cut and not about any cut that would answer the same questions.
-"No other section" is the half that keeps the list a decision: a section added in passing is a change to ADR-0027 made without opening it.
+"No other section" is the half that keeps the list a decision: a section added in passing is a change to ADR-0117 made without opening it.
 
 Each section carries a requirement of its own saying what it owes the reader and which requirements of the specification it restates; this one says only that the sections exist and in what order.
 The headings are held to the list by `FR-DOC-140`; whether each section answers its question is a judgement, and this is verified by inspection.
@@ -138,6 +138,29 @@ The last of those had no requirement until this one asked for it: the page claim
 
 Five entries and not nine, which is where the section stood when it was first specified.
 The four that left were true and were said elsewhere on the page — immutable identifiers and the lifecycle in the opening, a milestone compared in the reading section, any language and nothing to install in the constraints line — and a list of benefits is read to the fifth entry and skimmed past it; what stays is what a team writing with agents has not heard before: that the lookup does not grow, that the gate cannot be agreed around, that a test is proof only when it could fail, that a specification can be mined from code they already have, and that none of it binds them to one agent.
+
+### FR-DOC-065 — The cost section gives the measured numbers, the instrument and what they do not establish
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [FR-SKILL-310]
+refines: [FR-DOC-010]
+conflicts_with: []
+code: [README.md]
+tests: []
+created: 2026-11-20
+```
+
+*What it costs in tokens* **shall** give what the framework's procedures cost the agent that follows them — the requests to the model, the context a run starts from, the context it adds and the parts of what was burned — beside the same tasks measured on the same code without the framework, name the instrument and the day the numbers were taken, and say what they do not establish.
+
+**Rationale.** The first entry of `FR-DOC-060` already claims that the work becomes proportional to the neighbourhood of a change rather than to the size of the project, and says that this is where the tokens of every fix go; until this section the page made that claim with no number behind it, which is positioning rather than a statement about the system.
+The section owes the reader the comparison and not only the absolute figures, because a specification an agent reads costs context on every request and the only question worth answering is whether it saves more than it costs.
+The instrument and the day are part of what the section owes, because a number nobody can retake is not evidence and the figures move with every release of the procedures.
+What the numbers do not establish is part of it for the same reason: the outcome of the control arm was never scored, the per-scenario figures are noisy at three runs each, and a reader who finds that out anywhere but here has been given a reason to disbelieve the rest of the page.
+The method is not in the statement — which tasks, which weighting, how many runs — because those are the instrument's and change with it, and a section held to them would break on every improvement to the measurement.
+
 
 ### FR-DOC-070 — The grounds section says what the register and the layer add, and when not to keep one
 

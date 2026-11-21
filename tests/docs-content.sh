@@ -58,6 +58,8 @@ EXPECTED = [
     "## What it looks like",
     "## A requirement, and what the tooling does with it",
     "## What you get back",
+    "## What it costs in tokens",
+    "### How it was measured",
     "## Why the thing exists, not only what it does",
     "## Install",
     "## Handing this to an agent",
@@ -68,7 +70,7 @@ EXPECTED = [
 ]
 headings = [line.rstrip() for _n, line in prose if re.match(r"^##+ ", line)]
 if headings != EXPECTED:
-    fail("FR-DOC-140 — the headings are not the ten sections in their order:\n  got  %s\n  want %s"
+    fail("FR-DOC-140 — the headings are not the twelve sections in their order:\n  got  %s\n  want %s"
          % (headings, EXPECTED))
 
 # srs-end: FR-DOC-140

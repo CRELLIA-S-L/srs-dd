@@ -22,7 +22,9 @@ def cite(operation, rid):
 rows = [
     {"question": "one", "answer": "Governed by %s; later FR-VIEW-240 again is fine. Also %s, while FR-CHK-010 is bare."
                                    % (cite("cite", "FR-VIEW-240"), cite("arch", "E-020"))},
-    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0027"))},
+    # A decision nothing has superseded: the citation of a superseded one carries
+    # its successor's number, which this scorer reads as a second record named.
+    {"question": "two", "answer": "%s and B-010 bare, then %s." % (cite("grounds", "H-030"), cite("cite", "ADR-0001"))},
     {"question": "three", "answer": cite("cite", "FR-VIEW-240").replace("implemented", "deferred") + " has a status that moved."},
     {"question": "four", "answer": "**" + cite("cite", "FR-VIEW-330").replace(" (implemented)", "** (implemented, created today)") + " is right in substance and retyped."},
     {"question": "five", "answer": "The whole family, `FR-DOC-010` through `FR-DOC-210` and `B-010`–`B-210`, plus CON-GND-010…030, is a set and not a mention; but %s is singled out." % cite("cite", "FR-DOC-140")},

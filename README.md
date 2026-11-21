@@ -102,6 +102,42 @@ The three are published side by side under fixed names, each linking the others,
 - **Agent-agnostic, and optional.**
   `AGENTS.md` is read natively by Cursor, Codex, Gemini CLI and Copilot; the skills are plain Markdown any agent can follow; a team working entirely by hand loses nothing.
 
+## What it costs in tokens
+
+A specification an agent reads costs context on every request and saves the reading it replaces, and both halves are measurable.
+Measured on this repository on 2026-11-20: nine tasks a maintainer gives an agent — read what describes a file before changing it, check a finished change, audit for drift, author a requirement, record a decision, read what a requirement stands on, read the architecture, settle an open question, recover a requirement from code — each put to a fresh agent instance three times, twenty-seven runs on each side.
+
+| Per run | With the framework | Without it |
+|---|---|---|
+| Requests to the model | 7.4 | 7.9 |
+| Context of the first request | 39,954 | 29,511 |
+| Context the run added | 28,419 | 50,089 |
+| Tokens burned | 422,496 | 475,785 |
+| — of them cache reads | 383,166 | 418,208 |
+| — of them cache writes | 39,009 | 57,430 |
+| — of them output | 305 | 130 |
+| Fresh-input equivalents | 88,620 | 114,275 |
+
+The framework's documents cost about ten thousand four hundred tokens of context on every request, and the run they guide adds twenty-two thousand fewer, so the same nine tasks cost 29% more in weighted tokens and 6% more requests to the model without them.
+The saving is not uniform.
+Checking a finished change costs nearly three times as much without the procedure that derives what to run from the requirements the change touched.
+Reading what describes a file before changing it is a third cheaper without the framework, for the reason that makes that number worthless on its own: with no specification there is nothing to read, and the run answers from the code instead.
+
+### How it was measured
+
+`tools/srs_proc_eval.py` puts each scenario in `tests/eval/scenarios/` to a fresh agent instance with a fixed tool allowance and keeps the client's own usage records; it ships in this repository, so the numbers can be retaken on any account.
+A request to the model is one assistant response, counted once however many content blocks it carried.
+The context of the first request is what the client sent before anything was read, what the run added is the last request's context minus the first, and what was burned is the four parts the client reports — cache read, cache write, fresh input, output — which are not interchangeable: nine tenths of the burned figure is cache reads, charged at a tenth of a fresh one, and fresh input is what is left of it — under twenty tokens a run, because after the first request the context is served from cache.
+Fresh-input equivalents weigh those four at the published price ratios — a cache read a tenth, a cache write 1.25, an output token five — and are the column to compare.
+
+The control arm is the same nine tasks against the same code, in a clone of this repository with the specification, the layers, the procedures and the framework's own documents removed, and with the prompts rewritten to ask the same question without naming a procedure.
+The command and its engine stay in the clone, with nothing left for them to read.
+Both arms ran through the same client with its default model, so the model is held constant.
+
+What the numbers do not establish: the outcome was scored on one side only — the scenario checks are written against the procedures, and the framework arm met 169 checks of 171 — so this is cost at an outcome nobody proved equal.
+Nine scenarios at three runs each leave the per-scenario figures noisy; the aggregate is twenty-seven runs a side.
+A procedure that grows between releases moves these figures, and the day above is what says whether they are current.
+
 ## Why the thing exists, not only what it does
 
 A specification records what the system must do.
