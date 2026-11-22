@@ -8,13 +8,15 @@
 # inside the fence that looks like a heading read as none, and the answer
 # names the document and the section rather than the file they stand in.
 #
-# Seven refusals leave the document byte for byte: a heading the document
-# does not carry, said with the headings it does; a word that is neither a
-# record's identifier nor a document of this specification; nothing on the
-# standard input; a section that holds other sections, where a body replaced
-# would take them with it; a section whose body holds a table an operation of
-# its own writes; the constitution, whose sections are records; and a
-# document the project does not carry.
+# Eight refusals leave the document byte for byte: a heading the document
+# does not carry, said with the headings this operation would write rather
+# than every heading there is; a document carrying none of those, said with
+# why each of its own is not one; a word that is neither a record's
+# identifier nor a document of this specification; nothing on the standard
+# input; a section that holds other sections, where a body replaced would
+# take them with it; a section whose body holds a table an operation of its
+# own writes; the constitution, whose sections are records; and a document
+# the project does not carry.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -111,7 +113,7 @@ grep -qF "FR-CORE-010 — statement rewritten" /tmp/rewrite-prose.log \
 # Every refusal, with the document left byte for byte.
 BEFORE=$(cksum < "$HELD")
 refuses "a heading the document does not carry" \
-    "no section 'Scope' of the introduction — it carries §1. Introduction, 1.1 Purpose, 1.2 Scope, 1.3 Audience" \
+    "no section 'Scope' of the introduction — it carries 1.1 Purpose, 1.2 Scope, 1.3 Audience" \
     introduction "Scope" <<'TEXT'
 Something.
 TEXT
@@ -194,6 +196,22 @@ refuses "the constitution, whose sections are records" \
     constitution "ART-010 — The only one" <<'TEXT'
 Something.
 TEXT
+# A document whose every section an operation of its own writes: the listing
+# has nothing to offer, so it says why rather than naming what it would
+# refuse next.
+cat > specs/00-glossary.md <<'MD'
+# Glossary
+
+| Term | Meaning |
+|---|---|
+| Thing | What the thing is |
+MD
+refuses "a document carrying no section this operation writes" \
+    "no section 'Terms' of the glossary — it carries no section this operation writes: \
+Glossary holds a table, which the operation that writes its rows writes" \
+    glossary "Terms" <<'TEXT'
+Something.
+TEXT
 rm specs/00-glossary.md
 refuses "a document the project does not carry" "this project carries no glossary" \
     glossary "How a term is written" <<'TEXT'
@@ -203,4 +221,4 @@ TEXT
 
 cd - >/dev/null
 rm -rf "$LAB"
-echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and seven calls are refused"
+echo "rewrite-prose-smoke: a section of a prose document is replaced by the heading the document spells, and eight calls are refused"

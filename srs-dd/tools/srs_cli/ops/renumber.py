@@ -49,27 +49,49 @@ class Renumbered:
     def answer(self) -> Answer:
         """The record renumbered, or the reason it was not."""
         addressed = Addressed(self.identifier, self.specification)
-        if not addressed.find():
-            return SAYS.refuses(f"no record {self.identifier}")
+        unaddressed = self._unaddressed(addressed)
+        if unaddressed is not None:
+            return SAYS.refuses(unaddressed)
         wanted = self._wanted()
         if wanted is None:
             return SAYS.refuses(f"{self.number} is no number of a record: one is three digits or more, as in 015")
         held = Held(self.specification, addressed)
         if wanted in held.taken():
             return SAYS.refuses(f"{wanted} is taken, and an identifier is never reused")
+        immutable = self._immutable()
+        if immutable is not None:
+            return SAYS.refuses(immutable)
+        return self._moved(addressed, wanted, held)
+
+    def _unaddressed(self, addressed: Addressed) -> str | None:
+        """Why the record the call named can take no other number at all, or None where it can."""
+        if not addressed.find():
+            return f"no record {self.identifier}"
+        # A decision's number is the log's and carries neither type nor area
+        # (ADR-0120), so there is no file this could move it into and nothing
+        # to read a new identifier off.
+        if addressed.kind is check.DECISION:
+            return (
+                f"{self.identifier} is a decision, and a decision's number belongs to the log rather "
+                "than to a type and an area: this operation has no file to move it into"
+            )
+        return None
+
+    def _immutable(self) -> str | None:
+        """Why a published identifier keeps its number, or None where no commit of the project carries it."""
         published = Published(self.specification.project).holds(self.identifier)
         if published is None:
-            return SAYS.refuses(
+            return (
                 f"git could not say whether {self.identifier} was ever committed, and a published "
                 "record keeps its number — nothing was written"
             )
-        if published:
-            return SAYS.refuses(
-                f"{self.identifier} is in the history of this project, and a published identifier is "
-                "immutable: write the record anew under the number it should have had and cancel this "
-                "one, so the old number keeps leading to the same place"
-            )
-        return self._moved(addressed, wanted, held)
+        if not published:
+            return None
+        return (
+            f"{self.identifier} is in the history of this project, and a published identifier is "
+            "immutable: write the record anew under the number it should have had and cancel this "
+            "one, so the old number keeps leading to the same place"
+        )
 
     def _wanted(self) -> str | None:
         """The identifier the record would take: everything of its own but the number.

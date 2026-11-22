@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
-# Writing one field of one requirement, addressed by its identifier: the value
-# lands, and nothing else in the file moves.
+# Writing one field of one record, addressed by its identifier: the value lands
+# where the format keeps that field, and nothing else in the file moves.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -280,6 +280,149 @@ and another" > /tmp/set-title.log 2>&1 || rc=$?
     || { echo "FAIL FR-SPEC-130 — the specification does not pass after the titles were written"; cat /tmp/set-title.log; exit 1; }
 # srs-end: FR-SPEC-130
 
+# verifies: FR-SPEC-080
+# A decision is the third kind of record this specification holds, and its
+# fields stand on lines of markdown rather than in a block: a labelled bullet
+# under the heading, or a front matter before it. The same operation writes
+# them, by the same address.
+printf 'The first decision of the lab\n\n## Context and problem statement\n\nSomething had to be chosen.\n\n## Decision outcome\n\nThis one.\n' \
+    | ./srs-dd/spec decide --status proposed --about FR-CORE-020 > /tmp/set-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the lab has no decision to write into"; cat /tmp/set-decide.log; exit 1; }
+adr=$(grep -o 'ADR-[0-9]\{4\}' /tmp/set-decide.log | head -1)
+[ -n "$adr" ] || { echo "FAIL FR-SPEC-080 — the operation that records a decision named none"; cat /tmp/set-decide.log; exit 1; }
+file=$(grep -rl "^# $adr — " specs/adr)
+lines_before=$(wc -l < "$file")
+./srs-dd/spec set "$adr" "status=superseded by ADR-9999" > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — a decision's status was not written"; cat /tmp/set-adr.log; exit 1; }
+grep -q '^- \*\*Status:\*\* superseded by ADR-9999$' "$file" \
+    || { echo "FAIL FR-SPEC-080 — the status bullet does not carry what was written"; grep -n 'Status' "$file"; exit 1; }
+[ "$(wc -l < "$file")" = "$lines_before" ] \
+    || { echo "FAIL FR-SPEC-080 — the write changed how many lines the decision stands in"; exit 1; }
+./srs-dd/spec decisions | grep -qF "$adr — The first decision of the lab (superseded by ADR-9999)" \
+    || { echo "FAIL FR-SPEC-080 — the reading does not print the status that was written"; ./srs-dd/spec decisions; exit 1; }
+
+# The heading carries a decision's name as it carries a requirement's.
+./srs-dd/spec set "$adr" "title=The first decision, renamed" > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — a decision's title was not written"; cat /tmp/set-adr.log; exit 1; }
+grep -q "^# $adr — The first decision, renamed$" "$file" \
+    || { echo "FAIL FR-SPEC-080 — the decision's heading does not carry the title that was written"; exit 1; }
+
+# A front matter is the other place the format keeps these fields, and a file
+# carrying one is written there rather than given a bullet it never had.
+cat > specs/adr/ADR-9001-a-decision-carrying-a-front-matter.md <<'MD'
+---
+status: proposed
+related_requirements: FR-CORE-020
+---
+
+# ADR-9001 — A decision carrying a front matter
+
+## Decision outcome
+
+Its status lives in the front matter and nowhere else.
+MD
+./srs-dd/spec set ADR-9001 status=accepted > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — a status in a front matter was not written"; cat /tmp/set-adr.log; exit 1; }
+grep -q '^status: accepted$' specs/adr/ADR-9001-a-decision-carrying-a-front-matter.md \
+    || { echo "FAIL FR-SPEC-080 — the front matter does not carry what was written"; exit 1; }
+bullets=$(grep -c 'Status' specs/adr/ADR-9001-a-decision-carrying-a-front-matter.md || true)
+[ "$bullets" = "0" ] \
+    || { echo "FAIL FR-SPEC-080 — a bullet was added to a file that keeps the field in its front matter"; exit 1; }
+
+# A head stating no status at all is given the line, where the format keeps it.
+cat > specs/adr/ADR-9002-a-decision-stating-no-status.md <<'MD'
+# ADR-9002 — A decision stating no status
+
+## Decision outcome
+
+Nothing here says what became of it.
+MD
+./srs-dd/spec set ADR-9002 status=accepted > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — a status was not written into a head that carried none"; cat /tmp/set-adr.log; exit 1; }
+grep -q '^- \*\*Status:\*\* accepted$' specs/adr/ADR-9002-a-decision-stating-no-status.md \
+    || { echo "FAIL FR-SPEC-080 — the status line was not added"; cat specs/adr/ADR-9002-a-decision-stating-no-status.md; exit 1; }
+./srs-dd/spec decisions | grep -qF 'ADR-9002 — A decision stating no status (accepted)' \
+    || { echo "FAIL FR-SPEC-080 — the reading does not print the status that was added"; ./srs-dd/spec decisions; exit 1; }
+
+# The requirements a decision names are a list field of it, comma-separated by
+# the call and written the way the format spells the line.
+./srs-dd/spec set ADR-9002 related_requirements=FR-CORE-020,FR-CORE-030 > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the requirements a decision names were not written"; cat /tmp/set-adr.log; exit 1; }
+grep -q '^- \*\*Related requirements:\*\* FR-CORE-020, FR-CORE-030$' specs/adr/ADR-9002-a-decision-stating-no-status.md \
+    || { echo "FAIL FR-SPEC-080 — the line does not carry the requirements that were written"; exit 1; }
+# And among the lines the head already carried, not above them: a blank line
+# ends a list of markdown, so a head opened a second time would be read as two.
+grep -A1 '^- \*\*Status:\*\* accepted$' specs/adr/ADR-9002-a-decision-stating-no-status.md \
+    | grep -q '^- \*\*Related requirements:\*\*' \
+    || { echo "FAIL FR-SPEC-080 — the added line does not stand with the ones the head carried"; cat specs/adr/ADR-9002-a-decision-stating-no-status.md; exit 1; }
+# A section of the prose may label a bullet of its own, and the head ends
+# before it: the line goes among the head's lines and not into the section.
+cat > specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md <<'MD'
+# ADR-9003 — A decision whose prose labels a bullet
+
+- **Status:** proposed
+
+## Context and problem statement
+
+The forces at play:
+
+- **Speed:** it has to be quick.
+
+## Decision outcome
+
+This one.
+MD
+./srs-dd/spec set ADR-9003 related_requirements=FR-CORE-020 > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-080 — the requirements were not written into a decision whose prose labels a bullet"; cat /tmp/set-adr.log; exit 1; }
+grep -A1 '^- \*\*Status:\*\* proposed$' specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md \
+    | grep -q '^- \*\*Related requirements:\*\* FR-CORE-020$' \
+    || { echo "FAIL FR-SPEC-080 — the line did not go into the head"; cat specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md; exit 1; }
+grep -A1 '^- \*\*Speed:\*\* it has to be quick.$' specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md \
+    | grep -q 'Related requirements' \
+    && { echo "FAIL FR-SPEC-080 — the line went into a section of the prose"; cat specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md; exit 1; }
+./srs-dd/spec decisions | grep -qF 'ADR-9003 — A decision whose prose labels a bullet (proposed)' \
+    || { echo "FAIL FR-SPEC-080 — the reading no longer reads the head it was written into"; ./srs-dd/spec decisions; exit 1; }
+rm -f specs/adr/ADR-9003-a-decision-whose-prose-labels-a-bullet.md
+# srs-end: FR-SPEC-080
+
+# verifies: INV-SPEC-190
+# The record and the field, not the file: a decision is one file, and naming it
+# would be naming a path nobody addressed the write by.
+./srs-dd/spec set ADR-9002 status=accepted > /tmp/set-adr.log 2>&1
+grep -qx "ADR-9002 — status set" /tmp/set-adr.log \
+    || { echo "FAIL INV-SPEC-190 — the answer to a write on a decision is not the record and the field"; cat /tmp/set-adr.log; exit 1; }
+# srs-end: INV-SPEC-190
+
+# verifies: FR-SPEC-130
+# What the format cannot hold in a field it keeps on one line: a line break,
+# which would end the record there, and a status saying nothing.
+cksum_before=$(cksum < specs/adr/ADR-9002-a-decision-stating-no-status.md)
+rc=0
+./srs-dd/spec set ADR-9002 "status=accepted
+and more" > /tmp/set-adr.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a status carrying a line break was written into a decision"; exit 1; }
+rc=0
+./srs-dd/spec set ADR-9002 status= > /tmp/set-adr.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a decision was left with a status line saying nothing"; exit 1; }
+# A list the call left empty, which a block says with `[]` and a line cannot
+# say at all: a label with nothing after it is read by no reading.
+rc=0
+./srs-dd/spec set ADR-9002 related_requirements= > /tmp/set-adr.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a decision was left with a label and nothing after it"; cat specs/adr/ADR-9002-a-decision-stating-no-status.md; exit 1; }
+grep -qF "would be empty" /tmp/set-adr.log \
+    || { echo "FAIL FR-SPEC-130 — the refusal does not say that the line would say nothing"; cat /tmp/set-adr.log; exit 1; }
+rc=0
+./srs-dd/spec set ADR-9002 verification=T > /tmp/set-adr.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-130 — a field no decision carries was written into one"; exit 1; }
+grep -qF "of a decision" /tmp/set-adr.log \
+    || { echo "FAIL FR-SPEC-130 — the refusal does not say which kind of record was addressed"; cat /tmp/set-adr.log; exit 1; }
+[ "$(cksum < specs/adr/ADR-9002-a-decision-stating-no-status.md)" = "$cksum_before" ] \
+    || { echo "FAIL FR-SPEC-130 — a refused write changed the decision"; exit 1; }
+rm -f specs/adr/ADR-9001-a-decision-carrying-a-front-matter.md specs/adr/ADR-9002-a-decision-stating-no-status.md
+./srs-dd/spec check > /tmp/set-adr.log 2>&1 \
+    || { echo "FAIL FR-SPEC-130 — the specification does not pass after the decisions were written"; cat /tmp/set-adr.log; exit 1; }
+# srs-end: FR-SPEC-130
+
 cd "$FRAMEWORK" 2>/dev/null || cd - >/dev/null
 rm -rf "$LAB"
-echo "set-smoke: one field of one requirement is written by identifier, and nothing else moves"
+echo "set-smoke: one field of one record is written by identifier — block, heading or the head of a decision — and nothing else moves"

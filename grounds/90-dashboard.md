@@ -171,6 +171,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-170 | 3 | 3 | 6 |
 | FR-SKILL-350 | 2 | 4 | 6 |
 | FR-SKILL-800 | 0 | 6 | 6 |
+| FR-SPEC-080 | 3 | 3 | 6 |
 | FR-VIEW-020 | 5 | 1 | 6 |
 | INV-SPEC-030 | 3 | 3 | 6 |
 | INV-SPEC-040 | 3 | 3 | 6 |
@@ -192,7 +193,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-540 | 4 | 1 | 5 |
 | FR-SKILL-850 | 4 | 1 | 5 |
 | FR-SPEC-020 | 3 | 2 | 5 |
-| FR-SPEC-080 | 3 | 2 | 5 |
 | FR-VIEW-040 | 3 | 2 | 5 |
 | FR-VIEW-050 | 3 | 2 | 5 |
 | FR-VIEW-080 | 2 | 3 | 5 |

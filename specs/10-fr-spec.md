@@ -175,21 +175,22 @@ derives_from: []
 depends_on: [FR-DB-040, FR-SPEC-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/base/address.py, srs-dd/tools/srs_cli/ops/set.py]
+code: [srs-dd/tools/srs_cli/ops/base/address.py, srs-dd/tools/srs_cli/ops/set.py, srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/set-smoke.sh]
 created: 2026-11-04
 ```
 
-Given a record's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that record, in the place the format keeps that field — its block, or the heading that names it — leaving every other field of it and every other record untouched.
+Given a record's identifier, the name of a field its format declares and a value, one operation **shall** write that value into that record, in the place the format keeps that field — its block, the heading that names it, or the head its own format carries — leaving every other field of it and every other record untouched.
 
 **The statement named the block alone until 2026-11-20**: the title was a field of every reading, of the published model and of the comparison between revisions, and of nothing that writes, so it was the one field an agent had to open the file to change.
+**It named the block and the heading until 2026-11-21**, while a decision's head — a front matter, or the lines the format names under its heading — was the one place no write of this specification reached.
 
 **Rationale.** Measured over one agent session on this repository: 688 calls wrote into `specs/`, `arch/` or `grounds/`, and 1 429 read those same files to find the place to write — 2.1 lookups per write, and every one of them a request whose context is read again.
 Of 140 composition failures in that session, 80 were a replacement that did not find what it was replacing; one of those edits came within a line of landing in a superseded requirement, because the phrase it searched for stands in that requirement and in the new one word for word.
 
 **By identifier, which is what removes both.** An identifier is unique, immutable and never reused (*Identifier*, `srs-dd/standard.md`), so a call that names one needs no search to find its block and cannot land in the neighbouring one. Addressing by text needs the file read first and can hit either; addressing by line number needs it read first and goes stale on the next edit above it.
 
-**Every kind of record this specification holds.** It was a requirement's field when there was one kind of record and reads as any record's now that there are two: a question is settled by this operation and not by one of its own, because the block is the same block and the address is the same address.
+**Every kind of record this specification holds.** It was a requirement's field when there was one kind of record, and reads as any record's now that there are three: a question is settled by this operation rather than by one of its own, and a decision's status is written by it although a decision carries no block at all. What the kinds share is the address and not the place — the identifier names the record, and where a field of it lives is the format's to declare.
 
 **The field the heading carries is written here and not by the operation that rewrites prose.**
 A title is the name a record is read by, and the alternative was to declare it a part of a record's prose beside the statement and the rationale — one word in a declaration either way.
@@ -507,15 +508,19 @@ tests: [tests/rewrite-smoke.sh]
 created: 2026-11-16
 ```
 
-Given a record's identifier, the name of a part of its prose the format declares and the text, one operation **shall** replace that part of that record's prose, writing the marker the project declares for a part that carries one, and leaving every other part of that record and every other record untouched.
+Given a record's identifier, the name of a part of its prose and the text, one operation **shall** replace that part of that record's prose, writing the marker the project declares for a part that carries one, and leaving every other part of that record and every other record untouched; the part is the one the format declares of that kind, or a section the record's own headings name where the format declares none.
+
+**The statement knew only the parts the format declares until 2026-11-21**: a decision's prose is cut into sections the project words itself, so the one record whose prose no operation could write was the one that records a choice.
 
 **Rationale.** What a record says is the half of it no operation could write until now: a statement reworded as the loop closes, a rationale that has to say why the thing was built the way it was, a question whose decision was narrowed. The field write addresses the block (`FR-SPEC-080`) and names this as a number of its own, and until it exists an agent told to reword a statement opens the file — which is the one act this engine was built to take over, and the one where a hand in the file is most likely to damage the record below.
 
 The parts are named as the reading prints them, because a caller who has read an answer knows them already: `statement` and `rationale` of a requirement, `statement` and `decision` of a question. The marker opening a rationale or a decision is the operation's and not the caller's, as the metadata block of a question is: it is a word the project declares, the reading takes it off what it prints, and a caller who had to write it back would be writing the framework's English into a specification in another language.
 
+**Where the format names no part, the record's own headings do.** A decision is cut into sections — the problem, the options, the path taken, the consequences — and which sections those are is the project's, written in the project's language and changed by the project without asking this format; a list of them here would be this framework's English in somebody else's record. So the sections are read off the record, the heading is named as that record spells it, and a name no heading of it carries is answered with the ones this operation would write — which is not every heading the record has: the heading naming the record holds every section under it, so listing it would answer a guess with the one name the next call refuses. The address stays the identifier, which is what divides this from the operation that writes a prose document (`FR-SPEC-290`): that one is given a document out of a closed list, and this one a record out of the whole specification.
+
 The text arrives on the standard input rather than as an argument, because what a record says runs to paragraphs: a value on a command line is one line by convention, and a statement rewritten into one line is a record nobody can read in the file.
 
-**What this does not oblige**, each wanting its own number: writing a record's prose and its block in one call; the title, which stands in the heading beside the identifier; and deleting a record, which is where a number stops being a number.
+**What this does not oblige**, each wanting its own number: writing a record's prose and its block in one call; and deleting a record, which is where a number stops being a number.
 
 ### FR-SPEC-240 — A record the history does not hold is deleted whole by an operation
 
@@ -531,7 +536,9 @@ tests: [tests/drop-smoke.sh]
 created: 2026-11-16
 ```
 
-Given a record's identifier, one operation **shall** delete that record whole from the file it stands in where no commit of the project carries that identifier, and refuse the call where one does.
+Given a record's identifier, one operation **shall** delete that record whole from the file it stands in where no commit of the project carries that identifier and the record's own format keeps it in a file among other records, and refuse the call where a commit carries the identifier or where that format gives the record a file of its own.
+
+**The statement said nothing of a record whose format gives it a file of its own until 2026-11-22**: until an identifier reached a decision, every record this operation could be given stood in a file among others, and taking one out of a file that is the record would leave the sections under it belonging to no record while the file stayed.
 
 **Rationale.** A record written in the wrong place is deleted before anybody has seen it — a requirement authored into the wrong area, a question that turned out to be two, a draft the maintainer rejected in the same sitting — and that deletion is a hand in the file, which is the act this engine was built to take over. It is the one write of a record that cannot be undone, so the guard is the requirement rather than a caution in a procedure.
 
@@ -557,7 +564,9 @@ tests: [tests/renumber-smoke.sh]
 created: 2026-11-16
 ```
 
-Given a record's identifier and a number no record of its type and area carries, one operation **shall** write that record whole under the new identifier, in the file that number belongs in, taking it out of where it stood, where no commit of the project carries the old identifier, and refuse the call where one does.
+Given a record's identifier and a number no record of its type and area carries, one operation **shall** write that record whole under the new identifier, in the file that number belongs in, taking it out of where it stood, where no commit of the project carries the old identifier and the record's own format numbers it by its type and area, and refuse the call where a commit carries that identifier or where that format numbers it by a log of its own.
+
+**The statement said nothing of a record a log numbers until 2026-11-22**: until an identifier reached a decision, every record this operation could be given took its number from a type and an area, which is what names the file the record is written into, and a decision takes its own from the log it stands in.
 
 **Rationale.** An identifier is immutable once it is published, and before that it is a mistake like any other: a requirement authored into the wrong area, a question numbered in a sitting that produced three more, a record written under the next free number when it belonged beside another. Renumbering such a record is deleting it and writing it again, which is two operations and a hand holding the text in between — and the hand is where the text loses a paragraph.
 

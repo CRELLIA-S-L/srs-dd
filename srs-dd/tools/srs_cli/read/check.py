@@ -636,6 +636,7 @@ class Kind:
         self.lists = declared["lists"]
         self.parts = declared["parts"]
         self.named = declared["named"]
+        self.inline = declared["inline"]
 
     def __repr__(self) -> str:
         """The kind, which is what a message about a field names."""
@@ -651,6 +652,7 @@ REQUIREMENT = Kind(
         "lists": LIST_FIELDS,
         "parts": ("statement", "rationale"),
         "named": NAMED_FIELD,
+        "inline": (),
     },
 )
 QUESTION = Kind(
@@ -662,11 +664,41 @@ QUESTION = Kind(
         "lists": QUESTION_LINKS,
         "parts": ("statement", "decision"),
         "named": NAMED_FIELD,
+        "inline": (),
     },
 )
 
 
 # srs-end: IF-SPEC-070
+
+
+# implements: FR-SPEC-080
+# The fields a decision's head carries, as the format reads them: the two the
+# reading of a head returns. A decision's date is not among them — nothing reads
+# it, and a field nothing reads is not one this declares.
+DECISION_FIELDS = tuple(parse.DECISION_LABELS)
+DECISION_LISTS = ("related_requirements",)
+# The third kind of record, and the first whose fields stand on lines of
+# markdown rather than inside a block: what the format keeps on a line is
+# declared beside what a block may carry, so one reading answers for both. No
+# set of statuses, because a decision's is cited as written, in whatever
+# language the project writes (*Workflow*, `srs-dd/standard.md`); and no part,
+# because its prose is cut into sections the project words itself.
+DECISION = Kind(
+    "decision",
+    {
+        "sets": {},
+        "required": (),
+        "known": DECISION_FIELDS,
+        "lists": DECISION_LISTS,
+        "parts": (),
+        "named": NAMED_FIELD,
+        "inline": DECISION_FIELDS,
+    },
+)
+
+
+# srs-end: FR-SPEC-080
 
 
 class Permitted:
@@ -690,6 +722,8 @@ class Permitted:
         """Why the format cannot hold that value in that field, or None where it can."""
         if name == self.kind.named:
             return self._of_name(name, value)
+        if name in self.kind.inline:
+            return self._of_line(name, value)
         text = value.strip()
         if name in self.kind.sets:
             return self._of_set(name, text)
@@ -735,6 +769,26 @@ class Permitted:
             return f"{name} would be empty, and the format reads a record by the name its heading carries"
         if "\n" in value or "\r" in value:
             return f"{name} {value!r} is not one line, and a heading is one line"
+        return None
+
+    def _of_line(self, name: str, value: str) -> str | None:
+        """A field the format keeps on a line of its own: the line ends where the value does.
+
+        Checked against the value as the call spelled it, for the same reason
+        the name a heading carries is: a line break inside it is what stripping
+        the ends does not remove, and it would end the record there. An empty
+        value is refused whether the field holds a list or a scalar, which is
+        where a line parts company with a block: a block writes `[]` and says
+        something by it, while a label with nothing after it is read by no
+        reading, and a record that names none carries no such line at all.
+        """
+        if "\n" in value or "\r" in value:
+            return f"{name} {value!r} is not one line, and the format keeps it on one"
+        if not value.strip():
+            return (
+                f"{name} would be empty, and the format keeps it on a line a reading reads: a label "
+                "with nothing after it is read by nothing, and a record naming none carries no line"
+            )
         return None
 
     def _of_set(self, name: str, text: str) -> str | None:

@@ -2,16 +2,18 @@
 # implements: FR-INIT-280
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
 # srs-end: FR-INIT-280
-"""Write one field of one requirement, addressed by its identifier.
+"""Write one field of one record, addressed by its identifier.
 
     srs-dd/spec set FR-CORE-020 status=implemented
     srs-dd/spec set FR-CORE-020 code=src/app.py,src/other.py
     srs-dd/spec set FR-CORE-020 title=Autosave on loss of focus
 
 Addressed by the identifier, which is unique, immutable and never reused, so
-the call needs no search to find the block and cannot land in the neighbouring
-record. Everything else in the file — every other field of that block, every
-other requirement, every line of prose — is written back as it was read.
+the call needs no search to find the place and cannot land in the neighbouring
+record. Everything else in the file — every other field, every other record,
+every line of prose — is written back as it was read. Where the field lives is
+the format's: a metadata block, the heading that names the record, or a line of
+markdown in the head of a decision.
 """
 
 # file implements: FR-SPEC-080
@@ -30,7 +32,7 @@ SAYS = Voice("set")
 
 
 class Field:
-    """One field of one requirement, as the block spells it.
+    """One field of one record, as a block spells it.
 
     A list field is written in the inline form the format uses — `[a, b]` —
     and an empty value is the empty list rather than a missing key, because
@@ -181,6 +183,117 @@ class Name:
         return line[: found.end(1)] + (between if between.strip() else " — ") + title
 
 
+class Head:
+    """The head of one decision, rewritten with one field set.
+
+    A decision keeps its fields on lines of markdown rather than inside a
+    block: a front matter before the heading, or a labelled line among the ones
+    under it. The labelled line is what the format reads where a file carries
+    both, so that is where a write goes; a head carrying neither is given the
+    line, under the heading where the format shows it.
+    """
+
+    def __init__(self, path: Path, identifier: str) -> None:
+        """That file, and the decision inside it this write is addressed to."""
+        self.path = path
+        self.identifier = identifier
+
+    def __repr__(self) -> str:
+        """The record, which is what a refusal about this write names."""
+        return f"Head({self.identifier})"
+
+    def set(self, field: Field) -> bool:
+        """Write that field into that decision's head, and say whether the decision was found."""
+        lines = self.path.read_text(encoding="utf-8").split("\n")
+        opened = self._opens(lines)
+        if opened is None:
+            return False
+        self._into(lines, opened, field)
+        self.path.write_text("\n".join(lines), encoding="utf-8")
+        return True
+
+    def _opens(self, lines: list[str]) -> int | None:
+        """The index of this decision's heading, or None where the file carries another's."""
+        for index, line in enumerate(lines):
+            found = parse.RE_DECISION_HEADING.match(line)
+            if found is not None and found.group(1) == self.identifier:
+                return index
+        return None
+
+    def _into(self, lines: list[str], opened: int, field: Field) -> None:
+        """The field put where this file keeps it: its own line, its front matter, or a line it is given."""
+        at = self._labelled(lines, opened, field.name)
+        if at is not None:
+            lines[at] = self._line(field)
+            return
+        at = self._front(lines, field.name)
+        if at is not None:
+            lines[at] = f"{field.name}: {self._value(field)}"
+            return
+        at = self._place(lines, opened)
+        following = lines[at] if at < len(lines) else ""
+        lines[at:at] = [self._line(field)] if not following.strip() else [self._line(field), ""]
+
+    @staticmethod
+    def _labelled(lines: list[str], opened: int, name: str) -> int | None:
+        """Where this field's labelled line stands under the heading, or None where the head carries none."""
+        label = f"- **{parse.DECISION_LABELS[name]}:**"
+        for index in range(opened + 1, min(len(lines), opened + 1 + parse.DECISION_HEAD_LINES)):
+            if lines[index].startswith(label):
+                return index
+        return None
+
+    @staticmethod
+    def _front(lines: list[str], name: str) -> int | None:
+        """Where this field's key stands in a front matter before the heading, or None where there is none."""
+        if not lines or lines[0].strip() != "---":
+            return None
+        for index, line in enumerate(lines[1:], 1):
+            if line.strip() == "---":
+                return None
+            if line.split(":", 1)[0].strip().lower() == name:
+                return index
+        return None
+
+    @staticmethod
+    def _place(lines: list[str], opened: int) -> int:
+        """Where a line this head does not carry goes: after the last line it does, or under the heading.
+
+        A head is a list of lines, and a line put between the heading and the
+        others would break that list in two — a blank line ends a list of
+        markdown, and the head would be read as two. So the new line joins the
+        ones already there, and only a head carrying none is opened under the
+        heading, past the blank line the format leaves below it.
+
+        The head ends at the first line that is neither one of its own nor
+        blank: a section of the prose may label a bullet of its own, and the
+        last labelled line of the window is not always a line of the head.
+        """
+        last = None
+        for index in range(opened + 1, min(len(lines), opened + 1 + parse.DECISION_HEAD_LINES)):
+            if parse.RE_DECISION_LINE.match(lines[index]):
+                last = index
+            elif lines[index].strip():
+                break
+        if last is not None:
+            return last + 1
+        at = opened + 1
+        if at < len(lines) and not lines[at].strip():
+            at += 1
+        return at
+
+    @staticmethod
+    def _value(field: Field) -> str:
+        """The value as a line carries it: the items of a list separated by commas, a scalar as it came."""
+        if field.name not in field.kind.lists:
+            return field.value.strip()
+        return ", ".join(check.Permitted.listed(field.value))
+
+    def _line(self, field: Field) -> str:
+        """The labelled line the format spells this field on, built from the label the reading looks for."""
+        return f"- **{parse.DECISION_LABELS[field.name]}:** {self._value(field)}"
+
+
 class Write:
     """One call of this operation: where the record is, and what the write says."""
 
@@ -217,10 +330,13 @@ class Write:
         return self._written(where, addressed, name, value)
 
     def _written(self, where: Path, addressed: Addressed, name: str, value: str) -> Answer:
-        """The write itself: into the heading where that is the field it carries, into the block otherwise."""
+        """The write itself: into the heading, into a line of the record's head, or into its block."""
         if name == addressed.kind.named:
             if not Name(where, self.identifier, addressed.heading).set(value.strip()):
                 return SAYS.refuses(f"{self.identifier} carries no heading to write into")
+        elif name in addressed.kind.inline:
+            if not Head(where, self.identifier).set(Field(name, value, addressed.kind)):
+                return SAYS.refuses(f"{self.identifier} carries no head to write into")
         elif not Block(where, self.identifier, addressed.heading).set(Field(name, value, addressed.kind)):
             return SAYS.refuses(f"{self.identifier} carries no metadata block to write into")
         # implements: INV-SPEC-190
@@ -245,7 +361,7 @@ class Set:
     @classmethod
     def arguments(cls, parser_: argparse.ArgumentParser) -> None:
         """The record, and the field=value to write into it."""
-        parser_.add_argument("identifier", metavar="ID", help="a record, e.g. FR-CORE-020 or Q-010")
+        parser_.add_argument("identifier", metavar="ID", help="a record, e.g. FR-CORE-020, Q-010 or a decision")
         parser_.add_argument("assignment", metavar="FIELD=VALUE", help="e.g. status=implemented")
 
     @classmethod

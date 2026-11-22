@@ -14,6 +14,10 @@ rationale or a decision is this operation's and not the caller's — it is a
 word the project declares, and a caller writing it back would be writing the
 framework's English into a specification in another language.
 
+A record whose format names no part of its prose is cut into sections by its
+own headings, and the part is the heading as that record spells it; a heading
+the record does not carry is answered with the ones it does.
+
 Everything else of the record stays as it was: its other part, its metadata
 block, its heading, and every record around it.
 """
@@ -216,6 +220,13 @@ class Rewritten:
         addressed = Addressed(self.identifier, self.specification)
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
+        # implements: FR-SPEC-230
+        # The record whose format names no part of its prose is cut into
+        # sections it words itself, so the heading is the part and the
+        # sections are read off the record rather than off a list here.
+        if not addressed.kind.parts:
+            return Replaced(Document(self.identifier, addressed.path), self.part, self.text).answer()
+        # srs-end: FR-SPEC-230
         if self.part not in addressed.kind.parts:
             known = ", ".join(addressed.kind.parts)
             return SAYS.refuses(f"no part {self.part} of a {addressed.kind.name} — the format declares {known}")
@@ -272,16 +283,32 @@ class Section:
 
 
 class Document:
-    """One prose document of the specification: the file, and the sections it carries."""
+    """A file cut into sections by its own headings: a prose document of the specification, or a record whose format names no part.
 
-    def __init__(self, named: str, project: check.Project) -> None:
-        """The document by the name a call addresses it by, in that project."""
+    The two are the same thing to the sections: a heading, a body under it,
+    and the project's own words in the heading. What differs is how a call
+    reaches the file — a document by its name out of a closed list, a record
+    by its identifier — and how a refusal names it, which `spoken` answers.
+    """
+
+    def __init__(self, named: str, path: Path) -> None:
+        """The name a call addresses it by, and the file it stands in."""
         self.named = named
-        self.path = project.specs / check.PROSE[named]
+        self.path = path
+
+    @classmethod
+    def prose(cls, named: str, project: check.Project) -> Document:
+        """One of the prose documents of the specification, by the name a call addresses it by."""
+        return cls(named, project.specs / check.PROSE[named])
 
     def __repr__(self) -> str:
         """The name the call used, not the file, which is this operation's business."""
         return f"Document({self.named})"
+
+    @property
+    def spoken(self) -> str:
+        """How a refusal names it: a document of the specification is `the glossary`, a record is its identifier."""
+        return f"the {self.named}" if self.named in check.PROSE else self.named
 
     @property
     def lines(self) -> list[str]:
@@ -322,9 +349,9 @@ class Document:
 class Replaced:
     """One call: the prose document, the section of it, and the text that replaces the body."""
 
-    def __init__(self, named: str, heading: str, text: str) -> None:
-        """The document named, the section named, and the text the call carried."""
-        self.document = Document(named, check.HERE)
+    def __init__(self, document: Document, heading: str, text: str) -> None:
+        """The file cut into sections, the section named, and the text the call carried."""
+        self.document = document
         self.heading = heading.strip()
         self.text = text.replace("\r\n", "\n").strip("\n")
 
@@ -344,21 +371,11 @@ class Replaced:
         held = self.document.sections(lines)
         wanted = [section for section in held if section.heading == self.heading]
         if not wanted:
-            return SAYS.refuses(self._unknown(held))
+            return SAYS.refuses(self._unknown(lines, held))
         section = wanted[0]
-        inside = [
-            other.heading
-            for other in held
-            if section.body(len(lines)).start <= other.at < section.body(len(lines)).stop
-        ]
-        if inside:
-            return SAYS.refuses(
-                f"{self.heading} of the {self.document.named} holds the sections {', '.join(inside)}: "
-                "name one of them, because a body replaced here would take them with it"
-            )
-        carried = self.document.holds(lines, section)
-        if carried is not None:
-            return SAYS.refuses(f"{self.heading} of the {self.document.named} holds {carried}")
+        refused = self._refused(lines, held, section)
+        if refused is not None:
+            return SAYS.refuses(f"{self.heading} of {self.document.spoken} {refused}")
         ends = section.body(len(lines)).stop
         kept = [*lines[: section.at + 1], "", *self.text.split("\n"), ""]
         self.document.path.write_text("\n".join([*kept, *lines[ends:]]).rstrip("\n") + "\n", encoding="utf-8")
@@ -368,18 +385,47 @@ class Replaced:
         return Answer(text=f"{self.document.named} — {self.heading} rewritten")
         # srs-end: INV-SPEC-190
 
-    def _unknown(self, held: list[Section]) -> str:
+    def _refused(self, lines: list[str], held: list[Section], section: Section) -> str | None:
+        """Why this operation will not write that body, as a refusal says it, or None where it will.
+
+        One spelling of what the operation refuses about a section, because
+        the listing a wrong heading is answered with is this same question
+        asked of every section the document carries.
+        """
+        body = section.body(len(lines))
+        inside = [other.heading for other in held if body.start <= other.at < body.stop]
+        if inside:
+            return (
+                f"holds the sections {', '.join(inside)}: name one of them, because a body replaced "
+                "here would take them with it"
+            )
+        carried = self.document.holds(lines, section)
+        if carried is not None:
+            return f"holds {carried}"
+        return None
+
+    def _unknown(self, lines: list[str], held: list[Section]) -> str:
         """Why that heading is no section of this document, in the words the document uses.
 
-        The headings it does carry are said: they are the project's own —
-        one project writes `Purpose` where the starter another receives
-        writes `1.1 Purpose` — so a caller that guessed is told the spelling
-        rather than left to open the file.
+        The headings are the project's own — one project writes `Purpose`
+        where the starter another receives writes `1.1 Purpose` — so a
+        caller that guessed is told the spelling rather than left to open
+        the file. Only the headings this operation would write are named: a
+        document's own first heading holds every section under it and a
+        table's holds the table, so naming either here would answer a guess
+        with a name the next call refuses.
         """
         if not held:
-            return f"the {self.document.named} carries no sections"
-        named = ", ".join(section.heading for section in held)
-        return f"no section {self.heading!r} of the {self.document.named} — it carries {named}"
+            return f"{self.document.spoken} carries no sections"
+        refusals = [(section, self._refused(lines, held, section)) for section in held]
+        writable = [section.heading for section, why in refusals if why is None]
+        if not writable:
+            why = "; ".join(f"{section.heading} {why}" for section, why in refusals)
+            return (
+                f"no section {self.heading!r} of {self.document.spoken} — it carries no section "
+                f"this operation writes: {why}"
+            )
+        return f"no section {self.heading!r} of {self.document.spoken} — it carries {', '.join(writable)}"
 
 
 # srs-end: FR-SPEC-290
@@ -425,13 +471,13 @@ class Rewrite:
         """What the call addressed: a record of the specification, or a document of its prose."""
         said = sys.stdin.read()
         if args.identifier in check.PROSE:
-            return Replaced(args.identifier, args.part, said).answer()
+            return Replaced(Document.prose(args.identifier, check.HERE), args.part, said).answer()
         # implements: INV-SPEC-080
         # Whether the call addressed a record at all is the grammar of an
         # identifier, read where it is declared: a word that is no
         # identifier is a document this specification does not carry, and
         # saying so beats looking for a record under that name.
-        if not RE_IDENTIFIER.match(args.identifier):
+        if not RE_IDENTIFIER.match(args.identifier) and not check.RE_DECISION_ID.match(args.identifier):
             named = ", ".join(check.PROSE)
             return SAYS.refuses(
                 f"{args.identifier} is neither a record's identifier nor a prose document of this "

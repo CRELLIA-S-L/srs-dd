@@ -43,6 +43,16 @@ class Deleted:
         addressed = Addressed(self.identifier, self.specification)
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
+        # A decision is a file of its own rather than a record standing in a
+        # file among others (ADR-0120), so there is nothing to take it out of:
+        # cutting its heading and its head would leave its sections behind
+        # under no record at all. Deleting the file is another act, and this
+        # operation deletes no file.
+        if addressed.kind is check.DECISION:
+            return SAYS.refuses(
+                f"{self.identifier} is a decision, and a decision is a file of its own rather than a "
+                "record inside one: this operation takes a record out of a file and deletes no file"
+            )
         published = Published(self.specification.project).holds(self.identifier)
         if published is None:
             return SAYS.refuses(

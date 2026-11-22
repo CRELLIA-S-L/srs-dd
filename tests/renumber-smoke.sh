@@ -114,6 +114,28 @@ refused "a number that is no number" FR-CORE-015 banana "is no number of a recor
 refused "a record nobody holds" FR-NOPE-999 025 "no record FR-NOPE-999"
 refused "a number whose file the project keeps none of" FR-CORE-015 1500 "belongs in no file this project keeps"
 
+# A decision is addressable by its identifier since the engine writes one,
+# and its number is the log's: it carries neither type nor area, so there is no
+# file to move it into and the call is refused with the record left where it is.
+printf '%s' 'A decision nobody has seen
+
+It stands on nothing.
+
+## Context
+
+The lab wrote it.
+
+## Decision
+
+This.
+' | ./srs-dd/spec decide --status accepted > /tmp/renumber-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — the fixture could not write a decision"; cat /tmp/renumber-decide.log; exit 1; }
+adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' /tmp/renumber-decide.log)
+[ -n "$adr" ] || { echo "FAIL FR-SPEC-250 — the fixture's decision has no identifier"; cat /tmp/renumber-decide.log; exit 1; }
+refused "a decision" "$adr" 025 "is a decision"
+grep -q "^# $adr — " specs/adr/"$adr"-*.md \
+    || { echo "FAIL FR-SPEC-250 — the refused renumbering changed the decision's heading"; exit 1; }
+
 # A project outside git has published nothing, so a record there is renumbered.
 rm -rf .git
 ./srs-dd/spec renumber FR-CORE-010 --to 005 > /tmp/renumber.log 2>&1 \

@@ -442,7 +442,7 @@ Total requirements: 572.
 | **FR-SPEC-050** The standard names every rule the checker reports by name | `implemented` | T | `srs-dd/standard.md` | `tests/standard-rules.sh` |
 | **FR-SPEC-060** A dry run of the baseline command writes nothing | `implemented` | T | `srs-dd/tools/srs_cli/ops/baseline.py` | `tests/baseline-smoke.sh` |
 | **FR-SPEC-070** The standards name every value their tools define | `implemented` | T | `srs-dd/standard.md`<br>`specs/50-verification.md`<br>`srs-dd/grounds.md`<br>`srs-dd/arch.md` | `tests/standard-vocabulary.sh` |
-| **FR-SPEC-080** A field of a record is written by identifier | `implemented` | T | `srs-dd/tools/srs_cli/ops/base/address.py`<br>`srs-dd/tools/srs_cli/ops/set.py` | `tests/set-smoke.sh` |
+| **FR-SPEC-080** A field of a record is written by identifier | `implemented` | T | `srs-dd/tools/srs_cli/ops/base/address.py`<br>`srs-dd/tools/srs_cli/ops/set.py`<br>`srs-dd/tools/srs_cli/read/check.py` | `tests/set-smoke.sh` |
 | **FR-SPEC-090** A requirement is written under the next free number of its type and area | `implemented` | T | `srs-dd/tools/srs_cli/ops/new.py` | `tests/new-smoke.sh` |
 | **FR-SPEC-100** A requirement is written beside an existing one | `implemented` | T | `srs-dd/tools/srs_cli/ops/new.py` | `tests/new-smoke.sh` |
 | **FR-SPEC-110** The file a new number's range needs is opened by the operation | `implemented` | T | `srs-dd/tools/srs_cli/ops/new.py` | `tests/new-smoke.sh` |

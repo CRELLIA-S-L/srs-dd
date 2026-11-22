@@ -250,8 +250,17 @@ def parse_entries(text: str, path: str, errors: list[str], heading: re.Pattern[s
 # here, as every record shape is (ADR-0019); what the field's text means —
 # which identifiers are well-formed, which of them exist — is the caller's.
 RE_DECISION_HEADING = re.compile(r"^# (ADR-\d{4}) — (.+?)\s*$")
-RE_DECISION_STATUS = re.compile(r"^- \*\*Status:\*\* (.+?)\s*$")
-RE_DECISION_RELATED = re.compile(r"^- \*\*Related requirements:\*\* (.+?)\s*$")
+# What each field of a decision's head is labelled, keyed by the name a reading
+# and a write call it: the lines are built from these and read by the patterns
+# below, so the label is spelled once and a write cannot name the field one way
+# while the reading looks for another.
+DECISION_LABELS = {"status": "Status", "related_requirements": "Related requirements"}
+RE_DECISION_STATUS = re.compile(rf"^- \*\*{DECISION_LABELS['status']}:\*\* (.+?)\s*$")
+RE_DECISION_RELATED = re.compile(rf"^- \*\*{DECISION_LABELS['related_requirements']}:\*\* (.+?)\s*$")
+# A line of a head, whatever field it labels: what a write looks for to put a
+# new one among the lines a head already carries, rather than between the
+# heading and them.
+RE_DECISION_LINE = re.compile(r"^- \*\*.+?:\*\*")
 DECISION_HEAD_LINES = 11
 
 

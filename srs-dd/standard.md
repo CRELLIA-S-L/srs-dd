@@ -308,6 +308,7 @@ The requirements a decision names are the identifiers in the front matter's `rel
 A file under `adr/` with no such heading — an index, a template — is not a decision.
 The number in the heading is the decision's name; the file name is a convention, and renaming the file changes nothing.
 A decision is written by `srs-dd/spec` rather than by hand, which gives it the next free number of the log and writes its head itself: what the caller gives is the title, the status its project words, the requirements it is about and the record itself.
+Afterwards its status, the requirements it names and its title are written by the operation that writes a field of any record, and one section of its prose by the operation that replaces a part of what a record says — the section named by the heading the record spells, since the sections of a decision are the project's own words and this format declares none of them.
 
 A rule that binds every procedure is written once, where the procedure's reader can open it: in this standard or in the method's articles, which travel with the procedure, and the procedure points at it with a line that says what it asks.
 A rule that lives only in a requirement of the framework that ships the procedure does not travel with it, so the procedure carries that rule in its own words, and the requirement names the procedure in its `code` field — the one pointer that can be written.

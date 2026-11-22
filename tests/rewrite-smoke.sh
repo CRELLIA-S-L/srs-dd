@@ -188,6 +188,63 @@ grep -qF "no part decision of a requirement — the format declares statement, r
     || { echo "FAIL FR-SPEC-230 — the refusal does not say which parts the kind has"; cat /tmp/rewrite.log; exit 1; }
 # srs-end: FR-SPEC-230
 
+# verifies: FR-SPEC-230
+# A decision is the record whose format names no part of its prose: it is cut
+# into sections the project words itself, so the heading is what a call names
+# and the sections a record carries are what a refusal says.
+printf 'The decision the suite rewrites\n\n## Context and problem statement\n\nSomething had to be chosen, and this says what.\n\n## Considered options\n\n1. **This one.**\n2. **The other.**\n\n## Decision outcome\n\nThe first, as written when the record was made.\n\n## Consequences\n\nThis section must not move.\n' \
+    | ./srs-dd/spec decide --status accepted --about FR-CORE-020 > /tmp/rewrite-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the lab has no decision to rewrite"; cat /tmp/rewrite-decide.log; exit 1; }
+adr=$(grep -o 'ADR-[0-9]\{4\}' /tmp/rewrite-decide.log | head -1)
+[ -n "$adr" ] || { echo "FAIL FR-SPEC-230 — the operation that records a decision named none"; exit 1; }
+file=$(grep -rl "^# $adr — " specs/adr)
+printf 'The first, and the record now says why in a sentence nobody typed into the file.\n' \
+    | ./srs-dd/spec rewrite "$adr" "Decision outcome" > /tmp/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — a section of a decision was not rewritten"; cat /tmp/rewrite.log; exit 1; }
+grep -qx "$adr — Decision outcome rewritten" /tmp/rewrite.log \
+    || { echo "FAIL INV-SPEC-190 — the answer does not name the record and the section"; cat /tmp/rewrite.log; exit 1; }
+grep -qF 'The first, and the record now says why in a sentence nobody typed into the file.' "$file" \
+    || { echo "FAIL FR-SPEC-230 — the section does not carry what was written"; cat "$file"; exit 1; }
+grep -qF 'This section must not move.' "$file" \
+    || { echo "FAIL FR-SPEC-230 — the section after the one rewritten was taken with it"; cat "$file"; exit 1; }
+grep -qF 'Something had to be chosen, and this says what.' "$file" \
+    || { echo "FAIL FR-SPEC-230 — the section before the one rewritten moved"; cat "$file"; exit 1; }
+grep -qF 'The first, as written when the record was made.' "$file" \
+    && { echo "FAIL FR-SPEC-230 — the body that was replaced is still there"; cat "$file"; exit 1; }
+./srs-dd/spec decisions | grep -qF "$adr — The decision the suite rewrites (accepted)" \
+    || { echo "FAIL FR-SPEC-230 — the head of the decision did not survive the rewriting"; ./srs-dd/spec decisions; exit 1; }
+
+# A heading the record does not carry is answered with the ones this operation
+# would write, in the project's own words rather than this format's.
+rc=0
+printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "Decision Outcome" > /tmp/rewrite.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section the decision does not carry was written"; exit 1; }
+grep -qF 'Considered options' /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say which sections the decision carries"; cat /tmp/rewrite.log; exit 1; }
+# And the heading naming the record is not among them: it holds every section
+# under it, so a call naming it back is the one call this refusal has already
+# told the caller to make and the next one would refuse.
+absent "The decision the suite rewrites" /tmp/rewrite.log
+
+# The heading that names the record holds every section under it, and a body
+# replaced there would take them with it.
+rc=0
+printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "$adr — The decision the suite rewrites" > /tmp/rewrite.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — the whole of a decision was replaced through its own heading"; exit 1; }
+grep -qF 'name one of them' /tmp/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading holds the sections"; cat /tmp/rewrite.log; exit 1; }
+
+# Nothing on the standard input is a deletion and not a rewriting, here as well.
+cksum_before=$(cksum < "$file")
+rc=0
+printf '' | ./srs-dd/spec rewrite "$adr" "Consequences" > /tmp/rewrite.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section of a decision was emptied"; exit 1; }
+[ "$(cksum < "$file")" = "$cksum_before" ] \
+    || { echo "FAIL FR-SPEC-230 — a refused rewriting changed the decision"; exit 1; }
+./srs-dd/spec check > /tmp/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a decision was rewritten"; cat /tmp/rewrite.log; exit 1; }
+# srs-end: FR-SPEC-230
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "rewrite-smoke: one part of what a record says is replaced, and nothing else moves"

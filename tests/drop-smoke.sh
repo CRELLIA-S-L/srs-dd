@@ -149,6 +149,33 @@ rc=0
 grep -qF "no record FR-NOPE-999" /tmp/drop.log \
     || { echo "FAIL FR-SPEC-240 — the refusal does not name the record nobody holds"; cat /tmp/drop.log; exit 1; }
 
+# A decision is addressable by its identifier since the engine writes one,
+# and it is a file of its own: there is no file to take it out of, so the call
+# is refused and the record is left exactly as it stood.
+printf '%s' 'A decision nobody has seen
+
+It stands on nothing.
+
+## Context
+
+The lab wrote it.
+
+## Decision
+
+This.
+' | ./srs-dd/spec decide --status accepted > /tmp/drop-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-240 — the fixture could not write a decision"; cat /tmp/drop-decide.log; exit 1; }
+adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' /tmp/drop-decide.log)
+[ -n "$adr" ] || { echo "FAIL FR-SPEC-240 — the fixture's decision has no identifier"; cat /tmp/drop-decide.log; exit 1; }
+before=$(cksum specs/adr/"$adr"-*.md)
+rc=0
+./srs-dd/spec drop "$adr" > /tmp/drop.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-240 — a decision was deleted out of its own file"; cat /tmp/drop.log; exit 1; }
+grep -qF "is a decision" /tmp/drop.log \
+    || { echo "FAIL FR-SPEC-240 — the refusal does not say that the record is a decision"; cat /tmp/drop.log; exit 1; }
+[ "$(cksum specs/adr/"$adr"-*.md)" = "$before" ] \
+    || { echo "FAIL FR-SPEC-240 — the refused deletion changed the decision"; exit 1; }
+
 # A project outside git has published nothing, so its records are deletable.
 rm -rf .git
 ./srs-dd/spec drop FR-CORE-020 > /tmp/drop.log 2>&1 \

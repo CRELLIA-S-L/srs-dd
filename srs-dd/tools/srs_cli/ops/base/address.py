@@ -15,7 +15,7 @@ from srs_cli.read import check, parse
 
 # implements: FR-SPEC-080
 # Asked of the specification rather than guessed from the identifier's shape:
-# the two kinds live in different files and are found by different headings,
+# the three kinds live in different files and are found by different headings,
 # and every operation that writes a record reads both off the answer. Here
 # rather than in one of those operations because the second one to need it
 # would have copied it, and a copy of this drifts into writing a question's
@@ -36,13 +36,13 @@ class Addressed:
         return f"Addressed({self.identifier})"
 
     def find(self) -> bool:
-        """Look for it among the requirements and then among the questions."""
+        """Look for it among the requirements, then the questions, then the decisions."""
         for full, rel in self.specification.files():
             for record in self.specification.parse_file(full, rel, []):
                 if record.id == self.identifier:
                     self.path = Path(full)
                     return True
-        return self._question()
+        return self._question() or self._decision()
 
     def _question(self) -> bool:
         """The questions of the project, read with the heading a question is found by."""
@@ -56,6 +56,31 @@ class Addressed:
                 self.path = document
                 self.kind = check.QUESTION
                 self.heading = check.RE_QUESTION_HEADING
+                return True
+        return False
+
+    def _decision(self) -> bool:
+        """The decisions of the project, each a file of its own, found by the heading rather than the file name.
+
+        The number in the heading is the decision's name and the file name is a
+        convention (*Workflow*, `srs-dd/standard.md`), so every file of the
+        directory is read rather than one being guessed at; a file with no such
+        heading — an index, a template — is no decision and is passed over, as
+        it is everywhere else this directory is read.
+        """
+        directory = self.specification.project.decisions
+        if not directory.is_dir():
+            return False
+        for record in sorted(directory.glob("*.md")):
+            try:
+                lines = record.read_text(encoding="utf-8").splitlines()
+            except (OSError, UnicodeDecodeError):
+                continue
+            head = parse.decision_head(lines)
+            if head is not None and head["id"] == self.identifier:
+                self.path = record
+                self.kind = check.DECISION
+                self.heading = parse.RE_DECISION_HEADING
                 return True
         return False
 

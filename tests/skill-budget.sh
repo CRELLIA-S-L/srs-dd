@@ -397,7 +397,25 @@ TRANSITIVE=9500
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before
 #               a release.
-GUIDE=3800
+#   2026-11-21: the guide 3 800 -> 3 960, for the third kind of record the
+#               engine writes: a decision's fields and the sections of its
+#               prose are written by operations now, so the two bullets that
+#               name those operations say which kinds they reach, where a
+#               decision's field goes — the labelled line, the front matter
+#               or a line the operation adds — and by what a section of one
+#               is named, the record's own heading, since the format
+#               declares no parts of a decision. A third clause went in with
+#               the review: the two operations that move a record between
+#               files refuse a decision, which is what an agent reaching for
+#               one has to be told before it tries. The guide stands at 3 941
+#               with all of it. The first two clauses were written tight
+#               enough to fit 3 820, and the maintainer had them written out
+#               instead: the number is a floor under what the guides cost,
+#               and FR-SKILL-620 reads it back down before a release, which
+#               is the pass where a sentence is weighed against its words.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020.
+GUIDE=3960
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by
