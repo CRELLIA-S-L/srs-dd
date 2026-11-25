@@ -14,6 +14,10 @@ record. Everything else in the file — every other field, every other record,
 every line of prose — is written back as it was read. Where the field lives is
 the format's: a metadata block, the heading that names the record, or a line of
 markdown in the head of a decision.
+
+Which record an identifier names is the address's answer, so the records of the
+architecture layer are written by this too, each by the keys that layer declares
+for its kind.
 """
 
 # file implements: FR-SPEC-080
@@ -25,7 +29,7 @@ import re
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Addressed, Voice
+from srs_cli.ops.base import Addressed, Voice, article
 from srs_cli.read import check, parse
 
 SAYS = Voice("set")
@@ -309,12 +313,19 @@ class Write:
             return SAYS.refuses(f"{self.assignment} is not field=value")
         name, value = self.assignment.split("=", 1)
         name = name.strip()
-        addressed = Addressed(self.identifier, self.specification)
+        # implements: FR-ARCH-1025
+        # The layer beside the specification is addressed too, so that a field
+        # of a part is written by the one verb that writes a field. What a
+        # record of that layer declares comes back on the address, which is why
+        # everything below this line is the same for it as for a requirement.
+        addressed = Addressed(self.identifier, self.specification, layers=True)
+        # srs-end: FR-ARCH-1025
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
         if name != addressed.kind.named and name not in addressed.kind.known:
             known = ", ".join(sorted({*addressed.kind.known, addressed.kind.named}))
-            return SAYS.refuses(f"no field {name} of a {addressed.kind.name} — the format declares {known}")
+            named = addressed.kind.name
+            return SAYS.refuses(f"no field {name} of {article(named)} {named} — the format declares {known}")
         where = addressed.path
         # implements: FR-SPEC-130
         # After the record is found and before its file is opened, in the

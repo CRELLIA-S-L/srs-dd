@@ -11,6 +11,10 @@ file it stood in, and every record around it stays where it was. This is the
 one write of a record that cannot be undone, so it is refused for a record
 the history already holds: such a record is cancelled instead, which is
 `withdrawn`, or `superseded` with its successor named.
+
+Which record an identifier names is the address's answer, so a record of the
+architecture layer is taken out by this too, and the history is read over the
+store that record came out of rather than over the specification's files.
 """
 
 # file implements: FR-SPEC-240
@@ -40,7 +44,14 @@ class Deleted:
 
     def answer(self) -> Answer:
         """The record deleted, or the reason it was not."""
-        addressed = Addressed(self.identifier, self.specification)
+        # implements: FR-ARCH-1035
+        # The layer beside the specification is addressed too, so that a
+        # record of it is taken out by the one verb that takes a record out.
+        # A deletion reaching another store on no requirement's word is what
+        # the decision about this widening refused; the requirement above is
+        # the word it left for one (ADR-0121).
+        addressed = Addressed(self.identifier, self.specification, layers=True)
+        # srs-end: FR-ARCH-1035
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
         # A decision is a file of its own rather than a record standing in a
@@ -53,7 +64,13 @@ class Deleted:
                 f"{self.identifier} is a decision, and a decision is a file of its own rather than a "
                 "record inside one: this operation takes a record out of a file and deletes no file"
             )
-        published = Published(self.specification.project).holds(self.identifier)
+        # implements: FR-ARCH-1035
+        # The history is read over the store the record came out of, which the
+        # address answers with: a record of the layer is published by a commit
+        # of the layer's own files, and its number standing in a requirement's
+        # reasons is not that record.
+        published = Published(self.specification.project, addressed.store).holds(self.identifier)
+        # srs-end: FR-ARCH-1035
         if published is None:
             return SAYS.refuses(
                 f"git could not say whether {self.identifier} was ever committed, and a record "

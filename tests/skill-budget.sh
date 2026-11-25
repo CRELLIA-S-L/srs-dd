@@ -385,7 +385,35 @@ OWN=2000
 #               are an instruction rather than prose about one — raised
 #               rather than paid for by cutting it, which is INV-SKILL-020;
 #               FR-SKILL-620 lowers it to the file before a release.
-TRANSITIVE=9500
+#   2026-11-23: the transitive budget 9 500 -> 9 600, for the architecture
+#               procedure again: a field of a record of that layer and a
+#               part of its prose are written by operations now
+#               (FR-ARCH-1025, FR-ARCH-1015), and the standard the procedure
+#               opens first said how a record is written by hand and named
+#               no operation at all. It now names the three — the write of a
+#               record, of a field and of a part — and the two words a part
+#               of the prose is addressed by, which is what FR-ARCH-1015
+#               leans on the layer to declare. Three instructions of the
+#               procedure itself gained the call that carries them out: a
+#               requirement dropped from a part, a path that moved, and the
+#               number of a dissolved part. The pair stands at 9 571. Raised
+#               rather than paid for by cutting an instruction, which is
+#               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+#   2026-11-24: the transitive budget 9 600 -> 9 650, for the architecture
+#               procedure again: a record of that layer no commit of the
+#               project carries is deleted whole by an operation now
+#               (FR-ARCH-1035), and the standard the procedure opens first
+#               named the three operations that write a record and nothing
+#               that takes one away. It now names the fourth, with the guard
+#               that makes it safe — only a record the history does not hold
+#               — and says that one the history holds is cancelled as
+#               *Identifier* asks, which is the sentence a reader of that
+#               section would otherwise read as a flat prohibition. The pair
+#               stands at 9 618. Raised rather than paid for by cutting an
+#               instruction, which is INV-SKILL-020; FR-SKILL-620 lowers it
+#               to the file before a release.
+TRANSITIVE=9650
 #   2026-11-18: 3 700 -> 3 800, for the two writes that took the last two
 #               files of the specification a hand still opened: an article
 #               of the constitution with its amendment (FR-SPEC-300) and a
@@ -415,7 +443,37 @@ TRANSITIVE=9500
 #               is the pass where a sentence is weighed against its words.
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020.
-GUIDE=3960
+#   2026-11-23: the guide 3 960 -> 4 000, for the records of the architecture
+#               layer: a field of one and a part of its prose are written by
+#               operations now (FR-ARCH-1025, FR-ARCH-1015), and the bullet
+#               that names the layer's own write says which two verbs reach
+#               its records, that they are the ones that write a
+#               requirement's, and that a field or a part the layer declares
+#               for no kind is refused. One sentence there rather than a
+#               clause in each of the two bullets that name those verbs: the
+#               bullet of a layer is the line the installer leaves out of a
+#               project that keeps no layer, and a clause inside a bullet
+#               every project gets would have told one about a store it does
+#               not have. The guide stands at 3 988 with it. Raised rather
+#               than paid for by cutting an instruction, which is
+#               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+#   2026-11-24: the guide 4 000 -> 4 040, for the deletion of a record of the
+#               architecture layer: one no commit of the project carries is
+#               taken out whole by an operation now (FR-ARCH-1035), and the
+#               bullet that names the layer's own writes says so, with what a
+#               deletion is for — a record written by mistake before anybody
+#               saw it — and what happens to one the history holds, which is
+#               cancelled by its status with the number left dead. On the
+#               marked line again, and not in the bullet about deleting a
+#               record that every project gets: that bullet is already true
+#               of a record of the layer without naming one, and a clause
+#               there would have told a project with no layer about a store
+#               it does not have. The guide stands at 4 032 with it. Raised
+#               rather than paid for by cutting an instruction, which is
+#               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+GUIDE=4040
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

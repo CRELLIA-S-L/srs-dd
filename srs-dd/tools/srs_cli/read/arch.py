@@ -143,6 +143,48 @@ SHAPE_REQUIRED = ("status", "inside", "requirements")
 SHAPE_KEYS = (*SHAPE_REQUIRED, "names", "shape", "owns", "holds")
 # srs-end: IF-ARCH-110
 
+# implements: FR-ARCH-1025, FR-ARCH-1015
+# What a write of this layer has to know about each kind, keyed by the letter
+# its identifier opens with: the word a message names it by, every key the
+# standard declares for it, which of those hold a list, the statuses it takes,
+# and the parts its prose is cut into. The layer's own facts, declared here
+# beside the ones its checker reads, because a write that spelled them a
+# second time would be the copy that drifts (ADR-0106).
+#
+# A key outside these is not an error to the checker — that tolerance is how a
+# later version adds one — and it is refused at a write all the same: the
+# checker reads what somebody wrote, and a write puts the key there, so a
+# misspelling the checker would carry forward is a misspelling this is the
+# last chance to catch.
+WRITTEN = {
+    "E": {
+        "named": "element",
+        "required": REQUIRED_KEYS,
+        "keys": (*REQUIRED_KEYS, "depends_on", "interface", "protects", "units", "decisions", "superseded_by"),
+        "lists": ("carries", "requirements", "depends_on", "protects", "units", "decisions"),
+        "statuses": STATUSES,
+    },
+    "M": {
+        "named": "move",
+        "required": MOVE_KEYS,
+        "keys": MOVE_KEYS,
+        "lists": ("from", "to", "moves"),
+        "statuses": MOVE_STATUSES,
+    },
+    "S": {
+        "named": "shape",
+        "required": SHAPE_REQUIRED,
+        "keys": SHAPE_KEYS,
+        "lists": ("requirements", "names", "shape", "owns", "holds"),
+        "statuses": STATUSES,
+    },
+}
+# The two parts every record of this layer carries: what it is responsible
+# for, and why it is this way. Named as the specification names its own, so
+# that whoever has rewritten a requirement's rationale needs nothing new here.
+PROSE_PARTS = ("statement", "rationale")
+# srs-end: FR-ARCH-1025, FR-ARCH-1015
+
 # implements: IF-ARCH-030
 # Published names: a project writes them into arch/arch-config.json, so one is never renamed and
 # never given to a different rule.

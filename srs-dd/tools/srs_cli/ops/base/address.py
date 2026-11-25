@@ -8,9 +8,44 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from types import ModuleType
 
+from srs_cli.base.tools import SHIPPED
 from srs_cli.ops.base.repository import Repository
 from srs_cli.read import check, parse
+
+
+# implements: FR-ARCH-1025, FR-ARCH-1015
+def written(module: ModuleType, prefix: str) -> check.Kind:
+    """One kind of record of the architecture layer, as a write of this engine reads a kind.
+
+    Built from what that layer declares rather than from a second list here:
+    the keys, which of them hold a list, the statuses the kind takes and the
+    parts its prose is cut into are the layer's own facts, and a write asks
+    for them the way the gate asks a layer for its checker (ADR-0094).
+
+    No field of it holds an identifier of the specification: a part leans on a
+    part and a form sits inside one, so those names are the layer's to resolve
+    and its checker reports them. None stands on a line of its own either —
+    every field of this layer lives in the block, and the title in the heading.
+    """
+    declared = module.WRITTEN[prefix]
+    return check.Kind(
+        declared["named"],
+        {
+            "sets": {"status": (declared["statuses"], "status")},
+            "required": declared["required"],
+            "known": set(declared["keys"]),
+            "lists": declared["lists"],
+            "parts": module.PROSE_PARTS,
+            "named": check.NAMED_FIELD,
+            "inline": (),
+            "identifiers": (),
+        },
+    )
+
+
+# srs-end: FR-ARCH-1025, FR-ARCH-1015
 
 
 # implements: FR-SPEC-080
@@ -23,13 +58,29 @@ from srs_cli.read import check, parse
 class Addressed:
     """The record a call names: the file that holds it, its kind, and the heading it is found by."""
 
-    def __init__(self, identifier: str, specification: check.Specification) -> None:
-        """That identifier, looked for in that specification."""
+    def __init__(self, identifier: str, specification: check.Specification, *, layers: bool = False) -> None:
+        """That identifier, looked for in that specification, and in the layers beside it where asked.
+
+        The layers are asked for only where the caller says so, and the
+        default is the specification alone: an operation that deletes a record
+        or renumbers one is written about the specification's records and
+        obliged for those, so widening the address for every caller at once
+        would have let `drop` take a part out of the architecture layer on no
+        requirement's word (ADR-0121).
+        """
         self.identifier = identifier
         self.specification = specification
+        self.layers = layers
         self.path: Path | None = None
         self.kind = check.REQUIREMENT
         self.heading: re.Pattern[str] = check.RE_HEADING
+        # implements: FR-ARCH-1035
+        # Which store the record came out of, and not only which file: the
+        # caller that reads the history for it asks about the whole store,
+        # because a record is published by a commit of any file of the store
+        # it stands in and may have stood in another of them before.
+        self.store: Path = specification.project.specs
+        # srs-end: FR-ARCH-1035
 
     def __repr__(self) -> str:
         """The record, which is what a refusal about the address names."""
@@ -42,7 +93,7 @@ class Addressed:
                 if record.id == self.identifier:
                     self.path = Path(full)
                     return True
-        return self._question() or self._decision()
+        return self._question() or self._decision() or (self.layers and self._element())
 
     def _question(self) -> bool:
         """The questions of the project, read with the heading a question is found by."""
@@ -84,6 +135,41 @@ class Addressed:
                 return True
         return False
 
+    # implements: FR-ARCH-1025, FR-ARCH-1015
+    def _element(self) -> bool:
+        """The records of the architecture layer, where this project keeps one.
+
+        The layer's module is asked for rather than imported at the top of
+        this file: every project has these operations and only some keep that
+        layer, which is the reason the gate asks the same way (ADR-0094). A
+        project that keeps the directory and not the module is told the record
+        is not there, as it is told everywhere else.
+        """
+        module = SHIPPED.layer("arch")
+        if module is None:
+            return False
+        layer = module.Layer(self.specification.project.root)
+        if not layer.arch.is_dir():
+            return False
+        for record in module.Records.read(layer).held:
+            if record.id != self.identifier:
+                continue
+            # The reading of that layer is loose on purpose, so that a heading
+            # which meant to be a record and failed is reported by its
+            # identifier rule rather than passed over. Such a heading is no
+            # record of a kind this can write, and saying the record is not
+            # there is the answer: the alternative was a traceback.
+            if record.id.partition("-")[0] not in module.WRITTEN:
+                return False
+            self.path = layer.root / record.where.split(":")[0]
+            self.kind = written(module, record.id.partition("-")[0])
+            self.heading = module.RE_HEADING
+            self.store = layer.arch
+            return True
+        return False
+
+    # srs-end: FR-ARCH-1025, FR-ARCH-1015
+
 
 # srs-end: FR-SPEC-080
 
@@ -92,23 +178,35 @@ class Addressed:
 class Published:
     """Whether the history of the project carries a record, which is what publication means here."""
 
-    def __init__(self, project: check.Project) -> None:
-        """The project whose history is read, and whose specification the record lives under."""
+    # implements: FR-ARCH-1035
+    # The store is this object's rather than each call's, and the default is
+    # the specification: a caller reading the history of one record reads it
+    # in one store, and a caller that means another store says so (ADR-0121).
+    # Given no store, the answer is the one every caller of this got before
+    # the architecture layer was addressable at all.
+    def __init__(self, project: check.Project, store: Path | None = None) -> None:
+        """The project whose history is read, and the store under which the record lives."""
         self.project = project
+        self.store = project.specs if store is None else store
         self.repository = Repository(project.root)
 
     def __repr__(self) -> str:
-        """The project, so a failure in a lab says whose history was read."""
-        return f"Published({self.project.root})"
+        """The store, so a failure in a lab says which history of which project was read."""
+        return f"Published({self.store})"
+
+    # srs-end: FR-ARCH-1035
 
     def holds(self, identifier: str) -> bool | None:
         """Whether any commit of any branch wrote the heading of that record, or None where git could not say.
 
         The heading rather than the identifier: a number occurs in another
         record's reasons, in a decision and in a suite's fixture, and none of
-        those is the record being asked about.
+        those is the record being asked about. The same holds across stores:
+        an identifier of the architecture layer standing in a decision of the
+        specification is not that record of the layer, which is why the store
+        is read and not the project.
         """
-        under = self.project.specs.relative_to(self.project.root).as_posix()
+        under = self.store.relative_to(self.project.root).as_posix()
         return self.repository.matched(f"^#+ {identifier} ", [under])
 
 

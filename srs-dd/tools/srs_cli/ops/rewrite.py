@@ -9,7 +9,8 @@
     TEXT
 
 The parts are named as a reading prints them: `statement` and `rationale` of
-a requirement, `statement` and `decision` of a question. The marker opening a
+a requirement or of a record of the architecture layer, `statement` and
+`decision` of a question. The marker opening a
 rationale or a decision is this operation's and not the caller's — it is a
 word the project declares, and a caller writing it back would be writing the
 framework's English into a specification in another language.
@@ -32,7 +33,7 @@ import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Addressed, Voice
+from srs_cli.ops.base import Addressed, Voice, article
 from srs_cli.read import check, parse
 
 SAYS = Voice("rewrite")
@@ -217,7 +218,15 @@ class Rewritten:
 
     def answer(self) -> Answer:
         """The part rewritten, or the reason it was not."""
-        addressed = Addressed(self.identifier, self.specification)
+        # implements: FR-ARCH-1015
+        # The layer beside the specification is addressed too, so that a part of
+        # what a record of it says is replaced by the one verb that replaces a
+        # part. Its two parts are named as the specification names its own, so
+        # everything below this line is the same for it as for a requirement —
+        # the marker included, which is read from the specification's own
+        # configuration because the layer is written in the project's language.
+        addressed = Addressed(self.identifier, self.specification, layers=True)
+        # srs-end: FR-ARCH-1015
         if not addressed.find():
             return SAYS.refuses(f"no record {self.identifier}")
         # implements: FR-SPEC-230
@@ -229,7 +238,8 @@ class Rewritten:
         # srs-end: FR-SPEC-230
         if self.part not in addressed.kind.parts:
             known = ", ".join(addressed.kind.parts)
-            return SAYS.refuses(f"no part {self.part} of a {addressed.kind.name} — the format declares {known}")
+            named = addressed.kind.name
+            return SAYS.refuses(f"no part {self.part} of {article(named)} {named} — the format declares {known}")
         if not self.text.strip():
             return SAYS.refuses(
                 f"nothing on the standard input: a {self.part} of no characters is not a rewriting but a deletion"

@@ -522,7 +522,7 @@ The text arrives on the standard input rather than as an argument, because what 
 
 **What this does not oblige**, each wanting its own number: writing a record's prose and its block in one call; and deleting a record, which is where a number stops being a number.
 
-### FR-SPEC-240 — A record the history does not hold is deleted whole by an operation
+### FR-SPEC-240 — A record of this specification the history does not hold is deleted whole by an operation
 
 ```yaml
 status: implemented
@@ -536,9 +536,11 @@ tests: [tests/drop-smoke.sh]
 created: 2026-11-16
 ```
 
-Given a record's identifier, one operation **shall** delete that record whole from the file it stands in where no commit of the project carries that identifier and the record's own format keeps it in a file among other records, and refuse the call where a commit carries the identifier or where that format gives the record a file of its own.
+Given the identifier of a record of this specification, one operation **shall** delete that record whole from the file it stands in where no commit of the project carries that identifier and the record's own format keeps it in a file among other records, and refuse the call where a commit carries the identifier or where that format gives the record a file of its own.
 
 **The statement said nothing of a record whose format gives it a file of its own until 2026-11-22**: until an identifier reached a decision, every record this operation could be given stood in a file among others, and taking one out of a file that is the record would leave the sections under it belonging to no record while the file stayed.
+
+**The statement said a record rather than a record of this specification until 2026-11-24**: the architecture layer keeps its records in files among other records too, so by the letter of the sentence they were claimed here, and until this engine could find one of them by its identifier there was no second store for the words to be read against. What deletes a record of that layer is the layer's own requirement, as what writes a field of one is.
 
 **Rationale.** A record written in the wrong place is deleted before anybody has seen it — a requirement authored into the wrong area, a question that turned out to be two, a draft the maintainer rejected in the same sitting — and that deletion is a hand in the file, which is the act this engine was built to take over. It is the one write of a record that cannot be undone, so the guard is the requirement rather than a caution in a procedure.
 

@@ -26,7 +26,7 @@ Two more are about the dependencies the parts declare, and the specification has
 - **a dependency the code has and the model does not declare** — `depends_on` is incomplete, or the call is the thing that is wrong: a file in the wrong part, or a part reaching where it was cut not to. Read the file the finding names before deciding; the standard says where the checker gets these edges and which languages it reads on its own.
 - **elements that depend on each other in a circle** — the cut is wrong and two parts are one, or one edge is a dependency in name only. A warning, because nothing the checker computes is broken by a circle.
 
-Two more are about the record falling behind: an element still carrying a requirement that was superseded or withdrawn — drop it from the record, or carry the successor — and a path an element carries that is no longer in the repository — the record moves with the file.
+Two more are about the record falling behind: an element still carrying a requirement that was superseded or withdrawn — `srs-dd/spec set <ID> requirements=…` drops it or carries the successor — and a path an element carries that is no longer in the repository — `srs-dd/spec set <ID> carries=…` moves the record with the file.
 
 Four are about a design rather than a description, and are read in the two sections below: **an approved requirement no part answers for**, **a designed part that is already built**, and the two about a move — **one that is finished** and **a path at neither of its ends**.
 
@@ -39,7 +39,7 @@ A part designed and not yet built is `proposed`, and the layer reads that status
 3. **Judge each one before writing it down**, by five readings — a part that fails one is renamed, split or merged, not documented: its sentence names one responsibility; everything it carries serves that sentence; what it leans on is declared and the code agrees; the obligations it answers for can be read in one sitting; crossing into it has a shape, which `interface:` is for — a part nobody can say that of has no boundary; and what it exists to protect is named in `protects:`, or protecting nothing in particular is the answer.
 4. **Close the holes.** The checker lists every approved requirement no part answers for; while that list is not empty the design is unfinished, and each entry is a conversation, not a line to add. A `draft` requirement is not in it and is not designed against.
 5. **Read what the move would cost** before touching anything: `srs-dd/spec arch --plan` prints the files that change hands with both ends, the obligations that change part, the dependencies the design adds, and the parts it empties.
-6. **Flip the status when it is built.** The checker says which designed part has all its files and all its obligations in place; changing `proposed` to `built` is a person's act, and the layer never does it.
+6. **Flip the status when it is built.** The checker says which designed part has all its files and all its obligations in place; changing `proposed` to `built` is a person's act, and `srs-dd/spec set <ID> status=built` is what writes it — the layer never decides it, and nothing opens the file to carry it out.
    A part whose files are all written while an obligation it carries is still open is recorded `partial` rather than `built`, and the same rule names it again on the day that obligation closes.
 
 ## Designing the form inside a part
@@ -52,7 +52,7 @@ The record is `S-<NNN>`, in `arch/20-shapes.md` by convention, and its rules are
 3. **Close the design.** Where a part holds one form, every obligation it carries is answered by one of them; the checker lists what is left, and each entry is a conversation rather than a line to add.
 4. **Name the symbols, the operations and the state where they are real.** `names`, `shape` and `owns` are compared with what that part's own files declare, and only where every code file of it was read: a part half in a language the checker does not read is named as such and compared with nothing until `arch/symbols.json` covers that half. `shape` is what another part may enter by — a form stating none is entered by anything.
 5. **Read what the move would cost** before any code is written: `srs-dd/spec arch --plan` prints, for every form still `proposed`, the symbols its own part does not declare yet, the operations its types do not answer to, and the state another form owns today.
-6. **Flip the status when it is built.** The checker says when every symbol a design names exists; turning `proposed` into `built` is a person's act, and the layer never does it.
+6. **Flip the status when it is built.** The checker says when every symbol a design names exists; turning `proposed` into `built` is a person's act, written by `srs-dd/spec set <ID> status=built` as a part's is.
    A form whose symbols are declared in part is `partial`, and is not held to the rest of them.
 
 ## Recording a move
@@ -76,7 +76,7 @@ Every choice that could have gone another way is written by `srs-dd/spec decide`
 
 ## Redrawing a part
 
-The same act as writing one, with two additions: the number of a dissolved part stays dead — `withdrawn`, or `superseded` with the successor named — and the checker is run afterwards and its findings read again: a file left behind is a carrier nobody claims, a caller moved away from what it calls is an undeclared dependency, and a file renamed or deleted with its element left behind is a carrier that does not exist — the warning says where git put it, and the record moves with the file in the same set of edits.
+The same act as writing one, with two additions: the number of a dissolved part stays dead — `srs-dd/spec set <ID> status=withdrawn`, or `superseded` with the successor named — and the checker is run afterwards and its findings read again: a file left behind is a carrier nobody claims, a caller moved away from what it calls is an undeclared dependency, and a file renamed or deleted with its element left behind is a carrier that does not exist — the warning says where git put it, and the record moves with the file, by that same write, in the same set of edits.
 
 ## What this procedure does not do
 

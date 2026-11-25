@@ -180,6 +180,13 @@ QUESTION_FIELDS = set(QUESTION_LINKS) | {"status", "created"}
 
 LINK_FIELDS = ("derives_from", "refines", "depends_on", "conflicts_with")
 LIST_FIELDS = (*LINK_FIELDS, "code", "tests", "exempt")
+# The fields whose value is an identifier of this project, and is held to its
+# grammar. Declared per kind rather than read off this list by whoever is
+# asking, because another store's record carries `depends_on` and
+# `superseded_by` holding identifiers of its own: the layer that keeps it
+# resolves those names itself, and judging them by this grammar refused a
+# part that leans on a part.
+IDENTIFIER_FIELDS = (*LINK_FIELDS, "superseded_by")
 SCALAR_FIELDS = ("status", "verification", "superseded_by", "created")
 KNOWN_FIELDS = set(LIST_FIELDS) | set(SCALAR_FIELDS)
 # The one field a record carries outside its block: a heading names the record,
@@ -637,6 +644,7 @@ class Kind:
         self.parts = declared["parts"]
         self.named = declared["named"]
         self.inline = declared["inline"]
+        self.identifiers = declared["identifiers"]
 
     def __repr__(self) -> str:
         """The kind, which is what a message about a field names."""
@@ -653,6 +661,7 @@ REQUIREMENT = Kind(
         "parts": ("statement", "rationale"),
         "named": NAMED_FIELD,
         "inline": (),
+        "identifiers": IDENTIFIER_FIELDS,
     },
 )
 QUESTION = Kind(
@@ -665,6 +674,7 @@ QUESTION = Kind(
         "parts": ("statement", "decision"),
         "named": NAMED_FIELD,
         "inline": (),
+        "identifiers": IDENTIFIER_FIELDS,
     },
 )
 
@@ -694,6 +704,7 @@ DECISION = Kind(
         "parts": (),
         "named": NAMED_FIELD,
         "inline": DECISION_FIELDS,
+        "identifiers": IDENTIFIER_FIELDS,
     },
 )
 
@@ -733,10 +744,15 @@ class Permitted:
         """The value against the shapes the format spells out: a date, an identifier, a rule's name."""
         if name in FORMS:
             return self._of_form(name, text)
-        if name in LINK_FIELDS:
-            return self._identifiers(name, self.listed(value))
-        if name == "superseded_by":
-            return self._identifiers(name, [text])
+        # implements: FR-ARCH-1025
+        # Asked of the kind rather than of this module's own list: a record of
+        # the architecture layer carries `depends_on` holding an element and
+        # `superseded_by` holding one too, and those names are that layer's
+        # checker to resolve. A list is read as one and a scalar as itself,
+        # which is the distinction the two branches here used to make by name.
+        if name in self.kind.identifiers:
+            return self._identifiers(name, self.listed(value) if name in self.kind.lists else [text])
+        # srs-end: FR-ARCH-1025
         if name == "exempt":
             return self._rules(self.listed(value))
         return None

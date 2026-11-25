@@ -150,6 +150,15 @@ jobs:
       - name: Architecture write smoke
         run: tests/arch-write-smoke.sh
 
+      - name: Architecture field write smoke
+        run: tests/arch-set-smoke.sh
+
+      - name: Architecture prose rewrite smoke
+        run: tests/arch-rewrite-smoke.sh
+
+      - name: Architecture record deletion smoke
+        run: tests/arch-drop-smoke.sh
+
       - name: Grounds measure smoke
         run: tests/grounds-measure-smoke.sh
 

@@ -77,11 +77,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 243 | ARCH 87, CHK 7, CI 5, DB 12, DOC 1, GND 2, INIT 16, SKILL 61, SPEC 40, VIEW 12 |
+| 2026-Q4 | 245 | ARCH 89, CHK 7, CI 5, DB 12, DOC 1, GND 2, INIT 16, SKILL 61, SPEC 40, VIEW 12 |
 
 ## Requirements resting on no hypothesis
 
-534 of 568 requirements. Weight is what stands on them: how many
+536 of 570 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -94,11 +94,11 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-090 | 24 | 1 | 25 |
 | FR-VIEW-060 | 23 | 1 | 24 |
 | FR-SKILL-020 | 1 | 21 | 22 |
+| INV-SPEC-210 | 15 | 5 | 20 |
 | FR-ARCH-780 | 17 | 2 | 19 |
-| INV-SPEC-210 | 13 | 5 | 18 |
+| IF-ARCH-010 | 17 | 1 | 18 |
 | INV-SPEC-180 | 0 | 17 | 17 |
 | NFR-SPEC-010 | 4 | 13 | 17 |
-| IF-ARCH-010 | 15 | 1 | 16 |
 | CON-SPEC-030 | 2 | 13 | 15 |
 | INV-SPEC-190 | 1 | 14 | 15 |
 | FR-ARCH-410 | 12 | 1 | 13 |
@@ -205,6 +205,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-GND-030 | 4 | 1 | 5 |
 | INV-SPEC-130 | 1 | 4 | 5 |
 | NFR-SPEC-020 | 4 | 1 | 5 |
+| FR-ARCH-1025 | 0 | 4 | 4 |
 | FR-ARCH-260 | 2 | 2 | 4 |
 | FR-ARCH-320 | 2 | 2 | 4 |
 | FR-ARCH-420 | 3 | 1 | 4 |
@@ -261,6 +262,7 @@ requirements link to them, plus how many files their `code` field names.
 | CON-ARCH-020 | 2 | 1 | 3 |
 | CON-GND-030 | 2 | 1 | 3 |
 | CON-SPEC-040 | 2 | 1 | 3 |
+| FR-ARCH-1015 | 0 | 3 | 3 |
 | FR-ARCH-210 | 2 | 1 | 3 |
 | FR-ARCH-270 | 2 | 1 | 3 |
 | FR-ARCH-300 | 0 | 3 | 3 |
@@ -348,6 +350,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-040 | 1 | 1 | 2 |
 | FR-ARCH-080 | 1 | 1 | 2 |
 | FR-ARCH-1005 | 0 | 2 | 2 |
+| FR-ARCH-1035 | 0 | 2 | 2 |
 | FR-ARCH-130 | 0 | 2 | 2 |
 | FR-ARCH-140 | 0 | 2 | 2 |
 | FR-ARCH-220 | 1 | 1 | 2 |
@@ -619,4 +622,3 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-220 | 0 | 1 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
-| FR-ARCH-1015 | 0 | 0 | 0 |

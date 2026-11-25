@@ -61,6 +61,11 @@ Holds every document, indexes it and answers a query about it.
 
 A level-three heading with the identifier and a title; a fenced `yaml` block of flat keys whose values are scalars or bracketed lists; a statement of what the part is responsible for; and, optionally, a rationale.
 
+None of it is written by opening the file.
+`srs-dd/spec arch --add <KIND>` writes a record under the next free number of its kind, `srs-dd/spec set <ID> <field>=<value>` writes one key of its block — or the title its heading carries — and `srs-dd/spec rewrite <ID> <PART>` replaces one part of its prose, where the part is `statement` or `rationale`, named as the specification names its own.
+`srs-dd/spec drop <ID>` takes one out whole, and only one no commit of the project carries — a record the history holds is cancelled as *Identifier* says and never deleted, so what a deletion is for is the record written by mistake before anybody read the file.
+What a record says stays its author's: these put the words somebody chose where this format keeps them, and decide none of them.
+
 The shape deliberately resembles a requirement and a grounds record, so that whoever has read one standard can read this one.
 It is not the same format.
 None of the three is obliged to follow another's edge cases, and a later reader who merges them would be inventing a coupling all three were designed to avoid.
@@ -247,7 +252,7 @@ A `draft` requirement is not in the list — it is recorded and not approved, an
 The other direction closes the loop.
 A designed part whose files are all in the repository and whose every obligation is closed is a built part with the wrong status on it, and is reported under `element-built`.
 Both halves are required: a part whose files exist while its obligations are unbuilt is being built rather than built.
-The status is changed by a person — nothing here edits a record.
+The status is changed by a person, and nothing here changes one: whose call it is and what writes it are two questions, and the write is `srs-dd/spec set <ID> status=<word>`, which puts the word the person chose where this format keeps it.
 
 `partial` is that state written down: every file the part carries exists, and at least one obligation it carries is not closed yet.
 The layer reads such a part as it reads a built one — it owns the paths it carries, each of them has to exist, and it answers for what it names — so a project that never writes the word sees no rule read differently.
@@ -438,7 +443,7 @@ srs-dd/spec arch --plan       what moving to the designed parts requires
 Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status the standard does not name, a requirement that does not exist, and a dependency on an element no record defines.
 Everything else is a warning, because the honest resolution differs case by case and the checker cannot choose it.
 A path an element carries that is not in the repository is one of those warnings, under `carrier-missing`: the record still reads, and it went stale the commonest way — a file renamed or deleted with the element left behind.
-Where git can tell, the warning says where the file went — renamed to what, in which commit, or deleted in which — so the record is fixed with one edit; the layer never edits it, because the record is the project's and a file that moved may have moved between parts.
+Where git can tell, the warning says where the file went — renamed to what, in which commit, or deleted in which — so the record is fixed with one call of `srs-dd/spec set <ID> carries=<paths>`; the layer never makes it, because the record is the project's and a file that moved may have moved between parts.
 
 What a rule costs is the project's to set, in `arch/arch-config.json`, beside the `requirements` key described above:
 
