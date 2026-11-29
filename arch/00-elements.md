@@ -174,7 +174,7 @@ It reads the parser for two things the drawing cannot invent — which words are
 ```yaml
 status: built
 carries: [srs-dd/standard.md, srs-dd/method.md, srs-dd/guide.md, srs-dd/README.md, srs-dd/LICENSE, specs/adr/template.md, skeleton, .gitattributes]
-requirements: [CON-SPEC-020, FR-ARCH-140, FR-GND-300, FR-INIT-220, FR-SKILL-020, FR-SKILL-200, FR-SKILL-220, FR-SKILL-240, FR-SKILL-350, FR-SPEC-030, IF-SPEC-010, IF-SPEC-030, INV-SPEC-010, INV-SPEC-020, INV-SPEC-030, INV-SPEC-040, INV-SPEC-050, INV-SPEC-060, INV-SPEC-070, NFR-SPEC-020, FR-SPEC-040, FR-SPEC-050, FR-CI-150, FR-SPEC-070, CON-SPEC-040, IF-SPEC-040, FR-INIT-280, INV-SPEC-120, FR-SKILL-470, IF-SPEC-050, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720, FR-SKILL-750, FR-SKILL-790, FR-SKILL-810, INV-SPEC-150, INV-SPEC-160, INV-SPEC-170, INV-SPEC-180, INV-SPEC-065, INV-SPEC-230]
+requirements: [CON-SPEC-020, FR-ARCH-140, FR-GND-300, FR-INIT-220, FR-SKILL-020, FR-SKILL-200, FR-SKILL-220, FR-SKILL-240, FR-SKILL-350, FR-SPEC-030, IF-SPEC-010, IF-SPEC-030, INV-SPEC-010, INV-SPEC-020, INV-SPEC-030, INV-SPEC-040, INV-SPEC-050, INV-SPEC-060, INV-SPEC-070, NFR-SPEC-020, FR-SPEC-040, FR-SPEC-050, FR-CI-150, FR-SPEC-070, CON-SPEC-040, IF-SPEC-040, FR-INIT-280, INV-SPEC-120, FR-SKILL-470, IF-SPEC-050, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720, FR-SKILL-750, FR-SKILL-790, FR-SKILL-810, INV-SPEC-150, INV-SPEC-160, INV-SPEC-170, INV-SPEC-180, INV-SPEC-065, INV-SPEC-230, FR-SKILL-1030, FR-SKILL-1040]
 protects: [INV-SPEC-010, INV-SPEC-060, NFR-SPEC-020]
 depends_on: []
 interface: read, not called: the standard is what every rule of this repository is checked against, and the payload is copied into a target by the installer and read by the three suites that hold it to its counterpart here

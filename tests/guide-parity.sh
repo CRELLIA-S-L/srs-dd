@@ -279,10 +279,73 @@ with open("srs-dd/method.md", encoding="utf-8") as method:
 found += sensitive_gaps(guide_text, method_text)
 found += plainness_gaps(guide_text)
 
+# verifies: FR-SKILL-1040
+# The model an agent is given of the operations, before it meets any bullet:
+# a write that answered has written, the identifier is the address from then
+# on, and where a record is kept is nobody else's business. Held in the guide
+# and in the standard both, and by the sentence's own words rather than by a
+# paraphrase, because the paraphrase a reader forms instead of the model is
+# the habit this replaces.
+STORE = ("are trusted as one",
+         "a write that answered has happened",
+         "the record's address from then on",
+         "the store's own business")
+
+
+def store_gaps(guide, standard):
+    return [(path, "does not say %r" % phrase)
+            for path, text in (("srs-dd/guide.md", guide), ("srs-dd/standard.md", standard))
+            for phrase in STORE if phrase not in text]
+
+
+_SAID = ("are trusted as one, a write that answered has happened, the record's address from then on, "
+         "the store's own business")
+assert store_gaps(_SAID, _SAID) == []
+assert store_gaps(_SAID, "") == [("srs-dd/standard.md", "does not say %r" % phrase) for phrase in STORE]
+assert store_gaps(_SAID.replace("are trusted as one", "are fine"), _SAID) \
+    == [("srs-dd/guide.md", "does not say 'are trusted as one'")]
+with open("srs-dd/standard.md", encoding="utf-8") as standard:
+    standard_text = standard.read()
+found += store_gaps(guide_text, standard_text)
+# srs-end: FR-SKILL-1040
+
+# verifies: FR-SKILL-1030
+# The article that keeps an agent from handing a person work it has the means
+# to do itself. The three kinds a person may be asked for are what make a
+# refusal answerable — "I cannot" and "I did not look" read alike until one of
+# the three is named — so each is held by its own words.
+ASKABLE_KINDS = ("the agent carries out",
+                 "established before the asking",
+                 "a decision the method reserves",
+                 "an authority or a credential it must not hold",
+                 "an act outside the machine it runs on")
+
+
+def askable_gaps(method):
+    start = method.find("## SRS-DD-ART-140")
+    if start < 0:
+        return [("srs-dd/method.md", "carries no SRS-DD-ART-140")]
+    end = method.find("\n## ", start + 1)
+    article = method[start:] if end < 0 else method[start:end]
+    return [("srs-dd/method.md", "SRS-DD-ART-140 does not name %s" % kind)
+            for kind in ASKABLE_KINDS if kind not in article]
+
+
+_ALL = ("## SRS-DD-ART-140 — x\n\nA step it can take, the agent carries out. What it can do is established before the asking.\n"
+        "Ask for a decision the method reserves, an authority or a credential it must not hold, an act outside the "
+        "machine it runs on.\n")
+assert askable_gaps(_ALL) == []
+assert askable_gaps(_ALL + "\n## SRS-DD-ART-150 — y\n") == [], "an article followed by another is read to its own end"
+assert askable_gaps("## SRS-DD-ART-130 — y\n") == [("srs-dd/method.md", "carries no SRS-DD-ART-140")]
+assert askable_gaps(_ALL.replace("an act outside the machine it runs on", "something else")) \
+    == [("srs-dd/method.md", "SRS-DD-ART-140 does not name an act outside the machine it runs on")]
+found += askable_gaps(method_text)
+# srs-end: FR-SKILL-1030
+
 # Every article the framework asserts stands in srs-dd/method.md, spelled
 # apart from a project's own (SRS-DD-ART-*), so none of them takes a number in
 # the project's space.
-METHOD_ARTICLES = ("010", "020", "030", "050", "060", "100", "110", "120", "130")
+METHOD_ARTICLES = ("010", "020", "030", "050", "060", "100", "110", "120", "130", "140")
 for number in METHOD_ARTICLES:
     if "## SRS-DD-ART-%s — " % number not in method_text:
         found.append(("srs-dd/method.md", "carries no SRS-DD-ART-%s" % number))

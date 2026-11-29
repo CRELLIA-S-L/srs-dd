@@ -512,7 +512,19 @@ TRANSITIVE=9650
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
-GUIDE=4180
+#   2026-11-29: the guide 4 180 -> 4 220, for the model of the operations an
+#               agent is handed before it meets any bullet: a write that
+#               answered has written, the identifier it answered with is the
+#               record's address from then on, and where a record is kept is
+#               the store's own business. A positive model rather than a rule
+#               against looking for the file a record stands in: a
+#               prohibition has to describe the act it forbids, and a reader
+#               who did not have the idea of that search has it afterwards.
+#               The guide stands at 4 203 with it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+GUIDE=4220
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

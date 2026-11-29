@@ -4,6 +4,7 @@
 
 This describes what the system is obliged to do.
 It is the single normative document on how the specification is maintained: if a rule here contradicts something elsewhere, this file wins.
+The operations are the specification's store and are trusted as one: a write that answered has happened, the identifier it answered with is the record's address from then on, and where a record is kept is the store's own business.
 
 The form is an SRS per **ISO/IEC/IEEE 29148**.
 From the standard we take the section structure, requirement attributes, the sentence-construction formula, and traceability.

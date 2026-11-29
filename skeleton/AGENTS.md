@@ -5,6 +5,7 @@
 A summary for coding agents; the project follows the SRS-DD standard.
 On any conflict, `srs-dd/standard.md` wins — it is the single normative document on the specification.
 System behavior is described in `specs/` as numbered requirements with links between them and references to code.
+The operations are the specification's store and are trusted as one: a write that answered has happened, the identifier it answered with is the record's address from then on, and where a record is kept is the store's own business.
 
 - **Specification rules** — `srs-dd/standard.md`, by section; `srs-dd/spec vocabulary` prints the words a block may use and every setting the project declares.
 - **The method's articles** — `srs-dd/method.md` (`SRS-DD-ART-*`), the framework's and the same in every project; the project's own principles are `specs/constitution.md` (`ART-*`). Both apply to every task.

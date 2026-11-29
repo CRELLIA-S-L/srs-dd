@@ -8,9 +8,9 @@ Total requirements: 579.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 2 |
+| `deferred` | 0 |
 | `partial` | 1 |
-| `implemented` | 572 |
+| `implemented` | 574 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -438,8 +438,8 @@ Total requirements: 579.
 | **FR-SKILL-1000** The authoring procedure proposes no number | `implemented` | T | `.claude/skills/srs-new/SKILL.md` | `tests/skill-instructions.sh` |
 | **FR-SKILL-1010** A procedure names the reading of the settings, not the file | `implemented` | T | `.claude/skills/srs/SKILL.md`<br>`.claude/skills/srs-new/SKILL.md`<br>`.claude/skills/srs-harvest/SKILL.md` | `tests/skill-instructions.sh` |
 | **FR-SKILL-1020** A note's ask on the project's own files is carried out, not only relayed | `implemented` | T | `.claude/skills/srs-upgrade/SKILL.md` | `tests/skill-instructions.sh` |
-| **FR-SKILL-1030** The method asks an agent to do what it has the means to do | `deferred` | T | — | — |
-| **FR-SKILL-1040** The framework says its operations are the store and are trusted as one | `deferred` | T | — | — |
+| **FR-SKILL-1030** The method asks an agent to do what it has the means to do | `implemented` | T | `srs-dd/method.md` | `tests/guide-parity.sh` |
+| **FR-SKILL-1040** The framework says its operations are the store and are trusted as one | `implemented` | T | `srs-dd/guide.md`<br>`srs-dd/standard.md` | `tests/guide-parity.sh` |
 | **FR-SPEC-010** Freezing a baseline is one command | `implemented` | T | `srs-dd/tools/srs_cli/ops/baseline.py` | `tests/baseline-smoke.sh` |
 | **FR-SPEC-020** A specification can be dated from its own history | `implemented` | T | `srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/base/repository.py` | `tests/dates-smoke.sh` |
 | **FR-SPEC-030** A decision that chose a mechanism says how it works | `implemented` | I | `srs-dd/standard.md`<br>`specs/adr/template.md` | — |
@@ -911,7 +911,8 @@ Who links to each requirement. Computed; not stored in the requirements themselv
 | **INV-SPEC-100** | INV-SPEC-110 (derives_from) |
 | **INV-SPEC-130** | FR-DOC-050 (depends_on) |
 | **INV-SPEC-170** | FR-INIT-410 (depends_on), FR-SKILL-960 (derives_from) |
-| **INV-SPEC-190** | FR-SKILL-1040 (derives_from), INV-SPEC-200 (derives_from) |
+| **INV-SPEC-190** | FR-SKILL-1040 (derives_from), IF-VIEW-010 (derives_from), INV-SPEC-200 (derives_from) |
+| **INV-SPEC-200** | FR-SKILL-1040 (derives_from) |
 | **INV-SPEC-210** | FR-ARCH-1005 (derives_from), FR-ARCH-1015 (derives_from), FR-ARCH-1025 (derives_from), FR-ARCH-1035 (derives_from), FR-SKILL-1040 (derives_from), FR-SPEC-190 (derives_from), FR-SPEC-220 (derives_from), FR-SPEC-230 (derives_from), FR-SPEC-240 (derives_from), FR-SPEC-250 (derives_from), FR-SPEC-260 (derives_from), FR-SPEC-270 (derives_from), FR-SPEC-280 (derives_from), FR-SPEC-290 (derives_from), FR-SPEC-300 (derives_from), FR-SPEC-310 (derives_from) |
 | **NFR-DB-010** | FR-INIT-430 (depends_on) |
 | **NFR-SKILL-010** | FR-DOC-060 (depends_on), FR-SKILL-380 (derives_from), FR-SKILL-965 (derives_from), NFR-SKILL-020 (derives_from) |

@@ -53,3 +53,11 @@ A new dependency requires one too.
 
 A project's own principles live in `specs/constitution.md` under `ART-NNN`, numbered by the project alone; the framework writes no article there and ships no such file.
 That file changes only by a dedicated commit that bumps its version — MAJOR where an article is removed, reversed or relaxed; MINOR where one is added or tightened; PATCH for wording that does not change meaning — states the reason in the commit message, and is ratified by the project maintainer.
+
+## SRS-DD-ART-140 — A person is asked for what only a person can give
+
+Every step of the work the agent has the means to carry out, the agent carries out.
+A person is asked for what it cannot do: a decision the method reserves to them, an authority or a credential it must not hold, an act outside the machine it runs on.
+What it can do is established before the asking — the tools it holds, how the project can be driven, what it has not tried — and never assumed from how the work was done when a person did it.
+This is not the confirmation `SRS-DD-ART-030` obliges: asking leave to act is that article's, and handing a person the act is what this one refuses.
+Where a step is genuinely a person's, the asking says which of the three it is.

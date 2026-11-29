@@ -66,7 +66,7 @@ The installation procedure for an agent **shall** remain reachable at the raw UR
 ```yaml
 status: implemented
 verification: T
-derives_from: []
+derives_from: [INV-SPEC-190]
 depends_on: [IF-SPEC-010, INV-SPEC-020]
 refines: []
 conflicts_with: []
@@ -569,6 +569,8 @@ Measured on 2026-10-23 over six projects installed from this framework: 378 deci
 
 So the identity is published where the identity is read: the head and the field, which `IF-SPEC-030` already defines — never the record's prose, which is a document for a person and not an interface.
 Computed once, by the reader that already computes it (`ADR-0064`), and read from here by the page (`FR-VIEW-425`), by the architecture layer (`FR-ARCH-870`) and by anybody's script.
+
+The file is promised here and is not promised by `IF-VIEW-010`, and that asymmetry is the point rather than an oversight: a decision is a file, so the file is its name, while a requirement is a record standing in a file among others, which the operations place and nobody else has to know.
 
 ### IF-DB-010 — Exit codes of the command
 
