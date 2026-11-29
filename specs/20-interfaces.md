@@ -75,20 +75,23 @@ tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
 
-Where the model is asked for as JSON, the viewer **shall** emit every requirement with the fields of its block, its location, and the reverse links computed for it.
+Where the model is asked for as JSON, the viewer **shall** emit every requirement with the fields of its block and the reverse links computed for it.
 
 **Rationale.** This is the one machine-readable thing the framework offers, and it was an implementation detail: something to pipe into `python -c` while debugging.
 It stopped being that when things started binding to it.
 Two suites parse it today, and one of them is the check that proves no requirement of this framework leaked into a target — the guard on CON-SPEC-020. A shape a gate depends on and no rule describes is a shape that can be changed by somebody who thinks they are tidying.
 
-What is promised is the requirement and what surrounds it: the block's own fields, where it was read from, and the incoming links, which exist nowhere in the source files and are the reason to ask a tool rather than parse the markdown.
+What is promised is the requirement and what surrounds it: the block's own fields, and the incoming links, which exist nowhere in the source files and are the reason to ask a tool rather than parse the markdown.
 What is deliberately not promised is the rest of the object — the unreferenced files and their count, what outlived a cancellation, the list of documents.
 Those are gathered for the page and change as it does, and a caller that pinned them would be pinning a rendering.
+
+**The location went on 2026-11-29**, and it had been promised since this was written: the file a requirement was read from and the line it began at. A record of this specification is reached by its identifier, and a path handed out is a block edited by hand — the operations stop being the way in, and every rule they hold is bypassed without a trace. The file is still carried through the object the page renders, which is what keeps the page's own link and its filter by file, and it is stripped where the JSON is written; a caller that pinned those two keys is told so in the upgrade notes.
+
+`IF-VIEW-020` keeps the file of a decision, and that is the asymmetry it should be: a decision is a file of its own and its name is that file, while a requirement is a record standing in a file among others, which the operations place and nobody else needs to know.
 
 An `IF-*` in a new area rather than a `FR-VIEW-*`, because the type is the question: this is a surface somebody else's tooling binds to, and what binds to it does not care which command produced it.
 
 It rests on the block format and on the rule that reverse links are computed, which is what it has to offer: the fields come from IF-SPEC-010, and the incoming links exist only because INV-SPEC-020 keeps them out of the files.
-Not on the page — the page is one reader of the model among several, and a caller piping JSON into a script has nothing to do with rendering.
 
 ### IF-SPEC-010 — The requirement block is a stable format
 

@@ -77,11 +77,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 248 | ARCH 89, CHK 7, CI 8, DB 12, DOC 1, GND 2, INIT 16, SKILL 61, SPEC 40, VIEW 12 |
+| 2026-Q4 | 250 | ARCH 89, CHK 7, CI 8, DB 12, DOC 1, GND 2, INIT 16, SKILL 63, SPEC 40, VIEW 12 |
 
 ## Requirements resting on no hypothesis
 
-539 of 573 requirements. Weight is what stands on them: how many
+541 of 575 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -94,13 +94,13 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-090 | 24 | 1 | 25 |
 | FR-VIEW-060 | 23 | 1 | 24 |
 | FR-SKILL-020 | 1 | 21 | 22 |
-| INV-SPEC-210 | 15 | 5 | 20 |
+| INV-SPEC-210 | 16 | 5 | 21 |
 | FR-ARCH-780 | 17 | 2 | 19 |
 | IF-ARCH-010 | 17 | 1 | 18 |
 | INV-SPEC-180 | 0 | 17 | 17 |
 | NFR-SPEC-010 | 4 | 13 | 17 |
+| INV-SPEC-190 | 2 | 14 | 16 |
 | CON-SPEC-030 | 2 | 13 | 15 |
-| INV-SPEC-190 | 1 | 14 | 15 |
 | FR-ARCH-410 | 12 | 1 | 13 |
 | FR-CI-020 | 9 | 4 | 13 |
 | FR-CI-090 | 0 | 13 | 13 |
@@ -242,6 +242,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-270 | 1 | 3 | 4 |
 | FR-SKILL-330 | 2 | 2 | 4 |
 | FR-SKILL-380 | 1 | 3 | 4 |
+| FR-SKILL-430 | 3 | 1 | 4 |
 | FR-SKILL-480 | 3 | 1 | 4 |
 | FR-SKILL-740 | 0 | 4 | 4 |
 | FR-SKILL-910 | 3 | 1 | 4 |
@@ -315,7 +316,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-290 | 1 | 2 | 3 |
 | FR-SKILL-360 | 1 | 2 | 3 |
 | FR-SKILL-400 | 1 | 2 | 3 |
-| FR-SKILL-430 | 2 | 1 | 3 |
 | FR-SKILL-520 | 2 | 1 | 3 |
 | FR-SKILL-530 | 2 | 1 | 3 |
 | FR-SKILL-550 | 2 | 1 | 3 |
@@ -625,3 +625,5 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-220 | 0 | 1 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
+| FR-SKILL-1030 | 0 | 0 | 0 |
+| FR-SKILL-1040 | 0 | 0 | 0 |

@@ -305,6 +305,45 @@ def compared(taken: Model, revision: str) -> dict:
     return difference
 
 
+# implements: IF-VIEW-010
+# Where a requirement was read from, which the published model does not carry.
+# It stays in the object the page renders — the page's own link to a record and
+# its filter by file are drawn from it — and is taken out where the JSON is
+# written: a record of this specification is reached by its identifier, and a
+# caller handed its file reaches past every operation that holds the rules. A
+# decision keeps its file, which is the file it is.
+WITHHELD = ("path", "line")
+
+
+def unlocated(entry: dict) -> dict:
+    """That requirement as the published model carries it, with no location in it."""
+    return {key: value for key, value in entry.items() if key not in WITHHELD}
+
+
+def unlocated_difference(difference: dict) -> dict:
+    """That comparison with no location in any requirement it carries.
+
+    The comparison travels inside the published model, so what the model
+    does not promise it does not promise here either: a record that moved
+    from one file to another is a change this no longer reports.
+    """
+    taken = dict(difference)
+    for key in ("added", "removed"):
+        taken[key] = [unlocated(entry) for entry in difference[key]]
+    taken["changed"] = [
+        {
+            **item,
+            "entry": unlocated(item["entry"]),
+            "fields": [pair for pair in item["fields"] if pair[0] not in WITHHELD],
+        }
+        for item in difference["changed"]
+    ]
+    return taken
+
+
+# srs-end: IF-VIEW-010
+
+
 def ensure_parent(target: str) -> str:
     """The directory an output goes in, made where it is not there yet."""
     # `absolute`, not `resolve`: a path a caller named is answered with as they
@@ -1596,8 +1635,9 @@ class Written:
     def published(self, path: str | None, revision: str | None) -> None:
         """The model as JSON — in the answer, or in the file the call named — with a comparison in it."""
         payload = dict(self.model)
+        payload["requirements"] = [unlocated(entry) for entry in payload["requirements"]]
         if revision:
-            payload["diff"] = compared(self.reading, revision)
+            payload["diff"] = unlocated_difference(compared(self.reading, revision))
         text = json.dumps(payload, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
         if path is None:
             self.writing.part(text)

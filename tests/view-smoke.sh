@@ -694,8 +694,8 @@ echo "view-smoke: a reflowed statement is not a change, a changed word is"
 # verifies: IF-VIEW-010
 # The model is what two suites parse — this one, and the payload-isolation
 # check that guards CON-SPEC-020 — so what it promises is asserted rather
-# than assumed: the block's own fields, where the requirement was read
-# from, and the incoming links, which exist in no source file.
+# than assumed: the block's own fields and the incoming links, which exist
+# in no source file. What it no longer promises is asserted as well.
 ./srs-dd/spec model $WORK/model.json >/dev/null
 python3 - <<'PY2'
 import os as _os
@@ -709,8 +709,10 @@ for field in ('status', 'verification', 'derives_from', 'depends_on',
               'title'):
     assert field in entry, 'the model dropped %s' % field
 assert entry['status'] == 'implemented' and entry['code'] == ['src/app.py'], entry
-# Where it was read from, so a caller can point at it.
-assert entry['path'].endswith('10-fr-core.md') and entry['line'] > 0, entry
+# And not where it was read from: a record of this specification is reached
+# by its identifier, so the published model carries neither the file nor the
+# line. The decision below keeps its file, which is the file it is.
+assert 'path' not in entry and 'line' not in entry, entry
 # And the half no source file holds: FR-CORE-030 refines FR-CORE-020, so
 # the reverse of that link is the model's own work.
 assert ['refines', 'FR-CORE-030'] in model['incoming']['FR-CORE-020'], \
@@ -1698,7 +1700,7 @@ import json
 r = json.load(open(WORK + '/unknown-key.json'))['requirements'][0]
 assert r.get('created') == '2026-08-21', \
     'a key the viewer does not know was dropped from the published model'
-assert r['path'] == 'specs/10-fr-core.md' and r['title'] == 'X', \
+assert r['title'] == 'X', \
     'a block key overwrote a field computed from the heading'
 PY
 echo "view-smoke: an unknown block key reaches the published model"

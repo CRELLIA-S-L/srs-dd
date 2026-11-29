@@ -1532,23 +1532,10 @@ grep -q "Requirements: 3\." $WORK/srs-rules.log \
     || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat $WORK/srs-rules.log; exit 1; }
 grep -q "FR-CORE-030" "$LAB/specs/90-traceability.md" \
     && { echo "FAIL FR-CHK-250 — a README.md inside the area was read as requirements"; exit 1; }
-# Which file each requirement was read from is the published model's
-# (IF-VIEW-010) and no longer any reading's for a person; the viewer is copied
-# in for this one fixture.
-( cd "$LAB" && ./srs-dd/spec model $WORK/srs-rules-model.json ) > $WORK/srs-rules-list.log 2>&1
-python3 - <<'MODEL' || { cat $WORK/srs-rules-list.log; exit 1; }
-import os as _os
-WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
-import json, sys
-found = {e["id"]: e["path"] for e in json.load(open(WORK + "/srs-rules-model.json"))["requirements"]}
-want = {
-    "FR-CORE-010": "specs/10-fr-core/000-999.md",
-    "FR-CORE-1000": "specs/10-fr-core/1000-1999.md",
-    "FR-CORE-020": "specs/10-fr-core/deeper/notes.md",
-}
-if {key: found.get(key) for key in want} != want:
-    sys.exit("FAIL FR-CHK-250 - the model does not name the files of a directory area: %s" % found)
-MODEL
+# Each of the three files holds one requirement and the README.md holds a
+# fourth: the count above and its absence are what say every file under the
+# area was read and that one was not. Which file each was read from is no
+# reading's to answer — a record is reached by its identifier (IF-VIEW-010).
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-250
