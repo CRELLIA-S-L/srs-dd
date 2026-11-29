@@ -17,31 +17,32 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-arch-drop
+LAB=$WORK/srs-arch-drop
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch yes --ci none >/dev/null
 cd "$LAB" || exit 9
 
 adds() {
-    ./srs-dd/spec arch --add "$1" > /tmp/arch-drop.log 2>&1 \
-        || { echo "FAIL FR-ARCH-1035 — the fixture could not write a $1"; cat /tmp/arch-drop.log; exit 1; }
+    ./srs-dd/spec arch --add "$1" > $WORK/arch-drop.log 2>&1 \
+        || { echo "FAIL FR-ARCH-1035 — the fixture could not write a $1"; cat $WORK/arch-drop.log; exit 1; }
 }
 deletes() {
-    if ! ./srs-dd/spec drop "$1" > /tmp/arch-drop.log 2>&1; then
-        echo "FAIL FR-ARCH-1035 — $1 was refused"; cat /tmp/arch-drop.log; exit 1
+    if ! ./srs-dd/spec drop "$1" > $WORK/arch-drop.log 2>&1; then
+        echo "FAIL FR-ARCH-1035 — $1 was refused"; cat $WORK/arch-drop.log; exit 1
     fi
-    grep -qF "$1 deleted" /tmp/arch-drop.log \
-        || { echo "FAIL FR-ARCH-1035 — the deletion of $1 answered in other words"; cat /tmp/arch-drop.log; exit 1; }
+    grep -qF "$1 deleted" $WORK/arch-drop.log \
+        || { echo "FAIL FR-ARCH-1035 — the deletion of $1 answered in other words"; cat $WORK/arch-drop.log; exit 1; }
 }
 # Each refusal says which of them it is: a run that refused three calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec drop "$2" > /tmp/arch-drop.log 2>&1; then
-        echo "FAIL FR-ARCH-1035 — $1 was deleted rather than refused"; cat /tmp/arch-drop.log; exit 1
+    if ./srs-dd/spec drop "$2" > $WORK/arch-drop.log 2>&1; then
+        echo "FAIL FR-ARCH-1035 — $1 was deleted rather than refused"; cat $WORK/arch-drop.log; exit 1
     fi
-    grep -qF "spec drop: $3" /tmp/arch-drop.log \
-        || { echo "FAIL FR-ARCH-1035 — $1 was refused in other words than its own"; cat /tmp/arch-drop.log; exit 1; }
+    grep -qF "spec drop: $3" $WORK/arch-drop.log \
+        || { echo "FAIL FR-ARCH-1035 — $1 was refused in other words than its own"; cat $WORK/arch-drop.log; exit 1; }
 }
 
 adds E <<'BLOCK'
@@ -82,8 +83,8 @@ The lab wrote it.
 ## Decision
 
 The number of a record is not the record.
-' | ./srs-dd/spec decide --status accepted > /tmp/arch-drop.log 2>&1 \
-    || { echo "FAIL FR-ARCH-1035 — the fixture could not write a decision"; cat /tmp/arch-drop.log; exit 1; }
+' | ./srs-dd/spec decide --status accepted > $WORK/arch-drop.log 2>&1 \
+    || { echo "FAIL FR-ARCH-1035 — the fixture could not write a decision"; cat $WORK/arch-drop.log; exit 1; }
 git init -q .
 git add -A
 git -c user.email=ci@example.com -c user.name=CI commit -qm published >/dev/null
@@ -143,7 +144,7 @@ BLOCK
 MOVES=$(cksum < arch/10-moves.md)
 deletes E-030
 # The record the caller addressed, not the file of the layer it stood in.
-absent "00-elements" /tmp/arch-drop.log
+absent "00-elements" $WORK/arch-drop.log
 absent "The thing nobody has seen" arch/00-elements.md
 absent "src/unseen.py" arch/00-elements.md
 absent "until somebody read the file" arch/00-elements.md
@@ -187,10 +188,10 @@ absent "inside: E-010" arch/20-shapes.md
 
 # What the deletion is for: the layer's checker reads what is left without a
 # word about the form, in the mode a target's gate runs.
-./srs-dd/spec arch --strict > /tmp/arch-drop.check 2>&1 || true
-absent "cannot be read" /tmp/arch-drop.check
-absent "identifier does not match" /tmp/arch-drop.check
-absent "required key" /tmp/arch-drop.check
+./srs-dd/spec arch --strict > $WORK/arch-drop.check 2>&1 || true
+absent "cannot be read" $WORK/arch-drop.check
+absent "identifier does not match" $WORK/arch-drop.check
+absent "required key" $WORK/arch-drop.check
 
 # Every refusal, with the layer left byte for byte.
 MOVES=$(cksum < arch/10-moves.md)
@@ -198,8 +199,8 @@ SHAPES=$(cksum < arch/20-shapes.md)
 BEFORE=$(cksum < arch/00-elements.md)
 refuses "a record the history holds" E-010 \
     "E-010 is in the history of this project"
-grep -qF "withdrawn" /tmp/arch-drop.log \
-    || { echo "FAIL FR-ARCH-1035 — the refusal does not name the lifecycle the layer keeps"; cat /tmp/arch-drop.log; exit 1; }
+grep -qF "withdrawn" $WORK/arch-drop.log \
+    || { echo "FAIL FR-ARCH-1035 — the refusal does not name the lifecycle the layer keeps"; cat $WORK/arch-drop.log; exit 1; }
 refuses "an identifier no record of the layer carries" E-990 "no record E-990"
 # Compared here rather than after the heading appended below: that append
 # changes the file itself, so a reading taken past it answers for the one

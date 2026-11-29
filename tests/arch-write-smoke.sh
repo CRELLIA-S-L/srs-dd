@@ -15,25 +15,26 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-arch-write
+LAB=$WORK/srs-arch-write
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch yes --ci none >/dev/null
 cd "$LAB" || exit 9
 
 writes() {
-    if ! ./srs-dd/spec arch --add "$1" > /tmp/arch-write.log 2>&1; then
-        echo "FAIL FR-ARCH-1005 — a $1 was refused"; cat /tmp/arch-write.log; exit 1
+    if ! ./srs-dd/spec arch --add "$1" > $WORK/arch-write.log 2>&1; then
+        echo "FAIL FR-ARCH-1005 — a $1 was refused"; cat $WORK/arch-write.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused five calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec arch --add "${3:-E}" > /tmp/arch-write.log 2>&1; then
-        echo "FAIL FR-ARCH-1005 — $1 was written rather than refused"; cat /tmp/arch-write.log; exit 1
+    if ./srs-dd/spec arch --add "${3:-E}" > $WORK/arch-write.log 2>&1; then
+        echo "FAIL FR-ARCH-1005 — $1 was written rather than refused"; cat $WORK/arch-write.log; exit 1
     fi
-    grep -qF "spec arch: $2" /tmp/arch-write.log \
-        || { echo "FAIL FR-ARCH-1005 — $1 was refused in other words than its own"; cat /tmp/arch-write.log; exit 1; }
+    grep -qF "spec arch: $2" $WORK/arch-write.log \
+        || { echo "FAIL FR-ARCH-1005 — $1 was refused in other words than its own"; cat $WORK/arch-write.log; exit 1; }
 }
 
 # verifies: FR-ARCH-1005
@@ -54,10 +55,10 @@ Greets whoever opens the application for the first time.
 
 **Rationale.** Its own part because the greeting is the one thing a first launch owes.
 BLOCK
-grep -qF "E-010 written" /tmp/arch-write.log \
-    || { echo "FAIL FR-ARCH-1005 — the first part did not take the first number"; cat /tmp/arch-write.log; exit 1; }
+grep -qF "E-010 written" $WORK/arch-write.log \
+    || { echo "FAIL FR-ARCH-1005 — the first part did not take the first number"; cat $WORK/arch-write.log; exit 1; }
 # The record the caller addressed, not the file of the layer it landed in.
-absent "00-elements" /tmp/arch-write.log
+absent "00-elements" $WORK/arch-write.log
 if grep -qE '^\*[^*]+\*$' arch/00-elements.md; then
     echo "FAIL FR-ARCH-1005 — the line saying the layer held no part still stands beside the first"
     cat arch/00-elements.md; exit 1
@@ -79,8 +80,8 @@ requirements: [FR-CORE-010]
 
 Remembers that the greeting was shown.
 BLOCK
-grep -qF "E-020 written" /tmp/arch-write.log \
-    || { echo "FAIL FR-ARCH-1005 — the second part did not take the next free number"; cat /tmp/arch-write.log; exit 1; }
+grep -qF "E-020 written" $WORK/arch-write.log \
+    || { echo "FAIL FR-ARCH-1005 — the second part did not take the next free number"; cat $WORK/arch-write.log; exit 1; }
 
 # A kind the project keeps no file for: the file is opened with a heading of
 # its own, and the number starts again, because a number is per kind.
@@ -97,8 +98,8 @@ adr: ADR-0001
 
 What changes hands, and why it is a move rather than a design.
 BLOCK
-grep -qF "M-010 written" /tmp/arch-write.log \
-    || { echo "FAIL FR-ARCH-1005 — a move did not take the first number of its own kind"; cat /tmp/arch-write.log; exit 1; }
+grep -qF "M-010 written" $WORK/arch-write.log \
+    || { echo "FAIL FR-ARCH-1005 — a move did not take the first number of its own kind"; cat $WORK/arch-write.log; exit 1; }
 head -1 arch/10-moves.md | grep -qE '^# ' \
     || { echo "FAIL FR-ARCH-1005 — the file a kind needed was opened without a heading"; cat arch/10-moves.md; exit 1; }
 writes S <<'BLOCK'
@@ -112,20 +113,20 @@ requirements: [FR-CORE-010]
 
 What the part is made of inside.
 BLOCK
-grep -qF "S-010 written" /tmp/arch-write.log \
-    || { echo "FAIL FR-ARCH-1005 — a shape did not take the first number of its own kind"; cat /tmp/arch-write.log; exit 1; }
+grep -qF "S-010 written" $WORK/arch-write.log \
+    || { echo "FAIL FR-ARCH-1005 — a shape did not take the first number of its own kind"; cat $WORK/arch-write.log; exit 1; }
 
 # What the write is for: the layer's own checker reads every record of it
 # without a word about the form, in the mode a target's gate runs.
-./srs-dd/spec arch --strict > /tmp/arch-write.check 2>&1 || true
-absent "cannot be read" /tmp/arch-write.check
-absent "identifier does not match" /tmp/arch-write.check
-absent "required key" /tmp/arch-write.check
+./srs-dd/spec arch --strict > $WORK/arch-write.check 2>&1 || true
+absent "cannot be read" $WORK/arch-write.check
+absent "identifier does not match" $WORK/arch-write.check
+absent "required key" $WORK/arch-write.check
 for owed in "E-010" "E-020" "M-010" "S-010"; do
-    ./srs-dd/spec arch --cite "$owed" > /tmp/arch-write.cite 2>&1 \
-        || { echo "FAIL FR-ARCH-1005 — $owed is not a record the citation reads"; cat /tmp/arch-write.cite; exit 1; }
-    grep -qF "$owed — " /tmp/arch-write.cite \
-        || { echo "FAIL FR-ARCH-1005 — $owed came back in another form than a citation"; cat /tmp/arch-write.cite; exit 1; }
+    ./srs-dd/spec arch --cite "$owed" > $WORK/arch-write.cite 2>&1 \
+        || { echo "FAIL FR-ARCH-1005 — $owed is not a record the citation reads"; cat $WORK/arch-write.cite; exit 1; }
+    grep -qF "$owed — " $WORK/arch-write.cite \
+        || { echo "FAIL FR-ARCH-1005 — $owed came back in another form than a citation"; cat $WORK/arch-write.cite; exit 1; }
 done
 
 # Every refusal, with the layer left byte for byte.
@@ -153,9 +154,9 @@ mkdir -p bare/specs
 cp -R srs-dd bare/
 ( cd bare || exit 9
   printf 'A title\n\n```yaml\nstatus: proposed\ncarries: []\nrequirements: []\n```\n\nProse.\n' \
-    | ./srs-dd/spec arch --add E > /tmp/arch-write.log 2>&1 && exit 1
-  grep -qF "spec arch: this project keeps no architecture layer" /tmp/arch-write.log || exit 1
-) || { echo "FAIL FR-ARCH-1005 — a project with no layer was not refused with the reason"; cat /tmp/arch-write.log; exit 1; }
+    | ./srs-dd/spec arch --add E > $WORK/arch-write.log 2>&1 && exit 1
+  grep -qF "spec arch: this project keeps no architecture layer" $WORK/arch-write.log || exit 1
+) || { echo "FAIL FR-ARCH-1005 — a project with no layer was not refused with the reason"; cat $WORK/arch-write.log; exit 1; }
 rm -rf bare
 # srs-end: FR-ARCH-1005
 

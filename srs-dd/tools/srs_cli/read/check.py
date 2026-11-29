@@ -23,6 +23,7 @@ belongs to the call (ADR-0090).
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import ClassVar, Protocol
@@ -93,6 +94,7 @@ FORMAT_KEYS = (
     "line_width",
     "code_roots",
     "test_roots",
+    "checks_at_once",
     "code_extensions",
     "framework_url",
     "repo_url",
@@ -427,6 +429,42 @@ class Area:
 # srs-end: IF-SPEC-060
 
 
+# implements: FR-CI-240
+# How many of a project's checks run at the same time, where the word stands
+# for as many as the machine can run at once and is what a project declaring
+# nothing is read as declaring. The word is resolved in this reading rather
+# than by whoever asks for the number, so that nothing downstream has to know
+# a word was written; what the project wrote is still in `held`, which is what
+# prints the settings back.
+AT_ONCE = "checks_at_once"
+MACHINE = "auto"
+
+
+def machine_width() -> int:
+    """How many checks the machine this runs on can run at the same time.
+
+    Three readings, narrowest first: the processors this process may use,
+    which the interpreter reports from Python 3.13 on; the affinity mask,
+    where the operating system keeps one and the interpreter is older than
+    that; and the processors the machine holds. One where a machine answers
+    none of the three, because a width is not worth a traceback.
+
+    A container's share of a processor is in none of the three — a quota of
+    half a processor is reported as the whole host it runs on — so a run
+    under one declares the number rather than the word.
+    """
+    counted = getattr(os, "process_cpu_count", None)
+    if counted is not None:
+        return counted() or 1
+    affinity = getattr(os, "sched_getaffinity", None)
+    if affinity is not None:
+        return len(affinity(0)) or 1
+    return os.cpu_count() or 1
+
+
+# srs-end: FR-CI-240
+
+
 # implements: FR-CHK-090, FR-CHK-100
 # One object for what the project declared: the lexicon, the roots, the
 # extensions and the price of every rule, with the patterns those decide
@@ -443,6 +481,7 @@ class Configuration:
         self.held = data
         self.values = {key: self._listed(data, key, fallback) for key, fallback in DEFAULTS.items()}
         self.declarations = self._areas(data)
+        self.at_once = self._width(data)  # implements: FR-CI-240
         for key in ("modal_verbs", "rationale_markers", "decision_markers"):
             if not self.values[key]:
                 raise ConfigurationError(f"{key} must not be empty")
@@ -505,6 +544,25 @@ class Configuration:
         if not isinstance(value, list) or not all(isinstance(word, str) and word for word in value):
             raise ConfigurationError(f"{key} must be a list of non-empty strings")
         return value
+
+    # implements: FR-CI-240
+    @staticmethod
+    def _width(data: dict) -> int:
+        """How many checks run at the same time, or a refusal naming the setting.
+
+        A boolean is a whole number to Python and is not one here: a
+        project that wrote `true` meant something no reading can act on,
+        and the refusal is owed where the value is read rather than where
+        something divides by it.
+        """
+        value = data.get(AT_ONCE, MACHINE)
+        if value == MACHINE:
+            return machine_width()
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ConfigurationError(f"{AT_ONCE} must be a whole number of one or more, or {MACHINE!r}")
+        return value
+
+    # srs-end: FR-CI-240
 
     @staticmethod
     def _areas(data: dict) -> list[Area]:

@@ -30,9 +30,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-grounds
+LAB=$WORK/srs-grounds
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/grounds"
 command_into "$LAB/srs-dd"
@@ -86,7 +87,7 @@ The system **shall** have done something nobody wants now.
 MD
 
 printf '{\n  "rules": {}\n}\n' > "$LAB/grounds/grounds-config.json"
-cp "$LAB/specs/10-fr-core.md" /tmp/srs-grounds-core.md
+cp "$LAB/specs/10-fr-core.md" $WORK/srs-grounds-core.md
 
 # The register under test. Everything after the heading is whatever the
 # fixture pipes in, so a fixture reads as the one thing it breaks.
@@ -114,13 +115,13 @@ rule() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
     ( cd "$LAB" && ./srs-dd/spec grounds --no-write "$@" ) \
-        > /tmp/srs-grounds.log 2>&1 || rc=$?
+        > $WORK/srs-grounds.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-grounds.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-grounds.log
         exit 1
     fi
-    if ! grep -qF "$msg" /tmp/srs-grounds.log; then
-        echo "FAIL $name — no message matching: $msg"; cat /tmp/srs-grounds.log
+    if ! grep -qF "$msg" $WORK/srs-grounds.log; then
+        echo "FAIL $name — no message matching: $msg"; cat $WORK/srs-grounds.log
         exit 1
     fi
     passes=$((passes + 1))
@@ -130,14 +131,14 @@ rule() {
 silent() {
     local name=$1 want=$2 msg=$3 rc=0
     ( cd "$LAB" && ./srs-dd/spec grounds --no-write ) \
-        > /tmp/srs-grounds.log 2>&1 || rc=$?
+        > $WORK/srs-grounds.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-grounds.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-grounds.log
         exit 1
     fi
-    if grep -qF "$msg" /tmp/srs-grounds.log; then
+    if grep -qF "$msg" $WORK/srs-grounds.log; then
         echo "FAIL $name — said something it should not: $msg"
-        cat /tmp/srs-grounds.log; exit 1
+        cat $WORK/srs-grounds.log; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -293,9 +294,9 @@ requirement: FR-CORE-010
 any_of: [H-020]' 'FR-CORE-010 also rests on H-020.')
 rule "FR-GND-080 two bets" 0 "is named by more than one bet"
 grep -E "^warning: grounds/10-h-test\.md:[0-9]+ .*named by more than one bet" \
-     /tmp/srs-grounds.log > /dev/null \
+     $WORK/srs-grounds.log > /dev/null \
     || { echo "FAIL FR-GND-080 — the finding points at no record"
-         cat /tmp/srs-grounds.log; exit 1; }
+         cat $WORK/srs-grounds.log; exit 1; }
 passes=$((passes + 1))
 
 # --- A register file saved in some other encoding is a defect to report,
@@ -446,7 +447,7 @@ requirement: FR-CORE-010' 'FR-CORE-010 rests on, well, nothing.'
                'status: active
 requirement: FR-CORE-010' 'Nobody could name a ground for this.')
 silent "FR-GND-100 an empty bet retires no declaration" 0 "declares FR-CORE-010 unclaimed"
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 grep -qE "^\| FR-CORE-010 \|" "$LAB/grounds/90-dashboard.md" \
     || { echo "FAIL FR-GND-220 — a bet staking nothing took the requirement"
          echo "off the list of what rests on no hypothesis"
@@ -486,7 +487,7 @@ all_of: [H-010]' 'FR-CORE-010 rests on H-010.')
 rule "FR-GND-430 never measured" 0 "with no measurement recorded at all"
 # One record, one line: the expiry rule steps aside for the more specific
 # one rather than saying the same thing first.
-absent "ran out of term on 2020-01-01" /tmp/srs-grounds.log
+absent "ran out of term on 2020-01-01" $WORK/srs-grounds.log
 passes=$((passes + 1))
 
 # But the lever must not silence both. A project that turned off the
@@ -541,7 +542,7 @@ reduce() {   # reduce <field> -> the status the dashboard says decides
                rec B-010 "The bet" "status: active
 requirement: FR-CORE-010
 $1: [H-010, H-020]" 'FR-CORE-010 rests on both.')
-    ( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+    ( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
     grep -F "| FR-CORE-010 |" "$LAB/grounds/90-dashboard.md" | head -1
 }
 
@@ -581,8 +582,8 @@ printf '{"rules": {"hypothesis-expired": "report"}}\n' > "$LAB/grounds/grounds-c
 rule "FR-GND-110 lowered to report" 0 "report: " --strict
 # The lab has no history, so a note that it could not be read is always
 # there; the finding itself has to be the report.
-grep -q "^report: .*ran out of term" /tmp/srs-grounds.log \
-    || { echo "FAIL FR-GND-110 — the lowered finding was not printed as a report"; cat /tmp/srs-grounds.log; exit 1; }
+grep -q "^report: .*ran out of term" $WORK/srs-grounds.log \
+    || { echo "FAIL FR-GND-110 — the lowered finding was not printed as a report"; cat $WORK/srs-grounds.log; exit 1; }
 printf '{"rules": {"hypothesis-expired": "off"}}\n' > "$LAB/grounds/grounds-config.json"
 silent "FR-GND-110 silenced" 0 "ran out of term"
 printf '{"rules": {"no-such-rule": "warn"}}\n' > "$LAB/grounds/grounds-config.json"
@@ -603,7 +604,7 @@ all_of: [H-010]' 'FR-CORE-010 rests on H-010.'
            rec B-020 "On the one that did not" 'status: active
 requirement: FR-CORE-020
 all_of: [H-020]' 'FR-CORE-020 rests on H-020.')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 grep -qF "2 rest on hypotheses" "$LAB/grounds/90-dashboard.md" \
     && { echo "FAIL FR-GND-130 — a supported ground was counted as debt"
          cat "$LAB/grounds/90-dashboard.md"; exit 1; }
@@ -669,7 +670,7 @@ tests: []
 
 The system **shall** act a third time.
 MD
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 D="$LAB/grounds/90-dashboard.md"
 grep -qF "Of 3 requirements carrying a bet, 1 rest on" "$D" \
     || { echo "FAIL FR-GND-130 — the denominator is the rows, not the bets"
@@ -682,7 +683,7 @@ grep -qF "stakes them on no hypothesis at all" "$D" \
          echo "nothing about why"; cat "$D"; exit 1; }
 passes=$((passes + 3))
 rm -f "$D"
-cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
+cp $WORK/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
 
 # srs-end: FR-GND-130
 # --- verifies: FR-GND-240, FR-GND-260, FR-GND-220 — the readings the
@@ -701,7 +702,7 @@ admissible_arguments: [a cohort measurement]' \
 |---|---|---|---|---|
 | 2026-02-14 | 0.38 | 42 | supported | @kira |
 | 2026-08-01 | 0.41 | 210 | supported | telemetry |')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 D="$LAB/grounds/90-dashboard.md"
 
 grep -qF "Ideologies: 2." "$D" \
@@ -784,13 +785,13 @@ tests: []
 The system **shall** depend on the first.
 MD
 ground < <(rec H-010 "Unstaked" "$HYP" 'Studios export weekly.')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 grep -qF "| FR-CORE-010 | 1 | 2 | 3 |" "$D" \
     || { echo "FAIL FR-GND-220 — the weight is not incoming plus code files,"
          echo "or a withdrawn dependant was counted into it"; cat "$D"; exit 1; }
 passes=$((passes + 1))
 rm -f "$D"
-cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
+cp $WORK/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
 
 # srs-end: FR-GND-220
 # --- verifies: FR-GND-250 — a frame's whole value is in what it turned
@@ -798,7 +799,7 @@ cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
 # --- their heading: the amendment table is written first on purpose.
 ground < <(printf '### F-010 — No regulatory surface we cannot staff\n\n```yaml\nstatus: active\n```\n\nWe do not take on what we cannot support.\n\n| date | what changed | why | territory it opens |\n|---|---|---|---|\n| 2026-06-01 | narrowed to payroll | one refusal | nothing yet |\n\n| date | what was refused | who asked |\n|---|---|---|\n| 2026-05-02 | selling timing data to tool vendors | growth |\n\n'
            printf '### F-020 — Nothing has tested this one\n\n```yaml\nstatus: active\n```\n\nWe do not grow by making the thing worse.\n\n')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 D="$LAB/grounds/90-dashboard.md"
 grep -qF "selling timing data to tool vendors" "$D" \
     || { echo "FAIL FR-GND-250 — the refusal journal is not on the dashboard"
@@ -1147,7 +1148,7 @@ requirement: FR-CORE-010
 all_of: [H-010]' 'FR-CORE-010 rests on H-010.'
            rec B-020 "Claims the second and stakes it on nothing" 'status: active
 requirement: FR-CORE-020' 'FR-CORE-020 carries a bet naming no hypothesis.')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 D="$LAB/grounds/90-dashboard.md"
 grep -qE "^\| 2026-Q3 \| 1 \| CORE 1 \|" "$D" \
     || { echo "FAIL FR-GND-230 — the quarter that received one unclaimed"
@@ -1165,7 +1166,7 @@ grep -qF "Counted by quarter, which is what \`period\` says" "$D" \
     || { echo "FAIL FR-GND-230 — the dashboard does not name its own unit"
          cat "$D"; exit 1; }
 printf '{"rules": {}, "period": "month"}\n' > "$LAB/grounds/grounds-config.json"
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 grep -qE "^\| 2026-08 \| 1 \| CORE 1 \|" "$D" \
     || { echo "FAIL FR-GND-230 — the configured period is not used"
          cat "$D"; exit 1; }
@@ -1175,7 +1176,7 @@ rule "FR-GND-230 unknown period" 2 "period must be one of"
 printf '{\n  "rules": {}\n}\n' > "$LAB/grounds/grounds-config.json"
 passes=$((passes + 3))
 rm -f "$D"
-cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md" 2>/dev/null || true
+cp $WORK/srs-grounds-core.md "$LAB/specs/10-fr-core.md" 2>/dev/null || true
 
 # srs-end: FR-GND-230
 # --- verifies: CON-GND-010 — the layer writes nowhere else. Every file is
@@ -1185,7 +1186,7 @@ cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md" 2>/dev/null || true
 # --- In a tree the checker has never run in, and that is the whole point:
 # --- weighed inside the lab above, a file left behind by an earlier
 # --- fixture's run sits in both snapshots and the assertion cannot fail.
-LAB4=/tmp/srs-grounds-write
+LAB4=$WORK/srs-grounds-write
 rm -rf "$LAB4"; mkdir -p "$LAB4/srs-dd/tools" "$LAB4/specs" "$LAB4/grounds"
 command_into "$LAB4/srs-dd"
 engine_into "$LAB4/srs-dd/tools"
@@ -1195,15 +1196,15 @@ cp "$LAB/grounds/grounds-config.json" "$LAB4/grounds/"
 } > "$LAB4/grounds/10-h-test.md"
 weigh() { ( cd "$LAB4" && find . -type f ! -name 90-dashboard.md \
             -exec cksum {} \; | sort ); }
-weigh > /tmp/srs-grounds-before
+weigh > $WORK/srs-grounds-before
 ( cd "$LAB4" && ./srs-dd/spec grounds ) > /dev/null 2>&1
 [ -f "$LAB4/grounds/90-dashboard.md" ] \
     || { echo "FAIL CON-GND-010 — the run wrote no dashboard, so this"
          echo "assertion would hold for a checker that did nothing"; exit 1; }
-weigh > /tmp/srs-grounds-after
-cmp -s /tmp/srs-grounds-before /tmp/srs-grounds-after \
+weigh > $WORK/srs-grounds-after
+cmp -s $WORK/srs-grounds-before $WORK/srs-grounds-after \
     || { echo "FAIL CON-GND-010 — a run touched something outside the register"
-         diff /tmp/srs-grounds-before /tmp/srs-grounds-after | head -10; exit 1; }
+         diff $WORK/srs-grounds-before $WORK/srs-grounds-after | head -10; exit 1; }
 passes=$((passes + 2))
 rm -f "$D"
 
@@ -1218,7 +1219,7 @@ ground < <(rec H-010 "Measured twice, differently" \
 |---|---|---|---|---|
 | 2026-02-14 | 0.38 | 42 | supported | @kira |
 | 2026-08-01 | 0.09 | 210 | refuted | telemetry |')
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1
 D="$LAB/grounds/90-dashboard.md"
 grep -qF "| @kira | 1 | 1 |" "$D" \
     || { echo "FAIL FR-GND-210 — the reversed verdict was not counted"
@@ -1240,7 +1241,7 @@ rule "FR-GND-270 no history" 0 "did not run, which is not the same as passing"
 # --- verifies: FR-GND-190, FR-GND-200 — two of the rules that read the
 # --- register's history. A lab of their own, because they need one; the
 # --- ideology pair below shares it.
-HLAB=/tmp/srs-grounds-history
+HLAB=$WORK/srs-grounds-history
 rm -rf "$HLAB"; mkdir -p "$HLAB/srs-dd/tools" "$HLAB/specs" "$HLAB/grounds"
 command_into "$HLAB/srs-dd"
 engine_into "$HLAB/srs-dd/tools"
@@ -1261,7 +1262,7 @@ hyp_at() {   # hyp_at <threshold> <evidence rows…>
 commit_lab() { ( cd "$HLAB" && git add -A && git commit -qm "$1" ); }
 history_run() {
     ( cd "$HLAB" && ./srs-dd/spec grounds --no-write ) \
-        > /tmp/srs-history.log 2>&1 || true
+        > $WORK/srs-history.log 2>&1 || true
 }
 
 # A threshold declared, then a measurement under it, then the threshold
@@ -1272,9 +1273,9 @@ commit_lab "measured"
 hyp_at "proportion < 0.05 at n >= 200" "| 2026-02-14 | 0.38 | 42 | supported | @kira |"
 commit_lab "moved"
 history_run
-grep -qF "had its threshold changed after the first measurement" /tmp/srs-history.log \
+grep -qF "had its threshold changed after the first measurement" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-190 — a threshold moved after the first"
-         echo "measurement was not reported"; cat /tmp/srs-history.log; exit 1; }
+         echo "measurement was not reported"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # The same edit made before any measurement is not that. This is the
@@ -1287,9 +1288,9 @@ hyp_at "proportion < 0.10 at n >= 200"; commit_lab "reconsidered before measurin
 hyp_at "proportion < 0.10 at n >= 200" "| 2026-02-14 | 0.38 | 42 | supported | @kira |"
 commit_lab "measured"
 history_run
-grep -qF "had its threshold changed after" /tmp/srs-history.log \
+grep -qF "had its threshold changed after" $WORK/srs-history.log \
     && { echo "FAIL FR-GND-190 — a threshold settled before the first"
-         echo "measurement was reported anyway"; cat /tmp/srs-history.log; exit 1; }
+         echo "measurement was reported anyway"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # Moved in the very commit that records the first measurement: the same
@@ -1301,10 +1302,10 @@ hyp_at "proportion < 0.25 at n >= 200"; commit_lab "declared"
 hyp_at "proportion < 0.05 at n >= 200" "| 2026-02-14 | 0.38 | 42 | supported | @kira |"
 commit_lab "measured and moved in one go"
 history_run
-grep -qF "had its threshold changed after" /tmp/srs-history.log \
+grep -qF "had its threshold changed after" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-190 — a threshold moved in the commit that"
          echo "records the first measurement was not reported"
-         cat /tmp/srs-history.log; exit 1; }
+         cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # And a hypothesis born with its first measurement is not that: declaring a
@@ -1315,10 +1316,10 @@ rm -rf "$HLAB/.git"; ( cd "$HLAB" && git init -q . && git config user.email t@t 
 hyp_at "proportion < 0.25 at n >= 200" "| 2026-02-14 | 0.38 | 42 | supported | @kira |"
 commit_lab "born measured"
 history_run
-grep -qF "had its threshold changed after" /tmp/srs-history.log \
+grep -qF "had its threshold changed after" $WORK/srs-history.log \
     && { echo "FAIL FR-GND-190 — a hypothesis born with its first"
          echo "measurement was reported as having moved its threshold"
-         cat /tmp/srs-history.log; exit 1; }
+         cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # A measurement that was recorded and is not there now.
@@ -1330,9 +1331,9 @@ hyp_at "proportion < 0.10 at n >= 200" \
     "| 2026-08-01 | 0.09 | 210 | refuted | telemetry |"
 commit_lab "one row quietly gone"
 history_run
-grep -qF "once recorded the measurement" /tmp/srs-history.log \
+grep -qF "once recorded the measurement" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-200 — a deleted measurement was not reported"
-         cat /tmp/srs-history.log; exit 1; }
+         cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # Deleting the record takes its measurements with it, which is the easiest
@@ -1346,19 +1347,19 @@ commit_lab "measured"
 printf '# nothing here now\n' > "$HLAB/grounds/10-h-test.md"
 commit_lab "record deleted whole"
 history_run
-grep -qF "no longer in the register at all" /tmp/srs-history.log \
+grep -qF "no longer in the register at all" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-200 — a record deleted with its evidence was not"
-         echo "reported"; cat /tmp/srs-history.log; exit 1; }
+         echo "reported"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # And a shallow clone says so rather than passing both rules in silence.
-rm -rf /tmp/srs-grounds-shallow
-git clone -q --depth 1 "file://$HLAB" /tmp/srs-grounds-shallow 2>/dev/null
-( cd /tmp/srs-grounds-shallow && ./srs-dd/spec grounds --no-write ) \
-    > /tmp/srs-shallow.log 2>&1 || true
-grep -qF "the clone is shallow" /tmp/srs-shallow.log \
+rm -rf $WORK/srs-grounds-shallow
+git clone -q --depth 1 "file://$HLAB" $WORK/srs-grounds-shallow 2>/dev/null
+( cd $WORK/srs-grounds-shallow && ./srs-dd/spec grounds --no-write ) \
+    > $WORK/srs-shallow.log 2>&1 || true
+grep -qF "the clone is shallow" $WORK/srs-shallow.log \
     || { echo "FAIL FR-GND-270 — a shallow clone did not say so"
-         cat /tmp/srs-shallow.log; exit 1; }
+         cat $WORK/srs-shallow.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-GND-190, FR-GND-200
@@ -1381,12 +1382,12 @@ ideo_at "a cohort measurement, a frame refusal" \
     "| 2027-01-12 | a frame refusal admitted | three refusals in a quarter | teams with a delivery manager |"
 commit_lab "widened, and said what it opens"
 history_run
-grep -qF "widened what may move it, admitting a frame refusal" /tmp/srs-history.log \
+grep -qF "widened what may move it, admitting a frame refusal" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-510 — a widened set of admissible arguments was"
-         echo "not reported"; cat /tmp/srs-history.log; exit 1; }
-grep -qF "widened without an amendment naming the territory" /tmp/srs-history.log \
+         echo "not reported"; cat $WORK/srs-history.log; exit 1; }
+grep -qF "widened without an amendment naming the territory" $WORK/srs-history.log \
     && { echo "FAIL FR-GND-520 — a widening that named its territory was"
-         echo "reported as undisclosed"; cat /tmp/srs-history.log; exit 1; }
+         echo "reported as undisclosed"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 2))
 
 # Widened again with nothing new said. This is the assertion the rule would
@@ -1396,9 +1397,9 @@ ideo_at "a cohort measurement, a frame refusal, revenue" \
     "| 2027-01-12 | a frame refusal admitted | three refusals in a quarter | teams with a delivery manager |"
 commit_lab "widened in silence"
 history_run
-grep -qF "widened without an amendment naming the territory" /tmp/srs-history.log \
+grep -qF "widened without an amendment naming the territory" $WORK/srs-history.log \
     || { echo "FAIL FR-GND-520 — a widening with no amendment was not"
-         echo "reported"; cat /tmp/srs-history.log; exit 1; }
+         echo "reported"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # Narrowing is the other move and this pair says nothing about it — by
@@ -1406,9 +1407,9 @@ passes=$((passes + 1))
 ideo_at "a cohort measurement"
 commit_lab "narrowed"
 history_run
-grep -cF "widened what may move it" /tmp/srs-history.log | grep -qx 2 \
+grep -cF "widened what may move it" $WORK/srs-history.log | grep -qx 2 \
     || { echo "FAIL FR-GND-510 — narrowing changed how many widenings are"
-         echo "reported"; cat /tmp/srs-history.log; exit 1; }
+         echo "reported"; cat $WORK/srs-history.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-GND-510, FR-GND-520
@@ -1443,9 +1444,9 @@ gone = [name for name in published if name not in grounds.RULES]
 if gone:
     sys.stderr.write('rule names withdrawn or renamed: %s\n' % ', '.join(gone))
     sys.exit(1)
-" ) > /tmp/srs-grounds.log 2>&1 \
+" ) > $WORK/srs-grounds.log 2>&1 \
     || { echo "FAIL IF-GND-030 — a published rule name is gone"
-         cat /tmp/srs-grounds.log; exit 1; }
+         cat $WORK/srs-grounds.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: IF-GND-030
@@ -1456,18 +1457,18 @@ rule "IF-GND-020 unknown flag" 2 "error: unrecognized arguments: --bogus" --bogu
 # A tree with the tooling and no register at all. Its own directory, not
 # this lab: the checker locates the register from where the script sits, the
 # way the specification checker locates specs/, so a cd proves nothing.
-LAB2=/tmp/srs-grounds-none
+LAB2=$WORK/srs-grounds-none
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools"
 command_into "$LAB2/srs-dd"
 engine_into "$LAB2/srs-dd/tools"
 rc=0
 ( cd "$LAB2" && ./srs-dd/spec grounds --no-write ) \
-    > /tmp/srs-grounds.log 2>&1 || rc=$?
+    > $WORK/srs-grounds.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL IF-GND-020 no register — exit $rc, expected 2"
-                   cat /tmp/srs-grounds.log; exit 1; }
-grep -qF "no grounds/ directory" /tmp/srs-grounds.log \
+                   cat $WORK/srs-grounds.log; exit 1; }
+grep -qF "no grounds/ directory" $WORK/srs-grounds.log \
     || { echo "FAIL IF-GND-020 no register — wrong message"
-         cat /tmp/srs-grounds.log; exit 1; }
+         cat $WORK/srs-grounds.log; exit 1; }
 passes=$((passes + 2))
 
 # srs-end: IF-GND-020
@@ -1482,15 +1483,15 @@ reason: no hypothesis names it yet' 'It stands in for a bet.')
 rm -f "$LAB/grounds/90-dashboard.md"
 rc=0
 ( cd "$LAB" && ./srs-dd/spec grounds --cite U-010 H-010 H-990 ) \
-    > /tmp/srs-grounds-cite.out 2> /tmp/srs-grounds-cite.err || rc=$?
-cat > /tmp/srs-grounds-cite.want <<'WANT'
+    > $WORK/srs-grounds-cite.out 2> $WORK/srs-grounds-cite.err || rc=$?
+cat > $WORK/srs-grounds-cite.want <<'WANT'
 U-010 — Nobody measured this (active)
 H-010 — Studios keep exporting (assumed)
 WANT
-diff -u /tmp/srs-grounds-cite.want /tmp/srs-grounds-cite.out \
+diff -u $WORK/srs-grounds-cite.want $WORK/srs-grounds-cite.out \
     || { echo "FAIL FR-GND-540 — --cite printed something other than the form, or lost the order"; exit 1; }
 [ "$rc" = 1 ] || { echo "FAIL FR-GND-540 — an unknown record left --cite with exit $rc"; exit 1; }
-grep -q "no record H-990" /tmp/srs-grounds-cite.err \
+grep -q "no record H-990" $WORK/srs-grounds-cite.err \
     || { echo "FAIL FR-GND-540 — --cite did not say which record it could not resolve"; exit 1; }
 [ -f "$LAB/grounds/90-dashboard.md" ] \
     && { echo "FAIL FR-GND-540 — a citation wrote the dashboard"; exit 1; }
@@ -1503,7 +1504,7 @@ passes=$((passes + 4))
 # srs-end: INV-SPEC-080
 # --- verifies: INV-SPEC-090 — and the dashboard orders requirements by their
 # --- number: FR-CORE-1000 after FR-CORE-990 in the debt table, not after 100.
-cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
+cp $WORK/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
 for n in 100 990 1000; do
     printf '\n### FR-CORE-%s — Wide %s\n\n```yaml\nstatus: deferred\nverification: T\ndepends_on: [FR-CORE-010]\n```\n\nThe system **shall** act %s.\n' "$n" "$n" "$n" >> "$LAB/specs/10-fr-core.md"
 done
@@ -1518,15 +1519,15 @@ all_of: [H-010]' 'Rests on it too.'
 requirement: FR-CORE-1000
 all_of: [H-010]' 'And so does this.')
 silent "INV-SPEC-080 a wide bet number is accepted" 0 "identifier does not match"
-( cd "$LAB" && ./srs-dd/spec grounds ) > /tmp/srs-grounds.log 2>&1 \
-    || { echo "FAIL INV-SPEC-090 — the wide fixture does not pass"; cat /tmp/srs-grounds.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec grounds ) > $WORK/srs-grounds.log 2>&1 \
+    || { echo "FAIL INV-SPEC-090 — the wide fixture does not pass"; cat $WORK/srs-grounds.log; exit 1; }
 python3 - "$LAB/grounds/90-dashboard.md" <<'PY' || { echo "FAIL INV-SPEC-090 — the dashboard orders requirements as strings"; exit 1; }
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
 rows = re.findall(r"^\| (FR-CORE-\d+) \| H-010 \|", text, re.M)
 assert rows == ["FR-CORE-100", "FR-CORE-990", "FR-CORE-1000"], rows
 PY
-cp /tmp/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
+cp $WORK/srs-grounds-core.md "$LAB/specs/10-fr-core.md"
 passes=$((passes + 1))
 ground < <(rec H-010 "Ground" "$HYP" 'Studios export weekly.'
            rec B-0100 "A leading zero" 'status: active
@@ -1590,28 +1591,30 @@ rule "FR-GND-550 a class III refutation below the gate contradicts its own thres
 ground < <(rec H-010 "A hypothesis the page can show" "$HYP" \
                'Studios of five to fifty people export weekly.')
 ( cd "$LAB" && ./srs-dd/spec grounds ) >/dev/null 2>&1
-cp "$LAB/grounds/90-dashboard.md" /tmp/srs-grounds-page.md
+cp "$LAB/grounds/90-dashboard.md" $WORK/srs-grounds-page.md
 page_rc=0
 ( cd "$LAB" && ./srs-dd/spec grounds --html ) \
-    > /tmp/srs-grounds-page.out 2>/tmp/srs-grounds-page.err || page_rc=$?
+    > $WORK/srs-grounds-page.out 2>$WORK/srs-grounds-page.err || page_rc=$?
 if [ "$page_rc" != "0" ]; then
-    echo "FAIL FR-GND-580 — --html on a sound register exited $page_rc"; cat /tmp/srs-grounds-page.err; exit 1
+    echo "FAIL FR-GND-580 — --html on a sound register exited $page_rc"; cat $WORK/srs-grounds-page.err; exit 1
 fi
 passes=$((passes + 1))
 
 python3 - <<'PYPAGE'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
 from html.parser import HTMLParser
 
-page = open("/tmp/srs-grounds-page.out", encoding="utf-8").read()
-markdown = open("/tmp/srs-grounds-page.md", encoding="utf-8").read()
+page = open(WORK + "/srs-grounds-page.out", encoding="utf-8").read()
+markdown = open(WORK + "/srs-grounds-page.md", encoding="utf-8").read()
 
 # Stdout carries the page and nothing else: it begins and ends with it, and the
 # run's own summary is on the other stream.
 if not page.startswith("<!doctype html>") or page.rstrip().split("\n")[-1] != "</html>":
     sys.exit("FAIL FR-GND-580 — stdout is not the page alone: %r … %r"
              % (page[:20], page.rstrip()[-20:]))
-if "Records:" not in open("/tmp/srs-grounds-page.err", encoding="utf-8").read():
+if "Records:" not in open(WORK + "/srs-grounds-page.err", encoding="utf-8").read():
     sys.exit("FAIL FR-GND-580 — the summary is not on the other stream")
 if "<style>" not in page:
     sys.exit("FAIL FR-GND-580 — the page carries no stylesheet of its own")
@@ -1667,14 +1670,14 @@ PYPAGE
 passes=$((passes + 6))
 
 # Nothing written: the dashboard on disk is the one the earlier run wrote.
-if ! cmp -s "$LAB/grounds/90-dashboard.md" /tmp/srs-grounds-page.md; then
+if ! cmp -s "$LAB/grounds/90-dashboard.md" $WORK/srs-grounds-page.md; then
     echo "FAIL FR-GND-580 — --html rewrote the dashboard"; exit 1
 fi
 passes=$((passes + 1))
 
 # Two runs of the same register print the same bytes.
-( cd "$LAB" && ./srs-dd/spec grounds --html ) > /tmp/srs-grounds-page.again 2>/dev/null
-if ! cmp -s /tmp/srs-grounds-page.out /tmp/srs-grounds-page.again; then
+( cd "$LAB" && ./srs-dd/spec grounds --html ) > $WORK/srs-grounds-page.again 2>/dev/null
+if ! cmp -s $WORK/srs-grounds-page.out $WORK/srs-grounds-page.again; then
     echo "FAIL FR-GND-580 — two runs of --html differ"; exit 1
 fi
 passes=$((passes + 1))
@@ -1688,15 +1691,15 @@ owner: @someone
 impact: some' 'Studios export weekly.')
 rc=0
 ( cd "$LAB" && ./srs-dd/spec grounds --html ) \
-    > /tmp/srs-grounds-page.out 2>/tmp/srs-grounds-page.err || rc=$?
+    > $WORK/srs-grounds-page.out 2>$WORK/srs-grounds-page.err || rc=$?
 if [ "$rc" != "1" ]; then
     echo "FAIL FR-GND-580 — a broken register exited $rc, expected 1"; exit 1
 fi
-if [ -s /tmp/srs-grounds-page.out ]; then
-    echo "FAIL FR-GND-580 — a broken register still printed a page"; head -3 /tmp/srs-grounds-page.out; exit 1
+if [ -s $WORK/srs-grounds-page.out ]; then
+    echo "FAIL FR-GND-580 — a broken register still printed a page"; head -3 $WORK/srs-grounds-page.out; exit 1
 fi
-if ! grep -qF "Nothing printed" /tmp/srs-grounds-page.err; then
-    echo "FAIL FR-GND-580 — it does not say that nothing was printed"; cat /tmp/srs-grounds-page.err; exit 1
+if ! grep -qF "Nothing printed" $WORK/srs-grounds-page.err; then
+    echo "FAIL FR-GND-580 — it does not say that nothing was printed"; cat $WORK/srs-grounds-page.err; exit 1
 fi
 passes=$((passes + 3))
 
@@ -1705,17 +1708,19 @@ passes=$((passes + 3))
 # --- verifies: INV-SPEC-130 — the page links exactly the pages its caller named.
 ground < <(rec H-010 "A hypothesis the page can show" "$HYP" \
                'Studios of five to fifty people export weekly.')
-( cd "$LAB" && ./srs-dd/spec grounds --html ) > /tmp/srs-grounds-page.out 2>/dev/null
-if grep -qF 'nav class="pages"' /tmp/srs-grounds-page.out; then
+( cd "$LAB" && ./srs-dd/spec grounds --html ) > $WORK/srs-grounds-page.out 2>/dev/null
+if grep -qF 'nav class="pages"' $WORK/srs-grounds-page.out; then
     echo "FAIL INV-SPEC-130 — nothing was named and the page links something"; exit 1
 fi
 passes=$((passes + 1))
 
 ( cd "$LAB" && ./srs-dd/spec grounds --html --link arch.html,index.html ) \
-    > /tmp/srs-grounds-page.out 2>/dev/null
+    > $WORK/srs-grounds-page.out 2>/dev/null
 python3 - <<'PYLINKS'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-page = open("/tmp/srs-grounds-page.out", encoding="utf-8").read()
+page = open(WORK + "/srs-grounds-page.out", encoding="utf-8").read()
 strip = re.search(r'<nav class="pages">(.*?)</nav>', page, re.S)
 if not strip:
     sys.exit("FAIL INV-SPEC-130 — no strip of links on the dashboard's page")
@@ -1730,11 +1735,11 @@ passes=$((passes + 2))
 for bad in nope.html grounds.html; do
     rc=0
     ( cd "$LAB" && ./srs-dd/spec grounds --html --link "$bad" ) \
-        >/tmp/srs-grounds-page.out 2>/tmp/srs-grounds-page.err || rc=$?
+        >$WORK/srs-grounds-page.out 2>$WORK/srs-grounds-page.err || rc=$?
     if [ "$rc" != "2" ]; then
         echo "FAIL INV-SPEC-130 — --link $bad exited $rc, expected 2"; exit 1
     fi
-    if [ -s /tmp/srs-grounds-page.out ]; then
+    if [ -s $WORK/srs-grounds-page.out ]; then
         echo "FAIL INV-SPEC-130 — --link $bad printed a page anyway"; exit 1
     fi
     passes=$((passes + 1))

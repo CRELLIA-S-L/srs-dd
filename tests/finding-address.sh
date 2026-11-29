@@ -18,9 +18,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-address
+LAB=$WORK/srs-address
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/src" "$LAB/t"
 engine_into "$LAB/srs-dd/tools"
@@ -167,10 +168,12 @@ tests: []
 The system **shall** act.
 MD
 
-( cd "$LAB" && srs-dd/spec check --no-write --strict ) > /tmp/srs-address.log 2>&1 || true
+( cd "$LAB" && srs-dd/spec check --no-write --strict ) > $WORK/srs-address.log 2>&1 || true
 
 # verifies: INV-SPEC-200
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re
 import sys
 
@@ -189,7 +192,7 @@ KEPT = (
 
 held = [
     line
-    for line in open("/tmp/srs-address.log", encoding="utf-8").read().split("\n")
+    for line in open(WORK + "/srs-address.log", encoding="utf-8").read().split("\n")
     if line.startswith(("error: ", "warning: "))
     and not line.startswith(("error: Requirements:", "error: strict mode"))
 ]
@@ -234,10 +237,10 @@ tests: []
 
 The system **shall** act.
 MD
-( cd "$LAB" && srs-dd/spec check --no-write ) > /tmp/srs-address.log 2>&1 || true
-grep -q "^error: specs/10-fr-core.md:[0-9]* — identifier does not match" /tmp/srs-address.log \
+( cd "$LAB" && srs-dd/spec check --no-write ) > $WORK/srs-address.log 2>&1 || true
+grep -q "^error: specs/10-fr-core.md:[0-9]* — identifier does not match" $WORK/srs-address.log \
     || { echo "FAIL INV-SPEC-200 — an identifier that is no identifier lost the place it is found by"
-         cat /tmp/srs-address.log; exit 1; }
+         cat $WORK/srs-address.log; exit 1; }
 
 rm -rf "$LAB"
 echo "finding-address: every finding about a requirement is addressed by its identifier, and four keep their file"

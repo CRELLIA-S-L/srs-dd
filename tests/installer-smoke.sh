@@ -17,19 +17,20 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
 # Clean slate: on shell runners a leftover dir would silently flip the
 # fresh-install step into upgrade mode.
-rm -rf /tmp/srs-target
+rm -rf $WORK/srs-target
 
 # srs-end: FR-CI-090
 # verifies: FR-INIT-070
 # --dry-run must list the whole install and create nothing at all.
-python3 tools/srs_init.py /tmp/srs-target --defaults --ci both --dry-run | tee /tmp/dry.log
-grep -q "srs-dd/tools/srs_cli/read/view.py" /tmp/dry.log
-grep -q "nothing was written" /tmp/dry.log
-test ! -e /tmp/srs-target
+python3 tools/srs_init.py $WORK/srs-target --defaults --ci both --dry-run | tee $WORK/dry.log
+grep -q "srs-dd/tools/srs_cli/read/view.py" $WORK/dry.log
+grep -q "nothing was written" $WORK/dry.log
+test ! -e $WORK/srs-target
 
 # srs-end: FR-INIT-070
 # verifies: FR-INIT-010, FR-INIT-020, FR-CI-050
@@ -38,8 +39,8 @@ test ! -e /tmp/srs-target
 # `--ci both` lays down the templates for either forge, and what lands is
 # theirs rather than this repository's own pipeline — the `.gitlab-ci.yml`
 # checked further down is one of the two.
-python3 tools/srs_init.py /tmp/srs-target --defaults --ci both | tee /tmp/fresh.log
-(cd /tmp/srs-target && srs-dd/spec check --strict)
+python3 tools/srs_init.py $WORK/srs-target --defaults --ci both | tee $WORK/fresh.log
+(cd $WORK/srs-target && srs-dd/spec check --strict)
 
 # srs-end: FR-INIT-010, FR-INIT-020, FR-CI-050
 # verifies: FR-INIT-150
@@ -48,12 +49,12 @@ python3 tools/srs_init.py /tmp/srs-target --defaults --ci both | tee /tmp/fresh.
 # the framework is upgraded later.
 # Read in the steps alone: the list of created files above them names every
 # one of these paths too, and a grep over the whole log would pass on it.
-grep -q "First steps:" /tmp/fresh.log
-sed -n '/First steps:/,$p' /tmp/fresh.log > /tmp/fresh-steps.log
+grep -q "First steps:" $WORK/fresh.log
+sed -n '/First steps:/,$p' $WORK/fresh.log > $WORK/fresh-steps.log
 for said in "specs/10-fr-core.md" "srs-dd/spec check" "srs-dd/spec page" \
             "srs-dd/spec upgrade" "AGENTS.md"; do
-    grep -qF "$said" /tmp/fresh-steps.log \
-        || { echo "FAIL FR-INIT-150 — the first steps do not name $said"; cat /tmp/fresh-steps.log; exit 1; }
+    grep -qF "$said" $WORK/fresh-steps.log \
+        || { echo "FAIL FR-INIT-150 — the first steps do not name $said"; cat $WORK/fresh-steps.log; exit 1; }
 done
 # srs-end: FR-INIT-150
 # verifies: FR-SKILL-080, FR-SKILL-100, FR-SKILL-110, FR-SKILL-070, FR-SKILL-630
@@ -67,19 +68,19 @@ shipped_skills=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.pat
 # printed from the same tuple the file list is built from, so a procedure
 # offered to the maintainer and never copied reads as a complete install.
 for skill in $shipped_skills; do
-    grep -qE "^       $skill +" /tmp/fresh.log \
+    grep -qE "^       $skill +" $WORK/fresh.log \
         || { echo "FAIL FR-SKILL-080, FR-SKILL-100, FR-SKILL-110 — the installer ships $skill and its summary does not name it"
-             cat /tmp/fresh.log; exit 1; }
-    test -f "/tmp/srs-target/.claude/skills/$skill/SKILL.md" \
+             cat $WORK/fresh.log; exit 1; }
+    test -f "$WORK/srs-target/.claude/skills/$skill/SKILL.md" \
         || { echo "FAIL FR-SKILL-080, FR-SKILL-630, FR-SKILL-820 — the installer offers $skill and no procedure of that name arrived"
-             ls /tmp/srs-target/.claude/skills; exit 1; }
+             ls $WORK/srs-target/.claude/skills; exit 1; }
 done
 for framework_only in srs-init srs-release; do
-    if grep -qE "^       $framework_only +" /tmp/fresh.log; then
+    if grep -qE "^       $framework_only +" $WORK/fresh.log; then
         echo "$framework_only is framework-only and must not be offered"
         exit 1
     fi
-    if [ -e "/tmp/srs-target/.claude/skills/$framework_only" ]; then
+    if [ -e "$WORK/srs-target/.claude/skills/$framework_only" ]; then
         echo "$framework_only travelled into a target"
         exit 1
     fi
@@ -87,10 +88,10 @@ done
 
 # The agent procedures come first: the framework exists so that code
 # written with agents still has requirements behind it.
-agents=$(grep -n "AGENTS.md" /tmp/fresh-steps.log | head -1 | cut -d: -f1)
-first=$(grep -nE "^  2\\. Replace the placeholder" /tmp/fresh-steps.log | head -1 | cut -d: -f1)
+agents=$(grep -n "AGENTS.md" $WORK/fresh-steps.log | head -1 | cut -d: -f1)
+first=$(grep -nE "^  2\\. Replace the placeholder" $WORK/fresh-steps.log | head -1 | cut -d: -f1)
 [ -n "$agents" ] && [ -n "$first" ] && [ "$agents" -lt "$first" ] \
-    || { echo "FAIL FR-INIT-150 — the agent procedures do not come before the placeholder step"; cat /tmp/fresh-steps.log; exit 1; }
+    || { echo "FAIL FR-INIT-150 — the agent procedures do not come before the placeholder step"; cat $WORK/fresh-steps.log; exit 1; }
 
 # srs-end: FR-SKILL-080, FR-SKILL-100, FR-SKILL-110, FR-SKILL-070
 # verifies: FR-INIT-420, FR-INIT-430, FR-INIT-180
@@ -98,7 +99,7 @@ first=$(grep -nE "^  2\\. Replace the placeholder" /tmp/fresh-steps.log | head -
 # it landed. Asserted against the installed copy and not against ours: what
 # must not travel is this repository's own annotations, and the file with no
 # extension is the one a test on the suffix used to miss.
-T=/tmp/srs-target
+T=$WORK/srs-target
 test -x "$T/srs-dd/spec"
 test -f "$T/srs-dd/tools/srs_cli/base/surface.py"
 test -f "$T/srs-dd/tools/srs_cli/ops/show.py"
@@ -135,26 +136,26 @@ grep -q "SRS-DD-[0-9]" "$T/srs-dd/tools/srs_cli/ops/show.py"
 # skills refresh without a flag, the project's files are left alone.
 # The stub proves upgrades deliver skill content (the fresh install above
 # already wrote the real file — a bare grep would prove nothing).
-printf 'stub\n' > /tmp/srs-target/.claude/skills/srs/SKILL.md
-printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/read/view.py
+printf 'stub\n' > $WORK/srs-target/.claude/skills/srs/SKILL.md
+printf 'stub\n' > $WORK/srs-target/srs-dd/tools/srs_cli/read/view.py
 # The engine is under srs-dd/ too, and "whole" includes a directory.
-printf 'stub\n' > /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
+printf 'stub\n' > $WORK/srs-target/srs-dd/tools/srs_cli/ops/show.py
 
 # An upgrade dry-run reports the same refresh list and still changes
 # nothing — checked byte-for-byte, not by eye.
-find /tmp/srs-target -type f | sort | xargs cksum > /tmp/before.dry
-python3 tools/srs_init.py /tmp/srs-target --defaults --dry-run > /tmp/upgrade-dry.log
-grep -q "srs-dd/tools/srs_cli/read/view.py" /tmp/upgrade-dry.log
-find /tmp/srs-target -type f | sort | xargs cksum > /tmp/after.dry
-diff /tmp/before.dry /tmp/after.dry
+find $WORK/srs-target -type f | sort | xargs cksum > $WORK/before.dry
+python3 tools/srs_init.py $WORK/srs-target --defaults --dry-run > $WORK/upgrade-dry.log
+grep -q "srs-dd/tools/srs_cli/read/view.py" $WORK/upgrade-dry.log
+find $WORK/srs-target -type f | sort | xargs cksum > $WORK/after.dry
+diff $WORK/before.dry $WORK/after.dry
 
-python3 tools/srs_init.py /tmp/srs-target --defaults | tee /tmp/upgrade.log
-grep -q "refreshed:" /tmp/upgrade.log
-grep -q "srs-dd/tools/srs_cli/read/check.py" /tmp/upgrade.log
-grep -q "Planning multi-requirement work" /tmp/srs-target/.claude/skills/srs/SKILL.md
-grep -q "projected into it" /tmp/srs-target/srs-dd/tools/srs_cli/read/view.py
-grep -q "where it is realized" /tmp/srs-target/srs-dd/tools/srs_cli/ops/show.py
-test -f /tmp/srs-target/.gitlab-ci.yml   # a starter, never rewritten
+python3 tools/srs_init.py $WORK/srs-target --defaults | tee $WORK/upgrade.log
+grep -q "refreshed:" $WORK/upgrade.log
+grep -q "srs-dd/tools/srs_cli/read/check.py" $WORK/upgrade.log
+grep -q "Planning multi-requirement work" $WORK/srs-target/.claude/skills/srs/SKILL.md
+grep -q "projected into it" $WORK/srs-target/srs-dd/tools/srs_cli/read/view.py
+grep -q "where it is realized" $WORK/srs-target/srs-dd/tools/srs_cli/ops/show.py
+test -f $WORK/srs-target/.gitlab-ci.yml   # a starter, never rewritten
 
 # srs-end: FR-INIT-270
 # verifies: FR-INIT-080, FR-INIT-290
@@ -162,40 +163,40 @@ test -f /tmp/srs-target/.gitlab-ci.yml   # a starter, never rewritten
 # over it or beside it, the installer says what calls the gate from it,
 # and the advice must not tell the user to point core.hooksPath at
 # .githooks, which would disable what they have.
-rm -rf /tmp/srs-hook
-mkdir -p /tmp/srs-hook/.githooks
-printf '#!/bin/sh\necho theirs\n' > /tmp/srs-hook/.githooks/pre-commit
-git -C /tmp/srs-hook init -q .
-git -C /tmp/srs-hook config core.hooksPath .githooks
-python3 tools/srs_init.py /tmp/srs-hook --defaults --ci none > /tmp/hook.log
-grep -q "echo theirs" /tmp/srs-hook/.githooks/pre-commit
-if [ -e /tmp/srs-hook/.githooks/pre-commit.srs-dd ]; then
+rm -rf $WORK/srs-hook
+mkdir -p $WORK/srs-hook/.githooks
+printf '#!/bin/sh\necho theirs\n' > $WORK/srs-hook/.githooks/pre-commit
+git -C $WORK/srs-hook init -q .
+git -C $WORK/srs-hook config core.hooksPath .githooks
+python3 tools/srs_init.py $WORK/srs-hook --defaults --ci none > $WORK/hook.log
+grep -q "echo theirs" $WORK/srs-hook/.githooks/pre-commit
+if [ -e $WORK/srs-hook/.githooks/pre-commit.srs-dd ]; then
     echo "FAIL FR-INIT-080 — a copy of the gate was laid beside the project's hook"; exit 1
 fi
-grep -qF "srs-dd/spec gate --staged" /tmp/hook.log \
+grep -qF "srs-dd/spec gate --staged" $WORK/hook.log \
     || { echo "FAIL FR-INIT-080 — the installer did not say what calls the gate from the project's hook"
-         cat /tmp/hook.log; exit 1; }
+         cat $WORK/hook.log; exit 1; }
 # Not `grep -qv`: that inverts per line, so on GNU grep it passes whenever
 # any line differs — a check that can never fail.
-if grep -q "git config core.hooksPath" /tmp/hook.log; then
+if grep -q "git config core.hooksPath" $WORK/hook.log; then
     echo "must not advise switching hooksPath over an existing hook"
     exit 1
 fi
 
 # A hook of theirs somewhere else must not be shadowed either: no hook is
 # written at all, and the installer says what to call from theirs.
-rm -rf /tmp/srs-hook2 && mkdir -p /tmp/srs-hook2
-git -C /tmp/srs-hook2 init -q .
-printf '#!/bin/sh\necho mine\n' > /tmp/srs-hook2/.git/hooks/pre-commit
-chmod +x /tmp/srs-hook2/.git/hooks/pre-commit
-python3 tools/srs_init.py /tmp/srs-hook2 --defaults --ci none > /tmp/hook2.log
-grep -q "already runs .git/hooks/pre-commit" /tmp/hook2.log
-if [ -e /tmp/srs-hook2/.githooks/pre-commit ]; then
+rm -rf $WORK/srs-hook2 && mkdir -p $WORK/srs-hook2
+git -C $WORK/srs-hook2 init -q .
+printf '#!/bin/sh\necho mine\n' > $WORK/srs-hook2/.git/hooks/pre-commit
+chmod +x $WORK/srs-hook2/.git/hooks/pre-commit
+python3 tools/srs_init.py $WORK/srs-hook2 --defaults --ci none > $WORK/hook2.log
+grep -q "already runs .git/hooks/pre-commit" $WORK/hook2.log
+if [ -e $WORK/srs-hook2/.githooks/pre-commit ]; then
     echo "FAIL FR-INIT-080 — a hook was written although the project runs one of its own"; exit 1
 fi
-grep -qF "srs-dd/spec gate --staged" /tmp/hook2.log \
+grep -qF "srs-dd/spec gate --staged" $WORK/hook2.log \
     || { echo "FAIL FR-INIT-080 — the installer did not say what calls the gate from the project's hook"
-         cat /tmp/hook2.log; exit 1; }
+         cat $WORK/hook2.log; exit 1; }
 
 # srs-end: FR-INIT-080, FR-INIT-290
 # verifies: FR-INIT-300, FR-INIT-310
@@ -203,9 +204,9 @@ grep -qF "srs-dd/spec gate --staged" /tmp/hook2.log \
 # pre-commit hook, whether that hook — or the configuration of the manager
 # it is a shim for — calls the gate, and whether any GitHub workflow or the
 # GitLab file does, giving what to add where not. Each state is a target.
-W=/tmp/srs-wiring
+W=$WORK/srs-wiring
 rm -rf "$W"
-python3 tools/srs_init.py "$W" --defaults --ci github > /tmp/wiring.log
+python3 tools/srs_init.py "$W" --defaults --ci github > $WORK/wiring.log
 ( cd "$W" && git init -q . )
 said() {   # said <log> <literal> <requirement> <what>
     grep -qF -- "$2" "$1" || { echo "FAIL $3 — the report does not say: $4"; cat "$1"; exit 1; }
@@ -213,75 +214,75 @@ said() {   # said <log> <literal> <requirement> <what>
 unsaid() {
     if grep -qF -- "$2" "$1"; then echo "FAIL $3 — the report wrongly says: $4"; cat "$1"; exit 1; fi
 }
-wired() { python3 tools/srs_init.py "$W" --defaults > /tmp/wiring.log; }
+wired() { python3 tools/srs_init.py "$W" --defaults > $WORK/wiring.log; }
 # Nothing runs yet: the starter is there and waits for the switch.
 wired
-said /tmp/wiring.log "git runs no pre-commit hook." FR-INIT-300 "that git runs no hook"
-said /tmp/wiring.log "git config core.hooksPath .githooks" FR-INIT-300 "how to activate the starter"
-said /tmp/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that the starter workflow calls the gate"
+said $WORK/wiring.log "git runs no pre-commit hook." FR-INIT-300 "that git runs no hook"
+said $WORK/wiring.log "git config core.hooksPath .githooks" FR-INIT-300 "how to activate the starter"
+said $WORK/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that the starter workflow calls the gate"
 # Switched on: the starter runs and calls the gate.
 ( cd "$W" && git config core.hooksPath .githooks )
 wired
-said /tmp/wiring.log "git already runs .githooks/pre-commit on commit." FR-INIT-300 "that git runs the starter"
-said /tmp/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter calls the gate"
-unsaid /tmp/wiring.log "git config core.hooksPath" FR-INIT-300 "to activate what is already active"
+said $WORK/wiring.log "git already runs .githooks/pre-commit on commit." FR-INIT-300 "that git runs the starter"
+said $WORK/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter calls the gate"
+unsaid $WORK/wiring.log "git config core.hooksPath" FR-INIT-300 "to activate what is already active"
 # A manager's configuration lying beside the starter git runs is not what
 # is read: the hook is.
 printf 'repos: []\n' > "$W/.pre-commit-config.yaml"
 wired
-said /tmp/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter git runs is what is read"
-unsaid /tmp/wiring.log "managed by" FR-INIT-300 "that a manager runs the hook when the starter does"
+said $WORK/wiring.log ".githooks/pre-commit calls the gate." FR-INIT-300 "that the starter git runs is what is read"
+unsaid $WORK/wiring.log "managed by" FR-INIT-300 "that a manager runs the hook when the starter does"
 rm -f "$W/.pre-commit-config.yaml"
 # Their own hook in .git/hooks, without the call and then with it.
 ( cd "$W" && git config --unset core.hooksPath )
 printf '#!/bin/sh\necho mine\n' > "$W/.git/hooks/pre-commit"; chmod +x "$W/.git/hooks/pre-commit"
 wired
-said /tmp/wiring.log "git already runs .git/hooks/pre-commit on commit." FR-INIT-300 "that git runs their hook"
-said /tmp/wiring.log ".git/hooks/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that their hook lacks the call"
-said /tmp/wiring.log "srs-dd/spec gate --staged" FR-INIT-300 "the line to add"
-said /tmp/wiring.log "no hook was written" FR-INIT-080 "that nothing displaced their hook"
+said $WORK/wiring.log "git already runs .git/hooks/pre-commit on commit." FR-INIT-300 "that git runs their hook"
+said $WORK/wiring.log ".git/hooks/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that their hook lacks the call"
+said $WORK/wiring.log "srs-dd/spec gate --staged" FR-INIT-300 "the line to add"
+said $WORK/wiring.log "no hook was written" FR-INIT-080 "that nothing displaced their hook"
 printf 'srs-dd/spec gate --staged\n' >> "$W/.git/hooks/pre-commit"
 wired
-said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that their hook now calls the gate"
+said $WORK/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that their hook now calls the gate"
 # A hook written before the command existed calls the tool by its path, and
 # runs the same gate: told it lacks the call, somebody adds a second one.
 printf '#!/bin/sh\necho mine\nsrs-dd/spec gate --staged\n' > "$W/.git/hooks/pre-commit"
 wired
-said /tmp/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that the tool's own path is a call too"
+said $WORK/wiring.log ".git/hooks/pre-commit calls the gate." FR-INIT-300 "that the tool's own path is a call too"
 rm -f "$W/.git/hooks/pre-commit"
 # husky: git runs the shim under .husky/_, and .husky/pre-commit is what is read.
 mkdir -p "$W/.husky/_"; printf '#!/bin/sh\n. "$(dirname "$0")/h"\n' > "$W/.husky/_/pre-commit"
 printf 'npm test\n' > "$W/.husky/pre-commit"
 ( cd "$W" && git config core.hooksPath .husky/_ )
 wired
-said /tmp/wiring.log "managed by husky (.husky/pre-commit)" FR-INIT-300 "that husky manages the hook"
-said /tmp/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that husky's hook lacks the call"
+said $WORK/wiring.log "managed by husky (.husky/pre-commit)" FR-INIT-300 "that husky manages the hook"
+said $WORK/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "that husky's hook lacks the call"
 printf 'srs-dd/spec gate --staged\n' >> "$W/.husky/pre-commit"
 wired
-said /tmp/wiring.log ".husky/pre-commit calls the gate." FR-INIT-300 "that husky's hook now calls the gate"
+said $WORK/wiring.log ".husky/pre-commit calls the gate." FR-INIT-300 "that husky's hook now calls the gate"
 # husky without a pre-commit hook yet: the place to add it is named, not the shim.
 rm -f "$W/.husky/pre-commit"
 wired
-said /tmp/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "where husky's hook goes when there is none yet"
-unsaid /tmp/wiring.log ".husky/_/pre-commit does not call" FR-INIT-300 "to edit husky's generated shim"
+said $WORK/wiring.log ".husky/pre-commit does not call the gate. Add to it:" FR-INIT-300 "where husky's hook goes when there is none yet"
+unsaid $WORK/wiring.log ".husky/_/pre-commit does not call" FR-INIT-300 "to edit husky's generated shim"
 rm -rf "$W/.husky"; ( cd "$W" && git config --unset core.hooksPath )
 # The pre-commit framework: configured, not installed, and its configuration is read.
 printf 'repos: []\n' > "$W/.pre-commit-config.yaml"
 wired
-said /tmp/wiring.log "the pre-commit framework (.pre-commit-config.yaml) is configured but not installed here — run: pre-commit install" FR-INIT-300 "that the framework is not installed"
-said /tmp/wiring.log ".pre-commit-config.yaml does not call the gate. Add to its repos: list:" FR-INIT-300 "that the configuration lacks the call"
-said /tmp/wiring.log "entry: srs-dd/spec gate --staged" FR-INIT-300 "the local hook to add"
+said $WORK/wiring.log "the pre-commit framework (.pre-commit-config.yaml) is configured but not installed here — run: pre-commit install" FR-INIT-300 "that the framework is not installed"
+said $WORK/wiring.log ".pre-commit-config.yaml does not call the gate. Add to its repos: list:" FR-INIT-300 "that the configuration lacks the call"
+said $WORK/wiring.log "entry: srs-dd/spec gate --staged" FR-INIT-300 "the local hook to add"
 printf -- '- repo: local\n  hooks:\n  - id: srs-gate\n    entry: srs-dd/spec gate --staged\n' > "$W/.pre-commit-config.yaml"
 printf '#!/bin/sh\nexec pre-commit run\n' > "$W/.git/hooks/pre-commit"; chmod +x "$W/.git/hooks/pre-commit"
 wired
-said /tmp/wiring.log "git already runs .git/hooks/pre-commit on commit, managed by the pre-commit framework" FR-INIT-300 "that the framework's shim runs"
-said /tmp/wiring.log ".pre-commit-config.yaml calls the gate." FR-INIT-300 "that the configuration calls the gate"
+said $WORK/wiring.log "git already runs .git/hooks/pre-commit on commit, managed by the pre-commit framework" FR-INIT-300 "that the framework's shim runs"
+said $WORK/wiring.log ".pre-commit-config.yaml calls the gate." FR-INIT-300 "that the configuration calls the gate"
 rm -f "$W/.pre-commit-config.yaml" "$W/.git/hooks/pre-commit"
 # lefthook, by its configuration file.
 printf 'pre-commit:\n  commands: {}\n' > "$W/lefthook.yml"
 wired
-said /tmp/wiring.log "lefthook (lefthook.yml) is configured but not installed here — run: lefthook install" FR-INIT-300 "that lefthook is not installed"
-said /tmp/wiring.log "run: srs-dd/spec gate --staged" FR-INIT-300 "the lefthook command to add"
+said $WORK/wiring.log "lefthook (lefthook.yml) is configured but not installed here — run: lefthook install" FR-INIT-300 "that lefthook is not installed"
+said $WORK/wiring.log "run: srs-dd/spec gate --staged" FR-INIT-300 "the lefthook command to add"
 rm -f "$W/lefthook.yml"
 # Pipelines: a second workflow without the call changes nothing; the GitLab
 # file without it is named with its job; with no pipeline at all, the report
@@ -289,19 +290,19 @@ rm -f "$W/lefthook.yml"
 printf 'on: push\njobs: {}\n' > "$W/.github/workflows/release.yml"
 printf 'stages: [test]\n' > "$W/.gitlab-ci.yml"
 wired
-said /tmp/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that one workflow calls the gate"
-unsaid /tmp/wiring.log "no workflow under .github/workflows/ calls" FR-INIT-310 "that no workflow calls it while one does"
-said /tmp/wiring.log ".gitlab-ci.yml does not call the gate. Add a job:" FR-INIT-310 "that the GitLab file lacks the call"
-said /tmp/wiring.log "- srs-dd/spec gate" FR-INIT-310 "the job's script line"
+said $WORK/wiring.log ".github/workflows/srs.yml calls the gate." FR-INIT-310 "that one workflow calls the gate"
+unsaid $WORK/wiring.log "no workflow under .github/workflows/ calls" FR-INIT-310 "that no workflow calls it while one does"
+said $WORK/wiring.log ".gitlab-ci.yml does not call the gate. Add a job:" FR-INIT-310 "that the GitLab file lacks the call"
+said $WORK/wiring.log "- srs-dd/spec gate" FR-INIT-310 "the job's script line"
 printf 'srs-gate:\n  script:\n    - srs-dd/spec gate\n' > "$W/.gitlab-ci.yml"
 rm -f "$W/.github/workflows/srs.yml"
 wired
-said /tmp/wiring.log ".gitlab-ci.yml calls the gate." FR-INIT-310 "that the GitLab file now calls the gate"
-said /tmp/wiring.log "no workflow under .github/workflows/ calls the gate. Add a step" FR-INIT-310 "that no workflow calls it once the starter is gone"
-said /tmp/wiring.log "- run: srs-dd/spec gate" FR-INIT-310 "the step to add"
+said $WORK/wiring.log ".gitlab-ci.yml calls the gate." FR-INIT-310 "that the GitLab file now calls the gate"
+said $WORK/wiring.log "no workflow under .github/workflows/ calls the gate. Add a step" FR-INIT-310 "that no workflow calls it once the starter is gone"
+said $WORK/wiring.log "- run: srs-dd/spec gate" FR-INIT-310 "the step to add"
 rm -rf "$W/.github" "$W/.gitlab-ci.yml"
 wired
-said /tmp/wiring.log "no pipeline for GitHub or GitLab was found" FR-INIT-310 "that no pipeline was found"
+said $WORK/wiring.log "no pipeline for GitHub or GitLab was found" FR-INIT-310 "that no pipeline was found"
 
 # verifies: FR-INIT-400
 # The per-agent entry file is the project's from the moment it exists, so a
@@ -309,24 +310,24 @@ said /tmp/wiring.log "no pipeline for GitHub or GitLab was found" FR-INIT-310 "t
 # report. A file the installer wrote itself this run names them all, and is
 # not reported on; one the project has kept is compared with the skeleton's,
 # and what it does not name is printed with the skeleton's own line for it.
-rm -rf /tmp/srs-agentdoc
-python3 tools/srs_init.py /tmp/srs-agentdoc --defaults --ci none > /tmp/agentdoc.log
-unsaid /tmp/agentdoc.log "Per-agent guide:" FR-INIT-400 "about a file it wrote itself this run"
+rm -rf $WORK/srs-agentdoc
+python3 tools/srs_init.py $WORK/srs-agentdoc --defaults --ci none > $WORK/agentdoc.log
+unsaid $WORK/agentdoc.log "Per-agent guide:" FR-INIT-400 "about a file it wrote itself this run"
 wired
-said /tmp/wiring.log "CLAUDE.md names every procedure skeleton/CLAUDE.md does." FR-INIT-400 "that the file is current"
-cp "$W/CLAUDE.md" /tmp/agentdoc-kept.md
-grep -v "srs-baseline" /tmp/agentdoc-kept.md > "$W/CLAUDE.md"
+said $WORK/wiring.log "CLAUDE.md names every procedure skeleton/CLAUDE.md does." FR-INIT-400 "that the file is current"
+cp "$W/CLAUDE.md" $WORK/agentdoc-kept.md
+grep -v "srs-baseline" $WORK/agentdoc-kept.md > "$W/CLAUDE.md"
 wired
-said /tmp/wiring.log "CLAUDE.md does not name srs-baseline." FR-INIT-400 "which procedure the file lost"
-said /tmp/wiring.log "- To freeze the specification at a milestone" FR-INIT-400 "the skeleton's own line for it"
-unsaid /tmp/wiring.log "does not name srs-check" FR-INIT-400 "a procedure the file still names"
-cp /tmp/agentdoc-kept.md "$W/CLAUDE.md"
+said $WORK/wiring.log "CLAUDE.md does not name srs-baseline." FR-INIT-400 "which procedure the file lost"
+said $WORK/wiring.log "- To freeze the specification at a milestone" FR-INIT-400 "the skeleton's own line for it"
+unsaid $WORK/wiring.log "does not name srs-check" FR-INIT-400 "a procedure the file still names"
+cp $WORK/agentdoc-kept.md "$W/CLAUDE.md"
 wired
 # The literal carries the file's name because the report prints the upgrade
 # notes too, and a note about this very section says what the file "does not
 # name" — the bare phrase matched that and failed against a correct report.
-unsaid /tmp/wiring.log "CLAUDE.md does not name" FR-INIT-400 "a procedure once the line is back"
-rm -rf /tmp/srs-agentdoc /tmp/agentdoc-kept.md
+unsaid $WORK/wiring.log "CLAUDE.md does not name" FR-INIT-400 "a procedure once the line is back"
+rm -rf $WORK/srs-agentdoc $WORK/agentdoc-kept.md
 echo "installer-smoke: the report names the procedures the project's own per-agent file does not"
 
 rm -rf "$W"
@@ -336,7 +337,7 @@ echo "installer-smoke: the report says whether the hook and a pipeline run the g
 # Whatever a maintainer generates under skeleton/specs/ in their clone
 # must not travel into targets as skeleton content.
 printf 'stray\n' > skeleton/specs/stray.html
-rm -rf /tmp/srs-clean
+rm -rf $WORK/srs-clean
 # With the register and with both pipelines, because this target is what the
 # leak check and the annotation check below walk, and they see only what is
 # installed. Without the register they never saw srs-dd/tools/srs_cli/read/grounds.py or
@@ -345,11 +346,11 @@ rm -rf /tmp/srs-clean
 # config the same hole stood open at ci/: those templates become a target's
 # pipeline and hook, and nothing looked at them on the way. Declining either
 # is asserted on targets of its own further down.
-rc=0; python3 tools/srs_init.py /tmp/srs-clean --defaults --ci both \
+rc=0; python3 tools/srs_init.py $WORK/srs-clean --defaults --ci both \
       --grounds yes --arch yes >/dev/null || rc=$?
 rm -f skeleton/specs/stray.html
 test "$rc" -eq 0
-test ! -e /tmp/srs-clean/specs/stray.html
+test ! -e $WORK/srs-clean/specs/stray.html
 
 # verifies: FR-INIT-280
 # What stays the framework's says whose it is: every tool, skill and standard
@@ -358,12 +359,12 @@ test ! -e /tmp/srs-clean/specs/stray.html
 # carries none, because a line of ours there would claim their file.
 NOTICE="Copyright (c) 2026 CRELLIA S.L."
 carrying=0
-for f in /tmp/srs-clean/srs-dd/tools/srs_cli/*.py \
-         /tmp/srs-clean/srs-dd/tools/srs_cli/ops/*.py \
-         /tmp/srs-clean/srs-dd/tools/srs_cli/ops/base/*.py \
-         /tmp/srs-clean/.claude/skills/*/SKILL.md \
-         /tmp/srs-clean/srs-dd/standard.md /tmp/srs-clean/srs-dd/grounds.md /tmp/srs-clean/srs-dd/arch.md \
-         /tmp/srs-clean/srs-dd/method.md /tmp/srs-clean/srs-dd/README.md /tmp/srs-clean/srs-dd/LICENSE; do
+for f in $WORK/srs-clean/srs-dd/tools/srs_cli/*.py \
+         $WORK/srs-clean/srs-dd/tools/srs_cli/ops/*.py \
+         $WORK/srs-clean/srs-dd/tools/srs_cli/ops/base/*.py \
+         $WORK/srs-clean/.claude/skills/*/SKILL.md \
+         $WORK/srs-clean/srs-dd/standard.md $WORK/srs-clean/srs-dd/grounds.md $WORK/srs-clean/srs-dd/arch.md \
+         $WORK/srs-clean/srs-dd/method.md $WORK/srs-clean/srs-dd/README.md $WORK/srs-clean/srs-dd/LICENSE; do
     grep -qF "$NOTICE" "$f" && grep -q "MIT License" "$f" \
         || { echo "FAIL FR-INIT-280 — $f carries no notice of the copyright holder and the licence"; exit 1; }
     carrying=$((carrying + 1))
@@ -372,7 +373,7 @@ done
 # verifies: FR-INIT-390
 # A project's principles are a file the project creates: the installer writes
 # none, so no article of ours takes a number in the project's space.
-if [ -e /tmp/srs-clean/specs/constitution.md ]; then
+if [ -e $WORK/srs-clean/specs/constitution.md ]; then
     echo "FAIL FR-INIT-390 — the installer wrote specs/constitution.md; a project writes its own"; exit 1
 fi
 # srs-end: FR-INIT-390
@@ -380,12 +381,12 @@ fi
 # The guide's source stays the framework's and carries none, deliberately:
 # its text is written into the region of the project's own AGENTS.md, where
 # a line of ours would claim their document.
-if grep -qF "$NOTICE" /tmp/srs-clean/srs-dd/guide.md; then
+if grep -qF "$NOTICE" $WORK/srs-clean/srs-dd/guide.md; then
     echo "FAIL FR-INIT-280 — srs-dd/guide.md carries a notice; its text goes into the project's AGENTS.md"; exit 1
 fi
 for f in .githooks/pre-commit .github/workflows/srs.yml .gitlab-ci.yml AGENTS.md CLAUDE.md .gitattributes \
          specs/adr/template.md specs/00-glossary.md specs/10-fr-core.md; do
-    if grep -qF "$NOTICE" "/tmp/srs-clean/$f"; then
+    if grep -qF "$NOTICE" "$WORK/srs-clean/$f"; then
         echo "FAIL FR-INIT-280 — $f becomes the project's own and must carry no notice of ours"; exit 1
     fi
 done
@@ -396,10 +397,10 @@ echo "installer-smoke: the tools, skills and standards installed say whose they 
 # A baseline tag with no row in the log is reported, and --strict makes
 # it a failure: cutting a baseline is a tag and a row in separate
 # commits, and the gap between them is where it gets forgotten.
-rm -rf /tmp/srs-base
-python3 tools/srs_init.py /tmp/srs-base --defaults --ci none >/dev/null
+rm -rf $WORK/srs-base
+python3 tools/srs_init.py $WORK/srs-base --defaults --ci none >/dev/null
 (
-    cd /tmp/srs-base
+    cd $WORK/srs-base
     git init -q .
     git add -A
     git -c user.email=ci@example.com -c user.name=CI commit -qm base
@@ -423,8 +424,10 @@ PY2
 # code yet, so it has nothing to silence and starts strict. A default
 # written for both modes would be that decision quietly reversed.
 python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-fresh = json.load(open('/tmp/srs-target/specs/srs-config.json',
+fresh = json.load(open(WORK + '/srs-target/specs/srs-config.json',
                        encoding='utf-8'))
 assert 'annotation-absent' not in fresh.get('rules', {}), \
     'a fresh install silenced a rule it has no reason to: %r' % fresh.get('rules')
@@ -437,11 +440,11 @@ PY2
 # method's articles, the framework's guide, the licence and the README that
 # carries the marker — and no tools/, no README under specs/, grounds/ or
 # arch/.
-PT=/tmp/srs-precious
-rm -rf "$PT" /tmp/srs-pristine
+PT=$WORK/srs-precious
+rm -rf "$PT" $WORK/srs-pristine
 python3 tools/srs_init.py "$PT" --defaults --name "Acme Widgets" \
     --line-width 100 --ci github --grounds yes --arch yes >/dev/null
-cp -R "$PT" /tmp/srs-pristine
+cp -R "$PT" $WORK/srs-pristine
 for f in tools/srs_cli/read/check.py tools/srs_cli/read/parse.py tools/srs_cli/read/view_model.py \
          tools/srs_cli/read/view_page.py tools/srs_cli/read/view.py tools/srs_cli/ops/upgrade.py \
          tools/srs_cli/ops/baseline.py \
@@ -455,12 +458,12 @@ for f in tools specs/README.md grounds/README.md arch/README.md; do
     if [ -e "$PT/$f" ]; then echo "FAIL FR-INIT-320 — $f was written outside srs-dd/"; exit 1; fi
 done
 # Without the layers, their standards and tools stay home with them.
-rm -rf /tmp/srs-bare
-python3 tools/srs_init.py /tmp/srs-bare --defaults --ci none >/dev/null
+rm -rf $WORK/srs-bare
+python3 tools/srs_init.py $WORK/srs-bare --defaults --ci none >/dev/null
 for f in grounds.md arch.md tools/srs_cli/read/grounds.py tools/srs_cli/read/arch.py \
          tools/srs_cli/read/arch_doc.py tools/srs_cli/ops/grounds.py \
          tools/srs_cli/ops/arch.py tools/srs_cli/ops/arch_doc.py; do
-    if [ -e "/tmp/srs-bare/srs-dd/$f" ]; then echo "FAIL FR-INIT-320 — srs-dd/$f was installed without its layer"; exit 1; fi
+    if [ -e "$WORK/srs-bare/srs-dd/$f" ]; then echo "FAIL FR-INIT-320 — srs-dd/$f was installed without its layer"; exit 1; fi
 done
 # An operation of a layer travels with the layer, and the library the
 # operations share travels whole: a project is never told it can perform an
@@ -468,10 +471,10 @@ done
 # command sees (FR-INIT-420, FR-GND-280, FR-ARCH-120).
 for f in tools/srs_cli/ops/base/__init__.py tools/srs_cli/ops/base/repository.py \
          tools/srs_cli/ops/base/voice.py tools/srs_cli/ops/base/filters.py; do
-    test -f "/tmp/srs-bare/srs-dd/$f" \
+    test -f "$WORK/srs-bare/srs-dd/$f" \
         || { echo "FAIL FR-INIT-420 — srs-dd/$f did not reach a project without layers"; exit 1; }
 done
-LISTED=$( cd /tmp/srs-bare && python3 srs-dd/spec 2>&1 ) || true
+LISTED=$( cd $WORK/srs-bare && python3 srs-dd/spec 2>&1 ) || true
 for op in grounds arch arch-doc; do
     if printf '%s\n' "$LISTED" | grep -q "[{,]$op[,}]"; then
         echo "FAIL FR-INIT-420 — the command offers $op to a project that declined its layer"
@@ -480,11 +483,11 @@ for op in grounds arch arch-doc; do
 done
 printf '%s\n' "$LISTED" | grep -q "[{,]check[,}]" \
     || { echo "FAIL FR-INIT-420 — the command lists no operation at all"; printf '%s\n' "$LISTED"; exit 1; }
-test -f /tmp/srs-bare/srs-dd/method.md && test -f /tmp/srs-bare/srs-dd/guide.md \
+test -f $WORK/srs-bare/srs-dd/method.md && test -f $WORK/srs-bare/srs-dd/guide.md \
     || { echo "FAIL FR-INIT-320 — the method and the guide did not reach a project without layers"; exit 1; }
 # And the guide that reached it says the same as the command: the lines of a
 # layer it declined are not in the region, and our own marks never travel.
-python3 - /tmp/srs-bare/AGENTS.md <<'PY2'
+python3 - $WORK/srs-bare/AGENTS.md <<'PY2'
 import io, re, sys
 text = io.open(sys.argv[1], encoding="utf-8").read()
 begin = text.index("<!-- srs-dd -->") + len("<!-- srs-dd -->")
@@ -503,13 +506,13 @@ echo "installer-smoke: everything of the framework's is under srs-dd/, and nothi
 
 # srs-end: FR-INIT-320
 # verifies: FR-INIT-330
-rm -rf /tmp/srs-foreign && mkdir -p /tmp/srs-foreign/srs-dd
-printf 'theirs\n' > /tmp/srs-foreign/srs-dd/README.md
-rc=0; python3 tools/srs_init.py /tmp/srs-foreign --defaults --areas APP --ci none > /tmp/foreign.log 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "FAIL FR-INIT-330 — a srs-dd/ that is not ours was not refused (exit $rc)"; cat /tmp/foreign.log; exit 1; }
-[ "$(ls /tmp/srs-foreign)" = "srs-dd" ] && grep -q "^theirs$" /tmp/srs-foreign/srs-dd/README.md \
-    || { echo "FAIL FR-INIT-330 — the refusal wrote something"; ls -R /tmp/srs-foreign; exit 1; }
-grep -q "carries no marker" /tmp/foreign.log || { echo "FAIL FR-INIT-330 — the refusal does not say why"; cat /tmp/foreign.log; exit 1; }
+rm -rf $WORK/srs-foreign && mkdir -p $WORK/srs-foreign/srs-dd
+printf 'theirs\n' > $WORK/srs-foreign/srs-dd/README.md
+rc=0; python3 tools/srs_init.py $WORK/srs-foreign --defaults --areas APP --ci none > $WORK/foreign.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "FAIL FR-INIT-330 — a srs-dd/ that is not ours was not refused (exit $rc)"; cat $WORK/foreign.log; exit 1; }
+[ "$(ls $WORK/srs-foreign)" = "srs-dd" ] && grep -q "^theirs$" $WORK/srs-foreign/srs-dd/README.md \
+    || { echo "FAIL FR-INIT-330 — the refusal wrote something"; ls -R $WORK/srs-foreign; exit 1; }
+grep -q "carries no marker" $WORK/foreign.log || { echo "FAIL FR-INIT-330 — the refusal does not say why"; cat $WORK/foreign.log; exit 1; }
 # Ours — marked — is upgraded, not refused.
 rc=0; python3 tools/srs_init.py "$PT" --defaults > /dev/null 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-INIT-330 — our own srs-dd/ was refused"; exit 1; }
@@ -518,17 +521,17 @@ rc=0; python3 tools/srs_init.py "$PT" --defaults > /dev/null 2>&1 || rc=$?
 # specification — is ours too: the next adopt removes the file and carries
 # on. Nothing writes that file now, and a target of somebody who ran the
 # older installer still has it.
-rm -rf /tmp/srs-leftover && mkdir -p /tmp/srs-leftover/srs-dd/tools /tmp/srs-leftover/specs
-printf 'crashed\n' > /tmp/srs-leftover/srs-dd/tools/.srs_check_adopt.py
+rm -rf $WORK/srs-leftover && mkdir -p $WORK/srs-leftover/srs-dd/tools $WORK/srs-leftover/specs
+printf 'crashed\n' > $WORK/srs-leftover/srs-dd/tools/.srs_check_adopt.py
 printf '### FR-APP-010 — Starts\n\n```yaml\nstatus: deferred\nverification: I\nderives_from: []\ndepends_on: []\n' \
-    > /tmp/srs-leftover/specs/10-fr-app.md
+    > $WORK/srs-leftover/specs/10-fr-app.md
 printf 'refines: []\nconflicts_with: []\ncode: []\ntests: []\ncreated: 2026-01-01\n```\n\nThe app **shall** start.\n' \
-    >> /tmp/srs-leftover/specs/10-fr-app.md
-rc=0; python3 tools/srs_init.py /tmp/srs-leftover --defaults --areas APP --ci none > /tmp/leftover.log 2>&1 || rc=$?
+    >> $WORK/srs-leftover/specs/10-fr-app.md
+rc=0; python3 tools/srs_init.py $WORK/srs-leftover --defaults --areas APP --ci none > $WORK/leftover.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-INIT-330 — a crashed adopt's leftover was refused as a foreign directory (exit $rc)"
-                   cat /tmp/leftover.log; exit 1; }
-test -f /tmp/srs-leftover/srs-dd/README.md || { echo "FAIL FR-INIT-330 — adopt over the leftover installed no directory"; exit 1; }
-if [ -e /tmp/srs-leftover/srs-dd/tools/.srs_check_adopt.py ]; then
+                   cat $WORK/leftover.log; exit 1; }
+test -f $WORK/srs-leftover/srs-dd/README.md || { echo "FAIL FR-INIT-330 — adopt over the leftover installed no directory"; exit 1; }
+if [ -e $WORK/srs-leftover/srs-dd/tools/.srs_check_adopt.py ]; then
     echo "FAIL FR-INIT-330 — the crashed adopt's checker was left in place"; exit 1
 fi
 
@@ -538,25 +541,25 @@ fi
 # run and left where it is: the directory is declared ours, so a file of
 # theirs in it stays for ever unless somebody is told about it, and
 # deleting it is what SRS-DD-ART-030 reserves for the user's word.
-rm -rf /tmp/srs-foreign
-python3 tools/srs_init.py /tmp/srs-foreign --defaults --area CORE --grounds no --arch no --ci none \
-    > /tmp/foreign-install.log
-printf 'mine\n' > /tmp/srs-foreign/srs-dd/notes-of-mine.md
-printf 'print(1)\n' > /tmp/srs-foreign/srs-dd/tools/mytool.py
-python3 tools/srs_init.py /tmp/srs-foreign --defaults > /tmp/foreign.log
+rm -rf $WORK/srs-foreign
+python3 tools/srs_init.py $WORK/srs-foreign --defaults --area CORE --grounds no --arch no --ci none \
+    > $WORK/foreign-install.log
+printf 'mine\n' > $WORK/srs-foreign/srs-dd/notes-of-mine.md
+printf 'print(1)\n' > $WORK/srs-foreign/srs-dd/tools/mytool.py
+python3 tools/srs_init.py $WORK/srs-foreign --defaults > $WORK/foreign.log
 for rel in srs-dd/notes-of-mine.md srs-dd/tools/mytool.py; do
-    grep -qF "$rel" /tmp/foreign.log \
-        || { echo "FAIL FR-INIT-380 — $rel was not named in the run"; cat /tmp/foreign.log; exit 1; }
-    test -f "/tmp/srs-foreign/$rel" \
+    grep -qF "$rel" $WORK/foreign.log \
+        || { echo "FAIL FR-INIT-380 — $rel was not named in the run"; cat $WORK/foreign.log; exit 1; }
+    test -f "$WORK/srs-foreign/$rel" \
         || { echo "FAIL FR-INIT-380 — $rel was deleted; the run reports and never deletes"; exit 1; }
 done
-grep -q "are not the framework's" /tmp/foreign.log \
-    || { echo "FAIL FR-INIT-380 — the run does not say what the list is"; cat /tmp/foreign.log; exit 1; }
+grep -q "are not the framework's" $WORK/foreign.log \
+    || { echo "FAIL FR-INIT-380 — the run does not say what the list is"; cat $WORK/foreign.log; exit 1; }
 # A directory holding nothing but ours says nothing.
-if grep -q "are not the framework's" /tmp/foreign-install.log; then
+if grep -q "are not the framework's" $WORK/foreign-install.log; then
     echo "FAIL FR-INIT-380 — a fresh install reported a foreign path where there is none"; exit 1
 fi
-rm -rf /tmp/srs-foreign
+rm -rf $WORK/srs-foreign
 
 # srs-end: FR-INIT-380
 # verifies: FR-INIT-460
@@ -564,15 +567,17 @@ rm -rf /tmp/srs-foreign
 # carries the framework's own marker is one an earlier version wrote, and the
 # run names it as retired rather than as somebody else's. Its own lab, with
 # one file of each kind, so neither sentence can be the only one printed.
-rm -rf /tmp/srs-retired
-python3 tools/srs_init.py /tmp/srs-retired --defaults --area CORE --grounds no --arch no --ci none >/dev/null
+rm -rf $WORK/srs-retired
+python3 tools/srs_init.py $WORK/srs-retired --defaults --area CORE --grounds no --arch no --ci none >/dev/null
 printf '# SRS-DD-0.21.0\n"""A tool an earlier install left here."""\n' \
-    > /tmp/srs-retired/srs-dd/tools/srs_view.py
-printf 'mine\n' > /tmp/srs-retired/srs-dd/notes-of-mine.md
-python3 tools/srs_init.py /tmp/srs-retired --defaults > /tmp/retired.log
+    > $WORK/srs-retired/srs-dd/tools/srs_view.py
+printf 'mine\n' > $WORK/srs-retired/srs-dd/notes-of-mine.md
+python3 tools/srs_init.py $WORK/srs-retired --defaults > $WORK/retired.log
 python3 - <<'MARK' || exit 1
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-text = open("/tmp/retired.log").read()
+text = open(WORK + "/retired.log").read()
 ours = re.search(r"no longer ships:\n((?:  .*\n)+)", text)
 theirs = re.search(r"are not the framework's:\n((?:  .*\n)+)", text)
 if not ours or not theirs:
@@ -584,9 +589,9 @@ if "srs-dd/notes-of-mine.md" not in theirs.group(1):
 if "srs-dd/notes-of-mine.md" in ours.group(1):
     print("FAIL FR-INIT-460 - a file with no marker was called ours"); print(text); sys.exit(1)
 MARK
-test -f /tmp/srs-retired/srs-dd/tools/srs_view.py \
+test -f $WORK/srs-retired/srs-dd/tools/srs_view.py \
     || { echo "FAIL FR-INIT-460 - the retired file was deleted; the run names and never deletes"; exit 1; }
-rm -rf /tmp/srs-retired
+rm -rf $WORK/srs-retired
 echo "installer-smoke: a retired file of ours is named as ours, a stranger's as theirs"
 # srs-end: FR-INIT-460
 # verifies: FR-INIT-470
@@ -595,26 +600,26 @@ echo "installer-smoke: a retired file of ours is named as ours, a stranger's as 
 # differs; .gitattributes, restamped with another version and otherwise
 # untouched, does not — every release restamps the marker, so a comparison
 # that counted it would call every skipped file changed and say nothing.
-rm -rf /tmp/srs-skipped
-python3 tools/srs_init.py /tmp/srs-skipped --defaults --area CORE --grounds no --arch no --ci none >/dev/null
-printf '\n# A step this project added.\n' >> /tmp/srs-skipped/.githooks/pre-commit
-python3 - /tmp/srs-skipped/.gitattributes <<'STAMP'
+rm -rf $WORK/srs-skipped
+python3 tools/srs_init.py $WORK/srs-skipped --defaults --area CORE --grounds no --arch no --ci none >/dev/null
+printf '\n# A step this project added.\n' >> $WORK/srs-skipped/.githooks/pre-commit
+python3 - $WORK/srs-skipped/.gitattributes <<'STAMP'
 import re, sys
 path = sys.argv[1]
 text = open(path).read()
 assert re.search(r"SRS-DD-\d+\.\d+\.\d+", text), "the fixture needs a marker to restamp"
 open(path, "w").write(re.sub(r"SRS-DD-\d+\.\d+\.\d+", "SRS-DD-0.1.0", text))
 STAMP
-python3 tools/srs_init.py /tmp/srs-skipped --defaults > /tmp/skipped.log
-grep -qE "\.githooks/pre-commit \(.*differs from what ships" /tmp/skipped.log \
-    || { echo "FAIL FR-INIT-470 - the edited hook is not marked as differing"; cat /tmp/skipped.log; exit 1; }
-grep -qE "\.gitattributes \(.*same as what ships" /tmp/skipped.log \
-    || { echo "FAIL FR-INIT-470 - a restamped file was called changed; the marker's version is set aside"; cat /tmp/skipped.log; exit 1; }
+python3 tools/srs_init.py $WORK/srs-skipped --defaults > $WORK/skipped.log
+grep -qE "\.githooks/pre-commit \(.*differs from what ships" $WORK/skipped.log \
+    || { echo "FAIL FR-INIT-470 - the edited hook is not marked as differing"; cat $WORK/skipped.log; exit 1; }
+grep -qE "\.gitattributes \(.*same as what ships" $WORK/skipped.log \
+    || { echo "FAIL FR-INIT-470 - a restamped file was called changed; the marker's version is set aside"; cat $WORK/skipped.log; exit 1; }
 # A file of the project's own carries no marker of ours and gets no clause:
 # there is nothing of this version to compare it with.
-grep -qE "AGENTS\.md \(the project's file — never rewritten\)" /tmp/skipped.log \
-    || { echo "FAIL FR-INIT-470 - a file with no marker of ours was compared anyway"; cat /tmp/skipped.log; exit 1; }
-rm -rf /tmp/srs-skipped
+grep -qE "AGENTS\.md \(the project's file — never rewritten\)" $WORK/skipped.log \
+    || { echo "FAIL FR-INIT-470 - a file with no marker of ours was compared anyway"; cat $WORK/skipped.log; exit 1; }
+rm -rf $WORK/srs-skipped
 echo "installer-smoke: a skipped file of ours says whether it still matches what ships"
 # srs-end: FR-INIT-470
 # verifies: FR-INIT-340
@@ -624,17 +629,17 @@ echo "installer-smoke: a skipped file of ours says whether it still matches what
 # because this version ships no loose file under srs-dd/tools/ — every one of
 # them is a module of the engine's package, which no old layout ever held, and
 # which `old_layout_files` therefore cannot look for under tools/.
-OLD=/tmp/srs-oldlayout
-rm -rf "$OLD"; cp -R /tmp/srs-pristine "$OLD"
+OLD=$WORK/srs-oldlayout
+rm -rf "$OLD"; cp -R $WORK/srs-pristine "$OLD"
 ( cd "$OLD" && mkdir -p tools && mv srs-dd/standard.md specs/README.md \
   && mv srs-dd/grounds.md grounds/README.md && mv srs-dd/arch.md arch/README.md && rm -rf srs-dd )
 printf '# mine\n' > "$OLD/tools/mine.py"     # a tool of the project's, no marker
-python3 tools/srs_init.py "$OLD" --defaults --dry-run > /tmp/old-dry.log
-grep -q "specs/README.md -> srs-dd/standard.md" /tmp/old-dry.log \
-    || { echo "FAIL FR-INIT-340 — the dry run does not list the move"; cat /tmp/old-dry.log; exit 1; }
+python3 tools/srs_init.py "$OLD" --defaults --dry-run > $WORK/old-dry.log
+grep -q "specs/README.md -> srs-dd/standard.md" $WORK/old-dry.log \
+    || { echo "FAIL FR-INIT-340 — the dry run does not list the move"; cat $WORK/old-dry.log; exit 1; }
 test -f "$OLD/specs/README.md" \
     || { echo "FAIL FR-INIT-340 — the dry run moved files"; exit 1; }
-python3 tools/srs_init.py "$OLD" --defaults > /tmp/old-up.log
+python3 tools/srs_init.py "$OLD" --defaults > $WORK/old-up.log
 for f in specs/README.md grounds/README.md arch/README.md; do
     if [ -e "$OLD/$f" ]; then echo "FAIL FR-INIT-340 — $f was left behind after the move"; exit 1; fi
 done
@@ -642,10 +647,10 @@ for f in standard.md grounds.md arch.md; do
     test -f "$OLD/srs-dd/$f" || { echo "FAIL FR-INIT-340 — srs-dd/$f is missing after the move"; exit 1; }
 done
 test -f "$OLD/tools/mine.py" || { echo "FAIL FR-INIT-340 — the project's own tool was removed"; exit 1; }
-grep -q "the framework's files now live under srs-dd/" /tmp/old-up.log \
-    || { echo "FAIL FR-INIT-340 — the report does not say where the files went"; cat /tmp/old-up.log; exit 1; }
+grep -q "the framework's files now live under srs-dd/" $WORK/old-up.log \
+    || { echo "FAIL FR-INIT-340 — the report does not say where the files went"; cat $WORK/old-up.log; exit 1; }
 # A README of the project's own under specs/ carries no marker and stays.
-rm -rf "$OLD"; cp -R /tmp/srs-pristine "$OLD"; printf '# ours\n' > "$OLD/specs/README.md"
+rm -rf "$OLD"; cp -R $WORK/srs-pristine "$OLD"; printf '# ours\n' > "$OLD/specs/README.md"
 python3 tools/srs_init.py "$OLD" --defaults > /dev/null
 grep -q "^# ours$" "$OLD/specs/README.md" || { echo "FAIL FR-INIT-340 — a README of the project's was taken for the standard"; exit 1; }
 rm -rf "$OLD"
@@ -658,25 +663,25 @@ rm -rf "$OLD"
 # run only lists it. A file of the project's own at such a path carries no
 # marker and stays, which is the one thing separating this from deleting
 # somebody's work.
-RETIRED=/tmp/srs-retired
-rm -rf "$RETIRED"; cp -R /tmp/srs-pristine "$RETIRED"
+RETIRED=$WORK/srs-retired
+rm -rf "$RETIRED"; cp -R $WORK/srs-pristine "$RETIRED"
 # The old path and nothing at the new one, which is every target this is for:
 # a copy at both would let a reading of the target's disk pass while the dry
 # run of a real one listed nothing.
 mv "$RETIRED/srs-dd/tools/srs_cli/read/check.py" "$RETIRED/srs-dd/tools/srs_cli/check.py"
 printf '# theirs\n' > "$RETIRED/srs-dd/tools/srs_cli/view.py"   # no marker: the project's own
-python3 tools/srs_init.py "$RETIRED" --defaults --dry-run > /tmp/retired-dry.log
-grep -q "srs-dd/tools/srs_cli/check.py -> srs-dd/tools/srs_cli/read/check.py" /tmp/retired-dry.log \
-    || { echo "FAIL FR-INIT-450 — the dry run does not list the module it would remove"; cat /tmp/retired-dry.log; exit 1; }
+python3 tools/srs_init.py "$RETIRED" --defaults --dry-run > $WORK/retired-dry.log
+grep -q "srs-dd/tools/srs_cli/check.py -> srs-dd/tools/srs_cli/read/check.py" $WORK/retired-dry.log \
+    || { echo "FAIL FR-INIT-450 — the dry run does not list the module it would remove"; cat $WORK/retired-dry.log; exit 1; }
 test -f "$RETIRED/srs-dd/tools/srs_cli/check.py" \
     || { echo "FAIL FR-INIT-450 — the dry run removed the module"; exit 1; }
-python3 tools/srs_init.py "$RETIRED" --defaults > /tmp/retired-up.log
+python3 tools/srs_init.py "$RETIRED" --defaults > $WORK/retired-up.log
 test ! -e "$RETIRED/srs-dd/tools/srs_cli/check.py" \
-    || { echo "FAIL FR-INIT-450 — the module at the retired path was left behind"; cat /tmp/retired-up.log; exit 1; }
+    || { echo "FAIL FR-INIT-450 — the module at the retired path was left behind"; cat $WORK/retired-up.log; exit 1; }
 test -f "$RETIRED/srs-dd/tools/srs_cli/read/check.py" \
     || { echo "FAIL FR-INIT-450 — the current copy is missing after the removal"; exit 1; }
-grep -q "the engine's modules are now grouped into packages" /tmp/retired-up.log \
-    || { echo "FAIL FR-INIT-450 — the report does not say what happened"; cat /tmp/retired-up.log; exit 1; }
+grep -q "the engine's modules are now grouped into packages" $WORK/retired-up.log \
+    || { echo "FAIL FR-INIT-450 — the report does not say what happened"; cat $WORK/retired-up.log; exit 1; }
 grep -q "^# theirs$" "$RETIRED/srs-dd/tools/srs_cli/view.py" \
     || { echo "FAIL FR-INIT-450 — a file of the project's own at a retired path was removed"; exit 1; }
 rm -rf "$RETIRED"
@@ -684,11 +689,11 @@ rm -rf "$RETIRED"
 # srs-end: FR-INIT-450
 # verifies: FR-INIT-350
 for area in ADR ARCHIVE; do
-    rm -rf /tmp/srs-badarea
-    rc=0; python3 tools/srs_init.py /tmp/srs-badarea --defaults --areas "$area" --ci none > /tmp/badarea.log 2>&1 || rc=$?
-    [ "$rc" = 2 ] && grep -q "is one the checker skips" /tmp/badarea.log \
-        || { echo "FAIL FR-INIT-350 — area $area was not refused (exit $rc)"; cat /tmp/badarea.log; exit 1; }
-    test ! -e /tmp/srs-badarea || { echo "FAIL FR-INIT-350 — the refusal wrote the target"; exit 1; }
+    rm -rf $WORK/srs-badarea
+    rc=0; python3 tools/srs_init.py $WORK/srs-badarea --defaults --areas "$area" --ci none > $WORK/badarea.log 2>&1 || rc=$?
+    [ "$rc" = 2 ] && grep -q "is one the checker skips" $WORK/badarea.log \
+        || { echo "FAIL FR-INIT-350 — area $area was not refused (exit $rc)"; cat $WORK/badarea.log; exit 1; }
+    test ! -e $WORK/srs-badarea || { echo "FAIL FR-INIT-350 — the refusal wrote the target"; exit 1; }
 done
 
 # srs-end: FR-INIT-350
@@ -696,7 +701,7 @@ done
 # What the region holds for a project that keeps both layers: the guide with
 # no line dropped and the marks taken off, which is what the comparisons
 # below are against (FR-SKILL-970).
-python3 - srs-dd/guide.md /tmp/srs-region-expected.txt <<'PY2'
+python3 - srs-dd/guide.md $WORK/srs-region-expected.txt <<'PY2'
 import io, re, sys
 guide = io.open(sys.argv[1], encoding="utf-8").read().strip("\n")
 MARK = re.compile(r" <!-- srs-dd:[a-z-]+ -->$", re.M)
@@ -709,13 +714,13 @@ PY2
 for rel in AGENTS.md CLAUDE.md .gitattributes; do
     printf 'theirs, edited\n' >> "$PT/$rel"
 done
-python3 tools/srs_init.py "$PT" --defaults > /tmp/starter-guides.log
+python3 tools/srs_init.py "$PT" --defaults > $WORK/starter-guides.log
 for rel in AGENTS.md CLAUDE.md .gitattributes; do
     grep -qF 'theirs, edited' "$PT/$rel" || { echo "FAIL FR-INIT-360 — $rel was rewritten by an upgrade"; exit 1; }
     # Not the closing bracket: FR-INIT-470 adds a clause there for a file of
     # ours, and what this case is about is the file being named the project's.
-    grep -qF "$rel (the project's file — never rewritten" /tmp/starter-guides.log \
-        || { echo "FAIL FR-INIT-360 — $rel was not reported as the project's"; cat /tmp/starter-guides.log; exit 1; }
+    grep -qF "$rel (the project's file — never rewritten" $WORK/starter-guides.log \
+        || { echo "FAIL FR-INIT-360 — $rel was not reported as the project's"; cat $WORK/starter-guides.log; exit 1; }
 done
 # The region: altered inside, it is put back from srs-dd/guide.md; the text around it stays.
 python3 - "$PT/AGENTS.md" <<'PY2'
@@ -724,14 +729,14 @@ p = sys.argv[1]; s = open(p, encoding='utf-8').read()
 b, e = s.index('<!-- srs-dd -->'), s.index('<!-- /srs-dd -->')
 open(p, 'w', encoding='utf-8').write(s[:b] + '<!-- srs-dd -->\nstale rules\n' + s[e:])
 PY2
-python3 tools/srs_init.py "$PT" --defaults --dry-run > /tmp/region-dry.log
-grep -qF "AGENTS.md (the region" /tmp/region-dry.log || { echo "FAIL FR-INIT-370 — the dry run does not list the region"; cat /tmp/region-dry.log; exit 1; }
+python3 tools/srs_init.py "$PT" --defaults --dry-run > $WORK/region-dry.log
+grep -qF "AGENTS.md (the region" $WORK/region-dry.log || { echo "FAIL FR-INIT-370 — the dry run does not list the region"; cat $WORK/region-dry.log; exit 1; }
 grep -q "^stale rules$" "$PT/AGENTS.md" || { echo "FAIL FR-INIT-370 — the dry run rewrote the region"; exit 1; }
-python3 tools/srs_init.py "$PT" --defaults > /tmp/region.log
+python3 tools/srs_init.py "$PT" --defaults > $WORK/region.log
 if grep -q "^stale rules$" "$PT/AGENTS.md"; then echo "FAIL FR-INIT-370 — the region was not refreshed"; exit 1; fi
 grep -qF 'theirs, edited' "$PT/AGENTS.md" && grep -q "Acme Widgets" "$PT/AGENTS.md" \
     || { echo "FAIL FR-INIT-370 — text outside the region was lost"; exit 1; }
-python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
+python3 - "$PT/AGENTS.md" $WORK/srs-region-expected.txt <<'PY2'
 import sys
 s = open(sys.argv[1], encoding='utf-8').read(); g = open(sys.argv[2], encoding='utf-8').read()
 body = g.strip('\n')
@@ -745,14 +750,14 @@ p = sys.argv[1]; s = open(p, encoding='utf-8').read()
 open(p, 'w', encoding='utf-8').write(s.replace('<!-- srs-dd -->', '').replace('<!-- /srs-dd -->', ''))
 PY2
 before=$(cksum < "$PT/AGENTS.md")
-python3 tools/srs_init.py "$PT" --defaults > /tmp/noregion.log
-grep -q "AGENTS.md carries no region" /tmp/noregion.log || { echo "FAIL FR-INIT-370 — a guide without the region was not reported"; cat /tmp/noregion.log; exit 1; }
+python3 tools/srs_init.py "$PT" --defaults > $WORK/noregion.log
+grep -q "AGENTS.md carries no region" $WORK/noregion.log || { echo "FAIL FR-INIT-370 — a guide without the region was not reported"; cat $WORK/noregion.log; exit 1; }
 [ "$(cksum < "$PT/AGENTS.md")" = "$before" ] || { echo "FAIL FR-INIT-370 — a guide without the region was rewritten"; exit 1; }
 # A guide written by an upgrade — the file was absent — is filled with the
 # recorded name and width (FR-INIT-200), and the directory stands in for a
 # name that was never recorded.
 rm -f "$PT/AGENTS.md"
-python3 tools/srs_init.py "$PT" --defaults > /tmp/guide-back.log
+python3 tools/srs_init.py "$PT" --defaults > $WORK/guide-back.log
 grep -qF 'Acme Widgets' "$PT/AGENTS.md" && grep -qF '100 columns' "$PT/AGENTS.md" \
     || { echo "FAIL FR-INIT-200 — the guide an upgrade wrote is not filled from the configuration"; exit 1; }
 absent '<Your Project Name>' "$PT/AGENTS.md"
@@ -767,7 +772,7 @@ with open(path, 'w', encoding='utf-8') as handle:
     json.dump(data, handle, indent=2)
 PY2
 rm -f "$PT/AGENTS.md"
-python3 tools/srs_init.py "$PT" --defaults > /tmp/guide-noname.log
+python3 tools/srs_init.py "$PT" --defaults > $WORK/guide-noname.log
 grep -qF 'srs-precious' "$PT/AGENTS.md" || { echo "FAIL FR-INIT-200 — with no recorded name the directory did not stand in"; exit 1; }
 # A marker written into a sentence is not a border: the note this run
 # prints asks for two lines, and a guide that pasted that sentence in must
@@ -778,8 +783,8 @@ io.open(sys.argv[1], "w", encoding="utf-8").write(
     "# Theirs\n\nAdd `<!-- srs-dd -->` and `<!-- /srs-dd -->` where the rules go.\n\n"
     "<!-- srs-dd -->\nstale\n<!-- /srs-dd -->\n\nbelow\n")
 PY2
-python3 tools/srs_init.py "$PT" --defaults > /tmp/region-prose.log
-python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
+python3 tools/srs_init.py "$PT" --defaults > $WORK/region-prose.log
+python3 - "$PT/AGENTS.md" $WORK/srs-region-expected.txt <<'PY2'
 import io, sys
 text = io.open(sys.argv[1], encoding="utf-8").read()
 guide = io.open(sys.argv[2], encoding="utf-8").read().strip("\n")
@@ -798,8 +803,8 @@ import io, sys
 body = ("# Theirs\n\nabove\n\n<!-- srs-dd -->\nstale\n<!-- /srs-dd -->\n\nbelow\n")
 io.open(sys.argv[1], "w", encoding="utf-8", newline="").write(body.replace("\n", "\r\n"))
 PY2
-python3 tools/srs_init.py "$PT" --defaults > /tmp/region-crlf.log
-python3 - "$PT/AGENTS.md" /tmp/srs-region-expected.txt <<'PY2'
+python3 tools/srs_init.py "$PT" --defaults > $WORK/region-crlf.log
+python3 - "$PT/AGENTS.md" $WORK/srs-region-expected.txt <<'PY2'
 import io, sys
 raw = io.open(sys.argv[1], "rb").read()
 guide = io.open(sys.argv[2], encoding="utf-8").read().strip("\n")
@@ -813,8 +818,8 @@ assert text[begin:end].strip("\n") == guide, \
 assert "above" in text and "below" in text, \
     "FAIL FR-INIT-370 — text outside the region of a CRLF guide was lost"
 PY2
-cp /tmp/srs-pristine/specs/srs-config.json "$PT/specs/srs-config.json"
-cp /tmp/srs-pristine/AGENTS.md "$PT/AGENTS.md"; cp /tmp/srs-pristine/CLAUDE.md "$PT/CLAUDE.md"; cp /tmp/srs-pristine/.gitattributes "$PT/.gitattributes"
+cp $WORK/srs-pristine/specs/srs-config.json "$PT/specs/srs-config.json"
+cp $WORK/srs-pristine/AGENTS.md "$PT/AGENTS.md"; cp $WORK/srs-pristine/CLAUDE.md "$PT/CLAUDE.md"; cp $WORK/srs-pristine/.gitattributes "$PT/.gitattributes"
 echo "installer-smoke: the guides and .gitattributes are the project's, and the region is the framework's"
 
 # srs-end: FR-INIT-360, FR-INIT-370, FR-INIT-200, FR-SKILL-440, FR-SKILL-970
@@ -824,23 +829,23 @@ echo "installer-smoke: the guides and .gitattributes are the project's, and the 
 # not — and a --dry-run lists it under skipped, not refreshed.
 for rel in .github/workflows/srs.yml .githooks/pre-commit; do
     printf 'theirs, edited\n' >> "$PT/$rel"
-    python3 tools/srs_init.py "$PT" --defaults --ci github > /tmp/starter-force.log
+    python3 tools/srs_init.py "$PT" --defaults --ci github > $WORK/starter-force.log
     grep -qF 'theirs, edited' "$PT/$rel" \
         || { echo "FAIL FR-INIT-290 — $rel was rewritten under"; exit 1; }
-    grep -qF "$rel (the project's file — never rewritten" /tmp/starter-force.log \
-        || { echo "FAIL FR-INIT-290 — $rel was not reported as never rewritten"; cat /tmp/starter-force.log; exit 1; }
-    python3 tools/srs_init.py "$PT" --defaults --ci github --dry-run > /tmp/starter-dry.log
-    if grep -qE "^  $rel\$" /tmp/starter-dry.log; then
+    grep -qF "$rel (the project's file — never rewritten" $WORK/starter-force.log \
+        || { echo "FAIL FR-INIT-290 — $rel was not reported as never rewritten"; cat $WORK/starter-force.log; exit 1; }
+    python3 tools/srs_init.py "$PT" --defaults --ci github --dry-run > $WORK/starter-dry.log
+    if grep -qE "^  $rel\$" $WORK/starter-dry.log; then
         echo "FAIL FR-INIT-290 — a dry run listed $rel as refreshed"; exit 1
     fi
-    cp "/tmp/srs-pristine/$rel" "$PT/$rel"
+    cp "$WORK/srs-pristine/$rel" "$PT/$rel"
 done
 # Absent, a starter is written — the hook on every upgrade, a pipeline only
 # where this run asked for that service.
 rm -f "$PT/.githooks/pre-commit"
-python3 tools/srs_init.py "$PT" --defaults --ci gitlab > /tmp/starter-absent.log
+python3 tools/srs_init.py "$PT" --defaults --ci gitlab > $WORK/starter-absent.log
 for rel in .githooks/pre-commit .gitlab-ci.yml; do
-    test -f "$PT/$rel" || { echo "FAIL FR-INIT-290 — an upgrade did not write the absent starter $rel"; cat /tmp/starter-absent.log; exit 1; }
+    test -f "$PT/$rel" || { echo "FAIL FR-INIT-290 — an upgrade did not write the absent starter $rel"; cat $WORK/starter-absent.log; exit 1; }
     grep -q "SRS-DD" "$PT/$rel" || { echo "FAIL FR-INIT-290 — the starter $rel written is not ours"; exit 1; }
 done
 printf 'theirs, edited\n' >> "$PT/.gitlab-ci.yml"
@@ -856,15 +861,17 @@ rm -f "$PT/.gitlab-ci.yml"
 # and hands back its verdict, so a target whose specification is broken is
 # the honest way to reach it.
 python3 - <<'PY2'
-path = '/tmp/srs-precious/specs/10-fr-core.md'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+path = WORK + '/srs-precious/specs/10-fr-core.md'
 text = open(path, encoding='utf-8').read()
 open(path, 'w', encoding='utf-8').write(
     text.replace('status: deferred', 'status: implemented', 1))
 PY2
-rc=0; python3 tools/srs_init.py /tmp/srs-precious --defaults \
-    > /tmp/precious-broken.log 2>&1 || rc=$?
+rc=0; python3 tools/srs_init.py $WORK/srs-precious --defaults \
+    > $WORK/precious-broken.log 2>&1 || rc=$?
 test "$rc" -eq 1
-grep -q "status implemented but the code field is empty" /tmp/precious-broken.log
+grep -q "status implemented but the code field is empty" $WORK/precious-broken.log
 
 # A target nothing can be written into is a refusal before anything changed,
 # which is exit 2. Until the guard it was a PermissionError traceback out of
@@ -875,18 +882,18 @@ grep -q "status implemented but the code field is empty" /tmp/precious-broken.lo
 if [ "$(id -u)" -eq 0 ]; then
     echo "installer-smoke: running as root, the unwritable-target case cannot be staged"
 else
-    ro=/tmp/srs-unwritable
+    ro=$WORK/srs-unwritable
     rm -rf "$ro"; mkdir -p "$ro"; chmod 500 "$ro"
     rc=0; python3 tools/srs_init.py "$ro" --defaults </dev/null \
-        > /tmp/srs-unwritable.log 2>&1 || rc=$?
+        > $WORK/srs-unwritable.log 2>&1 || rc=$?
     chmod 700 "$ro"; rm -rf "$ro"
     test "$rc" -eq 2 \
-        || { echo "FAIL IF-CI-010 — an unwritable target gave exit $rc, not 2"; cat /tmp/srs-unwritable.log; exit 1; }
-    grep -q "the target must be a writable directory" /tmp/srs-unwritable.log \
-        || { echo "FAIL IF-CI-010 — an unwritable target was not refused in words"; cat /tmp/srs-unwritable.log; exit 1; }
-    if grep -q "Traceback" /tmp/srs-unwritable.log; then
+        || { echo "FAIL IF-CI-010 — an unwritable target gave exit $rc, not 2"; cat $WORK/srs-unwritable.log; exit 1; }
+    grep -q "the target must be a writable directory" $WORK/srs-unwritable.log \
+        || { echo "FAIL IF-CI-010 — an unwritable target was not refused in words"; cat $WORK/srs-unwritable.log; exit 1; }
+    if grep -q "Traceback" $WORK/srs-unwritable.log; then
         echo "FAIL IF-CI-010 — an unwritable target produced a traceback instead of a refusal"
-        cat /tmp/srs-unwritable.log; exit 1
+        cat $WORK/srs-unwritable.log; exit 1
     fi
 fi
 
@@ -896,10 +903,12 @@ fi
 # A fresh target must hold exactly one requirement — the generated
 # placeholder — and nothing of ours. Asked through the parser rather than
 # grep: the standard itself carries example identifiers in prose.
-( cd /tmp/srs-clean && ./srs-dd/spec model /tmp/target.json ) >/dev/null
+( cd $WORK/srs-clean && ./srs-dd/spec model $WORK/target.json ) >/dev/null
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-ids = [r['id'] for r in json.load(open('/tmp/target.json'))['requirements']]
+ids = [r['id'] for r in json.load(open(WORK + '/target.json'))['requirements']]
 assert ids == ['FR-CORE-010'], 'framework requirements leaked: %s' % ids
 PY
 
@@ -910,6 +919,8 @@ PY
 # something else entirely. Checked against the shipped tree rather than
 # ours, because what matters is what a stranger receives.
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json, os, re
 # Two reaches, because two things leak differently. Anywhere in the target:
 # identifiers in this framework's own areas. In the files that instruct —
@@ -933,7 +944,7 @@ def instructs(rel):
 # prose the installer shipped when this was written; the register's
 # standard is prose too, and the check has to follow what travels rather
 # than what travelled once.
-target = '/tmp/srs-clean'
+target = WORK + '/srs-clean'
 mine = {'specs/90-traceability.md'}          # generated from the target's own
 # tools/ is in scope. It was excluded while the shipped Python still
 # carried its own `implements:` annotations; the installer now takes them
@@ -981,36 +992,40 @@ PY
 # The width is taken as given and written where an agent will read it. A
 # project that states none gets no key and no bullet — a default invented
 # here would be this framework formatting somebody else's code.
-rm -rf /tmp/srs-width /tmp/srs-width-bad
-python3 tools/srs_init.py /tmp/srs-width --defaults --line-width 100 \
-    > /tmp/width.log 2>&1
+rm -rf $WORK/srs-width $WORK/srs-width-bad
+python3 tools/srs_init.py $WORK/srs-width --defaults --line-width 100 \
+    > $WORK/width.log 2>&1
 python3 - <<'PY3'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-cfg = json.load(open('/tmp/srs-width/specs/srs-config.json', encoding='utf-8'))
+cfg = json.load(open(WORK + '/srs-width/specs/srs-config.json', encoding='utf-8'))
 assert cfg.get('line_width') == 100, 'line_width not recorded: %r' % cfg.get('line_width')
-guide = open('/tmp/srs-width/AGENTS.md', encoding='utf-8').read()
+guide = open(WORK + '/srs-width/AGENTS.md', encoding='utf-8').read()
 assert '100 columns' in guide, 'the agent guide does not name the width'
 assert 'SRS-DD-WIDTH-LINE' not in guide, 'the placeholder travelled'
 PY3
 
-rm -rf /tmp/srs-width-none
-python3 tools/srs_init.py /tmp/srs-width-none --defaults > /tmp/width-none.log 2>&1
+rm -rf $WORK/srs-width-none
+python3 tools/srs_init.py $WORK/srs-width-none --defaults > $WORK/width-none.log 2>&1
 python3 - <<'PY3'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-cfg = json.load(open('/tmp/srs-width-none/specs/srs-config.json',
+cfg = json.load(open(WORK + '/srs-width-none/specs/srs-config.json',
                      encoding='utf-8'))
 assert 'line_width' not in cfg, 'a width was invented: %r' % cfg.get('line_width')
-guide = open('/tmp/srs-width-none/AGENTS.md', encoding='utf-8').read()
+guide = open(WORK + '/srs-width-none/AGENTS.md', encoding='utf-8').read()
 assert 'Line width' not in guide, 'the guide names a width nobody stated'
 assert 'SRS-DD-WIDTH-LINE' not in guide, 'the placeholder travelled'
 PY3
 
 # A width that is not a positive number is refused rather than written.
-rc=0; python3 tools/srs_init.py /tmp/srs-width-bad --defaults --line-width nope \
-    > /tmp/width-bad.log 2>&1 || rc=$?
+rc=0; python3 tools/srs_init.py $WORK/srs-width-bad --defaults --line-width nope \
+    > $WORK/width-bad.log 2>&1 || rc=$?
 test "$rc" -eq 2
-grep -q "positive number of columns" /tmp/width-bad.log
-test ! -e /tmp/srs-width-bad/specs/srs-config.json
+grep -q "positive number of columns" $WORK/width-bad.log
+test ! -e $WORK/srs-width-bad/specs/srs-config.json
 
 # srs-end: FR-INIT-210, FR-INIT-220
 # verifies: FR-INIT-180, FR-INIT-190
@@ -1019,13 +1034,15 @@ test ! -e /tmp/srs-width-bad/specs/srs-config.json
 # rather than in total, because one tool losing its length is how this
 # breaks and a sum would hide it.
 python3 - <<'PY3'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import os
 import re
-for name in sorted(os.listdir('/tmp/srs-clean/srs-dd/tools')):
+for name in sorted(os.listdir(WORK + '/srs-clean/srs-dd/tools')):
     if not name.endswith('.py'):
         continue
     mine = open(os.path.join('srs-dd', 'tools', name), encoding='utf-8').read()
-    theirs = open(os.path.join('/tmp/srs-clean/srs-dd/tools', name),
+    theirs = open(os.path.join(WORK + '/srs-clean/srs-dd/tools', name),
                   encoding='utf-8').read()
     assert mine.count(chr(10)) == theirs.count(chr(10)), (
         '%s: %d lines here, %d in the target — a removed annotation took '
@@ -1040,20 +1057,20 @@ PY3
 # The example annotations are what a target reads the format from, so they
 # survive — and `srs-ignore` is what says they are examples rather than
 # claims.
-grep -q 'implements: FR-CORE-010' /tmp/srs-clean/srs-dd/tools/srs_cli/read/check.py  # srs-ignore
+grep -q 'implements: FR-CORE-010' $WORK/srs-clean/srs-dd/tools/srs_cli/read/check.py  # srs-ignore
 # End markers name this framework's requirements as annotations do, and go
 # the same way: none reaches a target's tooling.
-if grep -rn -E 'srs-end: *[A-Z]+-[A-Z0-9]+-[0-9]' /tmp/srs-clean/srs-dd/tools/ | grep -v 'srs-ignore'; then
+if grep -rn -E 'srs-end: *[A-Z]+-[A-Z0-9]+-[0-9]' $WORK/srs-clean/srs-dd/tools/ | grep -v 'srs-ignore'; then
     echo "FAIL FR-INIT-180 — an end marker naming a requirement of ours reached the target"; exit 1
 fi
 
 # srs-end: FR-INIT-180, FR-INIT-190
 # --- verifies: FR-GND-280, FR-GND-290, FR-GND-300, FR-GND-310, FR-GND-320
 # --- The grounds register: offered, never imposed, and complete or absent.
-GT=/tmp/srs-grounds-target
+GT=$WORK/srs-grounds-target
 rm -rf "$GT"
 python3 tools/srs_init.py "$GT" --defaults --areas APP --ci github \
-    --grounds yes > /tmp/grounds-fresh.log 2>&1
+    --grounds yes > $WORK/grounds-fresh.log 2>&1
 
 # All of it or none of it: the standard, the starter files, the checker and
 # the procedure only make sense together.
@@ -1066,9 +1083,9 @@ done
 # What was installed passes the target's own checker strictly, so a project's
 # first red run means something the project did.
 ( cd "$GT" && ./srs-dd/spec grounds --no-write --strict ) \
-    > /tmp/grounds-strict.log 2>&1 \
+    > $WORK/grounds-strict.log 2>&1 \
     || { echo "FAIL FR-GND-300 — a fresh register does not pass strictly"
-         cat /tmp/grounds-strict.log; exit 1; }
+         cat $WORK/grounds-strict.log; exit 1; }
 
 # And a dashboard is there to compare against: the gate the templates carry
 # would otherwise fail before anybody wrote a record.
@@ -1077,30 +1094,30 @@ done
 
 # Declined, the register leaves nothing: a target that said no is
 # byte-for-byte a target that was never asked.
-rm -rf /tmp/srs-nogrounds
-python3 tools/srs_init.py /tmp/srs-nogrounds --defaults --areas APP \
+rm -rf $WORK/srs-nogrounds
+python3 tools/srs_init.py $WORK/srs-nogrounds --defaults --areas APP \
     --ci none --grounds no > /dev/null 2>&1
 for f in grounds srs-dd/tools/srs_cli/read/grounds.py .claude/skills/srs-bet; do
-    [ -e "/tmp/srs-nogrounds/$f" ] \
+    [ -e "$WORK/srs-nogrounds/$f" ] \
         && { echo "FAIL FR-GND-280 — $f arrived at a target that declined"
              exit 1; }
 done
 
 # An upgrade adds nothing unasked — the projects it would surprise are the
 # ones that never heard of the layer — and says how to ask.
-python3 tools/srs_init.py /tmp/srs-nogrounds --defaults \
-    > /tmp/grounds-upgrade.log 2>&1
-[ -e /tmp/srs-nogrounds/grounds ] \
+python3 tools/srs_init.py $WORK/srs-nogrounds --defaults \
+    > $WORK/grounds-upgrade.log 2>&1
+[ -e $WORK/srs-nogrounds/grounds ] \
     && { echo "FAIL FR-GND-290 — an upgrade installed the register unasked"
          exit 1; }
-grep -qF -- "--grounds yes" /tmp/grounds-upgrade.log \
+grep -qF -- "--grounds yes" $WORK/grounds-upgrade.log \
     || { echo "FAIL FR-GND-290 — an upgrade says nothing about the register"
-         cat /tmp/grounds-upgrade.log; exit 1; }
+         cat $WORK/grounds-upgrade.log; exit 1; }
 
 # Asked, it adds it.
-python3 tools/srs_init.py /tmp/srs-nogrounds --defaults --grounds yes \
+python3 tools/srs_init.py $WORK/srs-nogrounds --defaults --grounds yes \
     > /dev/null 2>&1
-[ -f /tmp/srs-nogrounds/grounds/grounds-config.json ] \
+[ -f $WORK/srs-nogrounds/grounds/grounds-config.json ] \
     || { echo "FAIL FR-GND-290 — an upgrade asked for the register and did"
          echo "not install it"; exit 1; }
 
@@ -1140,12 +1157,12 @@ rc=0
 # a commit whose dashboard is not the checker's (FR-GND-570), and this
 # fixture asks about the report, not that.
 ( cd "$GT" && git init -q . && ./srs-dd/spec grounds > /dev/null && git add -A \
-  && sh .githooks/pre-commit ) > /tmp/grounds-hook.log 2>&1 || rc=$?
+  && sh .githooks/pre-commit ) > $WORK/grounds-hook.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-GND-310 — the hook failed the commit over a"
-                   echo "refuted hypothesis"; cat /tmp/grounds-hook.log; exit 1; }
-grep -qF "FR-APP-010 — B-010 rests on H-010 (refuted)" /tmp/grounds-hook.log \
+                   echo "refuted hypothesis"; cat $WORK/grounds-hook.log; exit 1; }
+grep -qF "FR-APP-010 — B-010 rests on H-010 (refuted)" $WORK/grounds-hook.log \
     || { echo "FAIL FR-GND-310 — the hook said nothing about the bet"
-         cat /tmp/grounds-hook.log; exit 1; }
+         cat $WORK/grounds-hook.log; exit 1; }
 
 # --- And the commit this report exists for: one that changes code and no
 # --- specification. The fixture above stages everything, so it cannot tell
@@ -1170,20 +1187,20 @@ PY2
 # this fixture able to fail.
 ( cd "$GT" && srs-dd/spec check >/dev/null \
   && git add src/thing.py specs/90-traceability.md )
-( cd "$GT" && git diff --cached --name-only ) > /tmp/grounds-staged.log
-absent 'specs/10-fr-app.md' /tmp/grounds-staged.log
-grep -qF 'src/thing.py' /tmp/grounds-staged.log \
+( cd "$GT" && git diff --cached --name-only ) > $WORK/grounds-staged.log
+absent 'specs/10-fr-app.md' $WORK/grounds-staged.log
+grep -qF 'src/thing.py' $WORK/grounds-staged.log \
     || { echo "FAIL FR-GND-310 — the code file was not staged, so the next"
          echo "assertion would prove nothing"; exit 1; }
 
 rc=0
-( cd "$GT" && sh .githooks/pre-commit ) > /tmp/grounds-code-hook.log 2>&1 || rc=$?
+( cd "$GT" && sh .githooks/pre-commit ) > $WORK/grounds-code-hook.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-GND-310 — the hook failed a commit that only"
-                   echo "touched code"; cat /tmp/grounds-code-hook.log; exit 1; }
-grep -qF "FR-APP-010 — B-010 rests on H-010 (refuted)" /tmp/grounds-code-hook.log \
+                   echo "touched code"; cat $WORK/grounds-code-hook.log; exit 1; }
+grep -qF "FR-APP-010 — B-010 rests on H-010 (refuted)" $WORK/grounds-code-hook.log \
     || { echo "FAIL FR-GND-310 — a commit changing only code got no report,"
          echo "which is the moment the report exists for"
-         cat /tmp/grounds-code-hook.log; exit 1; }
+         cat $WORK/grounds-code-hook.log; exit 1; }
 ( cd "$GT" && git checkout -- specs/10-fr-app.md specs/90-traceability.md \
   && git rm -q --cached src/thing.py >/dev/null && rm -f src/thing.py )
 
@@ -1211,9 +1228,9 @@ MD
 ( cd "$GT" && ./srs-dd/spec grounds --no-write 2>&1 | grep -q "^warning:" ) \
     || { echo "FAIL — the fixture register does not warn, so the next"
          echo "assertion would hold for any register at all"; exit 1; }
-python3 tools/srs_init.py "$GT" --defaults > /tmp/grounds-warn.log 2>&1 \
+python3 tools/srs_init.py "$GT" --defaults > $WORK/grounds-warn.log 2>&1 \
     || { echo "FAIL FR-GND-290 — an upgrade failed over a warning in the"
-         echo "register"; tail -5 /tmp/grounds-warn.log; exit 1; }
+         echo "register"; tail -5 $WORK/grounds-warn.log; exit 1; }
 
 # And nothing an upgrade does overwrites what the project authored. The
 # standard is refreshed; the records are the project's.
@@ -1226,8 +1243,8 @@ python3 tools/srs_init.py "$GT" --defaults > /dev/null 2>&1
 
 # A flag that reads as an instruction and does nothing has to say so: the
 # installer tells a target about its other inert flags already.
-python3 tools/srs_init.py "$GT" --defaults --grounds no > /tmp/grounds-no.log 2>&1
-grep -qF "does not remove a register that is already there" /tmp/grounds-no.log \
+python3 tools/srs_init.py "$GT" --defaults --grounds no > $WORK/grounds-no.log 2>&1
+grep -qF "does not remove a register that is already there" $WORK/grounds-no.log \
     || { echo "FAIL — --grounds no was silently ignored on a target that"
          echo "carries a register"; exit 1; }
 [ -f "$GT/grounds/grounds-config.json" ] \
@@ -1241,27 +1258,27 @@ cfg = json.load(open(sys.argv[1], encoding="utf-8"))
 assert cfg.get("period") == "quarter", \
     "the register's configuration does not carry the period chosen at install"
 PY
-rm -rf /tmp/srs-period; python3 tools/srs_init.py /tmp/srs-period --defaults \
+rm -rf $WORK/srs-period; python3 tools/srs_init.py $WORK/srs-period --defaults \
     --areas APP --ci none --grounds yes --period year > /dev/null 2>&1
-grep -qF '"period": "year"' /tmp/srs-period/grounds/grounds-config.json \
+grep -qF '"period": "year"' $WORK/srs-period/grounds/grounds-config.json \
     || { echo "FAIL FR-GND-480 — --period was not written into the register's"
-         echo "configuration"; cat /tmp/srs-period/grounds/grounds-config.json
+         echo "configuration"; cat $WORK/srs-period/grounds/grounds-config.json
          exit 1; }
-grep -qF "Counted by year" /tmp/srs-period/grounds/90-dashboard.md \
+grep -qF "Counted by year" $WORK/srs-period/grounds/90-dashboard.md \
     || { echo "FAIL FR-GND-480 — the dashboard does not count by the unit"
          echo "the install chose"; exit 1; }
 
 # A setting that has nothing to set says so rather than evaporating.
-rm -rf /tmp/srs-noperiod
-python3 tools/srs_init.py /tmp/srs-noperiod --defaults --areas APP --ci none \
-    --grounds no --period month > /tmp/srs-noperiod.log 2>&1
-grep -qF "it has nothing to set" /tmp/srs-noperiod.log \
+rm -rf $WORK/srs-noperiod
+python3 tools/srs_init.py $WORK/srs-noperiod --defaults --areas APP --ci none \
+    --grounds no --period month > $WORK/srs-noperiod.log 2>&1
+grep -qF "it has nothing to set" $WORK/srs-noperiod.log \
     || { echo "FAIL FR-GND-480 — --period without a register was dropped in"
-         echo "silence"; cat /tmp/srs-noperiod.log; exit 1; }
-[ -e /tmp/srs-noperiod/grounds ] \
+         echo "silence"; cat $WORK/srs-noperiod.log; exit 1; }
+[ -e $WORK/srs-noperiod/grounds ] \
     && { echo "FAIL FR-GND-480 — --period pulled in a register that was"
          echo "declined"; exit 1; }
-absent "grounds" /tmp/srs-noperiod/specs/srs-config.json
+absent "grounds" $WORK/srs-noperiod/specs/srs-config.json
 
 # srs-end: FR-GND-280, FR-GND-290, FR-GND-300, FR-GND-310, FR-GND-320
 # --- verifies: FR-INIT-170, FR-INIT-410 — a specification whose requirements carry no
@@ -1274,25 +1291,25 @@ absent "grounds" /tmp/srs-noperiod/specs/srs-config.json
 grep -q "^created: " "$GT/specs/10-fr-app.md" \
     || { echo "FAIL FR-INIT-020 — the placeholder a fresh install wrote carries"
          echo "no date, which its own checker now refuses"; exit 1; }
-absent "carry no \`created\` date" /tmp/grounds-fresh.log
+absent "carry no \`created\` date" $WORK/grounds-fresh.log
 
-DT=/tmp/srs-undated
+DT=$WORK/srs-undated
 rm -rf "$DT"; mkdir -p "$DT/specs"
 printf '### FR-APP-010 — A greeting\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe app **shall** greet.\n' \
     > "$DT/specs/10-fr-app.md"
 rc=0
-python3 tools/srs_init.py "$DT" --defaults --ci none > /tmp/und-dates.log 2>&1 || rc=$?
+python3 tools/srs_init.py "$DT" --defaults --ci none > $WORK/und-dates.log 2>&1 || rc=$?
 # Exit 1 and not 3: the install stands and the target's own checker reports the
 # dates it is still missing, which is the one command left to run.
 [ "$rc" = 1 ] \
     || { echo "FAIL FR-INIT-410 — adopting an undated specification left exit $rc"
-         cat /tmp/und-dates.log; exit 1; }
-grep -qF "carry no \`created\` date" /tmp/und-dates.log \
+         cat $WORK/und-dates.log; exit 1; }
+grep -qF "carry no \`created\` date" $WORK/und-dates.log \
     || { echo "FAIL FR-INIT-170 — an undated specification was not offered"
-         echo "the dating command"; tail -8 /tmp/und-dates.log; exit 1; }
-grep -qF "made a required key" /tmp/und-dates.log \
+         echo "the dating command"; tail -8 $WORK/und-dates.log; exit 1; }
+grep -qF "made a required key" $WORK/und-dates.log \
     || { echo "FAIL FR-INIT-410 — the install went through without saying why"
-         echo "the errors were not refusals"; tail -8 /tmp/und-dates.log; exit 1; }
+         echo "the errors were not refusals"; tail -8 $WORK/und-dates.log; exit 1; }
 absent "created:" "$DT/specs/10-fr-app.md"
 test -f "$DT/srs-dd/tools/srs_cli/ops/dates.py" \
     || { echo "FAIL FR-INIT-410 — the install was refused for want of the"
@@ -1304,19 +1321,19 @@ echo "installer-smoke: the grounds register is offered, complete and quiet"
 # srs-end: FR-INIT-170, FR-INIT-410
 # --- verifies: FR-ARCH-120, FR-ARCH-140, FR-ARCH-150 — the architecture
 # --- layer is offered, arrives whole, and what arrives passes its own gate.
-AT=/tmp/srs-arch-target
+AT=$WORK/srs-arch-target
 rm -rf "$AT"
 python3 tools/srs_init.py "$AT" --defaults --name "Arch target" \
-    --areas APP --ci github --arch yes > /tmp/arch-fresh.log 2>&1
+    --areas APP --ci github --arch yes > $WORK/arch-fresh.log 2>&1
 for f in srs-dd/arch.md arch/arch-config.json arch/00-elements.md \
          srs-dd/tools/srs_cli/read/arch.py .claude/skills/srs-arch/SKILL.md; do
     [ -f "$AT/$f" ] || { echo "FAIL FR-ARCH-120 — the layer arrived without $f"
                          exit 1; }
 done
 ( cd "$AT" && ./srs-dd/spec arch --no-write --strict ) \
-    > /tmp/arch-strict.log 2>&1 \
+    > $WORK/arch-strict.log 2>&1 \
     || { echo "FAIL FR-ARCH-140 — a fresh layer does not pass its own checker"
-         cat /tmp/arch-strict.log; exit 1; }
+         cat $WORK/arch-strict.log; exit 1; }
 [ -f "$AT/arch/90-map.md" ] \
     || { echo "FAIL FR-ARCH-140 — the install left no map, and a gate compares"
          echo "the committed one against a fresh run"; exit 1; }
@@ -1329,7 +1346,7 @@ done
 # --- keeping both layers, and each generated file made stale in turn fails it
 # --- by name. The same command passes, and says nothing of a map, where the
 # --- project keeps no layer.
-GT2=/tmp/srs-gate-target
+GT2=$WORK/srs-gate-target
 rm -rf "$GT2"
 python3 tools/srs_init.py "$GT2" --defaults --areas APP --ci both --grounds yes --period year --arch yes \
     > /dev/null 2>&1
@@ -1346,51 +1363,51 @@ for f in .github/workflows/srs.yml .gitlab-ci.yml .githooks/pre-commit; do
 done
 ( cd "$GT2" && git init -q . && git add -A \
   && git -c user.email=t@t -c user.name=t commit -qm base )
-rc=0; ( cd "$GT2" && srs-dd/spec gate ) > /tmp/gate-fresh.log 2>&1 || rc=$?
-[ "$rc" = 0 ] || { echo "FAIL FR-CI-180 — the gate refused a project just installed"; cat /tmp/gate-fresh.log; exit 1; }
+rc=0; ( cd "$GT2" && srs-dd/spec gate ) > $WORK/gate-fresh.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL FR-CI-180 — the gate refused a project just installed"; cat $WORK/gate-fresh.log; exit 1; }
 for generated in specs/90-traceability.md grounds/90-dashboard.md arch/90-map.md; do
     printf '\nedited by hand\n' >> "$GT2/$generated"
     ( cd "$GT2" && git add -A && git -c user.email=t@t -c user.name=t commit -qm "stale $generated" )
-    rc=0; ( cd "$GT2" && srs-dd/spec gate ) > /tmp/gate-stale.log 2>&1 || rc=$?
-    [ "$rc" = 1 ] && grep -qF "spec gate: $generated was regenerated and differs from what git holds" /tmp/gate-stale.log \
+    rc=0; ( cd "$GT2" && srs-dd/spec gate ) > $WORK/gate-stale.log 2>&1 || rc=$?
+    [ "$rc" = 1 ] && grep -qF "spec gate: $generated was regenerated and differs from what git holds" $WORK/gate-stale.log \
         || { echo "FAIL — the installed pipeline's gate passed a committed $generated that is stale (exit $rc)"
-             cat /tmp/gate-stale.log; exit 1; }
+             cat $WORK/gate-stale.log; exit 1; }
     ( cd "$GT2" && git checkout -q -- "$generated" && git reset -q --hard HEAD~1 )
 done
 rm -rf "$GT2"
-NT2=/tmp/srs-gate-nolayers
+NT2=$WORK/srs-gate-nolayers
 rm -rf "$NT2"
 python3 tools/srs_init.py "$NT2" --defaults --areas APP --ci github > /dev/null 2>&1
 ( cd "$NT2" && git init -q . && git add -A && git -c user.email=t@t -c user.name=t commit -qm base )
-rc=0; ( cd "$NT2" && srs-dd/spec gate ) > /tmp/gate-nolayers.log 2>&1 || rc=$?
-[ "$rc" = 0 ] || { echo "FAIL FR-ARCH-170 — the gate refused a project that keeps no layer"; cat /tmp/gate-nolayers.log; exit 1; }
-absent "arch/90-map.md" /tmp/gate-nolayers.log
-absent "grounds/90-dashboard.md" /tmp/gate-nolayers.log
+rc=0; ( cd "$NT2" && srs-dd/spec gate ) > $WORK/gate-nolayers.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL FR-ARCH-170 — the gate refused a project that keeps no layer"; cat $WORK/gate-nolayers.log; exit 1; }
+absent "arch/90-map.md" $WORK/gate-nolayers.log
+absent "grounds/90-dashboard.md" $WORK/gate-nolayers.log
 rm -rf "$NT2"
 echo "installer-smoke: the installed gate compares every generated file the project keeps, through one tool"
 
 # --- Declined, it leaves no trace at all.
-rm -rf /tmp/srs-noarch
-python3 tools/srs_init.py /tmp/srs-noarch --defaults --areas APP \
+rm -rf $WORK/srs-noarch
+python3 tools/srs_init.py $WORK/srs-noarch --defaults --areas APP \
     --ci none --arch no > /dev/null 2>&1
 for f in arch srs-dd/tools/srs_cli/read/arch.py .claude/skills/srs-arch; do
-    [ -e "/tmp/srs-noarch/$f" ] \
+    [ -e "$WORK/srs-noarch/$f" ] \
         && { echo "FAIL FR-ARCH-120 — --arch no still installed $f"; exit 1; }
 done
 
 # srs-end: FR-ARCH-170, FR-CI-010, FR-GND-370, FR-CI-180
 # --- verifies: FR-ARCH-130 — an upgrade adds it only when asked, and says
 # --- how to ask.
-python3 tools/srs_init.py /tmp/srs-noarch --defaults \
-    > /tmp/arch-upgrade.log 2>&1
-[ -e /tmp/srs-noarch/arch ] \
+python3 tools/srs_init.py $WORK/srs-noarch --defaults \
+    > $WORK/arch-upgrade.log 2>&1
+[ -e $WORK/srs-noarch/arch ] \
     && { echo "FAIL FR-ARCH-130 — an upgrade added the layer unasked"; exit 1; }
-grep -qF -- "--arch yes" /tmp/arch-upgrade.log \
+grep -qF -- "--arch yes" $WORK/arch-upgrade.log \
     || { echo "FAIL FR-ARCH-130 — the upgrade did not say how to add the layer"
-         cat /tmp/arch-upgrade.log; exit 1; }
-python3 tools/srs_init.py /tmp/srs-noarch --defaults --arch yes \
+         cat $WORK/arch-upgrade.log; exit 1; }
+python3 tools/srs_init.py $WORK/srs-noarch --defaults --arch yes \
     > /dev/null 2>&1
-[ -f /tmp/srs-noarch/arch/arch-config.json ] \
+[ -f $WORK/srs-noarch/arch/arch-config.json ] \
     || { echo "FAIL FR-ARCH-130 — --arch yes did not add the layer"; exit 1; }
 
 # --- An element file a project wrote is never overwritten by an upgrade.
@@ -1401,8 +1418,8 @@ python3 tools/srs_init.py "$AT" --defaults > /dev/null 2>&1
 [ "$(cksum < "$AT/arch/00-elements.md")" = "$before" ] \
     || { echo "FAIL — an upgrade overwrote an element file the project wrote"
          exit 1; }
-python3 tools/srs_init.py "$AT" --defaults --arch no > /tmp/arch-no.log 2>&1
-grep -qF "does not remove a layer that is already there" /tmp/arch-no.log \
+python3 tools/srs_init.py "$AT" --defaults --arch no > $WORK/arch-no.log 2>&1
+grep -qF "does not remove a layer that is already there" $WORK/arch-no.log \
     || { echo "FAIL — --arch no was silently ignored on a target that has one"
          exit 1; }
 
@@ -1413,7 +1430,7 @@ echo "installer-smoke: the architecture layer is offered, complete and quiet"
 # --- the map as it gates the matrix: regenerated, and the commit refused
 # --- while the copy being committed is not the checker's. Only where the
 # --- project keeps the layer, decided at every commit by its configuration.
-HT=/tmp/srs-hook-layers
+HT=$WORK/srs-hook-layers
 rm -rf "$HT"
 python3 tools/srs_init.py "$HT" --defaults --areas APP --grounds yes --arch yes > /dev/null 2>&1
 # An element carrying the placeholder requirement, so that the map has
@@ -1428,15 +1445,15 @@ open(path, 'w', encoding='utf-8').write(
 PY3
 hook_in() {
     rc=0
-    ( cd "$1" && sh .githooks/pre-commit ) > /tmp/hook-layers.log 2>&1 || rc=$?
+    ( cd "$1" && sh .githooks/pre-commit ) > $WORK/hook-layers.log 2>&1 || rc=$?
 }
 refused() {
-    [ "$rc" = 1 ] && grep -qF "spec gate: $1 was regenerated and differs from what git holds — stage it and commit again." /tmp/hook-layers.log \
-        || { echo "FAIL $2 — the hook did not refuse over $1 ($3)"; cat /tmp/hook-layers.log; exit 1; }
+    [ "$rc" = 1 ] && grep -qF "spec gate: $1 was regenerated and differs from what git holds — stage it and commit again." $WORK/hook-layers.log \
+        || { echo "FAIL $2 — the hook did not refuse over $1 ($3)"; cat $WORK/hook-layers.log; exit 1; }
 }
 passed() {
     [ "$rc" = 0 ] || { echo "FAIL $1 — the hook refused a commit it should pass ($2)"
-                       cat /tmp/hook-layers.log; exit 1; }
+                       cat $WORK/hook-layers.log; exit 1; }
 }
 ( cd "$HT" && git init -q . && srs-dd/spec check > /dev/null \
   && ./srs-dd/spec grounds > /dev/null && ./srs-dd/spec arch > /dev/null && git add -A )
@@ -1476,13 +1493,13 @@ hook_in "$HT"; passed "FR-GND-570/FR-ARCH-300" "everything the one refusal named
 # Without the layers the hook runs neither checker. A register added later
 # is gated from the first commit after its configuration appears, with the
 # hook as it was installed.
-NT=/tmp/srs-hook-nolayers
+NT=$WORK/srs-hook-nolayers
 rm -rf "$NT"
 python3 tools/srs_init.py "$NT" --defaults --areas APP > /dev/null 2>&1
 ( cd "$NT" && git init -q . && srs-dd/spec check > /dev/null && git add -A )
 hook_in "$NT"; passed "FR-GND-570/FR-ARCH-300" "a project keeping neither layer"
-absent "Dashboard rewritten" /tmp/hook-layers.log
-absent "Map rewritten" /tmp/hook-layers.log
+absent "Dashboard rewritten" $WORK/hook-layers.log
+absent "Map rewritten" $WORK/hook-layers.log
 [ ! -e "$NT/grounds" ] && [ ! -e "$NT/arch" ] \
     || { echo "FAIL FR-GND-570/FR-ARCH-300 — the hook created a layer the project does not keep"; exit 1; }
 before=$(cksum < "$NT/.githooks/pre-commit")
@@ -1499,26 +1516,26 @@ echo "installer-smoke: the hook refuses a stale dashboard or map where the proje
 # --- underscore is accepted where the installer asks for areas and found where
 # --- it adopts a specification that already uses one, in a folder grouping
 # --- areas; a name the grammar refuses stops the install before it writes.
-UT=/tmp/srs-underscore
+UT=$WORK/srs-underscore
 rm -rf "$UT"
-python3 tools/srs_init.py "$UT" --defaults --areas MAP_ILAND,APP --ci none > /tmp/und-fresh.log 2>&1 \
-    || { echo "FAIL IF-SPEC-040 — a fresh install refused an area of two words"; cat /tmp/und-fresh.log; exit 1; }
+python3 tools/srs_init.py "$UT" --defaults --areas MAP_ILAND,APP --ci none > $WORK/und-fresh.log 2>&1 \
+    || { echo "FAIL IF-SPEC-040 — a fresh install refused an area of two words"; cat $WORK/und-fresh.log; exit 1; }
 grep -q "^### FR-MAP_ILAND-010 " "$UT/specs/10-fr-map_iland.md" \
     || { echo "FAIL IF-SPEC-040 — the placeholder of an area of two words was not written"; exit 1; }
-( cd "$UT" && srs-dd/spec check --no-write ) > /tmp/und-check.log 2>&1 \
-    || { echo "FAIL IF-SPEC-040 — the installed project's checker refuses its own area"; cat /tmp/und-check.log; exit 1; }
+( cd "$UT" && srs-dd/spec check --no-write ) > $WORK/und-check.log 2>&1 \
+    || { echo "FAIL IF-SPEC-040 — the installed project's checker refuses its own area"; cat $WORK/und-check.log; exit 1; }
 rm -rf "$UT"
 for bad in MAP_ MAP__ILAND map_iland; do
-    rc=0; python3 tools/srs_init.py "$UT" --defaults --areas "$bad" --ci none > /tmp/und-bad.log 2>&1 || rc=$?
-    [ "$rc" = 2 ] && grep -q "its words joined by single underscores" /tmp/und-bad.log \
-        || { echo "FAIL IF-SPEC-040 — the area $bad was not refused with exit 2 (exit $rc)"; cat /tmp/und-bad.log; exit 1; }
+    rc=0; python3 tools/srs_init.py "$UT" --defaults --areas "$bad" --ci none > $WORK/und-bad.log 2>&1 || rc=$?
+    [ "$rc" = 2 ] && grep -q "its words joined by single underscores" $WORK/und-bad.log \
+        || { echo "FAIL IF-SPEC-040 — the area $bad was not refused with exit 2 (exit $rc)"; cat $WORK/und-bad.log; exit 1; }
     [ ! -e "$UT/specs" ] || { echo "FAIL IF-SPEC-040 — a refused area left files behind"; exit 1; }
 done
 mkdir -p "$UT/specs/MAPS"
 printf '### FR-MAP_ILAND-010 — An island\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\ndepends_on: [FR-MAP_ILAND-020]\n```\n\nThe map **shall** hold an island.\n\n### FR-MAP_ILAND-020 — A shore\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe map **shall** draw a shore.\n' \
     > "$UT/specs/MAPS/10-fr-map_iland.md"
-python3 tools/srs_init.py "$UT" --defaults --ci none > /tmp/und-adopt.log 2>&1 \
-    || { echo "FAIL IF-SPEC-040 — adopting a specification with an area of two words failed"; cat /tmp/und-adopt.log; exit 1; }
+python3 tools/srs_init.py "$UT" --defaults --ci none > $WORK/und-adopt.log 2>&1 \
+    || { echo "FAIL IF-SPEC-040 — adopting a specification with an area of two words failed"; cat $WORK/und-adopt.log; exit 1; }
 grep -q '"MAP_ILAND"' "$UT/specs/srs-config.json" \
     || { echo "FAIL IF-SPEC-040 — adoption did not find the area of two words"; cat "$UT/specs/srs-config.json"; exit 1; }
 rm -rf "$UT"

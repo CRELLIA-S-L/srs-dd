@@ -403,6 +403,7 @@ All project settings live in `specs/srs-config.json`; any key absent from the fi
 | `line_width` | absent | The width this project's code follows, in columns. Written at install from what the project already states elsewhere; absent where it states nothing, and never guessed. Read by the agent guides, not by any gate — checking source formatting is a linter's job |
 | `code_roots` | `["src"]` | Where production code lives; used for orphan detection and annotation scanning |
 | `test_roots` | `["tests"]` | Additional roots scanned for annotations |
+| `checks_at_once` | `auto` | How many of this project's checks `srs-dd/spec checks` runs at the same time, written as a count or as `auto` for as many as the machine can run at once — a container's share of a processor is in nothing a machine answers about itself, so a run under one writes the count. As many as the machine can run at once where the project declares none: a check that writes where another check writes passes alone, fails beside its neighbour, and is run one at a time by writing `1` |
 | `code_extensions` | `[".py", ".ts", …]` | File extensions treated as source files |
 | `framework_url` | the framework's own address | Where `srs-dd/spec upgrade` fetches the framework from. Written at install time from the installing clone's remote; edit it if you install from a fork |
 | `repo_url` | `""` | Blob-URL prefix for links to code, e.g. `https://gitlab.com/acme/app/-/blob/main`. Read where a page is rendered, and overridden by `srs-dd/spec page --repo-url` — the checker ignores it |
@@ -474,6 +475,24 @@ Every operation the command performs is listed by `srs-dd/spec --help`.
 Parser notes: fenced code blocks are opaque — headings, modal verbs, and rationale markers inside them are ignored.
 Backtick fences follow the CommonMark length rule (a block opened with N backticks closes only on a run of at least N); tilde fences (`~~~`) are not recognized — use backticks in specification files.
 
+## Running the checks
+
+```
+srs-dd/spec checks
+```
+
+Every file of checks the verification document names is run, as many at a time as `checks_at_once` declares — a count, or `auto` for as many as the machine can run at once, which is what a project declaring nothing is read as declaring, and `1` for one after another.
+A check that failed does not stop the ones after it: the whole set runs, and the answer names each that failed with the code it ended on and the end of what it said.
+Each check is handed a directory of its own, which exists, is empty, and is named in its environment as `SRS_DD_WORK`; the root those were made under is removed when every check passed, and kept and named in the answer when one failed.
+
+**A check is written to run beside its neighbours.** Three rules follow, and they are the project's to keep: nothing in the engine enforces them.
+
+- Everything a check writes goes under `$SRS_DD_WORK`. A fixed path is a path two checks can hold at once, and a check that passes alone then fails beside its neighbour — usually the one whose turn came second, which makes the wrong one of the two look broken.
+- A check reads that name and falls back where it is unset, so that running it on its own still works: `WORK=${SRS_DD_WORK:-/tmp}` in a shell check, `os.environ.get("SRS_DD_WORK", "/tmp")` in a Python one.
+- A check does not write into the repository it is checking, and does not depend on another check having run, not having run, or having left anything behind.
+
+A project whose checks were written before any of this declares `checks_at_once` as `1` and converts them at its own pace.
+
 ## What not to do
 
 - Do not edit `90-traceability.md` by hand.
@@ -483,3 +502,4 @@ Backtick fences follow the CommonMark length rule (a block opened with N backtic
 - Do not keep two sources of truth: if something is described here, other documents must not restate it.
 - Do not mark a file with `file implements:` or `file verifies:` for a requirement it does not carry as a whole.
 - Do not annotate a file that does not carry out the requirement.
+- Do not write a check that only works when nothing runs beside it: everything it writes goes under the directory it is handed.

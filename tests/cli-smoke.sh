@@ -11,6 +11,7 @@
 # leaves the tree it was run in dirty.
 set -eo pipefail
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 
 # verifies: FR-DB-010
 python3 srs-dd/spec cite FR-DB-010 | grep -q "FR-DB-010 — One command, and the first argument names the operation"
@@ -18,7 +19,7 @@ python3 srs-dd/spec vocabulary | grep -q "modal verbs"
 # srs-end: FR-DB-010
 
 # verifies: FR-DB-040, IF-DB-030, FR-DB-100
-COPY=/tmp/srs-cli
+COPY=$WORK/srs-cli
 rm -rf "$COPY"
 mkdir -p "$COPY"
 cp -R srs-dd "$COPY/srs-dd"
@@ -149,7 +150,7 @@ test "$CODE" = "2"
 # warning to price and the copy is where one can be added — the whole tree,
 # since the fields of a real specification name skills and templates as
 # well as tools, and a partial copy fails for reasons of its own.
-STRICT=/tmp/srs-cli-strict
+STRICT=$WORK/srs-cli-strict
 rm -rf "$STRICT"
 mkdir -p "$STRICT"
 tar --exclude ./.git --exclude ./.srs-site --exclude ./public -cf - . | ( cd "$STRICT" && tar -xf - )
@@ -210,7 +211,7 @@ rm -rf "$STRICT"
 # not load, which the loader says out loud and the contract prices at 2 — a
 # call that could not run at all — where the import's own traceback would tell
 # the caller nothing and exit 1.
-NOLAYER=/tmp/srs-cli-nolayer
+NOLAYER=$WORK/srs-cli-nolayer
 rm -rf "$NOLAYER"
 mkdir -p "$NOLAYER"
 cp -R srs-dd "$NOLAYER/srs-dd"
@@ -258,7 +259,7 @@ assert any("FR-DB-010" in line for line in d["lines"]), d
 # verifies: FR-DB-050, FR-DB-060, FR-DB-080, FR-DB-070
 # Against a copy again: the three failures have to be placed in the
 # directory to happen, and this repository's own payload stays clean.
-COPY=/tmp/srs-cli
+COPY=$WORK/srs-cli
 rm -rf "$COPY"
 mkdir -p "$COPY"
 cp -R srs-dd "$COPY/srs-dd"
@@ -325,7 +326,7 @@ rm -rf "$COPY"
 # verifies: NFR-DB-010
 # Copied, not installed: no package metadata is written anywhere, and both
 # ways of starting the file work — by the interpreter and by its own shebang.
-COPY=/tmp/srs-cli
+COPY=$WORK/srs-cli
 rm -rf "$COPY"
 mkdir -p "$COPY"
 cp -R srs-dd "$COPY/srs-dd"

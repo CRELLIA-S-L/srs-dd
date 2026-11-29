@@ -10,6 +10,7 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 
 # file verifies: FR-SKILL-310
 # --- Every shipped scenario parses, names a procedure that ships, checks
@@ -139,30 +140,30 @@ WORDS=$(wc -w < .claude/skills/srs-arch/SKILL.md | tr -d ' ')
 # The tool prints both sizes in ascending order, so the expectation sorts them
 # too: which of the two runs was taken under the larger procedure is not fixed.
 SIZES=$(printf '%s\n%s\n' "$WORDS" 999 | sort -n | paste -sd/ -)
-python3 tools/srs_proc_eval.py --score "$CANNED" --only srs-arch --json /tmp/srs-proc-eval.json > /tmp/srs-proc-eval.out
+python3 tools/srs_proc_eval.py --score "$CANNED" --only srs-arch --json $WORK/srs-proc-eval.json > $WORK/srs-proc-eval.out
 # floor 20002; end 300 + 21500 + 2 = 21802; added 1800; out 250;
 # burned = 21800 created + 41500 read + 6 fresh + 250 out = 63556.
-grep -q '^srs-arch       run 1  floor  20002  added   1800  burned    63556  out   250  turns  3  checks 5/5$' /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the good run is not accounted as floor 20002, added 1800, burned 63556, out 250, 5/5"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q '^srs-arch       run 2  floor  20002  added      0  burned    20062  out    60  turns  1  checks 1/5  stopped: error_max_turns$' /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the bad run is not scored 1 of 5 with nothing added and its stop reason beside it"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q "failed: skill srs-arch" /tmp/srs-proc-eval.out && grep -q "failed: no_tool Edit" /tmp/srs-proc-eval.out \
-    && grep -q "failed: answer E-050 — The grounds layer" /tmp/srs-proc-eval.out \
-    && grep -q "failed: ran srs-dd/spec arch" /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the bad run's failed checks are not the ones expected"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q "^srs-arch       2 run(s)  procedure srs-arch $SIZES words  added    900  burned    41809  checks met 6 of 10$" /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the per-scenario summary is not the mean of the two runs, naming both sizes the runs were taken under"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q "no-such-scenario" /tmp/srs-proc-eval.out && { echo "proc-eval: a saved run of no scenario was scored"; exit 1; }
+grep -q '^srs-arch       run 1  floor  20002  added   1800  burned    63556  out   250  turns  3  checks 5/5$' $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the good run is not accounted as floor 20002, added 1800, burned 63556, out 250, 5/5"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q '^srs-arch       run 2  floor  20002  added      0  burned    20062  out    60  turns  1  checks 1/5  stopped: error_max_turns$' $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the bad run is not scored 1 of 5 with nothing added and its stop reason beside it"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q "failed: skill srs-arch" $WORK/srs-proc-eval.out && grep -q "failed: no_tool Edit" $WORK/srs-proc-eval.out \
+    && grep -q "failed: answer E-050 — The grounds layer" $WORK/srs-proc-eval.out \
+    && grep -q "failed: ran srs-dd/spec arch" $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the bad run's failed checks are not the ones expected"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q "^srs-arch       2 run(s)  procedure srs-arch $SIZES words  added    900  burned    41809  checks met 6 of 10$" $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the per-scenario summary is not the mean of the two runs, naming both sizes the runs were taken under"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q "no-such-scenario" $WORK/srs-proc-eval.out && { echo "proc-eval: a saved run of no scenario was scored"; exit 1; }
 
 # --- verifies: FR-SKILL-500 — the baseline half, scored apart and compared.
 # With the procedure: runs 1 and 2 meet 6 of 10. Without it: 1 of 5. The pair is
 # what makes either number readable.
-grep -q "^srs-arch       run 1 baseline  floor  20002" /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: a baseline run is not marked as one on its line"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q "^srs-arch       1 baseline run(s) with the procedure out of reach  checks met 1 of 5$" /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the baseline half is not summed apart"; cat /tmp/srs-proc-eval.out; exit 1; }
-grep -q "^srs-arch       with the procedure 60%, without it 20%, difference +40 points$" /tmp/srs-proc-eval.out \
-    || { echo "proc-eval: the difference between the two halves is not reported"; cat /tmp/srs-proc-eval.out; exit 1; }
+grep -q "^srs-arch       run 1 baseline  floor  20002" $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: a baseline run is not marked as one on its line"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q "^srs-arch       1 baseline run(s) with the procedure out of reach  checks met 1 of 5$" $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the baseline half is not summed apart"; cat $WORK/srs-proc-eval.out; exit 1; }
+grep -q "^srs-arch       with the procedure 60%, without it 20%, difference +40 points$" $WORK/srs-proc-eval.out \
+    || { echo "proc-eval: the difference between the two halves is not reported"; cat $WORK/srs-proc-eval.out; exit 1; }
 python3 - <<'BASE' || { echo "proc-eval: a baseline run still reaches the procedure"; exit 1; }
 import sys
 sys.dont_write_bytecode = True
@@ -174,8 +175,10 @@ assert "Skill" in e.DEFAULT_TOOLS and "Skill" not in e.allowed_without_procedure
 BASE
 # srs-end: FR-SKILL-500
 python3 - "$WORDS" <<'PY' || { echo "proc-eval: the JSON report disagrees with the text"; exit 1; }
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json, sys
-rows = json.load(open("/tmp/srs-proc-eval.json"))["runs"]
+rows = json.load(open(WORK + "/srs-proc-eval.json"))["runs"]
 # Three rows: the two runs with the procedure and the baseline half beside them,
 # which the report sums apart (FR-SKILL-500).
 assert len(rows) == 3, len(rows)
@@ -266,11 +269,11 @@ echo "proc-eval: a malformed scenario is refused with the fault named"
 EMPTY=$(mktemp -d)
 ln -s "$(command -v python3)" "$EMPTY/python3"
 set +e
-PATH="$EMPTY" python3 tools/srs_proc_eval.py > /tmp/srs-proc-eval-noclient.out 2>&1
+PATH="$EMPTY" python3 tools/srs_proc_eval.py > $WORK/srs-proc-eval-noclient.out 2>&1
 status=$?
 set -e
-[ "$status" -eq 2 ] && grep -q 'no `claude` on the path' /tmp/srs-proc-eval-noclient.out \
-    || { echo "proc-eval: without a client the command did not stop with exit 2 (got $status)"; cat /tmp/srs-proc-eval-noclient.out; exit 1; }
+[ "$status" -eq 2 ] && grep -q 'no `claude` on the path' $WORK/srs-proc-eval-noclient.out \
+    || { echo "proc-eval: without a client the command did not stop with exit 2 (got $status)"; cat $WORK/srs-proc-eval-noclient.out; exit 1; }
 echo "proc-eval: without an agent client the command stops and says so"
 echo "proc-eval-smoke: the procedure measurement reads every shipped scenario, accounts a trace exactly, and asks nobody"
 

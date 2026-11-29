@@ -21,26 +21,27 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-rewrite-prose
+LAB=$WORK/srs-rewrite-prose
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
 HELD=specs/01-introduction.md
 
 writes() {
-    if ! ./srs-dd/spec rewrite "${@:2}" > /tmp/rewrite-prose.log 2>&1; then
-        echo "FAIL FR-SPEC-290 — $1 was refused"; cat /tmp/rewrite-prose.log; exit 1
+    if ! ./srs-dd/spec rewrite "${@:2}" > $WORK/rewrite-prose.log 2>&1; then
+        echo "FAIL FR-SPEC-290 — $1 was refused"; cat $WORK/rewrite-prose.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused seven calls for
 # one reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec rewrite "${@:3}" > /tmp/rewrite-prose.log 2>&1; then
-        echo "FAIL FR-SPEC-290 — $1 was written rather than refused"; cat /tmp/rewrite-prose.log; exit 1
+    if ./srs-dd/spec rewrite "${@:3}" > $WORK/rewrite-prose.log 2>&1; then
+        echo "FAIL FR-SPEC-290 — $1 was written rather than refused"; cat $WORK/rewrite-prose.log; exit 1
     fi
-    grep -qF "spec rewrite: $2" /tmp/rewrite-prose.log \
-        || { echo "FAIL FR-SPEC-290 — $1 was refused in other words than its own"; cat /tmp/rewrite-prose.log; exit 1; }
+    grep -qF "spec rewrite: $2" $WORK/rewrite-prose.log \
+        || { echo "FAIL FR-SPEC-290 — $1 was refused in other words than its own"; cat $WORK/rewrite-prose.log; exit 1; }
 }
 
 # verifies: FR-SPEC-290
@@ -51,11 +52,11 @@ What this project covers, and what it leaves to the people around it.
 
 A second paragraph, which is part of the body.
 TEXT
-grep -qF "introduction — 1.2 Scope rewritten" /tmp/rewrite-prose.log \
+grep -qF "introduction — 1.2 Scope rewritten" $WORK/rewrite-prose.log \
     || { echo "FAIL FR-SPEC-290 — the answer does not name the document and the section"
-         cat /tmp/rewrite-prose.log; exit 1; }
+         cat $WORK/rewrite-prose.log; exit 1; }
 # The document and the section, not the file of the specification.
-absent "01-introduction" /tmp/rewrite-prose.log
+absent "01-introduction" $WORK/rewrite-prose.log
 python3 - <<'PY'
 import sys
 
@@ -106,9 +107,9 @@ grep -qF "Старые классы." specs/02-overview.md \
 writes "a record's statement" FR-CORE-010 statement <<'TEXT'
 The system **shall** carry the thing.
 TEXT
-grep -qF "FR-CORE-010 — statement rewritten" /tmp/rewrite-prose.log \
+grep -qF "FR-CORE-010 — statement rewritten" $WORK/rewrite-prose.log \
     || { echo "FAIL FR-SPEC-290 — a record is no longer rewritten by this operation"
-         cat /tmp/rewrite-prose.log; exit 1; }
+         cat $WORK/rewrite-prose.log; exit 1; }
 
 # Every refusal, with the document left byte for byte.
 BEFORE=$(cksum < "$HELD")

@@ -15,8 +15,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-measure
+LAB=$WORK/srs-measure
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds yes --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -70,18 +71,18 @@ The requirement rests on the hypothesis above.
 MD
 
 measures() {
-    if ! ./srs-dd/spec grounds "${@:2}" > /tmp/measure.log 2>&1; then
-        echo "FAIL FR-GND-590 — $1 was refused"; cat /tmp/measure.log; exit 1
+    if ! ./srs-dd/spec grounds "${@:2}" > $WORK/measure.log 2>&1; then
+        echo "FAIL FR-GND-590 — $1 was refused"; cat $WORK/measure.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused eight calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec grounds "${@:3}" > /tmp/measure.log 2>&1; then
-        echo "FAIL FR-GND-590 — $1 was written rather than refused"; cat /tmp/measure.log; exit 1
+    if ./srs-dd/spec grounds "${@:3}" > $WORK/measure.log 2>&1; then
+        echo "FAIL FR-GND-590 — $1 was written rather than refused"; cat $WORK/measure.log; exit 1
     fi
-    grep -qF "spec grounds: $2" /tmp/measure.log \
-        || { echo "FAIL FR-GND-590 — $1 was refused in other words than its own"; cat /tmp/measure.log; exit 1; }
+    grep -qF "spec grounds: $2" $WORK/measure.log \
+        || { echo "FAIL FR-GND-590 — $1 was refused in other words than its own"; cat $WORK/measure.log; exit 1; }
 }
 
 # verifies: FR-GND-590
@@ -89,10 +90,10 @@ refuses() {
 # format declares, and the day is the day of whoever ran the call.
 absent "verdict" "$HELD"
 measures "the first measurement" --measured H-010 --value 0.38 --sample 42 --verdict supported --by @kira
-grep -qF "H-010 measured" /tmp/measure.log \
-    || { echo "FAIL FR-GND-590 — the answer does not name the hypothesis"; cat /tmp/measure.log; exit 1; }
+grep -qF "H-010 measured" $WORK/measure.log \
+    || { echo "FAIL FR-GND-590 — the answer does not name the hypothesis"; cat $WORK/measure.log; exit 1; }
 # The hypothesis the measurement is about, not the file of the register.
-absent "10-hypotheses" /tmp/measure.log
+absent "10-hypotheses" $WORK/measure.log
 grep -qF "| date | value | n | verdict | by |" "$HELD" \
     || { echo "FAIL FR-GND-590 — the table was not opened with the heading the format declares"; cat "$HELD"; exit 1; }
 grep -qF "| $TODAY | 0.38 | 42 | supported | @kira |" "$HELD" \
@@ -121,10 +122,10 @@ PY
 
 # What the write is for: the register's own checker reads the rows without a
 # word about their form.
-./srs-dd/spec grounds --no-write > /tmp/measure.check 2>&1 || true
-absent "cannot be read" /tmp/measure.check
-absent "is not one a measurement can reach" /tmp/measure.check
-absent "as wide as its heading" /tmp/measure.check
+./srs-dd/spec grounds --no-write > $WORK/measure.check 2>&1 || true
+absent "cannot be read" $WORK/measure.check
+absent "is not one a measurement can reach" $WORK/measure.check
+absent "as wide as its heading" $WORK/measure.check
 
 # Every refusal, with the register left byte for byte.
 BEFORE=$(cksum < "$HELD")
@@ -155,9 +156,9 @@ mkdir -p bare/specs
 cp -R srs-dd bare/
 ( cd bare || exit 9
   ./srs-dd/spec grounds --measured H-010 --value 1 --sample 2 --verdict supported --by me \
-    > /tmp/measure.log 2>&1 && exit 1
-  grep -qF "spec grounds: this project keeps no grounds register" /tmp/measure.log || exit 1
-) || { echo "FAIL FR-GND-590 — a project with no register was not refused with the reason"; cat /tmp/measure.log; exit 1; }
+    > $WORK/measure.log 2>&1 && exit 1
+  grep -qF "spec grounds: this project keeps no grounds register" $WORK/measure.log || exit 1
+) || { echo "FAIL FR-GND-590 — a project with no register was not refused with the reason"; cat $WORK/measure.log; exit 1; }
 rm -rf bare
 # srs-end: FR-GND-590
 

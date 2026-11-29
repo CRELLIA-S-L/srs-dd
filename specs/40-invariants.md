@@ -1109,3 +1109,29 @@ What it leaves is everything the checker cannot see: `FR-CHK-110` makes a fenced
 
 `INV-SPEC-070` is the part that drifts first, because width is the one rule a writer applies to a line rather than copies from one.
 A reader who takes the example at `srs-dd/standard.md` for the shape of a record takes a statement broken in the middle of a sentence for the shape of a statement.
+
+### INV-CI-010 — A check names no fixed place to work
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-CI-030]
+refines: []
+conflicts_with: []
+code: [tests/fixed-places.sh]
+tests: [tests/fixed-places.sh]
+created: 2026-11-27
+```
+
+A source file under this repository's declared test roots **shall** name no path under the system's temporary directory, except as the fallback of `SRS_DD_WORK` where that name is unset.
+
+**Rationale.** `IF-CI-030` hands every check a place of its own and the standard's *Running the checks* says a check writes there and nowhere else, and nothing holds it to that: forty of this repository's checks named a fixed path under the system's temporary directory until they were converted by hand, and the next one written from the shape of an older one would name one again and pass for as long as nothing ran beside it.
+
+The subject is this repository rather than any project, because `ADR-0123` left this framework's own conventions out of what a stranger's checks are held to; for a project that installs the framework the rule stays what the standard says it is, which is advice.
+
+The declared test roots rather than everywhere this repository keeps a file of checks, because the roots are what the engine already reads and where a check written tomorrow lands. `tools/test_lib.sh`, which thirty-five of the checks source, and the three drivers of the evaluations are files of checks by a plain reading of the words and stand outside this on purpose: the code roots that hold them hold the viewer as well, whose comments explain how the other name of that directory resolves, and a rule reaching there would redden an explanation. Those four are held by review, and the narrower subject is the one a reading answers without a judgement about each file it meets.
+
+Over what a file names rather than over what it writes, because what it writes is a property of a run and the text is what a gate can read; `FR-CI-090` already holds the neighbouring half, that a suite leaves this repository alone while it works on a target. The exception is the fallback and not the name, since a check has to keep working when somebody runs it on its own.
+
+A path a check assembles while it runs is invisible to this, and that is accepted: the rule is for the check written from the shape of another one, which is the thing that happens.

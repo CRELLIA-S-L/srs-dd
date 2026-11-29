@@ -57,5 +57,6 @@
   ],
   "rationale_markers": [
     "Rationale"
-  ]
+  ],
+  "checks_at_once": "auto"
 }

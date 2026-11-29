@@ -23,6 +23,7 @@ The checks are the other half, and a green set certifies what it covers, which m
 ## Each pass
 
 One requirement's worth of change, with its tests in the same pass: bundled changes hide which one worked.
+A check written in a pass runs beside its neighbours and writes only under the directory it is handed, which *Running the checks* in `srs-dd/standard.md` states: a check naming a fixed path passes alone and fails in the set, where the one that fails is often not the one at fault.
 
 1. **Build it** — `.claude/skills/srs/SKILL.md`, whole, including the step that closes the loop: the status, the `code` and `tests` fields and the annotations in the same set of edits as the code. A pass that leaves the loop open is a pass somebody does twice.
 2. **Run the whole set, not what you touched** — `.claude/skills/srs-check/SKILL.md` derives it from the requirements the change touched and offers exactly that; nothing runs unasked, which is SRS-DD-ART-030 of `srs-dd/method.md`. Fixes break neighbours, which is the reason this repeats at all.

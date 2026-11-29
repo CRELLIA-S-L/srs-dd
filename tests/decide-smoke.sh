@@ -16,8 +16,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-decide
+LAB=$WORK/srs-decide
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -28,8 +29,8 @@ TODAY=$(date +%F)
 # guard written after the heredoc operator would take the record as its own
 # standard input.
 writes() {
-    if ! ./srs-dd/spec decide "${@:2}" > /tmp/decide.log 2>&1; then
-        echo "FAIL FR-SPEC-260 — $1 was refused"; cat /tmp/decide.log; exit 1
+    if ! ./srs-dd/spec decide "${@:2}" > $WORK/decide.log 2>&1; then
+        echo "FAIL FR-SPEC-260 — $1 was refused"; cat $WORK/decide.log; exit 1
     fi
 }
 
@@ -50,25 +51,25 @@ Two readers of the same state disagree about whether it is the first launch.
 
 A flag written once, because the alternative asks the clock.
 BLOCK
-grep -qF "ADR-0001 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — the first decision was not written under the first number"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0001 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — the first decision was not written under the first number"; cat $WORK/decide.log; exit 1; }
 # The record the caller addressed, not the file it landed in.
-absent "specs/adr" /tmp/decide.log
+absent "specs/adr" $WORK/decide.log
 RECORD=specs/adr/ADR-0001-the-greeting-is-written-once-and-shown-on-first-launch.md
 [ -f "$RECORD" ] \
     || { echo "FAIL FR-SPEC-260 — the record is not in a file of its own named by its number"; ls specs/adr; exit 1; }
 
 # The head is the operation's: the heading a decision is found by, the status
 # the call gave, the day it was written, and the requirements it is about.
-head -5 "$RECORD" > /tmp/decide.head
-cat > /tmp/decide.want <<MD
+head -5 "$RECORD" > $WORK/decide.head
+cat > $WORK/decide.want <<MD
 # ADR-0001 — The greeting is written once and shown on first launch
 
 - **Status:** accepted
 - **Date:** $TODAY
 - **Related requirements:** FR-CORE-010
 MD
-diff -u /tmp/decide.want /tmp/decide.head \
+diff -u $WORK/decide.want $WORK/decide.head \
     || { echo "FAIL FR-SPEC-260 — the head is not the one shape every reading of a decision accepts"; exit 1; }
 # The body under it, as the call wrote it and no shorter.
 grep -qF "## Context and problem statement" "$RECORD" \
@@ -78,12 +79,12 @@ grep -qF "A flag written once, because the alternative asks the clock." "$RECORD
 
 # What the write is for: the engine reads back what it wrote, by the number
 # alone, and the requirement the record names reaches it from the other end.
-./srs-dd/spec cite ADR-0001 > /tmp/decide.cite 2>&1
-grep -qF "ADR-0001 — The greeting is written once and shown on first launch (accepted)" /tmp/decide.cite \
-    || { echo "FAIL FR-SPEC-260 — the written record is not one the citation reads"; cat /tmp/decide.cite; exit 1; }
-./srs-dd/spec show FR-CORE-010 --fields decisions > /tmp/decide.named 2>&1
-grep -qF "ADR-0001" /tmp/decide.named \
-    || { echo "FAIL FR-SPEC-260 — the requirement the record is about does not reach it"; cat /tmp/decide.named; exit 1; }
+./srs-dd/spec cite ADR-0001 > $WORK/decide.cite 2>&1
+grep -qF "ADR-0001 — The greeting is written once and shown on first launch (accepted)" $WORK/decide.cite \
+    || { echo "FAIL FR-SPEC-260 — the written record is not one the citation reads"; cat $WORK/decide.cite; exit 1; }
+./srs-dd/spec show FR-CORE-010 --fields decisions > $WORK/decide.named 2>&1
+grep -qF "ADR-0001" $WORK/decide.named \
+    || { echo "FAIL FR-SPEC-260 — the requirement the record is about does not reach it"; cat $WORK/decide.named; exit 1; }
 
 # The next free number, counted over the log and not over what any file holds;
 # and a call that names no requirement writes no line saying it names one.
@@ -92,17 +93,17 @@ writes "a second decision" --status принято <<'BLOCK'
 
 Причина в том, что второй читатель спрашивает часы.
 BLOCK
-grep -qF "ADR-0002 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — the second decision did not take the next free number"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0002 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — the second decision did not take the next free number"; cat $WORK/decide.log; exit 1; }
 # A title in whatever language the project writes keeps its own words in the
 # name: a name computed from one alphabet would be a number and nothing.
 SECOND=specs/adr/ADR-0002-снимок-состояния-пишется-один-раз.md
 [ -f "$SECOND" ] \
     || { echo "FAIL FR-SPEC-260 — a title outside one alphabet lost its words in the file name"; ls specs/adr; exit 1; }
 # The status is cited as the project wrote it, never translated.
-./srs-dd/spec cite ADR-0002 > /tmp/decide.cite 2>&1
-grep -qF "(принято)" /tmp/decide.cite \
-    || { echo "FAIL FR-SPEC-260 — the status the call gave is not what comes back"; cat /tmp/decide.cite; exit 1; }
+./srs-dd/spec cite ADR-0002 > $WORK/decide.cite 2>&1
+grep -qF "(принято)" $WORK/decide.cite \
+    || { echo "FAIL FR-SPEC-260 — the status the call gave is not what comes back"; cat $WORK/decide.cite; exit 1; }
 absent "Related requirements" "$SECOND"
 
 # A long title is cut at a word rather than inside one, and the record is
@@ -111,8 +112,8 @@ writes "a third decision" --status accepted <<'BLOCK'
 The engine reads the register of grounds and the architecture layer through one shared parser
 Short.
 BLOCK
-grep -qF "ADR-0003 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — a third decision was not written"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0003 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — a third decision was not written"; cat $WORK/decide.log; exit 1; }
 THIRD=$(ls specs/adr/ADR-0003-*.md)
 case "$(basename "$THIRD" .md)" in
     *-layer) : ;;
@@ -126,8 +127,8 @@ The engine's own word stays one word in a name
 
 A body.
 BLOCK
-grep -qF "ADR-0004 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — a fourth decision was not written"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0004 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — a fourth decision was not written"; cat $WORK/decide.log; exit 1; }
 [ -f specs/adr/ADR-0004-the-engines-own-word-stays-one-word-in-a-name.md ] \
     || { echo "FAIL FR-SPEC-260 — an apostrophe in the title broke the word in the file name"; ls specs/adr; exit 1; }
 
@@ -138,8 +139,8 @@ writes "a title of no word characters" --status accepted <<'BLOCK'
 
 A body.
 BLOCK
-grep -qF "ADR-0005 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — a title of no word characters was not written"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0005 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — a title of no word characters was not written"; cat $WORK/decide.log; exit 1; }
 [ -f specs/adr/ADR-0005.md ] \
     || { echo "FAIL FR-SPEC-260 — a title that leaves no name did not land under the number alone"; ls specs/adr; exit 1; }
 
@@ -148,11 +149,11 @@ BEFORE=$(ls specs/adr | wc -l)
 # Each refusal says which of them it is: a run that refused four calls for
 # one reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec decide "${@:3}" > /tmp/decide.log 2>&1; then
-        echo "FAIL FR-SPEC-260 — $1 was written rather than refused"; cat /tmp/decide.log; exit 1
+    if ./srs-dd/spec decide "${@:3}" > $WORK/decide.log 2>&1; then
+        echo "FAIL FR-SPEC-260 — $1 was written rather than refused"; cat $WORK/decide.log; exit 1
     fi
-    grep -qF "spec decide: $2" /tmp/decide.log \
-        || { echo "FAIL FR-SPEC-260 — $1 was refused in other words than its own"; cat /tmp/decide.log; exit 1; }
+    grep -qF "spec decide: $2" $WORK/decide.log \
+        || { echo "FAIL FR-SPEC-260 — $1 was refused in other words than its own"; cat $WORK/decide.log; exit 1; }
 }
 printf '' | refuses "a call with nothing on the standard input" \
     "nothing on the standard input" --status accepted
@@ -196,15 +197,15 @@ A decision in a project that had recorded none
 
 A body.
 BLOCK
-grep -qF "ADR-0001 written" /tmp/decide.log \
-    || { echo "FAIL FR-SPEC-260 — nothing was written where the log directory was absent"; cat /tmp/decide.log; exit 1; }
+grep -qF "ADR-0001 written" $WORK/decide.log \
+    || { echo "FAIL FR-SPEC-260 — nothing was written where the log directory was absent"; cat $WORK/decide.log; exit 1; }
 [ -f specs/adr/ADR-0001-a-decision-in-a-project-that-had-recorded-none.md ] \
     || { echo "FAIL FR-SPEC-260 — the log directory was not opened by the write"; ls specs; exit 1; }
 
 # The specification is one the checker accepts after the writes, in the mode
 # the gate of a target runs.
-./srs-dd/spec check --strict > /tmp/decide.check 2>&1 \
-    || { echo "FAIL FR-SPEC-260 — the checker refuses the specification the writes left"; cat /tmp/decide.check; exit 1; }
+./srs-dd/spec check --strict > $WORK/decide.check 2>&1 \
+    || { echo "FAIL FR-SPEC-260 — the checker refuses the specification the writes left"; cat $WORK/decide.check; exit 1; }
 
 # srs-end: FR-SPEC-260
 

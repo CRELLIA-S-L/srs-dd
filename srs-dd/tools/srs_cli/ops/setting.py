@@ -42,8 +42,17 @@ DECLARED_BY = "srs-dd/spec areas --add"
 # under the rule's name, which the call gives after a dot.
 PRICED = "rules"
 DOT = "."
-# The one setting whose value is a count rather than text or a list of words.
-COUNTED = "line_width"
+# The settings whose value is a count rather than text or a list of words,
+# each beside what it counts, so that a refusal says what the number was
+# going to be used for.
+COUNTED = {"line_width": "columns", check.AT_ONCE: "checks"}
+# implements: FR-CI-240
+# The counts that take a word beside a number, each beside the word it takes:
+# the width of a run of checks stands for the machine where the project says
+# so, and the word is the reading's rather than this operation's. This line
+# exists because that requirement has a word: it goes with it.
+WORDED = {check.AT_ONCE: check.MACHINE}
+# srs-end: FR-CI-240
 
 
 class Key:
@@ -102,7 +111,7 @@ class Key:
         the caller asked for, which for a lexicon's words is another
         language's.
         """
-        return bool(self.priced) or self.named == COUNTED
+        return bool(self.priced) or self.named in COUNTED
 
     def into(self, held: dict, text: str) -> dict:
         """That configuration with this setting written, or with the key taken out where that is its absence."""
@@ -118,8 +127,8 @@ class Key:
         """The value as the file holds it: a list of words, a count, or the text as given."""
         if self.named in check.DEFAULTS:
             return [item.strip() for item in said.split(",") if item.strip()]
-        if self.named == COUNTED:
-            return int(said)
+        if self.named in COUNTED:
+            return said if said == WORDED.get(self.named) else int(said)
         return said
 
     def wrong_value(self, text: str) -> str | None:
@@ -129,8 +138,12 @@ class Key:
         # Checked where the text is read apart rather than where it is used: a
         # count is the one setting whose value is not text, and `int()` over
         # what somebody typed is a traceback where a refusal is owed.
-        if self.named == COUNTED and said and not said.isdigit():
-            return f"{self.named} is a count of columns, and {said!r} is not one"
+        if self.named in COUNTED and said and not said.isdigit() and said != WORDED.get(self.named):
+            counted = f"{self.named} is a count of {COUNTED[self.named]}"
+            worded = WORDED.get(self.named)
+            if worded is None:
+                return f"{counted}, and {said!r} is not one"
+            return f"{counted}, or {worded!r}, and {said!r} is neither"
         # srs-end: FR-SPEC-130
         return None
 

@@ -8,8 +8,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-renumber
+LAB=$WORK/srs-renumber
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -42,15 +43,17 @@ The question numbered wrong
 
 **Decision needed:** renumber it.
 MD
-cp specs/10-fr-core.md /tmp/renumber-before.md
-./srs-dd/spec renumber FR-CORE-020 --to 015 > /tmp/renumber.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — a record no commit carries was not renumbered"; cat /tmp/renumber.log; exit 1; }
-grep -qF "FR-CORE-020 renumbered to FR-CORE-015" /tmp/renumber.log \
-    || { echo "FAIL FR-SPEC-250 — the answer does not name both identifiers"; cat /tmp/renumber.log; exit 1; }
-if grep -q "10-fr-core" /tmp/renumber.log; then
-    echo "FAIL FR-SPEC-250 — the answer hands out the file the record stands in"; cat /tmp/renumber.log; exit 1
+cp specs/10-fr-core.md $WORK/renumber-before.md
+./srs-dd/spec renumber FR-CORE-020 --to 015 > $WORK/renumber.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — a record no commit carries was not renumbered"; cat $WORK/renumber.log; exit 1; }
+grep -qF "FR-CORE-020 renumbered to FR-CORE-015" $WORK/renumber.log \
+    || { echo "FAIL FR-SPEC-250 — the answer does not name both identifiers"; cat $WORK/renumber.log; exit 1; }
+if grep -q "10-fr-core" $WORK/renumber.log; then
+    echo "FAIL FR-SPEC-250 — the answer hands out the file the record stands in"; cat $WORK/renumber.log; exit 1
 fi
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import sys
 
 text = open("specs/10-fr-core.md", encoding="utf-8").read()
@@ -70,42 +73,42 @@ for owed in ("The system **shall** move to another number.",
 if "\n\n\n" in text:
     sys.exit("FAIL FR-SPEC-250 - the file carries a gap where the record stood")
 # The record it was written after keeps every line it had.
-before = open("/tmp/renumber-before.md", encoding="utf-8").read().split("\n")
+before = open(WORK + "/renumber-before.md", encoding="utf-8").read().split("\n")
 first = before.index("### FR-CORE-010 — Example: greet the user on first launch")
 ends = next(index for index in range(first + 1, len(before)) if before[index].startswith("### "))
 for line in before[first:ends]:
     if line not in lines:
         sys.exit("FAIL FR-SPEC-250 - the record above it lost %r" % line)
 PY
-./srs-dd/spec check > /tmp/renumber-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — the specification does not pass after the renumbering"; cat /tmp/renumber-check.log; exit 1; }
-./srs-dd/spec show FR-CORE-015 --fields title > /tmp/renumber.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — the renumbered record is not read by its new identifier"; cat /tmp/renumber.log; exit 1; }
+./srs-dd/spec check > $WORK/renumber-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — the specification does not pass after the renumbering"; cat $WORK/renumber-check.log; exit 1; }
+./srs-dd/spec show FR-CORE-015 --fields title > $WORK/renumber.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — the renumbered record is not read by its new identifier"; cat $WORK/renumber.log; exit 1; }
 
 # A question is renumbered inside the one document it lives in.
-./srs-dd/spec renumber Q-010 --to 050 > /tmp/renumber.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — a question was not renumbered"; cat /tmp/renumber.log; exit 1; }
+./srs-dd/spec renumber Q-010 --to 050 > $WORK/renumber.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — a question was not renumbered"; cat $WORK/renumber.log; exit 1; }
 grep -q "^## Q-050 — The question numbered wrong" specs/91-open-issues.md \
     || { echo "FAIL FR-SPEC-250 — the question is not under its new number"; cat specs/91-open-issues.md; exit 1; }
 if grep -q "^## Q-010" specs/91-open-issues.md; then
     echo "FAIL FR-SPEC-250 — the question is still under the old number"; exit 1
 fi
-./srs-dd/spec check > /tmp/renumber-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — the questions do not pass after the renumbering"; cat /tmp/renumber-check.log; exit 1; }
+./srs-dd/spec check > $WORK/renumber-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — the questions do not pass after the renumbering"; cat $WORK/renumber-check.log; exit 1; }
 
 # Nothing is written for a published identifier, a number another record
 # carries, a number that is no number, a record nobody holds, or a number
 # whose file the project keeps none of.
-cp specs/10-fr-core.md /tmp/renumber-before.md
+cp specs/10-fr-core.md $WORK/renumber-before.md
 refused() {
     local why="$1" id="$2" number="$3" says="$4" rc=0
-    ./srs-dd/spec renumber "$id" --to "$number" > /tmp/renumber.log 2>&1 || rc=$?
-    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-250 — $why was accepted"; cat /tmp/renumber.log; exit 1; }
-    grep -qF "spec renumber:" /tmp/renumber.log \
-        || { echo "FAIL FR-SPEC-250 — the refusal of $why does not name the operation"; cat /tmp/renumber.log; exit 1; }
-    grep -qF "$says" /tmp/renumber.log \
-        || { echo "FAIL FR-SPEC-250 — the refusal of $why does not say why"; cat /tmp/renumber.log; exit 1; }
-    cmp -s specs/10-fr-core.md /tmp/renumber-before.md \
+    ./srs-dd/spec renumber "$id" --to "$number" > $WORK/renumber.log 2>&1 || rc=$?
+    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-250 — $why was accepted"; cat $WORK/renumber.log; exit 1; }
+    grep -qF "spec renumber:" $WORK/renumber.log \
+        || { echo "FAIL FR-SPEC-250 — the refusal of $why does not name the operation"; cat $WORK/renumber.log; exit 1; }
+    grep -qF "$says" $WORK/renumber.log \
+        || { echo "FAIL FR-SPEC-250 — the refusal of $why does not say why"; cat $WORK/renumber.log; exit 1; }
+    cmp -s specs/10-fr-core.md $WORK/renumber-before.md \
         || { echo "FAIL FR-SPEC-250 — $why changed the file"; exit 1; }
 }
 refused "a published identifier" FR-CORE-010 025 "is in the history of this project"
@@ -128,18 +131,18 @@ The lab wrote it.
 ## Decision
 
 This.
-' | ./srs-dd/spec decide --status accepted > /tmp/renumber-decide.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — the fixture could not write a decision"; cat /tmp/renumber-decide.log; exit 1; }
-adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' /tmp/renumber-decide.log)
-[ -n "$adr" ] || { echo "FAIL FR-SPEC-250 — the fixture's decision has no identifier"; cat /tmp/renumber-decide.log; exit 1; }
+' | ./srs-dd/spec decide --status accepted > $WORK/renumber-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — the fixture could not write a decision"; cat $WORK/renumber-decide.log; exit 1; }
+adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' $WORK/renumber-decide.log)
+[ -n "$adr" ] || { echo "FAIL FR-SPEC-250 — the fixture's decision has no identifier"; cat $WORK/renumber-decide.log; exit 1; }
 refused "a decision" "$adr" 025 "is a decision"
 grep -q "^# $adr — " specs/adr/"$adr"-*.md \
     || { echo "FAIL FR-SPEC-250 — the refused renumbering changed the decision's heading"; exit 1; }
 
 # A project outside git has published nothing, so a record there is renumbered.
 rm -rf .git
-./srs-dd/spec renumber FR-CORE-010 --to 005 > /tmp/renumber.log 2>&1 \
-    || { echo "FAIL FR-SPEC-250 — a project outside git could not renumber a record"; cat /tmp/renumber.log; exit 1; }
+./srs-dd/spec renumber FR-CORE-010 --to 005 > $WORK/renumber.log 2>&1 \
+    || { echo "FAIL FR-SPEC-250 — a project outside git could not renumber a record"; cat $WORK/renumber.log; exit 1; }
 # srs-end: FR-SPEC-250
 
 cd - >/dev/null

@@ -10,36 +10,10 @@ import argparse
 
 from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Voice
+from srs_cli.ops.base.covers import Row
 from srs_cli.read import check
 
 SAYS = Voice("suite")
-# The fewest segments a row leaves when it is split on the character the table
-# is made of: the empty piece before its first bar, the first cell, and
-# whatever stands after it.
-SEGMENTS = 3
-
-
-class Row:
-    """One row of the table: the file it names, read out of its first cell."""
-
-    def __init__(self, line: str) -> None:
-        """The line as the document holds it."""
-        self.line = line
-
-    def __repr__(self) -> str:
-        """The file the row is about, which is what it is keyed by."""
-        return f"Row({self.named})"
-
-    @property
-    def named(self) -> str:
-        """The path in its first cell, without the backticks the table writes it in.
-
-        A path cannot hold the character the table is made of, so the first
-        cell ends at the second of them and nothing here has to know how
-        the sentence beside it escaped its own.
-        """
-        cells = self.line.split("|")
-        return cells[1].strip().strip("`") if len(cells) >= SEGMENTS else ""
 
 
 # implements: FR-SPEC-190

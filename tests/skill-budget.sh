@@ -473,7 +473,46 @@ TRANSITIVE=9650
 #               rather than paid for by cutting an instruction, which is
 #               INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
-GUIDE=4040
+#   2026-11-27: the guide 4 040 -> 4 120, for running a project's checks: the
+#               operation that runs every check the verification document
+#               names is a bullet of its own (FR-CI-240), standing beside the
+#               gate, and says the three things a reader needs before using
+#               it — that how many run at once is a setting the project
+#               declares, that nothing runs concurrently where it declares
+#               none, and that a check that failed does not stop the rest.
+#               Its own bullet rather than a clause on the gate's: the gate
+#               is one verdict on a commit, this is a run of the checks, and
+#               a reader looking for how to run them would not look under a
+#               word about committing. The same bullet names the directory
+#               each check is handed and the name it reads it by
+#               (`IF-CI-030`): it is the one thing a check written in
+#               somebody else's project has to know, and a guide that left
+#               it out would have that check find its own place to work,
+#               which is the collision the operation exists to prevent. The
+#               guide stands at 4 119 with it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+#   2026-11-27: the guide 4 120 -> 4 180, for the width that is read off the
+#               machine and what that obliges of a check: `checks_at_once`
+#               takes `auto` beside a count, it is what a project declaring
+#               nothing is read as declaring, and `1` is how a project asks
+#               for one at a time. All three are named in the bullet about
+#               running the checks rather than left to the configuration
+#               table, because an agent that does not know the word exists
+#               writes a number true of the machine it is standing on and
+#               wrong on every other one, and one that does not know the
+#               default reads concurrency as something it has to ask for.
+#               The same bullet now says that a check writes under the
+#               directory it is handed and nowhere else, and sends a reader
+#               to the section of the standard holding the three rules: the
+#               guide is where an agent learns the mechanism, and a
+#               mechanism without the obligation beside it is read as a
+#               convenience. The guide stands at 4 163 with it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+GUIDE=4180
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

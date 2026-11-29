@@ -16,8 +16,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-measured
+LAB=$WORK/srs-measured
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -38,18 +39,18 @@ The system **shall** be measured for the sake of the table.
 BLOCK
 
 writes() {
-    if ! ./srs-dd/spec measured "${@:2}" > /tmp/measured.log 2>&1; then
-        echo "FAIL FR-SPEC-310 — $1 was refused"; cat /tmp/measured.log; exit 1
+    if ! ./srs-dd/spec measured "${@:2}" > $WORK/measured.log 2>&1; then
+        echo "FAIL FR-SPEC-310 — $1 was refused"; cat $WORK/measured.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused seven calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec measured "${@:3}" > /tmp/measured.log 2>&1; then
-        echo "FAIL FR-SPEC-310 — $1 was written rather than refused"; cat /tmp/measured.log; exit 1
+    if ./srs-dd/spec measured "${@:3}" > $WORK/measured.log 2>&1; then
+        echo "FAIL FR-SPEC-310 — $1 was written rather than refused"; cat $WORK/measured.log; exit 1
     fi
-    grep -qF "spec measured: $2" /tmp/measured.log \
-        || { echo "FAIL FR-SPEC-310 — $1 was refused in other words than its own"; cat /tmp/measured.log; exit 1; }
+    grep -qF "spec measured: $2" $WORK/measured.log \
+        || { echo "FAIL FR-SPEC-310 — $1 was refused in other words than its own"; cat $WORK/measured.log; exit 1; }
 }
 
 # verifies: FR-SPEC-310
@@ -58,10 +59,10 @@ refuses() {
 grep -qF '| *ID* | *what was measured, and how* | *YYYY-MM-DD* |' "$HELD" \
     || { echo "FAIL FR-SPEC-310 — the fixture assumes a row the starter no longer carries"; exit 1; }
 writes "the first measurement" FR-CORE-010 --says "45 ms wall clock over 500 records" --on 2026-03-03
-grep -qF "FR-CORE-010 measured" /tmp/measured.log \
-    || { echo "FAIL FR-SPEC-310 — the answer does not name the requirement"; cat /tmp/measured.log; exit 1; }
+grep -qF "FR-CORE-010 measured" $WORK/measured.log \
+    || { echo "FAIL FR-SPEC-310 — the answer does not name the requirement"; cat $WORK/measured.log; exit 1; }
 # The requirement the caller named, not the document the row was written into.
-absent "50-verification" /tmp/measured.log
+absent "50-verification" $WORK/measured.log
 # A literal search: the row showing the shape carries the character a basic
 # regular expression reads as a repetition, so `absent` would match nothing.
 if grep -qF '| *ID* | *what was measured, and how* | *YYYY-MM-DD* |' "$HELD"; then
@@ -121,9 +122,9 @@ PY0
 # The identifier as the record carries it, whatever the call padded it with:
 # the answer names the record and the row is keyed on it.
 writes "an identifier the call padded" " FR-CORE-010 " --says "padded on both sides" --on 2026-04-06
-grep -qF "FR-CORE-010 measured" /tmp/measured.log \
+grep -qF "FR-CORE-010 measured" $WORK/measured.log \
     || { echo "FAIL FR-SPEC-310 — the answer carries what the call padded the identifier with"
-         cat /tmp/measured.log; exit 1; }
+         cat $WORK/measured.log; exit 1; }
 grep -qF "| FR-CORE-010 | padded on both sides | 2026-04-06 |" "$HELD" \
     || { echo "FAIL FR-SPEC-310 — the padded identifier was not written as the record carries it"
          cat "$HELD"; exit 1; }

@@ -23,9 +23,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-rules
+LAB=$WORK/srs-rules
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/src" "$LAB/t"
 engine_into "$LAB/srs-dd/tools"
@@ -71,13 +72,13 @@ rule() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
     ( cd "$LAB" && srs-dd/spec check --no-write "$@" ) \
-        > /tmp/srs-rules.log 2>&1 || rc=$?
+        > $WORK/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-rules.log
         exit 1
     fi
-    if ! grep -qF "$msg" /tmp/srs-rules.log; then
-        echo "FAIL $name — no message matching: $msg"; cat /tmp/srs-rules.log
+    if ! grep -qF "$msg" $WORK/srs-rules.log; then
+        echo "FAIL $name — no message matching: $msg"; cat $WORK/srs-rules.log
         exit 1
     fi
     passes=$((passes + 1))
@@ -90,22 +91,22 @@ rule() {
 # whatever this rule does, so "treated as errors" alone proves nothing
 # about it.
 as_warning() {
-    grep -q "^warning: .*$2" /tmp/srs-rules.log \
-        || { echo "FAIL $1 — the finding was not a warning: $2"; cat /tmp/srs-rules.log; exit 1; }
+    grep -q "^warning: .*$2" $WORK/srs-rules.log \
+        || { echo "FAIL $1 — the finding was not a warning: $2"; cat $WORK/srs-rules.log; exit 1; }
     passes=$((passes + 1))
 }
 
 silent() {
     local name=$1 want=$2 msg=$3 rc=0
     ( cd "$LAB" && srs-dd/spec check --no-write ) \
-        > /tmp/srs-rules.log 2>&1 || rc=$?
+        > $WORK/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-rules.log
         exit 1
     fi
-    if grep -qF "$msg" /tmp/srs-rules.log; then
+    if grep -qF "$msg" $WORK/srs-rules.log; then
         echo "FAIL $name — said something it should not: $msg"
-        cat /tmp/srs-rules.log; exit 1
+        cat $WORK/srs-rules.log; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -514,9 +515,9 @@ rule "FR-CHK-340 names the key and the value" 1 \
 # And names the record rather than the file it is written in: the identifier is
 # what a reading is asked for, and the file is the tools' business. Asserted on
 # the finding's own line, since other findings of the same run do name a file.
-if grep -F "status 'banana'" /tmp/srs-rules.log | grep -q "\.md"; then
+if grep -F "status 'banana'" $WORK/srs-rules.log | grep -q "\.md"; then
     echo "FAIL FR-CHK-340 — the finding hands out the file the record is written in"
-    cat /tmp/srs-rules.log; exit 1
+    cat $WORK/srs-rules.log; exit 1
 fi
 spec < <(block FR-CORE-010 "A method of its own invention" \
                "${META/verification: I/verification: Q}" 'The system **shall** act.')
@@ -561,15 +562,15 @@ from srs_cli import Command
 from srs_cli.read import check
 check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
 sys.exit(Command().run(['check', '--no-write']))
-" ) > /tmp/srs-rules.log 2>&1 || rc=$?
+" ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CHK-180 — exit $rc, expected 1"
-                      cat /tmp/srs-rules.log; exit 1; }
+                      cat $WORK/srs-rules.log; exit 1; }
 grep -qF "key 'depends' was renamed to 'depends_on' in 9.9.9" \
-     /tmp/srs-rules.log || { echo "FAIL FR-CHK-180 — wrong message"
-                             cat /tmp/srs-rules.log; exit 1; }
+     $WORK/srs-rules.log || { echo "FAIL FR-CHK-180 — wrong message"
+                             cat $WORK/srs-rules.log; exit 1; }
 # A retired key is an error, so it must not also be reported as merely
 # unknown — the reader would be told two different things about one key.
-grep -qF "unknown field 'depends'" /tmp/srs-rules.log \
+grep -qF "unknown field 'depends'" $WORK/srs-rules.log \
     && { echo "FAIL FR-CHK-180 — also called it unknown"; exit 1; }
 passes=$((passes + 2))
 
@@ -584,14 +585,14 @@ from srs_cli import Command
 from srs_cli.read import check
 check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
 sys.exit(Command().run(['check', '--no-write']))
-" ) > /tmp/srs-rules.log 2>&1 || rc=$?
-grep -qF "key 'depends' was withdrawn in 9.9.9" /tmp/srs-rules.log \
+" ) > $WORK/srs-rules.log 2>&1 || rc=$?
+grep -qF "key 'depends' was withdrawn in 9.9.9" $WORK/srs-rules.log \
     || { echo "FAIL FR-CHK-180 withdrawn — wrong message"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 # An error, as the statement says: a report the gate lets through is the
 # silent failure a retired key exists to prevent.
 [ "$rc" = 1 ] || { echo "FAIL FR-CHK-180 withdrawn — exit $rc, expected 1 (an error)"
-                   cat /tmp/srs-rules.log; exit 1; }
+                   cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-180
@@ -863,12 +864,12 @@ config "{$BASE, \"rules\": {\"unknown-key\": \"report\"}}"
 rule "FR-CHK-160 lowered to a report" 0 "note: "
 # "note: " alone proves nothing — a lab outside git always carries the note
 # that the history could not be read — so the finding itself must be the note.
-grep -q "^note: .*unknown field" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-160 — the lowered finding was not printed as a note"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: .*unknown field" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-160 — the lowered finding was not printed as a note"; cat $WORK/srs-rules.log; exit 1; }
 # The point of lowering: the gate survives it.
 rule "FR-CHK-160 a report does not fail --strict" 0 "note: " --strict
-grep -q "^note: .*unknown field" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-160 — under --strict the lowered finding was not a note"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: .*unknown field" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-160 — under --strict the lowered finding was not a note"; cat $WORK/srs-rules.log; exit 1; }
 
 config "{$BASE, \"rules\": {\"unknown-key\": \"off\"}}"
 silent "FR-CHK-160 silenced says nothing" 0 "unknown field"
@@ -914,7 +915,7 @@ config "{$BASE}"
 # --- The refusal carries the reasons. The verdict goes to stderr and the
 # --- checker's findings to stdout, so a caller redirecting one of the two
 # --- used to be told that something was wrong and never what.
-LAB2=/tmp/srs-refusal
+LAB2=$WORK/srs-refusal
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs"
 engine_into "$LAB2/srs-dd/tools"
 command_into "$LAB2/srs-dd"
@@ -924,14 +925,14 @@ printf '# Baselines\n\n| Version | Date | Tag | What changed |\n|---|---|---|---
 printf '### FR-CORE-010 — No metadata at all\n' > "$LAB2/specs/10-fr-core.md"
 rc=0
 ( cd "$LAB2" && srs-dd/spec baseline 1.0.0 ) \
-    > /dev/null 2> /tmp/srs-refusal.log || rc=$?
+    > /dev/null 2> $WORK/srs-refusal.log || rc=$?
 test "$rc" -eq 2 || { echo "FAIL refusal — exit $rc, expected 2"
-                      cat /tmp/srs-refusal.log; exit 1; }
-grep -qF "the checker does not pass" /tmp/srs-refusal.log \
-    || { echo "FAIL refusal — no verdict"; cat /tmp/srs-refusal.log; exit 1; }
-grep -qF "no metadata block" /tmp/srs-refusal.log \
+                      cat $WORK/srs-refusal.log; exit 1; }
+grep -qF "the checker does not pass" $WORK/srs-refusal.log \
+    || { echo "FAIL refusal — no verdict"; cat $WORK/srs-refusal.log; exit 1; }
+grep -qF "no metadata block" $WORK/srs-refusal.log \
     || { echo "FAIL refusal — verdict without the reason"
-         cat /tmp/srs-refusal.log; exit 1; }
+         cat $WORK/srs-refusal.log; exit 1; }
 rm -rf "$LAB2"
 passes=$((passes + 3))
 
@@ -1014,10 +1015,10 @@ rule "FR-CHK-210 a file only a withdrawn requirement names" 0 \
 # --- one place nothing looked. Counted from every requirement, the withdrawn
 # --- one above covered src/dropped.py and the matrix called it referenced
 # --- while the rule above called it unclaimed, in the same run.
-( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
     || { echo "FAIL FR-CHK-230 — the checker refused the fixture, so no"
          echo "matrix was written and the assertions below have nothing to"
-         echo "read"; cat /tmp/srs-rules.log; exit 1; }
+         echo "read"; cat $WORK/srs-rules.log; exit 1; }
 grep -qF -- "- \`src/dropped.py\`" "$LAB/specs/90-traceability.md" \
     || { echo "FAIL FR-CHK-230 — a file only a cancelled requirement names is"
          echo "missing from the matrix's list of unreferenced files"
@@ -1153,8 +1154,8 @@ spec < <(block FR-CORE-010 "Realized in two places" \
 { printf '%sFR-CORE-010\n' "$A"; printf 'def act():\n    return 1\n'; } > "$LAB/src/app.py"
 rule "FR-CHK-280 names the block no marker ends" 0 \
      "src/app.py:1 — no \`srs-end:\` ends the block naming FR-CORE-010"
-grep -q "^note: src/app.py:1 — no \`srs-end:\`" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-280 — not reported at its default cost"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: src/app.py:1 — no \`srs-end:\`" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-280 — not reported at its default cost"; cat $WORK/srs-rules.log; exit 1; }
 # `unlinked` is silenced in these three runs so that the exit is this rule's alone:
 # the lab's one requirement links nowhere, and --strict would fail on that whatever
 # this rule did.
@@ -1203,8 +1204,8 @@ gone = [name for name in published if name not in check.RULES]
 if gone:
     sys.stderr.write('rule names withdrawn or renamed: %s\n' % ', '.join(gone))
     sys.exit(1)
-" ) > /tmp/srs-rules.log 2>&1 || { echo "FAIL IF-SPEC-020 — a published rule name is gone"
-                                  cat /tmp/srs-rules.log; exit 1; }
+" ) > $WORK/srs-rules.log 2>&1 || { echo "FAIL IF-SPEC-020 — a published rule name is gone"
+                                  cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: IF-SPEC-020
@@ -1218,18 +1219,18 @@ rule "IF-CI-020 unknown flag" 2 "error: unrecognized arguments: --bogus" --bogus
 # And a checker started where there is no specification to read. Its own
 # directory: the lab above has a specs/ by construction, and the helper
 # always runs inside it.
-LAB3=/tmp/srs-nospecs
+LAB3=$WORK/srs-nospecs
 rm -rf "$LAB3"; mkdir -p "$LAB3/srs-dd/tools"
 engine_into "$LAB3/srs-dd/tools"
 command_into "$LAB3/srs-dd"
 rc=0
 ( cd "$LAB3" && srs-dd/spec check --no-write ) \
-    > /tmp/srs-rules.log 2>&1 || rc=$?
+    > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 2 || { echo "FAIL IF-CI-020 no specs — exit $rc, expected 2"
-                      cat /tmp/srs-rules.log; exit 1; }
-grep -qF "specs/ directory not found" /tmp/srs-rules.log \
+                      cat $WORK/srs-rules.log; exit 1; }
+grep -qF "specs/ directory not found" $WORK/srs-rules.log \
     || { echo "FAIL IF-CI-020 no specs — wrong message"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 rm -rf "$LAB3"
 passes=$((passes + 2))
 
@@ -1240,12 +1241,12 @@ passes=$((passes + 2))
 # --- working `absent` exits, and this fixture is here to see it do that.
 printf 'the needle is here\n' > "$LAB/haystack.txt"
 rc=0
-( absent "needle" "$LAB/haystack.txt" ) > /tmp/srs-rules.log 2>&1 || rc=$?
+( absent "needle" "$LAB/haystack.txt" ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CI-080 — absent did not fail on a match"
-                      cat /tmp/srs-rules.log; exit 1; }
-grep -qF "still contains: needle" /tmp/srs-rules.log \
+                      cat $WORK/srs-rules.log; exit 1; }
+grep -qF "still contains: needle" $WORK/srs-rules.log \
     || { echo "FAIL FR-CI-080 — absent failed without saying what it found"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 # And it is silent when the thing really is absent, or every suite using it
 # would be red for the wrong reason.
 absent "no such string" "$LAB/haystack.txt"
@@ -1256,9 +1257,9 @@ absent "no such string" "$LAB/haystack.txt"
 # hung suite into a wrong answer this can see.
 printf -- '-e is in here too\n' >> "$LAB/haystack.txt"
 rc=0
-( absent "-e" "$LAB/haystack.txt" < /dev/null ) > /tmp/srs-rules.log 2>&1 || rc=$?
+( absent "-e" "$LAB/haystack.txt" < /dev/null ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CI-080 — a dash-leading pattern was read as a flag"
-                      cat /tmp/srs-rules.log; exit 1; }
+                      cat $WORK/srs-rules.log; exit 1; }
 rm -f "$LAB/haystack.txt"
 passes=$((passes + 3))
 
@@ -1270,7 +1271,7 @@ passes=$((passes + 3))
 # --- hook handed down. The suites themselves are compared against that
 # --- index where they already run, in tools/ci_selftest.sh — running them
 # --- again here would triple the gate to assert what it already asserts.
-LAB4=/tmp/srs-gitenv
+LAB4=$WORK/srs-gitenv
 rm -rf "$LAB4"; mkdir -p "$LAB4/target"
 ( cd "$LAB4/target" && git init -q . && printf 'x\n' > only-here.txt )
 git rev-parse --git-dir >/dev/null 2>&1 \
@@ -1362,11 +1363,11 @@ rule "and passes a strict gate" 0 "Requirements: 2" --strict
 # Run against a target of its own rather than this repository: a fixture
 # asserting "the repository passes" proves only that today's repository
 # passes, and would keep passing if the rule were deleted.
-LAB5=/tmp/srs-width
+LAB5=$WORK/srs-width
 rm -rf "$LAB5"; mkdir -p "$LAB5/tools" "$LAB5/tests"
 
 # A compound command, wide because somebody wrote it that way.
-printf 'x() { :; }\n( cd /tmp && echo %s && echo %s && echo %s && echo %s )\n' \
+printf 'x() { :; }\n( cd .. && echo %s && echo %s && echo %s && echo %s )\n' \
     "$(printf 'a%.0s' {1..40})" "$(printf 'b%.0s' {1..40})" \
     "$(printf 'c%.0s' {1..40})" "$(printf 'd%.0s' {1..40})" \
     > "$LAB5/tests/wide.sh"
@@ -1403,10 +1404,10 @@ rule "FR-CHK-220 unreadable history is said to be unread" 0 \
 # A note and not a warning: --strict must not fail for want of git, which
 # this framework does not require of a project.
 ( cd "$LAB" && srs-dd/spec check --no-write --strict ) \
-    > /tmp/srs-rules-nogit.log 2>&1
-grep -q "no readable history" /tmp/srs-rules-nogit.log \
+    > $WORK/srs-rules-nogit.log 2>&1
+grep -q "no readable history" $WORK/srs-rules-nogit.log \
     || { echo "FAIL FR-CHK-220 — --strict lost the note"; exit 1; }
-absent "strict mode" /tmp/srs-rules-nogit.log
+absent "strict mode" $WORK/srs-rules-nogit.log
 
 # The other half of the same rule, and the half nothing proved: git answers,
 # there are no tags, so there is nothing to say. Told apart from the note
@@ -1490,8 +1491,8 @@ verification: T
 created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** c.')
-( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
-    || { echo "FAIL INV-SPEC-090 — the fixture does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
+    || { echo "FAIL INV-SPEC-090 — the fixture does not pass the checker"; cat $WORK/srs-rules.log; exit 1; }
 python3 - "$LAB/specs/90-traceability.md" <<'PY' || { echo "FAIL INV-SPEC-090 — the matrix orders identifiers as strings"; exit 1; }
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -1525,19 +1526,21 @@ created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** c.'; } > "$LAB/specs/10-fr-core/deeper/notes.md"
 { printf '# About this directory\n\n'
   block FR-CORE-030 "Must not be read" "$PARTNER" 'The system **shall** hide.'; } > "$LAB/specs/10-fr-core/README.md"
-( cd "$LAB" && srs-dd/spec check ) > /tmp/srs-rules.log 2>&1 \
-    || { echo "FAIL FR-CHK-250 — a directory area does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
-grep -q "Requirements: 3\." /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
+    || { echo "FAIL FR-CHK-250 — a directory area does not pass the checker"; cat $WORK/srs-rules.log; exit 1; }
+grep -q "Requirements: 3\." $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat $WORK/srs-rules.log; exit 1; }
 grep -q "FR-CORE-030" "$LAB/specs/90-traceability.md" \
     && { echo "FAIL FR-CHK-250 — a README.md inside the area was read as requirements"; exit 1; }
 # Which file each requirement was read from is the published model's
 # (IF-VIEW-010) and no longer any reading's for a person; the viewer is copied
 # in for this one fixture.
-( cd "$LAB" && ./srs-dd/spec model /tmp/srs-rules-model.json ) > /tmp/srs-rules-list.log 2>&1
-python3 - <<'MODEL' || { cat /tmp/srs-rules-list.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec model $WORK/srs-rules-model.json ) > $WORK/srs-rules-list.log 2>&1
+python3 - <<'MODEL' || { cat $WORK/srs-rules-list.log; exit 1; }
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json, sys
-found = {e["id"]: e["path"] for e in json.load(open("/tmp/srs-rules-model.json"))["requirements"]}
+found = {e["id"]: e["path"] for e in json.load(open(WORK + "/srs-rules-model.json"))["requirements"]}
 want = {
     "FR-CORE-010": "specs/10-fr-core/000-999.md",
     "FR-CORE-1000": "specs/10-fr-core/1000-1999.md",
@@ -1613,9 +1616,9 @@ printf '# implements: FR-MAP_ILAND-010\nISLAND = 1\n# srs-end: FR-MAP_ILAND-010\
 silent "IF-SPEC-040 a two-word area is a requirement" 0 "identifier does not match"
 silent "IF-SPEC-040 its annotation is read" 0 "does not carry"
 silent "IF-SPEC-040 its end marker is read" 0 "ends nothing"
-( cd "$LAB" && srs-dd/spec check --no-write ) > /tmp/srs-rules.log 2>&1 || true
-grep -q "Requirements: 2\." /tmp/srs-rules.log \
-    || { echo "FAIL IF-SPEC-040 — the requirement in the area of two words was not counted"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check --no-write ) > $WORK/srs-rules.log 2>&1 || true
+grep -q "Requirements: 2\." $WORK/srs-rules.log \
+    || { echo "FAIL IF-SPEC-040 — the requirement in the area of two words was not counted"; cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 { printf '# Map — other\n\n'; block FR-MAP_OTHER-010 "Nobody declared it" "$MAPWIDE" 'The map **shall** be other.'; } \
     > "$LAB/specs/MAPS/10-fr-map_other.md"
@@ -1798,16 +1801,16 @@ silent "an entry that is no question at all" 0 "question"
 # The fourth way the checker cannot run: the record shape is not in the
 # package beside it, as a copy by hand leaves it. Exit 2 and the file named,
 # not a traceback.
-NOPARSE=/tmp/srs-no-parser
+NOPARSE=$WORK/srs-no-parser
 rm -rf "$NOPARSE"; mkdir -p "$NOPARSE/srs-dd/tools" "$NOPARSE/specs"
 engine_into "$NOPARSE/srs-dd/tools"
 command_into "$NOPARSE/srs-dd"
 rm -f "$NOPARSE/srs-dd/tools/srs_cli/read/parse.py"
-rc=0; ( cd "$NOPARSE" && srs-dd/spec check --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat /tmp/srs-noparse.log; exit 1; }
-grep -qF "srs-dd/tools/srs_cli/read/parse.py: missing" /tmp/srs-noparse.log \
-    || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat /tmp/srs-noparse.log; exit 1; }
-grep -q "Traceback" /tmp/srs-noparse.log \
+rc=0; ( cd "$NOPARSE" && srs-dd/spec check --no-write ) > $WORK/srs-noparse.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat $WORK/srs-noparse.log; exit 1; }
+grep -qF "srs-dd/tools/srs_cli/read/parse.py: missing" $WORK/srs-noparse.log \
+    || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat $WORK/srs-noparse.log; exit 1; }
+grep -q "Traceback" $WORK/srs-noparse.log \
     && { echo "FAIL IF-CI-020 — a missing parser crashed the checker"; exit 1; }
 rm -rf "$NOPARSE"
 passes=$((passes + 1))

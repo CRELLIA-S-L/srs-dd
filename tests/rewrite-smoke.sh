@@ -9,8 +9,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-rewrite
+LAB=$WORK/srs-rewrite
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -59,24 +60,26 @@ The system **shall** carry no rationale until one is written.
 MD
 
 # verifies: FR-SPEC-230
-cp specs/10-fr-core.md /tmp/rewrite-before.md
-./srs-dd/spec rewrite FR-CORE-020 rationale > /tmp/rewrite.log 2>&1 <<'TEXT'
+cp specs/10-fr-core.md $WORK/rewrite-before.md
+./srs-dd/spec rewrite FR-CORE-020 rationale > $WORK/rewrite.log 2>&1 <<'TEXT'
 Because the first reason stopped being true.
 
 And this one runs to two paragraphs.
 TEXT
-grep -qF "FR-CORE-020 — rationale rewritten" /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the answer does not name the record and the part"; cat /tmp/rewrite.log; exit 1; }
+grep -qF "FR-CORE-020 — rationale rewritten" $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the answer does not name the record and the part"; cat $WORK/rewrite.log; exit 1; }
 # The record and the part, not the file they stand in.
-if grep -q "10-fr-core" /tmp/rewrite.log; then
-    echo "FAIL FR-SPEC-230 — the answer hands out the file the record stands in"; cat /tmp/rewrite.log; exit 1
+if grep -q "10-fr-core" $WORK/rewrite.log; then
+    echo "FAIL FR-SPEC-230 — the answer hands out the file the record stands in"; cat $WORK/rewrite.log; exit 1
 fi
-./srs-dd/spec rewrite FR-CORE-020 statement > /tmp/rewrite.log 2>&1 <<'TEXT'
+./srs-dd/spec rewrite FR-CORE-020 statement > $WORK/rewrite.log 2>&1 <<'TEXT'
 The system **shall** say what it says now.
 TEXT
-grep -qF "statement rewritten" /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the statement was not rewritten"; cat /tmp/rewrite.log; exit 1; }
+grep -qF "statement rewritten" $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the statement was not rewritten"; cat $WORK/rewrite.log; exit 1; }
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import sys
 
 text = open("specs/10-fr-core.md", encoding="utf-8").read()
@@ -106,21 +109,21 @@ if record[statement + 1 : marker] != [""]:
 if record[-1] != "" or record[-2] == "":
     sys.exit("FAIL FR-SPEC-230 - the blank lines before the next record are %r" % record[-3:])
 # And every record around it is byte for byte what it was.
-before = open("/tmp/rewrite-before.md", encoding="utf-8").read().split("\n")
+before = open(WORK + "/rewrite-before.md", encoding="utf-8").read().split("\n")
 neighbour = before.index("### FR-CORE-030 — The neighbour that must not move")
 if before[neighbour:] != lines[last:]:
     sys.exit("FAIL FR-SPEC-230 - the records under it moved")
 PY
-./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — the specification does not pass after the rewriting"; cat /tmp/rewrite-check.log; exit 1; }
+./srs-dd/spec check > $WORK/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after the rewriting"; cat $WORK/rewrite-check.log; exit 1; }
 
 # A part the record carries none of is written where a reader expects to meet
 # it, under the part before it, with the marker the project declares.
-./srs-dd/spec rewrite FR-CORE-040 rationale > /tmp/rewrite.log 2>&1 <<'TEXT'
+./srs-dd/spec rewrite FR-CORE-040 rationale > $WORK/rewrite.log 2>&1 <<'TEXT'
 Because a record with no reasons written down is one nobody can judge later.
 TEXT
-grep -qF "rationale rewritten" /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — a part the record did not carry was not written"; cat /tmp/rewrite.log; exit 1; }
+grep -qF "rationale rewritten" $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — a part the record did not carry was not written"; cat $WORK/rewrite.log; exit 1; }
 python3 - <<'PY'
 import sys
 
@@ -130,24 +133,24 @@ record = [line for line in lines[first:] if line.strip()]
 if not any(line.startswith("**Rationale.** ") for line in record):
     sys.exit("FAIL FR-SPEC-230 - the rationale was written without the marker the project declares:\n%s" % record)
 PY
-./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — the record does not pass after a part was added"; cat /tmp/rewrite-check.log; exit 1; }
+./srs-dd/spec check > $WORK/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the record does not pass after a part was added"; cat $WORK/rewrite-check.log; exit 1; }
 
 # A question's parts are its own, and the marker it carries keeps the
 # punctuation its author wrote inside the bold.
-./srs-dd/spec ask > /tmp/rewrite.log 2>&1 <<'MD'
+./srs-dd/spec ask > $WORK/rewrite.log 2>&1 <<'MD'
 Whether the parts of a question are the parts of a requirement
 
 **Found:** while rewriting prose.
 
 **Decision needed:** they are not.
 MD
-./srs-dd/spec rewrite Q-010 decision > /tmp/rewrite.log 2>&1 <<'TEXT'
+./srs-dd/spec rewrite Q-010 decision > $WORK/rewrite.log 2>&1 <<'TEXT'
 They are not, and this is what has to be decided now.
 TEXT
-grep -qF "decision rewritten" /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the decision of a question was not rewritten"; cat /tmp/rewrite.log; exit 1; }
-./srs-dd/spec rewrite Q-010 statement > /tmp/rewrite.log 2>&1 <<'TEXT'
+grep -qF "decision rewritten" $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the decision of a question was not rewritten"; cat $WORK/rewrite.log; exit 1; }
+./srs-dd/spec rewrite Q-010 statement > $WORK/rewrite.log 2>&1 <<'TEXT'
 **Found:** while rewriting prose, and said again.
 TEXT
 python3 - <<'PY'
@@ -163,19 +166,19 @@ if "**Found:** while rewriting prose.\n" in text:
 if "status: open" not in text:
     sys.exit("FAIL FR-SPEC-230 - the question's block was damaged:\n%s" % text)
 PY
-./srs-dd/spec check > /tmp/rewrite-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a question was rewritten"; cat /tmp/rewrite-check.log; exit 1; }
+./srs-dd/spec check > $WORK/rewrite-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a question was rewritten"; cat $WORK/rewrite-check.log; exit 1; }
 
 # Nothing is written for a part of the other kind, a record nobody holds, or
 # a text that says nothing.
-cp specs/10-fr-core.md /tmp/rewrite-before.md
+cp specs/10-fr-core.md $WORK/rewrite-before.md
 refused() {
     local why="$1" id="$2" part="$3" rc=0
-    ./srs-dd/spec rewrite "$id" "$part" > /tmp/rewrite.log 2>&1 <<< "$4" || rc=$?
-    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — $why was accepted"; cat /tmp/rewrite.log; exit 1; }
-    grep -qF "spec rewrite:" /tmp/rewrite.log \
-        || { echo "FAIL FR-SPEC-230 — the refusal of $why does not name the operation"; cat /tmp/rewrite.log; exit 1; }
-    cmp -s specs/10-fr-core.md /tmp/rewrite-before.md \
+    ./srs-dd/spec rewrite "$id" "$part" > $WORK/rewrite.log 2>&1 <<< "$4" || rc=$?
+    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — $why was accepted"; cat $WORK/rewrite.log; exit 1; }
+    grep -qF "spec rewrite:" $WORK/rewrite.log \
+        || { echo "FAIL FR-SPEC-230 — the refusal of $why does not name the operation"; cat $WORK/rewrite.log; exit 1; }
+    cmp -s specs/10-fr-core.md $WORK/rewrite-before.md \
         || { echo "FAIL FR-SPEC-230 — $why changed the file"; exit 1; }
 }
 refused "a part of the other kind" FR-CORE-020 decision "Something"
@@ -183,9 +186,9 @@ refused "a part the format does not declare" FR-CORE-020 banana "Something"
 refused "a record nobody holds" FR-NOPE-999 statement "Something"
 refused "a text of no characters" FR-CORE-020 statement "   "
 rc=0
-./srs-dd/spec rewrite FR-CORE-020 decision > /tmp/rewrite.log 2>&1 <<< "Something" || rc=$?
-grep -qF "no part decision of a requirement — the format declares statement, rationale" /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the refusal does not say which parts the kind has"; cat /tmp/rewrite.log; exit 1; }
+./srs-dd/spec rewrite FR-CORE-020 decision > $WORK/rewrite.log 2>&1 <<< "Something" || rc=$?
+grep -qF "no part decision of a requirement — the format declares statement, rationale" $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say which parts the kind has"; cat $WORK/rewrite.log; exit 1; }
 # srs-end: FR-SPEC-230
 
 # verifies: FR-SPEC-230
@@ -193,16 +196,16 @@ grep -qF "no part decision of a requirement — the format declares statement, r
 # into sections the project words itself, so the heading is what a call names
 # and the sections a record carries are what a refusal says.
 printf 'The decision the suite rewrites\n\n## Context and problem statement\n\nSomething had to be chosen, and this says what.\n\n## Considered options\n\n1. **This one.**\n2. **The other.**\n\n## Decision outcome\n\nThe first, as written when the record was made.\n\n## Consequences\n\nThis section must not move.\n' \
-    | ./srs-dd/spec decide --status accepted --about FR-CORE-020 > /tmp/rewrite-decide.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — the lab has no decision to rewrite"; cat /tmp/rewrite-decide.log; exit 1; }
-adr=$(grep -o 'ADR-[0-9]\{4\}' /tmp/rewrite-decide.log | head -1)
+    | ./srs-dd/spec decide --status accepted --about FR-CORE-020 > $WORK/rewrite-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the lab has no decision to rewrite"; cat $WORK/rewrite-decide.log; exit 1; }
+adr=$(grep -o 'ADR-[0-9]\{4\}' $WORK/rewrite-decide.log | head -1)
 [ -n "$adr" ] || { echo "FAIL FR-SPEC-230 — the operation that records a decision named none"; exit 1; }
 file=$(grep -rl "^# $adr — " specs/adr)
 printf 'The first, and the record now says why in a sentence nobody typed into the file.\n' \
-    | ./srs-dd/spec rewrite "$adr" "Decision outcome" > /tmp/rewrite.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — a section of a decision was not rewritten"; cat /tmp/rewrite.log; exit 1; }
-grep -qx "$adr — Decision outcome rewritten" /tmp/rewrite.log \
-    || { echo "FAIL INV-SPEC-190 — the answer does not name the record and the section"; cat /tmp/rewrite.log; exit 1; }
+    | ./srs-dd/spec rewrite "$adr" "Decision outcome" > $WORK/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — a section of a decision was not rewritten"; cat $WORK/rewrite.log; exit 1; }
+grep -qx "$adr — Decision outcome rewritten" $WORK/rewrite.log \
+    || { echo "FAIL INV-SPEC-190 — the answer does not name the record and the section"; cat $WORK/rewrite.log; exit 1; }
 grep -qF 'The first, and the record now says why in a sentence nobody typed into the file.' "$file" \
     || { echo "FAIL FR-SPEC-230 — the section does not carry what was written"; cat "$file"; exit 1; }
 grep -qF 'This section must not move.' "$file" \
@@ -217,32 +220,32 @@ grep -qF 'The first, as written when the record was made.' "$file" \
 # A heading the record does not carry is answered with the ones this operation
 # would write, in the project's own words rather than this format's.
 rc=0
-printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "Decision Outcome" > /tmp/rewrite.log 2>&1 || rc=$?
+printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "Decision Outcome" > $WORK/rewrite.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section the decision does not carry was written"; exit 1; }
-grep -qF 'Considered options' /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the refusal does not say which sections the decision carries"; cat /tmp/rewrite.log; exit 1; }
+grep -qF 'Considered options' $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say which sections the decision carries"; cat $WORK/rewrite.log; exit 1; }
 # And the heading naming the record is not among them: it holds every section
 # under it, so a call naming it back is the one call this refusal has already
 # told the caller to make and the next one would refuse.
-absent "The decision the suite rewrites" /tmp/rewrite.log
+absent "The decision the suite rewrites" $WORK/rewrite.log
 
 # The heading that names the record holds every section under it, and a body
 # replaced there would take them with it.
 rc=0
-printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "$adr — The decision the suite rewrites" > /tmp/rewrite.log 2>&1 || rc=$?
+printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "$adr — The decision the suite rewrites" > $WORK/rewrite.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — the whole of a decision was replaced through its own heading"; exit 1; }
-grep -qF 'name one of them' /tmp/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading holds the sections"; cat /tmp/rewrite.log; exit 1; }
+grep -qF 'name one of them' $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading holds the sections"; cat $WORK/rewrite.log; exit 1; }
 
 # Nothing on the standard input is a deletion and not a rewriting, here as well.
 cksum_before=$(cksum < "$file")
 rc=0
-printf '' | ./srs-dd/spec rewrite "$adr" "Consequences" > /tmp/rewrite.log 2>&1 || rc=$?
+printf '' | ./srs-dd/spec rewrite "$adr" "Consequences" > $WORK/rewrite.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section of a decision was emptied"; exit 1; }
 [ "$(cksum < "$file")" = "$cksum_before" ] \
     || { echo "FAIL FR-SPEC-230 — a refused rewriting changed the decision"; exit 1; }
-./srs-dd/spec check > /tmp/rewrite.log 2>&1 \
-    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a decision was rewritten"; cat /tmp/rewrite.log; exit 1; }
+./srs-dd/spec check > $WORK/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a decision was rewritten"; cat $WORK/rewrite.log; exit 1; }
 # srs-end: FR-SPEC-230
 
 cd - >/dev/null

@@ -161,6 +161,7 @@ SETTING_ROWS = (
     ("repo_url", "repo url"),
     ("project_name", "project name"),
     ("line_width", "line width"),
+    ("checks_at_once", "checks at once"),
 )
 SETTING_LABELS = dict(SETTING_ROWS)
 SETTING_ORDER = tuple(key for key, _ in SETTING_ROWS)

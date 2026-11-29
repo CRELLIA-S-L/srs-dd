@@ -353,9 +353,9 @@ Nothing is blocked: the prose names the path, which works in every project on th
 ## Q-140 — Whether a project's own call of a tool survives the move into the package
 
 ```yaml
-status: open
+status: settled
 about: []
-settled_by: []
+settled_by: [ADR-0082]
 created: 2026-10-28
 ```
 
@@ -378,9 +378,9 @@ There is no installation of this framework that its own maintainer did not make,
 ## Q-150 — What rules the tools obey once they are inside the engine's package
 
 ```yaml
-status: open
+status: settled
 about: []
-settled_by: []
+settled_by: [ADR-0069]
 created: 2026-10-28
 ```
 
@@ -435,9 +435,9 @@ That holds while most of the tooling is still tools. When the last of the twelve
 ## Q-170 — What a project that declined a layer carries, once a layer's command is a plugin
 
 ```yaml
-status: open
+status: settled
 about: []
-settled_by: []
+settled_by: [ADR-0088, ADR-0089, ADR-0093]
 created: 2026-10-29
 ```
 
@@ -466,9 +466,9 @@ The guide region followed on the same day, by `FR-SKILL-970`: the lines of a lay
 ## Q-180 — Where a tool's library half lives once its command half moves
 
 ```yaml
-status: open
+status: settled
 about: []
-settled_by: []
+settled_by: [ADR-0090]
 created: 2026-10-29
 ```
 

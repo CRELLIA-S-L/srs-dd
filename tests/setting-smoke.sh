@@ -15,46 +15,47 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-setting
+LAB=$WORK/srs-setting
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
 CONFIG=specs/srs-config.json
 
 writes() {
-    if ! ./srs-dd/spec setting "$1" > /tmp/setting.log 2>&1; then
-        echo "FAIL FR-SPEC-270 — $1 was refused"; cat /tmp/setting.log; exit 1
+    if ! ./srs-dd/spec setting "$1" > $WORK/setting.log 2>&1; then
+        echo "FAIL FR-SPEC-270 — $1 was refused"; cat $WORK/setting.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused eight calls for
 # one reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec setting "$1" > /tmp/setting.log 2>&1; then
-        echo "FAIL FR-SPEC-280 — $1 was written rather than refused"; cat /tmp/setting.log; exit 1
+    if ./srs-dd/spec setting "$1" > $WORK/setting.log 2>&1; then
+        echo "FAIL FR-SPEC-280 — $1 was written rather than refused"; cat $WORK/setting.log; exit 1
     fi
-    grep -qF "spec setting: $2" /tmp/setting.log \
-        || { echo "FAIL FR-SPEC-280 — $1 was refused in other words than its own"; cat /tmp/setting.log; exit 1; }
+    grep -qF "spec setting: $2" $WORK/setting.log \
+        || { echo "FAIL FR-SPEC-280 — $1 was refused in other words than its own"; cat $WORK/setting.log; exit 1; }
 }
 
 # verifies: FR-SPEC-270
 # A list, a price, a count and a line of text, each read back out of the one
 # reading that prints what a project declares.
 writes "code_roots=src,lib"
-grep -qF "code_roots set" /tmp/setting.log \
-    || { echo "FAIL FR-SPEC-270 — the answer does not name the setting"; cat /tmp/setting.log; exit 1; }
+grep -qF "code_roots set" $WORK/setting.log \
+    || { echo "FAIL FR-SPEC-270 — the answer does not name the setting"; cat $WORK/setting.log; exit 1; }
 # The setting the caller named, not the file a project keeps its settings in.
-absent "srs-config" /tmp/setting.log
+absent "srs-config" $WORK/setting.log
 writes "rules.annotation-unended=off"
 writes "line_width=90"
 writes "repo_url=https://example.invalid/acme/app/-/blob/main"
 # A word of the lexicon, in the project's own language: the configuration is
 # where a project in any language says what opens a paragraph of its records.
 writes "decision_markers=Нужно решение,Требуется решение"
-./srs-dd/spec vocabulary > /tmp/setting.read 2>&1
+./srs-dd/spec vocabulary > $WORK/setting.read 2>&1
 for said in "src lib" "annotation-unended=off" "90" "https://example.invalid/acme/app/-/blob/main" "Нужно решение"; do
-    grep -qF "$said" /tmp/setting.read \
-        || { echo "FAIL FR-SPEC-270 — the reading does not carry what was written: $said"; cat /tmp/setting.read; exit 1; }
+    grep -qF "$said" $WORK/setting.read \
+        || { echo "FAIL FR-SPEC-270 — the reading does not carry what was written: $said"; cat $WORK/setting.read; exit 1; }
 done
 # Every other key as the file held it: the roots of the tests, the extensions
 # and the address the upgrade goes back to were never named by a call.
@@ -75,12 +76,12 @@ PY
 # A value of no words, where the format reads the key's absence as a state of
 # its own: the key goes and the answer says so.
 writes "line_width="
-grep -qF "line_width taken out" /tmp/setting.log \
-    || { echo "FAIL FR-SPEC-270 — taking a count out did not say so"; cat /tmp/setting.log; exit 1; }
+grep -qF "line_width taken out" $WORK/setting.log \
+    || { echo "FAIL FR-SPEC-270 — taking a count out did not say so"; cat $WORK/setting.log; exit 1; }
 absent '"line_width"' "$CONFIG"
 writes "rules.annotation-unended="
-grep -qF "rules.annotation-unended taken out" /tmp/setting.log \
-    || { echo "FAIL FR-SPEC-270 — taking a price out did not say so"; cat /tmp/setting.log; exit 1; }
+grep -qF "rules.annotation-unended taken out" $WORK/setting.log \
+    || { echo "FAIL FR-SPEC-270 — taking a price out did not say so"; cat $WORK/setting.log; exit 1; }
 absent "annotation-unended" "$CONFIG"
 # And where it does not: an empty list is written as an empty list, so no
 # default stands in the name of what the caller asked for.
@@ -118,7 +119,7 @@ AFTER=$(cksum < "$CONFIG")
 mkdir -p bare/specs
 cp -R srs-dd bare/
 ( cd bare || exit 9
-  ./srs-dd/spec setting code_roots=src,lib > /tmp/setting.bare 2>&1 \
+  ./srs-dd/spec setting code_roots=src,lib > $WORK/setting.bare 2>&1 \
     || { echo "FAIL FR-SPEC-270 - nothing was written where the project had no configuration"; exit 1; }
   python3 - <<'ONE'
 import json
@@ -133,8 +134,8 @@ rm -rf bare
 
 # The configuration the writes left is one every reading works with, in the
 # mode the gate of a target runs.
-./srs-dd/spec check --strict > /tmp/setting.check 2>&1 \
-    || { echo "FAIL FR-SPEC-270 — the checker refuses the configuration the writes left"; cat /tmp/setting.check; exit 1; }
+./srs-dd/spec check --strict > $WORK/setting.check 2>&1 \
+    || { echo "FAIL FR-SPEC-270 — the checker refuses the configuration the writes left"; cat $WORK/setting.check; exit 1; }
 
 cd - >/dev/null
 rm -rf "$LAB"

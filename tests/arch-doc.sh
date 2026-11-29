@@ -15,9 +15,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-arch-doc
+LAB=$WORK/srs-arch-doc
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/arch" "$LAB/src"
 command_into "$LAB/srs-dd"
@@ -92,7 +93,7 @@ printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
 # elements <<'MD' — the layer under test, replaced by every fixture.
 elements() { cat > "$LAB/arch/00-elements.md"; }
 moves() { cat > "$LAB/arch/10-moves.md"; }
-doc() { ( cd "$LAB" && ./srs-dd/spec arch-doc ) > /tmp/srs-arch-doc.out 2>/tmp/srs-arch-doc.err; }
+doc() { ( cd "$LAB" && ./srs-dd/spec arch-doc ) > $WORK/srs-arch-doc.out 2>$WORK/srs-arch-doc.err; }
 
 passes=0
 
@@ -100,16 +101,16 @@ passes=0
 # `--` because every fragment here is a list item and starts with `-`, which a
 # grep that is ugrep would otherwise read as an option.
 says() {
-    if ! grep -qF -- "$2" /tmp/srs-arch-doc.out; then
-        echo "FAIL $1 — the document does not say: $2"; cat /tmp/srs-arch-doc.out; exit 1
+    if ! grep -qF -- "$2" $WORK/srs-arch-doc.out; then
+        echo "FAIL $1 — the document does not say: $2"; cat $WORK/srs-arch-doc.out; exit 1
     fi
     passes=$((passes + 1))
 }
 
 # silent <name> <fragment that must not appear>
 silent() {
-    if grep -qF -- "$2" /tmp/srs-arch-doc.out; then
-        echo "FAIL $1 — the document says what it should not: $2"; cat /tmp/srs-arch-doc.out; exit 1
+    if grep -qF -- "$2" $WORK/srs-arch-doc.out; then
+        echo "FAIL $1 — the document says what it should not: $2"; cat $WORK/srs-arch-doc.out; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -275,12 +276,12 @@ says "FR-ARCH-450 the file no part carries" "- **Files of a realized requirement
 # --- the setup fault the checkers publish, not a finding.
 rm -rf "$LAB/arch"
 rc=0
-( cd "$LAB" && ./srs-dd/spec arch-doc ) >/dev/null 2>/tmp/srs-arch-doc.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc ) >/dev/null 2>$WORK/srs-arch-doc.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL FR-ARCH-410 — no arch/ and the exit code is $rc, expected 2"; exit 1
 fi
-grep -qF -- "arch/ directory not found" /tmp/srs-arch-doc.err \
-    || { echo "FAIL FR-ARCH-410 — it does not say the layer is absent"; cat /tmp/srs-arch-doc.err; exit 1; }
+grep -qF -- "arch/ directory not found" $WORK/srs-arch-doc.err \
+    || { echo "FAIL FR-ARCH-410 — it does not say the layer is absent"; cat $WORK/srs-arch-doc.err; exit 1; }
 passes=$((passes + 1))
 
 # --- verifies: FR-ARCH-460 — the empty layer, which is the first document
@@ -345,19 +346,19 @@ silent "FR-ARCH-510 absent where the record names none" "Exists to protect"
 
 # --- verifies: FR-ARCH-520 — the same document as one page: every section a
 # --- reader of the markdown gets, nothing fetched, and nothing written.
-page() { ( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err; }
+page() { ( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > $WORK/srs-arch-page.out 2>$WORK/srs-arch-page.err; }
 
 # shows <name> <fragment that must appear on the page>
 shows() {
-    if ! grep -qF -- "$2" /tmp/srs-arch-page.out; then
-        echo "FAIL $1 — the page does not hold: $2"; head -40 /tmp/srs-arch-page.out; exit 1
+    if ! grep -qF -- "$2" $WORK/srs-arch-page.out; then
+        echo "FAIL $1 — the page does not hold: $2"; head -40 $WORK/srs-arch-page.out; exit 1
     fi
     passes=$((passes + 1))
 }
 
 # hides <name> <fragment that must not appear on the page>
 hides() {
-    if grep -qF -- "$2" /tmp/srs-arch-page.out; then
+    if grep -qF -- "$2" $WORK/srs-arch-page.out; then
         echo "FAIL $1 — the page holds what it should not: $2"; exit 1
     fi
     passes=$((passes + 1))
@@ -400,9 +401,11 @@ doc
 # Every heading of the markdown form is a heading of the page: taken from the
 # document itself, so a section added later is asked for without naming it here.
 python3 - <<'PYHEAD'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-markdown = open("/tmp/srs-arch-doc.out", encoding="utf-8").read()
-page = open("/tmp/srs-arch-page.out", encoding="utf-8").read()
+markdown = open(WORK + "/srs-arch-doc.out", encoding="utf-8").read()
+page = open(WORK + "/srs-arch-page.out", encoding="utf-8").read()
 missing = []
 for level, text in re.findall(r"^(#{1,3}) (.+)$", markdown, re.M):
     plain = re.sub(r"[*`_]", "", text)
@@ -437,6 +440,8 @@ passes=$((passes + 1))
 # The tags close in the order they opened: a nested list belongs inside the item
 # above it, and a page a browser has to repair is a page a reader scrolls past.
 python3 - <<'PYWELL'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 from html.parser import HTMLParser
 import sys
 
@@ -469,7 +474,7 @@ class Check(HTMLParser):
 
 
 check = Check()
-check.feed(open("/tmp/srs-arch-page.out", encoding="utf-8").read())
+check.feed(open(WORK + "/srs-arch-page.out", encoding="utf-8").read())
 if check.problems or check.stack:
     sys.exit("FAIL FR-ARCH-520 — the page is not well formed: %s %s"
              % (check.problems[:3], check.stack[:3]))
@@ -489,13 +494,13 @@ hides "FR-ARCH-520 and no markdown is left raw" "_No part is written down yet"
 
 # --- A stray flag beside --html is refused as any other is.
 rc=0
-( cd "$LAB" && ./srs-dd/spec arch-doc --html --nope ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc --html --nope ) >/dev/null 2>$WORK/srs-arch-page.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL FR-ARCH-520 — a stray flag beside --html exited $rc, expected 2"; exit 1
 fi
-if ! grep -qF -- "--nope" /tmp/srs-arch-page.err; then
+if ! grep -qF -- "--nope" $WORK/srs-arch-page.err; then
     echo "FAIL FR-ARCH-520 — the refusal does not name the flag it did not recognise"
-    cat /tmp/srs-arch-page.err; exit 1
+    cat $WORK/srs-arch-page.err; exit 1
 fi
 passes=$((passes + 2))
 
@@ -553,8 +558,10 @@ hides "FR-ARCH-530 and no node for a part out of force" ">E-030<"
 # dependency, and the part that depends drawn above what it depends on: a
 # drawing nobody can look at here is held to its geometry instead.
 python3 - <<'PYSVG'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-page = open("/tmp/srs-arch-page.out", encoding="utf-8").read()
+page = open(WORK + "/srs-arch-page.out", encoding="utf-8").read()
 svg = page[page.index("<svg"):page.index("</svg>") + 6]
 width, height = (int(v) for v in re.search(r'viewBox="0 0 (\d+) (\d+)"', svg).groups())
 boxes = [tuple(int(v) for v in box) for box in
@@ -581,9 +588,9 @@ PYSVG
 passes=$((passes + 5))
 
 # --- Two runs of the same records draw the same bytes.
-cp /tmp/srs-arch-page.out /tmp/srs-arch-page.first
+cp $WORK/srs-arch-page.out $WORK/srs-arch-page.first
 page
-if ! cmp -s /tmp/srs-arch-page.first /tmp/srs-arch-page.out; then
+if ! cmp -s $WORK/srs-arch-page.first $WORK/srs-arch-page.out; then
     echo "FAIL FR-ARCH-530 — two runs of --html differ"; exit 1
 fi
 passes=$((passes + 1))
@@ -654,7 +661,7 @@ hides "INV-SPEC-130 nothing named, nothing linked" "<nav class=\"pages\">"
 
 linked() {
     ( cd "$LAB" && ./srs-dd/spec arch-doc --html --link "$1" ) \
-        > /tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err
+        > $WORK/srs-arch-page.out 2>$WORK/srs-arch-page.err
 }
 linked index.html
 shows "INV-SPEC-130 one named, one linked" '<a href="index.html">the specification</a>'
@@ -663,8 +670,10 @@ hides "INV-SPEC-130 and not the one nobody named" 'href="grounds.html"'
 linked grounds.html,index.html
 shows "INV-SPEC-130 both named, both linked" '<a href="grounds.html">the grounds dashboard</a>'
 python3 - <<'PYORDER'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-page = open("/tmp/srs-arch-page.out", encoding="utf-8").read()
+page = open(WORK + "/srs-arch-page.out", encoding="utf-8").read()
 strip = re.search(r'<nav class="pages">(.*?)</nav>', page, re.S)
 if not strip:
     sys.exit("FAIL INV-SPEC-130 — no strip of links on the page")
@@ -677,21 +686,21 @@ passes=$((passes + 2))
 for bad in nope.html arch.html; do
     rc=0
     ( cd "$LAB" && ./srs-dd/spec arch-doc --html --link "$bad" ) \
-        >/tmp/srs-arch-page.out 2>/tmp/srs-arch-page.err || rc=$?
+        >$WORK/srs-arch-page.out 2>$WORK/srs-arch-page.err || rc=$?
     if [ "$rc" != "2" ]; then
         echo "FAIL INV-SPEC-130 — --link $bad exited $rc, expected 2"; exit 1
     fi
-    if [ -s /tmp/srs-arch-page.out ]; then
+    if [ -s $WORK/srs-arch-page.out ]; then
         echo "FAIL INV-SPEC-130 — --link $bad printed a page anyway"; exit 1
     fi
-    if ! grep -qF -- "$bad" /tmp/srs-arch-page.err; then
-        echo "FAIL INV-SPEC-130 — the refusal does not name $bad"; cat /tmp/srs-arch-page.err; exit 1
+    if ! grep -qF -- "$bad" $WORK/srs-arch-page.err; then
+        echo "FAIL INV-SPEC-130 — the refusal does not name $bad"; cat $WORK/srs-arch-page.err; exit 1
     fi
     passes=$((passes + 1))
 done
 
 rc=0
-( cd "$LAB" && ./srs-dd/spec arch-doc --link index.html ) >/dev/null 2>/tmp/srs-arch-page.err || rc=$?
+( cd "$LAB" && ./srs-dd/spec arch-doc --link index.html ) >/dev/null 2>$WORK/srs-arch-page.err || rc=$?
 if [ "$rc" != "2" ]; then
     echo "FAIL INV-SPEC-130 — --link without --html exited $rc, expected 2"; exit 1
 fi
@@ -826,10 +835,12 @@ says "FR-ARCH-660 a part the order does not place is said out loud" "Outside the
 # --- first group sits above the part in the second however the dependencies
 # --- happen to run.
 printf '{"rules": {}, "layers": [["E-020"], ["E-010"]]}\n' > "$LAB/arch/arch-config.json"
-( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.svg 2>&1
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > $WORK/srs-arch-doc.svg 2>&1
 python3 - <<'PYSVG'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-page = open("/tmp/srs-arch-doc.svg", encoding="utf-8").read()
+page = open(WORK + "/srs-arch-doc.svg", encoding="utf-8").read()
 ys = {}
 for match in re.finditer(r'<g class="node"[^>]*>.*?</g>', page, re.S):
     node = match.group(0)
@@ -1016,11 +1027,11 @@ says "FR-ARCH-910 the edge between the forms" "    S_010 --> S_020"
 says "FR-ARCH-910 what it counted" "2 form(s), 1 composition(s)."
 
 # The page lays both drawings out, each in its own place.
-( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.page 2>/dev/null
-if [ "$(grep -c '<svg' /tmp/srs-arch-doc.page)" != "2" ]; then
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > $WORK/srs-arch-doc.page 2>/dev/null
+if [ "$(grep -c '<svg' $WORK/srs-arch-doc.page)" != "2" ]; then
     echo "FAIL FR-ARCH-920 — the page does not carry both drawings as SVG"; exit 1
 fi
-if grep -qF 'flowchart TD' /tmp/srs-arch-doc.page; then
+if grep -qF 'flowchart TD' $WORK/srs-arch-doc.page; then
     echo "FAIL FR-ARCH-920 — the page shows a drawing's own source"; exit 1
 fi
 passes=$((passes + 2))
@@ -1042,8 +1053,8 @@ MD
 doc
 silent "FR-ARCH-910 no composition, no drawing" "## How the forms are composed"
 says "FR-ARCH-880 a form with nothing but its obligations" "  - **S-010** A query (\`proposed\`) — answers for FR-CORE-010"
-( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > /tmp/srs-arch-doc.page 2>/dev/null
-if [ "$(grep -c '<svg' /tmp/srs-arch-doc.page)" != "1" ]; then
+( cd "$LAB" && ./srs-dd/spec arch-doc --html ) > $WORK/srs-arch-doc.page 2>/dev/null
+if [ "$(grep -c '<svg' $WORK/srs-arch-doc.page)" != "1" ]; then
     echo "FAIL FR-ARCH-920 — the page draws a composition nobody wrote"; exit 1
 fi
 passes=$((passes + 1))

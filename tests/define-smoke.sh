@@ -9,8 +9,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-define
+LAB=$WORK/srs-define
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -20,14 +21,14 @@ cd "$LAB" || exit 9
 # of a row, and that is what the first term written takes the place of.
 grep -qF '| *term* | *definition* |' specs/00-glossary.md \
     || { echo "FAIL FR-SPEC-220 — the fixture assumes a row the installed glossary no longer carries"; exit 1; }
-./srs-dd/spec define Widget --means "A thing this project calls a widget" > /tmp/define.log 2>&1 \
-    || { echo "FAIL FR-SPEC-220 — the first term was not written"; cat /tmp/define.log; exit 1; }
-grep -qF "Widget defined" /tmp/define.log \
-    || { echo "FAIL FR-SPEC-220 — the answer does not name the term"; cat /tmp/define.log; exit 1; }
+./srs-dd/spec define Widget --means "A thing this project calls a widget" > $WORK/define.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — the first term was not written"; cat $WORK/define.log; exit 1; }
+grep -qF "Widget defined" $WORK/define.log \
+    || { echo "FAIL FR-SPEC-220 — the answer does not name the term"; cat $WORK/define.log; exit 1; }
 # The term the caller named, not the document the row was written into.
-if grep -q "00-glossary" /tmp/define.log; then
+if grep -q "00-glossary" $WORK/define.log; then
     echo "FAIL FR-SPEC-220 — the answer hands out the document the row was written into"
-    cat /tmp/define.log; exit 1
+    cat $WORK/define.log; exit 1
 fi
 if grep -qF '| *term* | *definition* |' specs/00-glossary.md; then
     echo "FAIL FR-SPEC-220 — the row showing the shape of a row still stands beside the first term"
@@ -52,10 +53,10 @@ cat >> specs/00-glossary.md <<'MD'
 
 **Binding force** is the project's own convention.
 MD
-./srs-dd/spec define Gadget --means "A thing this project calls a gadget" > /tmp/define.log 2>&1 \
-    || { echo "FAIL FR-SPEC-220 — a second term was not written"; cat /tmp/define.log; exit 1; }
-./srs-dd/spec define Widget --means "A thing this project calls a widget, said again" > /tmp/define.log 2>&1 \
-    || { echo "FAIL FR-SPEC-220 — a term the glossary already held was not rewritten"; cat /tmp/define.log; exit 1; }
+./srs-dd/spec define Gadget --means "A thing this project calls a gadget" > $WORK/define.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — a second term was not written"; cat $WORK/define.log; exit 1; }
+./srs-dd/spec define Widget --means "A thing this project calls a widget, said again" > $WORK/define.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — a term the glossary already held was not rewritten"; cat $WORK/define.log; exit 1; }
 python3 - <<'PY'
 import sys
 
@@ -75,8 +76,8 @@ if "**Binding force** is the project's own convention." not in lines:
 if lines.index("**Binding force** is the project's own convention.") < rows[1]:
     sys.exit("FAIL FR-SPEC-220 - a row landed under the prose rather than at the end of the table")
 PY
-./srs-dd/spec check > /tmp/define-check.log 2>&1 \
-    || { echo "FAIL FR-SPEC-220 — the specification does not pass after the rows were written"; cat /tmp/define-check.log; exit 1; }
+./srs-dd/spec check > $WORK/define-check.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — the specification does not pass after the rows were written"; cat $WORK/define-check.log; exit 1; }
 
 # A pipe in either cell is left to the table, which is what the character
 # means in markdown: a meaning carrying one would end the row early.
@@ -92,14 +93,14 @@ PY
 
 # Nothing is written for a call that would leave half a row, and nothing for
 # a document whose table of terms nobody opened.
-cp specs/00-glossary.md /tmp/define-before.md
+cp specs/00-glossary.md $WORK/define-before.md
 refused() {
     local why="$1" term="$2" means="$3" rc=0
-    ./srs-dd/spec define "$term" --means "$means" > /tmp/define.log 2>&1 || rc=$?
-    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-220 — $why was accepted"; cat /tmp/define.log; exit 1; }
-    grep -qF "spec define:" /tmp/define.log \
-        || { echo "FAIL FR-SPEC-220 — the refusal of $why does not name the operation"; cat /tmp/define.log; exit 1; }
-    cmp -s specs/00-glossary.md /tmp/define-before.md \
+    ./srs-dd/spec define "$term" --means "$means" > $WORK/define.log 2>&1 || rc=$?
+    [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-220 — $why was accepted"; cat $WORK/define.log; exit 1; }
+    grep -qF "spec define:" $WORK/define.log \
+        || { echo "FAIL FR-SPEC-220 — the refusal of $why does not name the operation"; cat $WORK/define.log; exit 1; }
+    cmp -s specs/00-glossary.md $WORK/define-before.md \
         || { echo "FAIL FR-SPEC-220 — $why changed the glossary"; exit 1; }
 }
 refused "a term of no characters" "   " "Something"
@@ -108,16 +109,16 @@ refused "a meaning breaking across two lines" "Thing" "One line
 and another"
 printf '# Words\n\nNo table here.\n' > specs/00-glossary.md
 rc=0
-./srs-dd/spec define Thing --means "Something" > /tmp/define.log 2>&1 || rc=$?
+./srs-dd/spec define Thing --means "Something" > $WORK/define.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-220 — a glossary with no table of terms was written into"; exit 1; }
-grep -qF "holds no table of terms" /tmp/define.log \
-    || { echo "FAIL FR-SPEC-220 — it does not say the glossary holds no table"; cat /tmp/define.log; exit 1; }
+grep -qF "holds no table of terms" $WORK/define.log \
+    || { echo "FAIL FR-SPEC-220 — it does not say the glossary holds no table"; cat $WORK/define.log; exit 1; }
 rm specs/00-glossary.md
 rc=0
-./srs-dd/spec define Thing --means "Something" > /tmp/define.log 2>&1 || rc=$?
+./srs-dd/spec define Thing --means "Something" > $WORK/define.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-220 — a project with no glossary was written to"; exit 1; }
-grep -qF "keeps no 00-glossary.md" /tmp/define.log \
-    || { echo "FAIL FR-SPEC-220 — it does not say the project keeps no glossary"; cat /tmp/define.log; exit 1; }
+grep -qF "keeps no 00-glossary.md" $WORK/define.log \
+    || { echo "FAIL FR-SPEC-220 — it does not say the project keeps no glossary"; cat $WORK/define.log; exit 1; }
 # srs-end: FR-SPEC-220
 
 cd - >/dev/null

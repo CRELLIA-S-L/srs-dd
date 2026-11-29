@@ -15,31 +15,32 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-arch-rewrite
+LAB=$WORK/srs-arch-rewrite
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch yes --ci none >/dev/null
 cd "$LAB" || exit 9
 
 adds() {
-    ./srs-dd/spec arch --add "$1" > /tmp/arch-rewrite.log 2>&1 \
-        || { echo "FAIL FR-ARCH-1015 — the fixture could not write a $1"; cat /tmp/arch-rewrite.log; exit 1; }
+    ./srs-dd/spec arch --add "$1" > $WORK/arch-rewrite.log 2>&1 \
+        || { echo "FAIL FR-ARCH-1015 — the fixture could not write a $1"; cat $WORK/arch-rewrite.log; exit 1; }
 }
 writes() {
-    if ! ./srs-dd/spec rewrite "$1" "$2" > /tmp/arch-rewrite.log 2>&1; then
-        echo "FAIL FR-ARCH-1015 — the $2 of $1 was refused"; cat /tmp/arch-rewrite.log; exit 1
+    if ! ./srs-dd/spec rewrite "$1" "$2" > $WORK/arch-rewrite.log 2>&1; then
+        echo "FAIL FR-ARCH-1015 — the $2 of $1 was refused"; cat $WORK/arch-rewrite.log; exit 1
     fi
-    grep -qF "$1 — $2 rewritten" /tmp/arch-rewrite.log \
-        || { echo "FAIL FR-ARCH-1015 — the rewriting answered in other words"; cat /tmp/arch-rewrite.log; exit 1; }
+    grep -qF "$1 — $2 rewritten" $WORK/arch-rewrite.log \
+        || { echo "FAIL FR-ARCH-1015 — the rewriting answered in other words"; cat $WORK/arch-rewrite.log; exit 1; }
 }
 # Each refusal says which of them it is: a run that refused five calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec rewrite "$2" "$3" > /tmp/arch-rewrite.log 2>&1; then
-        echo "FAIL FR-ARCH-1015 — $1 was written rather than refused"; cat /tmp/arch-rewrite.log; exit 1
+    if ./srs-dd/spec rewrite "$2" "$3" > $WORK/arch-rewrite.log 2>&1; then
+        echo "FAIL FR-ARCH-1015 — $1 was written rather than refused"; cat $WORK/arch-rewrite.log; exit 1
     fi
-    grep -qF "spec rewrite: $4" /tmp/arch-rewrite.log \
-        || { echo "FAIL FR-ARCH-1015 — $1 was refused in other words than its own"; cat /tmp/arch-rewrite.log; exit 1; }
+    grep -qF "spec rewrite: $4" $WORK/arch-rewrite.log \
+        || { echo "FAIL FR-ARCH-1015 — $1 was refused in other words than its own"; cat $WORK/arch-rewrite.log; exit 1; }
 }
 
 adds E <<'BLOCK'
@@ -101,7 +102,7 @@ grep -qF "Shows the first screen, and nothing else of the application." arch/00-
     || { echo "FAIL FR-ARCH-1015 — the statement was not written"; cat arch/00-elements.md; exit 1; }
 absent "Greets whoever opens the application" arch/00-elements.md
 # The record the caller addressed, not the file of the layer it stands in.
-absent "00-elements" /tmp/arch-rewrite.log
+absent "00-elements" $WORK/arch-rewrite.log
 # The other part, the block and the heading stand as they stood.
 grep -qF "**Rationale.** Its own part because the greeting is the one thing a first launch owes." arch/00-elements.md \
     || { echo "FAIL FR-ARCH-1015 — rewriting one part reached the other"; cat arch/00-elements.md; exit 1; }
@@ -160,9 +161,9 @@ grep -qF "inside: E-010" arch/20-shapes.md \
 
 # What the write is for: the layer's checker reads what was written without a
 # word about the form, in the mode a target's gate runs.
-./srs-dd/spec arch --strict > /tmp/arch-rewrite.check 2>&1 || true
-absent "cannot be read" /tmp/arch-rewrite.check
-absent "required key" /tmp/arch-rewrite.check
+./srs-dd/spec arch --strict > $WORK/arch-rewrite.check 2>&1 || true
+absent "cannot be read" $WORK/arch-rewrite.check
+absent "required key" $WORK/arch-rewrite.check
 
 # Every refusal, with the layer left byte for byte.
 BEFORE=$(cksum < arch/00-elements.md)

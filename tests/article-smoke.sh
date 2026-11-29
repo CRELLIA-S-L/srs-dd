@@ -15,8 +15,9 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-article
+LAB=$WORK/srs-article
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -24,18 +25,18 @@ HELD=specs/constitution.md
 TODAY=$(date +%F)
 
 writes() {
-    if ! ./srs-dd/spec article "${@:2}" > /tmp/article.log 2>&1; then
-        echo "FAIL FR-SPEC-300 — $1 was refused"; cat /tmp/article.log; exit 1
+    if ! ./srs-dd/spec article "${@:2}" > $WORK/article.log 2>&1; then
+        echo "FAIL FR-SPEC-300 — $1 was refused"; cat $WORK/article.log; exit 1
     fi
 }
 # Each refusal says which of them it is: a run that refused six calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec article "${@:3}" > /tmp/article.log 2>&1; then
-        echo "FAIL FR-SPEC-300 — $1 was written rather than refused"; cat /tmp/article.log; exit 1
+    if ./srs-dd/spec article "${@:3}" > $WORK/article.log 2>&1; then
+        echo "FAIL FR-SPEC-300 — $1 was written rather than refused"; cat $WORK/article.log; exit 1
     fi
-    grep -qF "spec article: $2" /tmp/article.log \
-        || { echo "FAIL FR-SPEC-300 — $1 was refused in other words than its own"; cat /tmp/article.log; exit 1; }
+    grep -qF "spec article: $2" $WORK/article.log \
+        || { echo "FAIL FR-SPEC-300 — $1 was refused in other words than its own"; cat $WORK/article.log; exit 1; }
 }
 
 # verifies: FR-SPEC-300
@@ -71,10 +72,10 @@ A refusal says what it refused
 
 A call that writes nothing says which call it was, in one sentence.
 TEXT
-grep -qF "ART-030 written" /tmp/article.log \
-    || { echo "FAIL FR-SPEC-300 — the answer does not name the identifier"; cat /tmp/article.log; exit 1; }
+grep -qF "ART-030 written" $WORK/article.log \
+    || { echo "FAIL FR-SPEC-300 — the answer does not name the identifier"; cat $WORK/article.log; exit 1; }
 # The identifier alone, not the file it was written into.
-absent "constitution" /tmp/article.log
+absent "constitution" $WORK/article.log
 python3 - "$TODAY" <<'PY'
 import sys
 
@@ -125,9 +126,9 @@ writes "an article in the shape the project wrote" --reason "чтобы отка
 
 Вызов, который ничего не записал, называет себя.
 TEXT
-grep -qF "ART-110 written" /tmp/article.log \
+grep -qF "ART-110 written" $WORK/article.log \
     || { echo "FAIL FR-SPEC-300 — the number did not follow the project's own sequence"
-         cat /tmp/article.log; exit 1; }
+         cat $WORK/article.log; exit 1; }
 grep -qF "### ART-110: Отказ говорит, что именно отказано" "$HELD" \
     || { echo "FAIL FR-SPEC-300 — the heading was not written in the shape the project keeps"
          cat "$HELD"; exit 1; }
@@ -161,9 +162,9 @@ Nothing ships that nobody asked for
 
 A capability nothing in the specification obliges is not built.
 TEXT
-grep -qF "ART-010 written" /tmp/article.log \
+grep -qF "ART-010 written" $WORK/article.log \
     || { echo "FAIL FR-SPEC-300 — the first article did not take the first number"
-         cat /tmp/article.log; exit 1; }
+         cat $WORK/article.log; exit 1; }
 grep -qF "## ART-010 — Nothing ships that nobody asked for" "$HELD" \
     || { echo "FAIL FR-SPEC-300 — the first heading was not written in the method's spelling"
          cat "$HELD"; exit 1; }

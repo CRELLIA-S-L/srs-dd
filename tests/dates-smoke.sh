@@ -18,9 +18,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-dates
+LAB=$WORK/srs-dates
 rm -rf "$LAB"; mkdir -p "$LAB/srs-dd/tools" "$LAB/specs"
 engine_into "$LAB/srs-dd/tools"
 command_into "$LAB/srs-dd"
@@ -42,23 +43,23 @@ block() {   # block <id> <title>
 
 # --dry-run writes nothing at all.
 before=$(cksum < "$LAB/specs/10-fr-core.md")
-( cd "$LAB" && srs-dd/spec dates --dry-run ) > /tmp/dates-dry.log 2>&1
+( cd "$LAB" && srs-dd/spec dates --dry-run ) > $WORK/dates-dry.log 2>&1
 [ "$(cksum < "$LAB/specs/10-fr-core.md")" = "$before" ] \
     || { echo "FAIL FR-SPEC-020 — --dry-run wrote to the specification"; exit 1; }
 # verifies: INV-SPEC-190
 # The report names the records it dated and not the files they sit in.
-if grep -q "\.md" /tmp/dates-dry.log; then
+if grep -q "\.md" $WORK/dates-dry.log; then
     echo "FAIL INV-SPEC-190 — the report hands out the files the records are written in"
-    cat /tmp/dates-dry.log; exit 1
+    cat $WORK/dates-dry.log; exit 1
 fi
 # srs-end: INV-SPEC-190
-grep -qF "FR-CORE-010 created 2026-01-15" /tmp/dates-dry.log \
+grep -qF "FR-CORE-010 created 2026-01-15" $WORK/dates-dry.log \
     || { echo "FAIL FR-SPEC-020 — the dry run did not name the date"
-         cat /tmp/dates-dry.log; exit 1; }
+         cat $WORK/dates-dry.log; exit 1; }
 
 # The real run writes the date each identifier first appeared — not today's,
 # which is the whole point: a date invented now makes everything look new.
-( cd "$LAB" && srs-dd/spec dates ) > /tmp/dates.log 2>&1
+( cd "$LAB" && srs-dd/spec dates ) > $WORK/dates.log 2>&1
 grep -qF "created: 2026-01-15" "$LAB/specs/10-fr-core.md" \
     || { echo "FAIL FR-SPEC-020 — the first requirement was not dated"
          cat "$LAB/specs/10-fr-core.md"; exit 1; }
@@ -68,19 +69,19 @@ grep -qF "created: 2026-06-20" "$LAB/specs/10-fr-core.md" \
 absent "created: $(date +%Y-%m-%d)" "$LAB/specs/10-fr-core.md"
 
 # And the specification still parses.
-( cd "$LAB" && srs-dd/spec check --no-write ) > /tmp/dates-check.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check --no-write ) > $WORK/dates-check.log 2>&1 \
     || { echo "FAIL FR-SPEC-020 — the dated specification does not parse"
-         cat /tmp/dates-check.log; exit 1; }
+         cat $WORK/dates-check.log; exit 1; }
 
 # A second run costs nothing, so nobody has to remember whether it was done.
 after=$(cksum < "$LAB/specs/10-fr-core.md")
-( cd "$LAB" && srs-dd/spec dates ) > /tmp/dates-again.log 2>&1
+( cd "$LAB" && srs-dd/spec dates ) > $WORK/dates-again.log 2>&1
 [ "$(cksum < "$LAB/specs/10-fr-core.md")" = "$after" ] \
     || { echo "FAIL FR-SPEC-020 — a second run rewrote what was already dated"
          exit 1; }
-grep -qF "0 requirement(s) dated" /tmp/dates-again.log \
+grep -qF "0 requirement(s) dated" $WORK/dates-again.log \
     || { echo "FAIL FR-SPEC-020 — a second run claims to have dated something"
-         cat /tmp/dates-again.log; exit 1; }
+         cat $WORK/dates-again.log; exit 1; }
 
 # A file may document the format with an example requirement inside a
 # fence, and that example is not a requirement. A tool that edits the same
@@ -104,7 +105,7 @@ MD
 ( cd "$LAB" && git add -A \
   && GIT_COMMITTER_DATE=2026-07-01T10:00:00 \
      git commit -q -m documented --date=2026-07-01T10:00:00 )
-( cd "$LAB" && srs-dd/spec dates ) > /tmp/dates-fence.log 2>&1
+( cd "$LAB" && srs-dd/spec dates ) > $WORK/dates-fence.log 2>&1
 python3 - "$LAB/specs/10-fr-core.md" <<'PY'
 import sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -117,31 +118,31 @@ PY
 # Where the history cannot be read it refuses, rather than inventing a date
 # from today — which would be wrong in the direction that makes every
 # requirement look new.
-NOGIT=/tmp/srs-dates-nogit
+NOGIT=$WORK/srs-dates-nogit
 rm -rf "$NOGIT"; mkdir -p "$NOGIT/srs-dd/tools" "$NOGIT/specs"
 engine_into "$NOGIT/srs-dd/tools"
 command_into "$NOGIT/srs-dd"
 cp "$LAB/specs/srs-config.json" "$NOGIT/specs/"
 { printf '# core\n'; block FR-CORE-010 "First"; } > "$NOGIT/specs/10-fr-core.md"
 rc=0
-( cd "$NOGIT" && srs-dd/spec dates ) > /tmp/dates-nogit.log 2>&1 || rc=$?
+( cd "$NOGIT" && srs-dd/spec dates ) > $WORK/dates-nogit.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL FR-SPEC-020 — no history, exit $rc, expected 2"
-                   cat /tmp/dates-nogit.log; exit 1; }
+                   cat $WORK/dates-nogit.log; exit 1; }
 absent "created:" "$NOGIT/specs/10-fr-core.md"
 
 # And where there is no git on the path at all: the same refusal and not a
 # traceback. A PATH holding one empty directory, so the only thing missing
 # is git — the dating used to guard this itself and the gate did not, and
 # both read one call now.
-NOPATH=/tmp/srs-dates-nopath
+NOPATH=$WORK/srs-dates-nopath
 rm -rf "$NOPATH"; mkdir -p "$NOPATH"
 rc=0
 ( cd "$NOGIT" && PATH="$NOPATH" "$(command -v python3)" srs-dd/spec dates ) \
-    > /tmp/dates-nopath.log 2>&1 || rc=$?
+    > $WORK/dates-nopath.log 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FAIL FR-SPEC-020 — no git, exit $rc, expected 2"
-                   cat /tmp/dates-nopath.log; exit 1; }
-absent "Traceback" /tmp/dates-nopath.log
-grep -q "the history could not be read" /tmp/dates-nopath.log
+                   cat $WORK/dates-nopath.log; exit 1; }
+absent "Traceback" $WORK/dates-nopath.log
+grep -q "the history could not be read" $WORK/dates-nopath.log
 absent "created:" "$NOGIT/specs/10-fr-core.md"
 rm -rf "$NOPATH"
 
@@ -149,10 +150,10 @@ rm -rf "$NOPATH"
 # --- verifies: INV-SPEC-090 — what has never been committed is named in the
 # --- order of its numbers, FR-CORE-1000 after FR-CORE-200 and not before it.
 { block FR-CORE-1000 "Wide"; block FR-CORE-200 "Narrow"; } >> "$LAB/specs/10-fr-core.md"
-( cd "$LAB" && srs-dd/spec dates --dry-run ) > /tmp/dates-order.log 2>&1
-grep -qF "not dated: FR-CORE-200, FR-CORE-1000." /tmp/dates-order.log \
+( cd "$LAB" && srs-dd/spec dates --dry-run ) > $WORK/dates-order.log 2>&1
+grep -qF "not dated: FR-CORE-200, FR-CORE-1000." $WORK/dates-order.log \
     || { echo "FAIL INV-SPEC-090 — undated identifiers are not ordered by number"
-         cat /tmp/dates-order.log; exit 1; }
+         cat $WORK/dates-order.log; exit 1; }
 
 echo "dates-smoke: a specification is dated from its own history, once"
 # srs-end: INV-SPEC-090
@@ -165,9 +166,9 @@ mkdir -p "$LAB/specs/MAPS"
 { printf '# map iland\n'; block FR-MAP_ILAND-010 "An island"; } > "$LAB/specs/MAPS/10-fr-map_iland.md"
 ( cd "$LAB" && git add -A && GIT_COMMITTER_DATE=2026-08-01T10:00:00 \
   git commit -q -m maps --date=2026-08-01T10:00:00 )
-( cd "$LAB" && srs-dd/spec dates ) > /tmp/dates-area.log 2>&1
+( cd "$LAB" && srs-dd/spec dates ) > $WORK/dates-area.log 2>&1
 grep -qF "created: 2026-08-01" "$LAB/specs/MAPS/10-fr-map_iland.md" \
     || { echo "FAIL IF-SPEC-040 — a requirement in an area of two words was not dated"
-         cat /tmp/dates-area.log; exit 1; }
+         cat $WORK/dates-area.log; exit 1; }
 echo "dates-smoke: an area of two words is dated from the history too"
 # srs-end: IF-SPEC-040

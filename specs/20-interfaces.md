@@ -677,3 +677,21 @@ An open question **shall** be written as a level-two heading of the form `Q-NNN 
 **The same shape, so the same engine serves it.** The block form every reading of a record is projected through is one, and a kind of record that invents its own is a second mechanism to maintain, a second parser to write and a second thing to teach. `status` and `created` are required of a question as they are of a requirement; `about` is to a question what `depends_on` is to a requirement, the records it is a question about; `settled_by` is its `superseded_by`, and what it names is how the question stopped being one.
 
 The heading is at the second level because that is the level the document already keeps its questions at, and a question is not inside a section the way a requirement is inside its type's file. The identifier carries no area, as a decision's and an element's do not: a question may be about several areas or about none, and whichever it is about is in `about`.
+
+### IF-CI-030 — Where a check does its work
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-CI-240]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py]
+tests: [tests/checks-smoke.sh]
+created: 2026-11-27
+```
+
+The command **shall** name in the environment of every check it runs, as `SRS_DD_WORK`, a directory that exists, is empty and belongs to that check alone.
+
+**Rationale.** Two checks running at once collide wherever both write the same path, and this repository's own checks hold 513 distinct paths under `/tmp`, eleven of them shared by between two and nine checks. The place is handed down rather than invented by the check, because a name a check derives from its own process or from the clock is one nobody can clean up and nobody can find after a failure, while the runner knows what it started and can give each one a place and take it away again. The spelling stands in the statement rather than in a decision because a check written by somebody else in their own project is what reads this name, which makes it an interface and not an implementation.

@@ -8,9 +8,10 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-suite
+LAB=$WORK/srs-suite
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
@@ -34,15 +35,15 @@ Every file in the table runs in CI, one step each.
 MD
 
 # verifies: FR-SPEC-190
-cp specs/50-verification.md /tmp/suite-before.md
-./srs-dd/spec suite tests/two.sh --covers "What the second file asserts" > /tmp/suite.log
-grep -qF "tests/two.sh described" /tmp/suite.log \
-    || { echo "FAIL FR-SPEC-190 — the answer does not name the file described"; cat /tmp/suite.log; exit 1; }
+cp specs/50-verification.md $WORK/suite-before.md
+./srs-dd/spec suite tests/two.sh --covers "What the second file asserts" > $WORK/suite.log
+grep -qF "tests/two.sh described" $WORK/suite.log \
+    || { echo "FAIL FR-SPEC-190 — the answer does not name the file described"; cat $WORK/suite.log; exit 1; }
 # The answer names what the caller named and not the document it was written
 # into, as every other write of this specification answers.
-if grep -q "50-verification" /tmp/suite.log; then
+if grep -q "50-verification" $WORK/suite.log; then
     echo "FAIL FR-SPEC-190 — the answer hands out the document the row was written into"
-    cat /tmp/suite.log; exit 1
+    cat $WORK/suite.log; exit 1
 fi
 python3 - <<'PY'
 import sys
@@ -60,16 +61,16 @@ if lines[-2] != "Every file in the table runs in CI, one step each.":
     sys.exit("FAIL FR-SPEC-190 - the paragraph under the table is no longer last: %r" % lines[-2])
 PY
 # One line added and nothing else of the document touched.
-diff /tmp/suite-before.md specs/50-verification.md > /tmp/suite-diff.log || true
-if [ "$(grep -c '^>' /tmp/suite-diff.log || true)" != 1 ] || [ "$(grep -c '^<' /tmp/suite-diff.log || true)" != 0 ]; then
-    echo "FAIL FR-SPEC-190 — the write changed more than the one row"; cat /tmp/suite-diff.log; exit 1
+diff $WORK/suite-before.md specs/50-verification.md > $WORK/suite-diff.log || true
+if [ "$(grep -c '^>' $WORK/suite-diff.log || true)" != 1 ] || [ "$(grep -c '^<' $WORK/suite-diff.log || true)" != 0 ]; then
+    echo "FAIL FR-SPEC-190 — the write changed more than the one row"; cat $WORK/suite-diff.log; exit 1
 fi
 
 # The same file described again: the sentence is replaced where the row stands
 # and the file does not gain a second row.
-./srs-dd/spec suite tests/one.sh --covers "What the first file asserts now" > /tmp/suite.log
-grep -qF "tests/one.sh described" /tmp/suite.log \
-    || { echo "FAIL FR-SPEC-190 — the answer does not name the file described again"; cat /tmp/suite.log; exit 1; }
+./srs-dd/spec suite tests/one.sh --covers "What the first file asserts now" > $WORK/suite.log
+grep -qF "tests/one.sh described" $WORK/suite.log \
+    || { echo "FAIL FR-SPEC-190 — the answer does not name the file described again"; cat $WORK/suite.log; exit 1; }
 python3 - <<'PY'
 import sys
 
@@ -85,7 +86,7 @@ PY
 
 # A sentence carrying the character the table is made of: the row still has
 # two cells, so the document the write leaves is one a reader can parse.
-./srs-dd/spec suite tests/two.sh --covers "Reads a | pipe and survives it" > /tmp/suite.log
+./srs-dd/spec suite tests/two.sh --covers "Reads a | pipe and survives it" > $WORK/suite.log
 python3 - <<'PY'
 import sys
 
@@ -105,8 +106,8 @@ held = json.load(open("specs/srs-config.json", encoding="utf-8"))
 held["test_roots"] = ["tests/"]
 json.dump(held, open("specs/srs-config.json", "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 PY
-./srs-dd/spec suite tests/one.sh --covers "Reached under a root written with a separator" > /tmp/suite.log 2>&1 \
-    || { echo "FAIL FR-SPEC-190 — a root declared with a separator refuses the file under it"; cat /tmp/suite.log; exit 1; }
+./srs-dd/spec suite tests/one.sh --covers "Reached under a root written with a separator" > $WORK/suite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-190 — a root declared with a separator refuses the file under it"; cat $WORK/suite.log; exit 1; }
 grep -qF "| \`tests/one.sh\` | Reached under a root written with a separator |" specs/50-verification.md \
     || { echo "FAIL FR-SPEC-190 — the row was not written under a root declared with a separator"; exit 1; }
 python3 - <<'PY'
@@ -120,18 +121,18 @@ PY
 # Five calls the operation owes a refusal, each leaving the document exactly as
 # it was: a row written for a file the project does not keep is a document the
 # gate refuses afterwards, which is worse than the call refusing now.
-cp specs/50-verification.md /tmp/suite-before.md
+cp specs/50-verification.md $WORK/suite-before.md
 refused() {
     local name=$1 says=$2 rc=0
     shift 2
-    ./srs-dd/spec suite "$@" > /tmp/suite-refused.log 2>&1 || rc=$?
+    ./srs-dd/spec suite "$@" > $WORK/suite-refused.log 2>&1 || rc=$?
     if [ "$rc" = 0 ]; then
-        echo "FAIL FR-SPEC-190 — $name was written"; cat /tmp/suite-refused.log; exit 1
+        echo "FAIL FR-SPEC-190 — $name was written"; cat $WORK/suite-refused.log; exit 1
     fi
-    grep -qF "$says" /tmp/suite-refused.log \
-        || { echo "FAIL FR-SPEC-190 — the refusal of $name does not say what was wrong"; cat /tmp/suite-refused.log; exit 1; }
-    cmp -s /tmp/suite-before.md specs/50-verification.md \
-        || { echo "FAIL FR-SPEC-190 — the refused call for $name changed the document"; diff /tmp/suite-before.md specs/50-verification.md; exit 1; }
+    grep -qF "$says" $WORK/suite-refused.log \
+        || { echo "FAIL FR-SPEC-190 — the refusal of $name does not say what was wrong"; cat $WORK/suite-refused.log; exit 1; }
+    cmp -s $WORK/suite-before.md specs/50-verification.md \
+        || { echo "FAIL FR-SPEC-190 — the refused call for $name changed the document"; diff $WORK/suite-before.md specs/50-verification.md; exit 1; }
 }
 refused "a path outside the directories the project keeps its checks under" "tests" \
         specs/00-glossary.md --covers "a file of the specification, not a check"
@@ -149,7 +150,7 @@ python3 - <<'PY'
 text = open("specs/50-verification.md", encoding="utf-8").read()
 open("specs/50-verification.md", "w", encoding="utf-8").write(text.split("\n## The suites")[0] + "\n")
 PY
-cp specs/50-verification.md /tmp/suite-before.md
+cp specs/50-verification.md $WORK/suite-before.md
 refused "a document keeping no table of what a check covers" "no table" \
         tests/one.sh --covers "a sentence with nowhere to go"
 # srs-end: FR-SPEC-190

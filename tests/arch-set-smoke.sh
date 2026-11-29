@@ -17,31 +17,32 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
-LAB=/tmp/srs-arch-set
+LAB=$WORK/srs-arch-set
 rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch yes --ci none >/dev/null
 cd "$LAB" || exit 9
 
 adds() {
-    ./srs-dd/spec arch --add "$1" > /tmp/arch-set.log 2>&1 \
-        || { echo "FAIL FR-ARCH-1025 — the fixture could not write a $1"; cat /tmp/arch-set.log; exit 1; }
+    ./srs-dd/spec arch --add "$1" > $WORK/arch-set.log 2>&1 \
+        || { echo "FAIL FR-ARCH-1025 — the fixture could not write a $1"; cat $WORK/arch-set.log; exit 1; }
 }
 writes() {
-    if ! ./srs-dd/spec set "$1" "$2" > /tmp/arch-set.log 2>&1; then
-        echo "FAIL FR-ARCH-1025 — $1 $2 was refused"; cat /tmp/arch-set.log; exit 1
+    if ! ./srs-dd/spec set "$1" "$2" > $WORK/arch-set.log 2>&1; then
+        echo "FAIL FR-ARCH-1025 — $1 $2 was refused"; cat $WORK/arch-set.log; exit 1
     fi
-    grep -qF "$1 — ${2%%=*} set" /tmp/arch-set.log \
-        || { echo "FAIL FR-ARCH-1025 — the write of $2 answered in other words"; cat /tmp/arch-set.log; exit 1; }
+    grep -qF "$1 — ${2%%=*} set" $WORK/arch-set.log \
+        || { echo "FAIL FR-ARCH-1025 — the write of $2 answered in other words"; cat $WORK/arch-set.log; exit 1; }
 }
 # Each refusal says which of them it is: a run that refused seven calls for one
 # reason passes every assertion that only counts them.
 refuses() {
-    if ./srs-dd/spec set "$2" "$3" > /tmp/arch-set.log 2>&1; then
-        echo "FAIL FR-ARCH-1025 — $1 was written rather than refused"; cat /tmp/arch-set.log; exit 1
+    if ./srs-dd/spec set "$2" "$3" > $WORK/arch-set.log 2>&1; then
+        echo "FAIL FR-ARCH-1025 — $1 was written rather than refused"; cat $WORK/arch-set.log; exit 1
     fi
-    grep -qF "spec set: $4" /tmp/arch-set.log \
-        || { echo "FAIL FR-ARCH-1025 — $1 was refused in other words than its own"; cat /tmp/arch-set.log; exit 1; }
+    grep -qF "spec set: $4" $WORK/arch-set.log \
+        || { echo "FAIL FR-ARCH-1025 — $1 was refused in other words than its own"; cat $WORK/arch-set.log; exit 1; }
 }
 
 adds E <<'BLOCK'
@@ -101,7 +102,7 @@ writes E-010 status=built
 grep -qF "status: built" arch/00-elements.md \
     || { echo "FAIL FR-ARCH-1025 — the status was not written"; cat arch/00-elements.md; exit 1; }
 # The record the caller addressed, not the file of the layer it stands in.
-absent "00-elements" /tmp/arch-set.log
+absent "00-elements" $WORK/arch-set.log
 # The record beside it, and the file of another kind, stand as they stood.
 grep -qF "status: proposed" arch/00-elements.md \
     || { echo "FAIL FR-ARCH-1025 — the part beside it lost its own status"; cat arch/00-elements.md; exit 1; }
@@ -153,10 +154,10 @@ grep -qF "inside: E-010" arch/20-shapes.md \
 
 # What the write is for: the layer's checker reads what was written without a
 # word about the form, in the mode a target's gate runs.
-./srs-dd/spec arch --strict > /tmp/arch-set.check 2>&1 || true
-absent "cannot be read" /tmp/arch-set.check
-absent "identifier does not match" /tmp/arch-set.check
-absent "required key" /tmp/arch-set.check
+./srs-dd/spec arch --strict > $WORK/arch-set.check 2>&1 || true
+absent "cannot be read" $WORK/arch-set.check
+absent "identifier does not match" $WORK/arch-set.check
+absent "required key" $WORK/arch-set.check
 
 # Every refusal, with the layer left byte for byte.
 MOVES=$(cksum < arch/10-moves.md)

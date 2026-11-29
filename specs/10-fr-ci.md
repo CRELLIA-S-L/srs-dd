@@ -551,3 +551,24 @@ Checked around each suite rather than once, as `FR-CI-160` is, so the message na
 
 **Built on 2026-10-28**, and it caught four on the first run: the adoption smoke ended with a message from the installer it had just asked to refuse, and the three measurements' smokes each ended in the voice of the command they drive — `cite-eval`, `proc-eval`, `report-eval` — which is a name a reader cannot tell from the suite's.
 There is no suite of its own because the gate is what this is about: a suite that checked it would have to be run by the gate it was checking.
+
+### FR-CI-240 — A project's checks run several at a time
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-190]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py, srs-dd/tools/srs_cli/ops/base/covers.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/ops/setting.py]
+tests: [tests/checks-smoke.sh]
+created: 2026-11-27
+```
+
+The command **shall** run every check this project's verification
+document names, as many at a time as the project declares — as many as
+the machine can run at once where it declares none — and past the first
+one that failed.
+
+**Rationale.** The whole set of this repository's checks measured 7 min 01 s of wall clock at 94% of one core on a fourteen-core machine, each check waiting for the one before it; the longest single check is 57 s, so the set is bound by being serialised and not by anything in it. The registry is the verification document because that is the one list of its own checks every project keeps, written there by `FR-SPEC-190`: a directory would answer only for a project whose checks are all files in one place. The subject is the command rather than this repository's own runner, so the capability installs and upgrades with the engine instead of staying with the framework. Past the first failure rather than at it, because a batch already running has paid for the rest of itself and stopping early buys none of it back.

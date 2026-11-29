@@ -9,14 +9,17 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 
 # file implements: INV-SPEC-100
 # file verifies: INV-SPEC-100
-./srs-dd/spec model /tmp/srs-code-sets.json >/dev/null
+./srs-dd/spec model $WORK/srs-code-sets.json >/dev/null
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import glob, json, os, re, sys
 
-with open("/tmp/srs-code-sets.json", encoding="utf-8") as handle:
+with open(WORK + "/srs-code-sets.json", encoding="utf-8") as handle:
     fields = {r["id"]: r.get("code") or [] for r in json.load(handle)["requirements"]}
 
 

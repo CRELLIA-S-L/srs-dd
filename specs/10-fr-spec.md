@@ -415,7 +415,7 @@ derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/suite.py]
+code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py]
 tests: [tests/suite-smoke.sh]
 created: 2026-11-16
 ```
