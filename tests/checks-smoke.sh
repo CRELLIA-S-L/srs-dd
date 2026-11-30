@@ -277,6 +277,60 @@ grep -qF "tests/quiet.sh failed, ending on 5, saying nothing" "$TWO/run.log" \
     || { echo "FAIL FR-CI-240 — a check that failed without a word was not answered for as one"; cat "$TWO/run.log"; exit 1; }
 # srs-end: FR-CI-240
 
+# verifies: FR-CI-250
+# A run leaves the project as it found it. The change belongs to the run and
+# not to a check: above a width of one the readings of fourteen checks overlap,
+# so naming one of them would name the one whose turn came second.
 cd "$ROOT"
-rm -rf "$LAB" "$TWO"
-echo "checks-smoke: every registered check runs at the declared width, past the first failure, and three calls are refused"
+THREE=${SRS_DD_WORK:-/tmp}/srs-checks-three
+rm -rf "$THREE"
+python3 tools/srs_init.py "$THREE" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$THREE" || exit 9
+mkdir -p tests
+printf 'first\n' > kept.md
+writes_nothing() { printf '#!/bin/sh\n%s\necho "tidy ran"\n' "$1" > tests/tidy.sh; chmod +x tests/tidy.sh; }
+writes_nothing ':'
+cat >> specs/50-verification.md <<'TABLE'
+
+## What each file of checks covers
+
+| Check | Covers |
+|---|---|
+| `tests/tidy.sh` | the one whose writing is the subject |
+TABLE
+runs() {
+    rc=0
+    ./srs-dd/spec checks > "$THREE/run.log" 2>&1 || rc=$?
+    [ "$rc" = "$1" ] || { echo "FAIL FR-CI-250 — $2 ended on $rc, not $1"; cat "$THREE/run.log"; exit 1; }
+}
+runs 0 "a run that left the project alone"
+absent "left the project" "$THREE/run.log"
+
+writes_nothing 'echo scratch > notes-of-its-own.md'
+runs 1 "a run whose check added a file to the project"
+grep -qF "added notes-of-its-own.md" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — the file the run added was not named"; cat "$THREE/run.log"; exit 1; }
+
+rm -f notes-of-its-own.md
+writes_nothing 'echo second > kept.md'
+runs 1 "a run whose check altered a file of the project"
+grep -qF "changed kept.md" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — the file the run changed was not named"; cat "$THREE/run.log"; exit 1; }
+
+printf 'first\n' > kept.md
+writes_nothing 'rm -f kept.md'
+runs 1 "a run whose check took a file out of the project"
+grep -qF "removed kept.md" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — the file the run removed was not named"; cat "$THREE/run.log"; exit 1; }
+
+# The one exclusion, and the limit the requirement records: the repository's own
+# directory is not read, so a check that stages is out of this reading's reach.
+printf 'first\n' > kept.md
+git init -q . && git add -A
+writes_nothing 'git add -A'
+runs 0 "a run whose check moved the git index alone"
+# srs-end: FR-CI-250
+
+cd "$ROOT"
+rm -rf "$LAB" "$TWO" "$THREE"
+echo "checks-smoke: every registered check runs at the declared width, past the first failure, three calls are refused, and a run that changed the project says so"

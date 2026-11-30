@@ -23,6 +23,7 @@ is reading it for.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import os
 import shutil
 import subprocess
@@ -49,6 +50,85 @@ UNRUNNABLE = 126
 # there too, so the place is handed down rather than agreed on.
 PLACE = "SRS_DD_WORK"
 # srs-end: IF-CI-030
+
+
+# implements: FR-CI-250
+# The one directory a reading of the project leaves out: a check that runs git
+# moves the index and nothing else, and reading that would make every such
+# check a change. The requirement records it as what this does not reach.
+GIT = ".git"
+# How many of the paths a run changed the answer carries, the rest counted: a
+# run that emptied a directory is read by somebody who then opens the project.
+NAMED = 20
+
+
+class Snapshot:
+    """What every file under a project holds, for comparison across a run."""
+
+    def __init__(self, root: Path) -> None:
+        """The project's own root, never a place handed to a check, which lies outside it."""
+        self.root = root
+
+    def __repr__(self) -> str:
+        """The root, so a failure in a lab says which project was read."""
+        return f"Snapshot({self.root})"
+
+    def taken(self) -> dict[str, str]:
+        """Each file by what it holds, in a mapping of path to that.
+
+        A file this cannot open is held by the reason instead, so one that
+        became unreadable while the checks ran reads as changed rather than
+        as gone.
+        """
+        held: dict[str, str] = {}
+        for here, folders, files in os.walk(self.root):
+            folders[:] = [name for name in folders if name != GIT]
+            for name in files:
+                path = Path(here) / name
+                named = str(path.relative_to(self.root))
+                try:
+                    held[named] = hashlib.sha256(path.read_bytes()).hexdigest()
+                except OSError as refused:
+                    held[named] = f"unreadable: {refused.strerror or refused}"
+        return held
+
+
+class Moved:
+    """What a run of the checks did to the project it was checking."""
+
+    def __init__(self, before: dict[str, str], after: dict[str, str]) -> None:
+        """The two readings of that project, in the order they were taken."""
+        self.before = before
+        self.after = after
+
+    def __repr__(self) -> str:
+        """How many paths differ, which is what the answer turns on."""
+        return f"Moved({len(self.paths)})"
+
+    @property
+    def paths(self) -> list[str]:
+        """A line per path the run added, removed or altered, in path order."""
+        lines = []
+        for name in sorted(set(self.before) | set(self.after)):
+            if name not in self.before:
+                lines.append(f"added {name}")
+            elif name not in self.after:
+                lines.append(f"removed {name}")
+            elif self.before[name] != self.after[name]:
+                lines.append(f"changed {name}")
+        return lines
+
+    @property
+    def complaint(self) -> str:
+        """What the run did, as the answer carries it: the paths under a line naming the fault."""
+        paths = self.paths
+        kept = paths[:NAMED]
+        rest = len(paths) - len(kept)
+        lines = [*kept, f"and {rest} more"] if rest else kept
+        return "\n".join(["the run left the project other than it found it:", *(f"  {line}" for line in lines)])
+
+
+# srs-end: FR-CI-250
 
 
 class Check:
@@ -141,20 +221,30 @@ class Batch:
         at_once = check.Configuration.load(self.project).at_once
         under = Path(tempfile.mkdtemp(prefix="srs-checks-"))
         checks = [Check(self.project, named, under) for named in self.registered.named]
+        # implements: FR-CI-250
+        project = Snapshot(self.project.root)
+        before = project.taken()
         with ThreadPoolExecutor(max_workers=at_once) as pool:
             ran = list(pool.map(Check.ran, checks))
+        moved = Moved(before, project.taken())
+        changed = moved.paths
+        # srs-end: FR-CI-250
         failed = [one for one in ran if one.failed]
         counted = f"{len(ran)} checks at {at_once} at a time, {len(failed) or 'none'} failed"
         if not failed:
             # Nothing to come back to: what the places hold is of interest only
             # where a check failed in one of them.
             shutil.rmtree(under, ignore_errors=True)
+        said = [one.complaint for one in failed] + ([moved.complaint] if changed else [])
+        if not said:
             return Answer(text=counted, data={"checks": len(ran), "failed": [], "at_once": at_once})
-        return Answer(
-            text="\n\n".join([*(one.complaint for one in failed), f"{counted}; what they left is under {under}"]),
-            data={"checks": len(ran), "failed": [one.named for one in failed], "at_once": at_once, "left": str(under)},
-            severity=1,
-        )
+        data = {"checks": len(ran), "failed": [one.named for one in failed], "at_once": at_once}
+        if changed:
+            data["changed"] = changed
+        if failed:
+            counted = f"{counted}; what they left is under {under}"
+            data["left"] = str(under)
+        return Answer(text="\n\n".join([*said, counted]), data=data, severity=1)
 
 
 # implements: FR-DB-020, FR-DB-040

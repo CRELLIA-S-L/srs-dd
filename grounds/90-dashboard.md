@@ -81,11 +81,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 250 | ARCH 89, CHK 7, CI 8, DB 12, DOC 1, GND 2, INIT 16, SKILL 63, SPEC 40, VIEW 12 |
+| 2026-Q4 | 251 | ARCH 89, CHK 7, CI 9, DB 12, DOC 1, GND 2, INIT 16, SKILL 63, SPEC 40, VIEW 12 |
 
 ## Requirements resting on no hypothesis
 
-541 of 575 requirements. Weight is what stands on them: how many
+542 of 576 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -165,6 +165,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CHK-050 | 5 | 1 | 6 |
 | FR-CHK-160 | 3 | 3 | 6 |
 | FR-CI-040 | 3 | 3 | 6 |
+| FR-CI-240 | 2 | 4 | 6 |
 | FR-DOC-220 | 0 | 6 | 6 |
 | FR-GND-280 | 5 | 1 | 6 |
 | FR-GND-310 | 2 | 4 | 6 |
@@ -186,7 +187,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-150 | 3 | 2 | 5 |
 | FR-ARCH-240 | 2 | 3 | 5 |
 | FR-ARCH-980 | 3 | 2 | 5 |
-| FR-CI-240 | 1 | 4 | 5 |
 | FR-INIT-030 | 4 | 1 | 5 |
 | FR-INIT-110 | 3 | 2 | 5 |
 | FR-INIT-370 | 4 | 1 | 5 |
@@ -346,6 +346,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-450 | 2 | 1 | 3 |
 | IF-ARCH-050 | 1 | 2 | 3 |
 | IF-CI-010 | 2 | 1 | 3 |
+| IF-CI-030 | 2 | 1 | 3 |
 | IF-DB-020 | 0 | 3 | 3 |
 | INV-ARCH-010 | 2 | 1 | 3 |
 | INV-DB-020 | 0 | 3 | 3 |
@@ -466,7 +467,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-510 | 0 | 2 | 2 |
 | FR-VIEW-520 | 0 | 2 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
-| IF-CI-030 | 1 | 1 | 2 |
 | IF-DB-030 | 1 | 1 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
 | IF-SPEC-020 | 1 | 1 | 2 |
@@ -523,6 +523,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-170 | 0 | 1 | 1 |
 | FR-CI-210 | 0 | 1 | 1 |
 | FR-CI-230 | 0 | 1 | 1 |
+| FR-CI-250 | 0 | 1 | 1 |
 | FR-DB-060 | 0 | 1 | 1 |
 | FR-DB-080 | 0 | 1 | 1 |
 | FR-DB-100 | 0 | 1 | 1 |

@@ -572,3 +572,29 @@ the machine can run at once where it declares none — and past the first
 one that failed.
 
 **Rationale.** The whole set of this repository's checks measured 7 min 01 s of wall clock at 94% of one core on a fourteen-core machine, each check waiting for the one before it; the longest single check is 57 s, so the set is bound by being serialised and not by anything in it. The registry is the verification document because that is the one list of its own checks every project keeps, written there by `FR-SPEC-190`: a directory would answer only for a project whose checks are all files in one place. The subject is the command rather than this repository's own runner, so the capability installs and upgrades with the engine instead of staying with the framework. Past the first failure rather than at it, because a batch already running has paid for the rest of itself and stopping early buys none of it back.
+
+### FR-CI-250 — A run of the checks leaves the project as it found it
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-CI-240, IF-CI-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py]
+tests: [tests/checks-smoke.sh]
+created: 2026-11-30
+```
+
+Where a run of the checks left the project's files other than it found them, the command **shall** name what changed and end as a failure.
+
+**Rationale.** *Running the checks* states three rules of writing a check and says that nothing in the engine holds them. `INV-CI-010` made the first mechanical for this repository's own checks alone; the third — a check does not write into the repository it is checking — was held by nothing anywhere. Measured on 2026-11-30: a whole run of this repository's 61 checks leaves all 449 files under its root byte for byte and the git index unmoved, so this is green the day it lands and what it catches is a regression rather than a standing fault.
+
+Over the run and not over each check. At any width above one the before and after of fourteen checks overlap, so a change cannot be attributed to the check that made it, and attributing it anyway would name the check whose turn came second — which is the thing a guard of this kind exists to prevent. The reading is of the run at every width, a declared one of one included: the paths it names are what a reader has, and taking a reading around each check where nothing overlaps is not built.
+
+Over what the files hold rather than when they were touched. The specification's checker rewrites the traceability matrix wherever it finds no error, so a check that runs it writes the same bytes back, and a comparison by timestamp would redden every run of this repository's own set.
+
+Two things it does not reach. A check that stages: `git add` leaves every file as it was and moves the index alone, which this does not read — the subject is the command and a project need not be in git, so that half stays with whatever gate a project runs, as `FR-CI-090` holds it here. And a file changed and put back stands unchanged in both readings.
+
+No exemption, for the reason `INV-CI-010` took the absolute form: a project whose checks regenerate a file of its own meets this on the first call, as it meets a collision on the first call, and the way out is the same one — the check writes under the place it was handed.

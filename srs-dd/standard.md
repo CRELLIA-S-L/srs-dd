@@ -486,7 +486,7 @@ Every file of checks the verification document names is run, as many at a time a
 A check that failed does not stop the ones after it: the whole set runs, and the answer names each that failed with the code it ended on and the end of what it said.
 Each check is handed a directory of its own, which exists, is empty, and is named in its environment as `SRS_DD_WORK`; the root those were made under is removed when every check passed, and kept and named in the answer when one failed.
 
-**A check is written to run beside its neighbours.** Three rules follow, and they are the project's to keep: nothing in the engine enforces them.
+**A check is written to run beside its neighbours.** Three rules follow, and of the last the command holds the first half: where a run leaves the project's files other than it found them, it names what changed and ends as a failure. It names no check: the reading is of the run at every width, since above a width of one the readings of the checks overlap and the one named would be the one whose turn came second. The paths it gives are where to look. The rest is the project's to keep, and nothing in the engine enforces it.
 
 - Everything a check writes goes under `$SRS_DD_WORK`. A fixed path is a path two checks can hold at once, and a check that passes alone then fails beside its neighbour — usually the one whose turn came second, which makes the wrong one of the two look broken.
 - A check reads that name and falls back where it is unset, so that running it on its own still works: `WORK=${SRS_DD_WORK:-/tmp}` in a shell check, `os.environ.get("SRS_DD_WORK", "/tmp")` in a Python one.
