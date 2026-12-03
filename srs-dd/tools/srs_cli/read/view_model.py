@@ -210,6 +210,31 @@ class Prose:
         missing = [name for name in PROSE_EXPECTED if not (SPECS / name).exists()]
         return present, missing
 
+    # implements: FR-VIEW-280
+    def never(self) -> list[str]:
+        """The documents of `specs/` a search never reads, of those the project has.
+
+        What `readable` filters out, read from the same declaration rather
+        than from a second list, and narrowed to what is there: a document
+        the project does not keep is already said to be absent, and saying it
+        is never read as well would be two sentences about one silence.
+        """
+        excluded = [repo_relative(SPECS / name) for name in PROSE_EXCLUDED]
+        # The archive as the directory rather than file by file: what a search
+        # leaves out there is everything under it, however much a project has
+        # settled over the years, and the reading that drops it drops it by
+        # that directory.
+        # Only where it holds a document: a project that has settled nothing
+        # keeps the directory and nothing in it, and naming it there would
+        # say something was left out when nothing was — which is why a
+        # document the project does not have is not named either.
+        archive = check.Project(ROOT).archive
+        if any(archive.glob("*.md")):
+            excluded.append(f"{repo_relative(archive)}/")
+        return [path for path in excluded if (ROOT / path.rstrip("/")).exists()]
+
+    # srs-end: FR-VIEW-280
+
     @staticmethod
     def grep(needle: str, paths: list[str]) -> list[tuple[str, int, str]]:
         """Every line of those files holding the text, as (path, line, text).

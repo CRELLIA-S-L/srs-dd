@@ -507,7 +507,7 @@ Total requirements: 590.
 | **FR-VIEW-250** What the specification is divided into | `implemented` | T | `srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-260** The page offers what carries no requirements | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view_page.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-270** A search reaches the prose as well | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh` |
-| **FR-VIEW-280** A search says what it left out | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh` |
+| **FR-VIEW-280** A search says what it left out | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh`<br>`tests/archive-smoke.sh` |
 | **FR-VIEW-290** A path searched for is answered by the mode for paths | `implemented` | T | `srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-300** Which requirements are related to a line of a file | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-310** The page links to the repository when told where it is | `implemented` | T | `srs-dd/tools/srs_cli/read/view_model.py`<br>`srs-dd/tools/srs_cli/read/view_page.py` | `tests/view-smoke.sh` |

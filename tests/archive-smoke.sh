@@ -115,6 +115,18 @@ if kept.count("# Open issues") != 1:
 PY
 # srs-end: FR-SPEC-210
 
+# verifies: FR-VIEW-280
+# A project that has settled anything keeps an archive, and a search never
+# reads it: the documents a search leaves out are named, and the archive is
+# one of them from the moment it exists.
+./srs-dd/spec list --grep "zzz-nothing-holds-this" > $WORK/archive.log 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a search that matched nothing was refused"; cat $WORK/archive.log; exit 1; }
+grep -qF "specs/archive" $WORK/archive.log \
+    || { echo "FAIL FR-VIEW-280 — the archive is never read and the search does not say so"
+         cat $WORK/archive.log; exit 1; }
+echo "archive-smoke: a search names the archive among the documents it never reads"
+# srs-end: FR-VIEW-280
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "archive-smoke: the settled questions move to the archive, the rest stay, and their numbers stay taken"

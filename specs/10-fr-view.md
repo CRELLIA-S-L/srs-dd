@@ -614,21 +614,24 @@ depends_on: [FR-VIEW-270]
 refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
-tests: [tests/view-smoke.sh]
+tests: [tests/view-smoke.sh, tests/archive-smoke.sh]
 created: 2026-09-09
 ```
 
-Where a search leaves something out — the prose because a filter asked about requirements, a document because the project does not have it, or hits beyond the number it prints — the viewer **shall** say which.
+Where a search leaves something out — the prose because a filter asked about requirements, a document because the project does not have it, the documents of `specs/` it never reads, or hits beyond the number it prints — the viewer **shall** say which.
 
 **Rationale.** The page already works this way and says why: what is dropped is stated rather than silently cut, which is how a reader learns that the graph drew a hundred and fifty nodes and how many it left undrawn.
 A terminal answer had the same problem and no such rule.
 
-The three cases fail the same way and would fail invisibly.
+The four cases fail the same way and would fail invisibly.
 A filter suppressing the prose is right — `--status draft` is a question about requirements — but a reader who is never told will conclude the prose is not searched at all and stop asking.
 A document the project does not have is the ordinary case in a project that adopted the framework rather than starting from it, and silence there reads as "searched, nothing found".
-A truncated list read as complete is the worst of the three, because the reader acts on it.
+A truncated list read as complete is the worst of the four, because the reader acts on it.
+The documents a search never reads are the case this requirement was silent about until 2026-12-03, and the silence had a cost that was measured: over this repository's own history of 10 489 distinct commands, 612 of them opened a file of `specs/` with `grep`, `awk`, `sed` or `cat`, and the answer that sends a reader there is the one that says `nothing matches` without saying that four files were out of reach.
+The case is said on a hit as well, because an answer whose shape changes with whether anything matched teaches nothing on the call that found something.
 
 Which, rather than that: naming the missing thing is what lets the reader ask again differently, and a bare "some results were omitted" costs a line and answers nothing.
+A document the project does not keep is said to be absent and not also said to be never read, which would be two sentences about one silence.
 
 ### FR-VIEW-290 — A path searched for is answered by the mode for paths
 

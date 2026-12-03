@@ -2735,3 +2735,36 @@ grep -qF "no decision ADR-0404" $WORK/srs-view-adr.out \
     || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/srs-view-adr.out; exit 1; }
 echo "view-smoke: a decision is read by its identifier, in the form every record is printed in"
 # srs-end: FR-VIEW-530
+
+# --- verifies: FR-VIEW-280 — a search says which documents it never reads,
+# --- on a hit and on a miss alike: a reader never told that four files of the
+# --- specification are out of reach concludes the search covers all of it,
+# --- and reaches for a search of their own over the files.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "zzz-nothing-holds-this" ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a search that matched nothing was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+grep -qF "nothing matches" $WORK/srs-view-grep.out \
+    || { echo "FAIL FR-VIEW-280 — a search that matched nothing did not say so"; cat $WORK/srs-view-grep.out; exit 1; }
+for named in 90-traceability.md 91-open-issues.md; do
+    grep -qF "$named" $WORK/srs-view-grep.out \
+        || { echo "FAIL FR-VIEW-280 — a search that matched nothing did not name $named as never read"
+             cat $WORK/srs-view-grep.out; exit 1; }
+done
+# The archive of a project that has settled nothing is not among them: the
+# directory ships with the framework and holds no document, so nothing of it
+# was left out.
+absent "specs/archive" $WORK/srs-view-grep.out
+# And on a hit: the same sentence, so the answer does not change shape with
+# whether anything was found.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "statement" ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a search that matched was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+grep -qF "90-traceability.md" $WORK/srs-view-grep.out \
+    || { echo "FAIL FR-VIEW-280 — a search that matched did not name what it never reads"
+         cat $WORK/srs-view-grep.out; exit 1; }
+# A filter says the question is about requirements, and then the prose was
+# not searched at all: naming what is never read would be a second reason
+# for the same silence.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "statement" --area CORE ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a narrowed search was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+absent "90-traceability.md" $WORK/srs-view-grep.out
+echo "view-smoke: a search names the documents it never reads, on a hit and on a miss"
+# srs-end: FR-VIEW-280

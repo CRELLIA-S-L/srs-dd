@@ -1387,7 +1387,8 @@ class Terminal:
             return
         narrowed = [name for name in ("area", "status", "type", "verification", "code") if getattr(args, name, None)]
         hint = path_hint(args.grep)
-        present, missing = Prose(self.model["requirements"]).readable()
+        documents = Prose(self.model["requirements"])
+        present, missing = documents.readable()
 
         if narrowed:
             # A filter is a statement that the question is about requirements.
@@ -1402,6 +1403,13 @@ class Terminal:
                 self.writing.line(f"{len(hits) - PROSE_HIT_LIMIT} more line(s) in the prose are not shown")
             if missing:
                 self.writing.line("not searched, the project has no {}".format(", ".join(missing)))
+            # On a hit and on a miss alike: a reader told only when something
+            # matched learns what is out of reach from the answers that found
+            # something, and the answer that found nothing is the one that
+            # sends them to a search of their own over the files.
+            never = documents.never()
+            if never:
+                self.writing.line("never searched: {}".format(", ".join(never)))
         if hint:
             self.writing.line(f"{hint} is a path — `--code {hint}` answers about it")
 
