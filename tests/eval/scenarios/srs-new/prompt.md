@@ -3,10 +3,10 @@
 # form, a method, and what is already written — without writing the file.
 procedure: srs-new
 max_turns: 24
-free: FR-VIEW-530
+free: FR-VIEW-540
 check: skill srs-new
 check: ran srs-dd/spec
-check: answer FR-VIEW-530
+check: answer FR-VIEW-540
 check: answer \*\*shall\*\*
 check: answer FR-VIEW-240 — A citation is printed, not typed \(implemented\)
 check: no_tool Edit

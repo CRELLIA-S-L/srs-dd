@@ -162,6 +162,40 @@ cp -R srs-dd bare/
 rm -rf bare
 # srs-end: FR-GND-590
 
+# verifies: FR-VIEW-530
+# A record of the register read by its identifier, through the reading that
+# prints a record rather than through the register's own citation, which
+# gives one line and no fields. The fields are the ones the register requires
+# of that kind, so nothing of them is spelled a second time in the reading,
+# and the refusal is in the register's own word rather than the architecture
+# layer's, whose identifiers carry the same shape.
+./srs-dd/spec show H-010 > $WORK/measure.log 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a record of the register was not read by its identifier"; cat $WORK/measure.log; exit 1; }
+python3 - <<'FORM'
+import os as _os
+import sys
+
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+lines = open(WORK + "/measure.log", encoding="utf-8").read().split("\n")
+if lines[0] != "H-010:":
+    sys.exit("FAIL FR-VIEW-530 - the identifier does not key the block:\n%s" % "\n".join(lines))
+fields = [line[2:].split(":", 1)[0] for line in lines[1:]
+          if line.startswith("  ") and not line.startswith("    ") and ":" in line]
+# Title, then the keys the register requires of a hypothesis in the order it
+# requires them, then what the record obliges and why.
+owed = ["title", "status", "class", "population", "refuted_if", "expires", "owner", "impact",
+        "statement", "rationale"]
+if fields != owed:
+    sys.exit("FAIL FR-VIEW-530 - the fields are not the register's, in the order it requires them:\n%s" % fields)
+FORM
+rc=0
+./srs-dd/spec show H-999 > $WORK/measure.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — a record the register does not hold was answered"; exit 1; }
+grep -qF "no record H-999" $WORK/measure.log \
+    || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/measure.log; exit 1; }
+echo "grounds-measure-smoke: a record of the register is read by its identifier, in the form every record is printed in"
+# srs-end: FR-VIEW-530
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "grounds-measure-smoke: a measurement is appended under the table the format declares, and eight calls are refused"

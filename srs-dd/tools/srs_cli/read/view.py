@@ -28,6 +28,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from srs_cli.base.surface import REFUSED, Answer
+from srs_cli.base.tools import SHIPPED
 from srs_cli.read import check, parse
 from srs_cli.read.view_model import (
     INCOMING_LABEL,
@@ -94,6 +95,12 @@ BLOCK_ORDER = (
     "superseded_by",
     "settled_by",
     # srs-end: FR-VIEW-500
+    # implements: FR-VIEW-530
+    # What a decision has where a requirement has its links: the requirements
+    # its head names, under the name the format writes that field by, which is
+    # the name the operation that writes a field is given.
+    "related_requirements",
+    # srs-end: FR-VIEW-530
     *(INCOMING_FIELD[field] for field in INCOMING_LABEL),
     "code",
     "tests",
@@ -111,7 +118,12 @@ LISTED = ("status", "title")
 # card prints none of these and a question's prints nothing else, so neither
 # kind is read with the other's shape where the call named no fields.
 QUESTION_ONLY = ("decision", "about", "settled_by")
-FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note", *QUESTION_ONLY))
+# implements: FR-VIEW-530
+# The field a decision has and neither of the other two: a requirement's card
+# and a question's print nothing of it, as neither prints the other's.
+DECISION_ONLY = ("related_requirements",)
+# srs-end: FR-VIEW-530
+FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note", *QUESTION_ONLY, *DECISION_ONLY))
 # implements: FR-VIEW-500
 # What a question is printed with where the call named no fields: its own,
 # and not the thirteen a requirement has that it has none of — a record whose
@@ -121,6 +133,17 @@ FULL = tuple(name for name in BLOCK_ORDER if name not in ("where", "note", *QUES
 # `N/A` is for.
 QUESTION_FULL = ("title", "status", "statement", "decision", "about", "settled_by", "created")
 # srs-end: FR-VIEW-500
+# implements: FR-VIEW-530
+# What a decision is printed with where the call named no fields: the three it
+# has. It carries no date the format reads and no prose the format cuts into
+# parts, because its sections are the project's own words, so a card of it is
+# its name, the status in those words, and what it is about.
+DECISION_FULL = ("title", "status", *DECISION_ONLY)
+# What an article is printed with: its name and what it obliges. It carries
+# no status, no date and no links — the constitution's journal records when
+# each was added, and that journal is the file's.
+ARTICLE_FULL = ("title", "statement")
+# srs-end: FR-VIEW-530
 BARE = tuple(name for name in FULL if name != "rationale")
 PLACES = ("where",)
 REGIONS = ("where", "source")
@@ -372,6 +395,243 @@ def wrap(text: str, width: int = 76, indent: str = "  ") -> str:
     return "\n".join(lines).strip("\n")
 
 
+# implements: FR-VIEW-530, INV-SPEC-080
+# One capital letter, a dash and a number: the shape every record of an
+# optional layer carries. A question's identifier has the same shape and is
+# told apart by being asked about first, in the one place that asks.
+RE_LAYER_ID = re.compile(rf"^([A-Z])-{parse.NUMBER}$")
+# srs-end: FR-VIEW-530, INV-SPEC-080
+
+# implements: FR-VIEW-530
+# The letters each optional layer numbers its records with, and the word each
+# refuses in: the architecture layer says `no element E-404` whatever kind the
+# number is, and the grounds register says `no record H-999`. Re-typed here
+# because a refusal is composed where the project may keep neither layer, so
+# neither module is there to be asked. The suites of both read the word, so a
+# rename cannot leave them disagreeing.
+LAYERS = (("arch", "EMS", "element"), ("grounds", "IFHBU", "record"))
+LAYER_WORD = "element"
+REGISTER_WORD = "record"
+
+
+def kind_named(identifier: str) -> str:
+    """The kind an identifier names, in the word a reading says it in.
+
+    Assembled here and nowhere else: a refusal that spelled the word itself
+    is how three readings came to call every identifier that was not a
+    question a requirement.
+    """
+    if check.RE_QUESTION_ID.match(identifier):
+        return "question"
+    if RE_ADR_ID.match(identifier):
+        return "decision"
+    if check.RE_ARTICLE_ID.match(identifier):
+        return "article"
+    marked = RE_LAYER_ID.match(identifier)
+    if marked is not None:
+        return next((word for _, letters, word in LAYERS if marked.group(1) in letters), "requirement")
+    return "requirement"
+
+
+class Fenced:
+    """Whether the line being read stands inside a fenced block, as the reading walks a file.
+
+    The state is the run of backticks that opened the block, which is what
+    says whether a later run closes it. Inside one, a line opening with the
+    character a heading opens with is a comment somebody wrote.
+    """
+
+    def __init__(self) -> None:
+        """Outside any block, which is where a file begins."""
+        self.opened = 0
+
+    def __repr__(self) -> str:
+        """The run that opened the block, or nothing where the reading is outside one."""
+        return f"Fenced({self.opened or 'outside'})"
+
+    def carries(self, line: str) -> bool:
+        """Whether that line belongs to a fenced block rather than to the prose around it."""
+        run = parse.fence_len(line)
+        if self.opened:
+            if run >= self.opened and parse.RE_FENCE_BARE.match(line):
+                self.opened = 0
+            return True
+        if run:
+            self.opened = run
+            return True
+        return False
+
+
+def article_records(wanted: list[str]) -> dict:
+    """The articles of the constitution a call's identifiers name, where the project keeps one.
+
+    An article carries no block of fields — a heading and prose is the whole
+    of one — so what it obliges is read as the field a requirement calls its
+    statement, and the journal that leads the file belongs to the file rather
+    than to any article standing in it. A project that keeps no constitution
+    holds no article, which is the same answer as an article nobody wrote.
+    """
+    document = check.Specification().project.constitution
+    if not document.is_file():
+        return {}
+    held: dict[str, dict] = {}
+    standing: dict | None = None
+    fenced = Fenced()
+    for line in document.read_text(encoding="utf-8").split("\n"):
+        # A fenced block is carried whole, as the parser of a record carries
+        # one, so that an article is not cut off at the first line of its
+        # own example.
+        if fenced.carries(line):
+            if standing is not None:
+                standing["body"].append(line)
+            continue
+        marked = check.RE_ARTICLE.match(line)
+        if marked is not None:
+            standing = {"id": marked.group(3), "title": marked.group(5).strip(), "body": []}
+            held[standing["id"]] = standing
+            continue
+        # A heading that is no article closes the one standing: what follows
+        # it is that section's and not the article's.
+        if standing is not None and line.startswith("#"):
+            standing = None
+        elif standing is not None:
+            standing["body"].append(line)
+    return {
+        identifier: {"id": identifier, "title": entry["title"], "statement": "\n".join(entry["body"]).strip("\n")}
+        for identifier, entry in held.items()
+        if identifier in wanted
+    }
+
+
+def register_fields(identifier: str) -> tuple:
+    """What a record of the grounds register is printed with: its name, the keys its kind requires, and its prose.
+
+    The keys are the register's own declaration, which is of what each kind
+    requires rather than of everything one may carry — so a card of such a
+    record prints what its kind is held to, as a requirement's card prints
+    the fields its format declares and not every key a block might hold.
+    """
+    module = SHIPPED.layer("grounds")
+    prefix = identifier.partition("-")[0]
+    if module is None or prefix not in module.REQUIRED:
+        return ()
+    return ("title", *module.REQUIRED[prefix], *check.REQUIREMENT.parts)
+
+
+def register_records(wanted: list[str]) -> dict:
+    """The records of the grounds register a call's identifiers name, where the project keeps one.
+
+    Read whole rather than one at a time, as the records of the architecture
+    layer are: the register holds them in files of its own and the reading of
+    them is one pass over those files.
+    """
+    module = SHIPPED.layer("grounds")
+    if module is None:
+        return {}
+    register = module.Register(check.Specification().project.root)
+    if not register.grounds.is_dir():
+        return {}
+    configuration = check.Configuration.declared()
+    held = {}
+    for identifier, record in module.Records.read(register).held.items():
+        if identifier in wanted and identifier.partition("-")[0] in module.REQUIRED:
+            prose = layer_prose(record.entry.body, configuration)
+            held[identifier] = {"id": identifier, "title": record.title, **record.fields, **prose}
+    return held
+
+
+def layer_module() -> object | None:
+    """The architecture layer's reading, where this project keeps the layer.
+
+    Asked for rather than imported at the top of this file: every project has
+    these readings and only some keep that layer, which is how the operation
+    that writes a field of one asks the same question (ADR-0094).
+    """
+    return SHIPPED.layer("arch")
+
+
+def layer_fields(identifier: str) -> tuple:
+    """What a record of the layer is printed with: its name, what it obliges, and the keys its kind declares.
+
+    The keys are the layer's own declaration rather than a list spelled again
+    here, so a kind that gains one gains it in this reading too. The shape is
+    a requirement's — what it is, where it stands, then what it names.
+
+    Its prose among them, cut on the marker the project declares by the one
+    component that knows where a record's parts begin, which the operation
+    that rewrites a part reads too.
+    """
+    module = layer_module()
+    prefix = identifier.partition("-")[0]
+    if module is None or prefix not in module.WRITTEN:
+        return ()
+    declared = module.WRITTEN[prefix]
+    return ("title", "status", *module.PROSE_PARTS, *(key for key in declared["keys"] if key != "status"))
+
+
+def layer_records(wanted: list[str]) -> dict:
+    """The records of the layer a call's identifiers name, where the project keeps one.
+
+    Read whole rather than one at a time, as the questions and the decisions
+    are: the layer holds its records in files of its own and the reading of
+    them is one pass over those files.
+    """
+    module = layer_module()
+    if module is None:
+        return {}
+    layer = module.Layer(check.Specification().project.root)
+    if not layer.arch.is_dir():
+        return {}
+    configuration = check.Configuration.declared()
+    held = {}
+    for record in module.Records.read(layer).held:
+        if record.id in wanted and record.id.partition("-")[0] in module.WRITTEN:
+            prose = layer_prose(record.body, configuration)
+            held.setdefault(record.id, {"id": record.id, "title": record.title, **record.fields, **prose})
+    return held
+
+
+def layer_prose(body: list[str], configuration: check.Configuration) -> dict:
+    """What a record of the layer obliges and why, cut where the second of them opens.
+
+    The marker is the project's own word and is asked of the one component
+    that knows it, which the operation that rewrites a part asks too: a
+    second reading of where a rationale begins is the copy that drifts. The
+    marker itself is not printed, as it is not printed for a requirement.
+    """
+    opens = check.Part("rationale", check.REQUIREMENT, configuration)
+    at = next((index for index, line in enumerate(body) if opens.opens(line)), None)
+    if at is None:
+        return {"statement": "\n".join(body).strip("\n")}
+    marker = opens.marker
+    first = marker.sub("", body[at], count=1).strip() if marker is not None else body[at]
+    return {
+        "statement": "\n".join(body[:at]).strip("\n"),
+        "rationale": "\n".join([first, *body[at + 1 :]]).strip("\n"),
+    }
+
+
+def decision_record(entry: dict) -> dict:
+    """A decision of the log as the reading prints one, under the names the format writes it by.
+
+    The field the published model keys as `requirements` is the one the
+    format labels and the operation that writes a field is given as
+    `related_requirements`, and a field written by one name and read by
+    another is the thing this reading exists to stop. The model's key is a
+    published contract and is left as it stands. Where the record is kept is
+    not among them: that is the store's business, as it is for a requirement.
+    """
+    return {
+        "id": entry["id"],
+        "title": entry["title"],
+        "status": entry["status"],
+        "related_requirements": entry["requirements"],
+    }
+
+
+# srs-end: FR-VIEW-530
+
+
 # implements: FR-VIEW-240
 def citation(entry: dict) -> str:
     """The form a requirement is named in outside the specification.
@@ -572,11 +832,18 @@ class Projection:
         written in the guide, and the names are the words the output already
         prints.
         """
-        unknown = [name.lstrip("+-") for name in self.asked if name.lstrip("+-") not in FIELD_NAMES]
+        # implements: FR-VIEW-530
+        # The names this module declares, and the ones the record being
+        # printed declares beside them: a field a card prints and a call
+        # cannot ask for is the one answer a caller cannot act on, and the
+        # fields of a kind declared elsewhere are only known here through
+        # that record's own default.
+        known = (*FIELD_NAMES, *(name for name in default if name not in FIELD_NAMES))
+        unknown = [name.lstrip("+-") for name in self.asked if name.lstrip("+-") not in known]
         if unknown:
             named = ", ".join(unknown)
-            refusal = f"no field {named} — a reading prints {', '.join(FIELD_NAMES)}"
-            raise ViewError(refusal)
+            raise ViewError(f"no field {named} — a reading prints {', '.join(known)}")
+        # srs-end: FR-VIEW-530
         signed = [name for name in self.asked if name[0] in "+-"]
         bare = [name for name in self.asked if name[0] not in "+-"]
         if signed and bare:
@@ -587,6 +854,7 @@ class Projection:
             raise ViewError(refusal)
         if not self.asked:
             return default
+
         if not signed:
             wanted = set(self.asked)
         else:
@@ -599,8 +867,10 @@ class Projection:
         if "source" in wanted:
             wanted.add("where")
         # In the order a block keeps, whatever order the call named them in,
-        # and `source` after the places it belongs to.
-        return tuple(name for name in FIELD_NAMES if name in wanted)
+        # and `source` after the places it belongs to. A field of the kind
+        # being printed and not of this module's own is kept, in the order
+        # that kind declares it.
+        return tuple(name for name in known if name in wanted)
 
 
 # srs-end: FR-VIEW-460
@@ -636,7 +906,25 @@ class Block:
     def of(self, entry: dict, fields: tuple | list, *, extra: dict | None = None) -> None:
         """That record under its identifier: the key, then the fields this reading prints."""
         self.writing.line("{}:".format(entry["id"]))
-        self.under(self.values(entry, fields, extra=extra), fields, INDENT)
+        self.under(self.values(entry, fields, extra=extra), self.ordered(entry, fields), INDENT)
+
+    # implements: FR-VIEW-530
+    @staticmethod
+    def ordered(entry: dict, fields: tuple | list) -> list:
+        """Those names in the order the record's own kind is printed in.
+
+        The one order for the kinds this module declares, which is what makes
+        two readings of a requirement the same shape — one of them hands the
+        two fields a listing prints in the other sequence, and the order is
+        this module's rather than that caller's. A kind declared elsewhere is
+        printed in the order its own declaration gives, because this module
+        holds no order for fields it does not know.
+        """
+        if kind_named(entry["id"]) in (LAYER_WORD, REGISTER_WORD):
+            return list(fields)
+        return [name for name in BLOCK_ORDER if name in fields]
+
+    # srs-end: FR-VIEW-530
 
     def moved(self, before: object, after: object) -> tuple:
         """A field that moved, as one value of it: what it held, then what it holds."""
@@ -657,9 +945,9 @@ class Block:
         short, and a name missing from a record is indistinguishable from a
         name this reading does not print.
         """
-        for name in BLOCK_ORDER:
-            if name not in fields:
-                continue
+        # The order is the caller's, resolved by the kind of the record: the
+        # method above is the one place that decides it.
+        for name in fields:
             value = values.get(name)
             self.wrote(name, value if value is not None else ("scalar", ABSENT), indent)
 
@@ -747,7 +1035,7 @@ class Block:
         decision log.
         """
         held: dict[str, tuple] = {}
-        for taken in (self._what, self._says, self._tied, self._pointed_at, self._carries, self._decided):
+        for taken in (self._what, self._says, self._tied, self._pointed_at, self._carries, self._decided, self._layer):
             held.update(taken(entry, fields))
         held.update(extra or {})
         return held
@@ -763,7 +1051,12 @@ class Block:
         reads as the one sign like any other field it does not hold.
         """
         held = {}
-        owed = ("status",) if check.RE_QUESTION_ID.match(entry["id"]) else ("status", "verification")
+        # implements: FR-VIEW-530
+        # The method is a requirement's alone: a question has none and a
+        # decision has none, and asked for of either it reads as absent
+        # rather than as a record missing what it owes.
+        owed = ("status", "verification") if kind_named(entry["id"]) == "requirement" else ("status",)
+        # srs-end: FR-VIEW-530
         for name in ("title", "status", "verification", "created"):
             if name in fields and (entry.get(name) or name in owed):
                 held[name] = ("scalar", entry.get(name) or "?")
@@ -790,9 +1083,13 @@ class Block:
         held = {}
         # A field the record's own kind does not have is a field it carries
         # nothing for, which is the one sign a reading prints for that.
-        for field in (*LINK_FIELDS, "about", "settled_by"):
+        # implements: FR-VIEW-530
+        # A decision's field among them: what it names are identifiers, so it
+        # is printed as every other field of identifiers is.
+        for field in (*LINK_FIELDS, "about", "settled_by", *DECISION_ONLY):
             if field in fields and entry.get(field):
                 held[field] = ("ids", list(entry[field]))
+        # srs-end: FR-VIEW-530
         if "superseded_by" in fields and entry.get("superseded_by"):
             held["superseded_by"] = ("ids", [entry["superseded_by"]])
         return held
@@ -816,6 +1113,38 @@ class Block:
             if field in fields and entry.get(field):
                 held[field] = ("items", list(entry[field]))
         return held
+
+    # implements: FR-VIEW-530
+    @staticmethod
+    def _layer(entry: dict, fields: tuple | list) -> dict:
+        """The fields a record of the architecture layer declares, in the forms this reading writes.
+
+        Which of them hold identifiers and which hold paths the layer does not
+        declare, so it is read off the value rather than written down a second
+        time here: an item carrying a separator or a suffix is a path, and
+        what a list of them is written as is what a requirement's `code` is
+        written as. Last of the takers, so a field a layer's kind happens to
+        share with a requirement is answered by the taker that already knew
+        it.
+        """
+        if kind_named(entry["id"]) not in (LAYER_WORD, REGISTER_WORD):
+            return {}
+        held = {}
+        for name in fields:
+            value = entry.get(name)
+            # What another taker already knows how to write is left to it:
+            # the name and the status are scalars it reads, and the prose is
+            # a block, which this would have flattened into one line.
+            if not value or name in ("title", "status", *check.REQUIREMENT.parts):
+                continue
+            if isinstance(value, list):
+                paths = any("/" in str(item) or "." in str(item) for item in value)
+                held[name] = ("items" if paths else "ids", [str(item) for item in value])
+            else:
+                held[name] = ("scalar", str(value))
+        return held
+
+    # srs-end: FR-VIEW-530
 
     def _decided(self, entry: dict, fields: tuple | list) -> dict:
         """What was decided about it, each named the way a decision is cited."""
@@ -1233,6 +1562,16 @@ class Terminal:
         """What this record's own kind is printed with where the call named no fields."""
         if check.RE_QUESTION_ID.match(entry["id"]):
             return QUESTION_FULL
+        # implements: FR-VIEW-530
+        if RE_ADR_ID.match(entry["id"]):
+            return DECISION_FULL
+        if check.RE_ARTICLE_ID.match(entry["id"]):
+            return ARTICLE_FULL
+        if kind_named(entry["id"]) == REGISTER_WORD:
+            return register_fields(entry["id"])
+        if RE_LAYER_ID.match(entry["id"]):
+            return layer_fields(entry["id"])
+        # srs-end: FR-VIEW-530
         return FULL if rationale else BARE
 
     # srs-end: FR-VIEW-500
@@ -1312,7 +1651,7 @@ class Terminal:
             if rid in known:
                 self.writing.line(citation(known[rid]))
         for rid in missing:
-            self.writing.aside("no {} {}\n".format("decision" if RE_ADR_ID.match(rid) else "requirement", rid))
+            self.writing.aside(self.nothing_holds(rid))
         return 1 if missing else 0
 
     # srs-end: FR-VIEW-240
@@ -1385,17 +1724,29 @@ class Terminal:
     # the specification has not settled, and the identifier says which of the
     # two this call is about.
     def resolving(self, wanted: list[str]) -> dict:
-        """The records a call's identifiers resolve in: the requirements, and the questions where one is named."""
+        """The records a call's identifiers resolve in: the requirements, and the other kinds where one is named."""
         known = by_id(self.model)
         if any(check.RE_QUESTION_ID.match(rid) for rid in wanted):
             known = dict(known, **Questions().index())
+        # implements: FR-VIEW-530
+        # Opened on the same terms as the questions: a call about ten
+        # requirements does not read the decision log, and the identifier is
+        # what says which of the kinds this call is about.
+        if any(RE_ADR_ID.match(rid) for rid in wanted):
+            known = dict(known, **{rid: decision_record(entry) for rid, entry in Decisions().index().items()})
+        if any(kind_named(rid) == LAYER_WORD for rid in wanted):
+            known = dict(known, **layer_records(wanted))
+        if any(check.RE_ARTICLE_ID.match(rid) for rid in wanted):
+            known = dict(known, **article_records(wanted))
+        if any(kind_named(rid) == REGISTER_WORD for rid in wanted):
+            known = dict(known, **register_records(wanted))
+        # srs-end: FR-VIEW-530
         return known
 
     @staticmethod
     def nothing_holds(identifier: str) -> str:
         """What a reading says about an identifier nothing holds, in the words of the kind it names."""
-        kind = "question" if check.RE_QUESTION_ID.match(identifier) else "requirement"
-        return f"no {kind} {identifier}\n"
+        return f"no {kind_named(identifier)} {identifier}\n"
 
     # srs-end: FR-VIEW-500
 

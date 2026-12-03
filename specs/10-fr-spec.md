@@ -527,7 +527,7 @@ derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/rewrite.py]
+code: [srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/rewrite-smoke.sh]
 created: 2026-11-16
 ```

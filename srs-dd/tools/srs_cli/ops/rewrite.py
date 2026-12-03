@@ -42,61 +42,6 @@ RE_IDENTIFIER = re.compile(rf"^[A-Z]+(?:-[A-Z_]+)?-{parse.NUMBER}$")
 # srs-end: INV-SPEC-080
 
 
-class Part:
-    """One part of a record's prose: the lines it stands in, and the marker opening it."""
-
-    def __init__(self, name: str, kind: check.Kind, configuration: check.Configuration) -> None:
-        """The part named, of that kind of record, in the words that configuration declares."""
-        self.name = name
-        self.kind = kind
-        self.configuration = configuration
-
-    def __repr__(self) -> str:
-        """The part, of the kind it belongs to."""
-        return f"Part({self.name} of a {self.kind.name})"
-
-    @property
-    def marker(self) -> re.Pattern[str] | None:
-        """What opens this part, where it is a part a marker opens."""
-        if self.name == "rationale":
-            return self.configuration.rationale
-        if self.name == "decision":
-            return self.configuration.decision
-        return None
-
-    def opens(self, line: str) -> bool:
-        """Whether that line opens this part."""
-        marker = self.marker
-        return marker is not None and marker.match(line) is not None
-
-    def opens_another(self, line: str) -> bool:
-        """Whether that line opens a part of this kind that is not this one."""
-        return any(Part(name, self.kind, self.configuration).opens(line) for name in self.kind.parts)
-
-    def written(self, text: str, standing: str) -> list[str]:
-        """That text as the part's own lines, under the marker this part is opened by.
-
-        The marker a record already carries is kept exactly as it was written:
-        a project may open the paragraph with a full stop inside the bold or
-        with a colon, and which of the two is the author's business rather
-        than this operation's. Where the record carries no such part yet, the
-        first marker the project declares is written with a full stop.
-        """
-        body = text.strip("\n").split("\n")
-        if self.marker is None:
-            return body
-        if standing:
-            opening = standing
-        else:
-            declared = (
-                self.configuration.rationale_markers
-                if self.name == "rationale"
-                else self.configuration.decision_markers
-            )
-            opening = f"**{declared[0]}.**"
-        return [f"{opening} {body[0]}".rstrip(), *body[1:]]
-
-
 # implements: FR-SPEC-230
 class Record:
     """One record in its file: where its prose stands, and the part of it a call replaces."""
@@ -112,7 +57,7 @@ class Record:
         """The record, which is what the call addressed."""
         return f"Record({self.identifier})"
 
-    def replacing(self, part: Part, text: str) -> bool:
+    def replacing(self, part: check.Part, text: str) -> bool:
         """Replace that part with that text, and say whether the record's prose was found."""
         self.lines = self.path.read_text(encoding="utf-8").split("\n")
         opened = self._opens()
@@ -163,7 +108,7 @@ class Record:
             index += 1
         return (begun, index) if begun is not None else None
 
-    def _part(self, part: Part, first: int, last: int) -> tuple[str, tuple[int, int]]:
+    def _part(self, part: check.Part, first: int, last: int) -> tuple[str, tuple[int, int]]:
         """The marker that part already carries, and the lines it stands in.
 
         A part a marker opens runs from that marker to whatever opens another
@@ -244,7 +189,7 @@ class Rewritten:
             return SAYS.refuses(
                 f"nothing on the standard input: a {self.part} of no characters is not a rewriting but a deletion"
             )
-        part = Part(self.part, addressed.kind, self.specification.configuration)
+        part = check.Part(self.part, addressed.kind, self.specification.configuration)
         record = Record(addressed.path, self.identifier, addressed.heading)
         if not record.replacing(part, self.text):
             return SAYS.refuses(f"{self.identifier} carries no metadata block, so it has no prose to rewrite")

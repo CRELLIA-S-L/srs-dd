@@ -2708,3 +2708,30 @@ grep -qF "2 decisions" $WORK/srs-view-list.out \
 absent "Notes nobody finished" $WORK/srs-view-list.out
 echo "view-smoke: the decisions are listed in the citation's form, with the status the project wrote"
 # srs-end: FR-VIEW-520
+
+# --- verifies: FR-VIEW-530 — a decision read by its identifier, through the
+# --- reading that prints a record: the fields its format declares, in the one
+# --- form, and the status in the words the project wrote rather than any of
+# --- the engine's. Two of them, because what the one carries and the other
+# --- does not has to stand there as absent rather than be left out.
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a decision was not read by its identifier"; cat $WORK/srs-view-adr.out; exit 1; }
+# A field of identifiers stands on its own line as every other such field
+# does, and not as the dashes a field of paths takes.
+{ printf 'ADR-0001:\n  title: Первое решение этого проекта\n  status: принято\n'
+  printf '  related_requirements: [FR-CORE-020]\n'; } > $WORK/srs-view-adr.want
+diff -u $WORK/srs-view-adr.want $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — the decision was not printed in the one form"; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show ADR-0002 ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a decision naming no requirement was not read"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -qF "  related_requirements: N/A" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — a field the decision carries nothing for was left out"; cat $WORK/srs-view-adr.out; exit 1; }
+# The words of the refusal are the kind's, read off the identifier: until
+# this, every identifier that was not a question was refused as a requirement.
+rc=0
+( cd "$NAV" && ./srs-dd/spec show ADR-0404 ) > $WORK/srs-view-adr.out 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — a decision nobody recorded was answered"; exit 1; }
+grep -qF "no decision ADR-0404" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/srs-view-adr.out; exit 1; }
+echo "view-smoke: a decision is read by its identifier, in the form every record is printed in"
+# srs-end: FR-VIEW-530

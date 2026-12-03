@@ -34,19 +34,13 @@ import sys
 
 from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Said, Voice
-from srs_cli.read import check, parse
+from srs_cli.read import check
 
 SAYS = Voice("article")
 # The step a sequence of articles keeps, as the requirements keep it: the
 # room a later article needs between two already written is the project's to
 # use, and a number is renumbered by the project rather than by this.
 STEP = 10
-# implements: INV-SPEC-080
-# What an article is named by is the method's, not this operation's:
-# `SRS-DD-ART-130` has a project's own articles stand under `ART-NNN`, and
-# the number's grammar is read where this specification declares it.
-RE_ARTICLE = re.compile(rf"^(#{{1,6}})(\s+)(ART-{parse.NUMBER})(\s*[\u2014\u2013:-]?\s*)(.*)$")
-# srs-end: INV-SPEC-080
 # The line that carries the version of the file: a list item ending in three
 # numbers and nothing else. The lines that record what happened under a
 # version carry a date first and the version inside the sentence, so none of
@@ -64,7 +58,7 @@ class Heading:
     def __init__(self, line: str) -> None:
         """That line, as the file holds it."""
         self.line = line
-        self.marked = RE_ARTICLE.match(line)
+        self.marked = check.RE_ARTICLE.match(line)
 
     def __repr__(self) -> str:
         """The identifier the line carries, which is what an article is addressed by."""

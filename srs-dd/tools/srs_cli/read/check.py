@@ -1017,6 +1017,65 @@ class Permitted:
         return next((self.unknown_rule(item) for item in items if item not in RULES), None)
 
 
+# implements: FR-SPEC-230
+class Part:
+    """One part of a record's prose: the lines it stands in, and the marker opening it."""
+
+    def __init__(self, name: str, kind: Kind, configuration: Configuration) -> None:
+        """The part named, of that kind of record, in the words that configuration declares."""
+        self.name = name
+        self.kind = kind
+        self.configuration = configuration
+
+    def __repr__(self) -> str:
+        """The part, of the kind it belongs to."""
+        return f"Part({self.name} of a {self.kind.name})"
+
+    @property
+    def marker(self) -> re.Pattern[str] | None:
+        """What opens this part, where it is a part a marker opens."""
+        if self.name == "rationale":
+            return self.configuration.rationale
+        if self.name == "decision":
+            return self.configuration.decision
+        return None
+
+    def opens(self, line: str) -> bool:
+        """Whether that line opens this part."""
+        marker = self.marker
+        return marker is not None and marker.match(line) is not None
+
+    def opens_another(self, line: str) -> bool:
+        """Whether that line opens a part of this kind that is not this one."""
+        return any(Part(name, self.kind, self.configuration).opens(line) for name in self.kind.parts)
+
+    def written(self, text: str, standing: str) -> list[str]:
+        """That text as the part's own lines, under the marker this part is opened by.
+
+        The marker a record already carries is kept exactly as it was written:
+        a project may open the paragraph with a full stop inside the bold or
+        with a colon, and which of the two is the author's business rather
+        than this operation's. Where the record carries no such part yet, the
+        first marker the project declares is written with a full stop.
+        """
+        body = text.strip("\n").split("\n")
+        if self.marker is None:
+            return body
+        if standing:
+            opening = standing
+        else:
+            declared = (
+                self.configuration.rationale_markers
+                if self.name == "rationale"
+                else self.configuration.decision_markers
+            )
+            opening = f"**{declared[0]}.**"
+        return [f"{opening} {body[0]}".rstrip(), *body[1:]]
+
+
+# srs-end: FR-SPEC-230
+
+
 class Requirement:
     """One requirement block: where it is written, what it obliges, and what it names."""
 
@@ -2196,6 +2255,15 @@ class Decisions:
 # document under a heading of its own is prose and matches nothing, so a
 # project that has never written a question hears nothing from this.
 RE_QUESTION_HEADING = re.compile(r"^## (Q-\d{3,}) — (.+?)\s*$")
+# implements: INV-SPEC-080
+# What an article is named by is the method's, not any one caller's:
+# `SRS-DD-ART-130` has a project's own articles stand under `ART-NNN`, and
+# the number's grammar is read where this specification declares it. Here
+# rather than in the operation that writes one, because a reading of the
+# articles is built on it too and a reading does not read the operations.
+RE_ARTICLE = re.compile(rf"^(#{{1,6}})(\s+)(ART-{parse.NUMBER})(\s*[\u2014\u2013:-]?\s*)(.*)$")
+RE_ARTICLE_ID = re.compile(rf"^ART-{parse.NUMBER}$")
+# srs-end: INV-SPEC-080
 RE_DECISION_ID = re.compile(r"^ADR-\d{4}$")
 RE_QUESTION_ID = re.compile(r"^Q-\d{3,}$")
 

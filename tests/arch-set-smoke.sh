@@ -194,6 +194,57 @@ refuses "a heading under no kind the layer writes" X-010 status=built "no record
     || { echo "FAIL FR-ARCH-1025 — a refused call wrote into the forms"; exit 1; }
 # srs-end: FR-ARCH-1025
 
+# verifies: FR-VIEW-530
+# A record of the layer read by its identifier, through the reading that
+# prints a record rather than through the layer's own citation, which gives
+# one line and no fields. The fields are the ones the layer declares for that
+# kind, so nothing of them is spelled a second time in the reading, and a
+# field the record carries nothing for stands there as absent, as it does for
+# a requirement.
+./srs-dd/spec show E-010 > $WORK/arch-set.log 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a record of the layer was not read by its identifier"; cat $WORK/arch-set.log; exit 1; }
+python3 - <<'FORM'
+import os as _os
+import sys
+
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+lines = open(WORK + "/arch-set.log", encoding="utf-8").read().split("\n")
+if lines[0] != "E-010:":
+    sys.exit("FAIL FR-VIEW-530 - the identifier does not key the block:\n%s" % "\n".join(lines))
+fields = [line[2:].split(":", 1)[0] for line in lines[1:]
+          if line.startswith("  ") and not line.startswith("    ") and ":" in line]
+# Title and status, then what it obliges and why, then the keys the layer
+# declares for a part, in the order it declares them: the shape a reader of a
+# requirement already knows, over this kind's own fields. The prose is cut on
+# the marker the project declares, so the rationale is its own field and not
+# the tail of the statement.
+owed = ["title", "status", "statement", "rationale", "carries", "requirements",
+        "depends_on", "interface", "protects", "units", "decisions", "superseded_by"]
+if fields != owed:
+    sys.exit("FAIL FR-VIEW-530 - the fields of a part are not the layer's, in the layer's order:\n%s" % fields)
+# Inline, and each identifier carrying what the reading says beside one,
+# which is the form every field of identifiers is written in.
+if not any(line.startswith("  requirements: [FR-CORE-010]") for line in lines):
+    sys.exit("FAIL FR-VIEW-530 - a field of identifiers is not printed as one:\n%s" % "\n".join(lines))
+if "  carries:" not in lines or "    - src/greeting.py" not in lines:
+    sys.exit("FAIL FR-VIEW-530 - a field of paths is not printed as one:\n%s" % "\n".join(lines))
+if not any(line.startswith("  rationale: |") for line in lines):
+    sys.exit("FAIL FR-VIEW-530 - the prose was not cut on the marker:\n%s" % "\n".join(lines))
+if any("Rationale" in line for line in lines):
+    sys.exit("FAIL FR-VIEW-530 - the marker was printed as part of what it opens:\n%s" % "\n".join(lines))
+if "  protects: N/A" not in lines:
+    sys.exit("FAIL FR-VIEW-530 - a field the record carries nothing for was not printed absent:\n%s" % "\n".join(lines))
+FORM
+# The refusal is in the layer's own word for its records, which is the word
+# its citation refuses in.
+rc=0
+./srs-dd/spec show E-404 > $WORK/arch-set.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — a record the layer does not hold was answered"; exit 1; }
+grep -qF "no element E-404" $WORK/arch-set.log \
+    || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/arch-set.log; exit 1; }
+echo "arch-set-smoke: a record of the layer is read by its identifier, in the form every record is printed in"
+# srs-end: FR-VIEW-530
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "arch-set-smoke: a field of a record of the layer is written by identifier, and seven calls are refused"

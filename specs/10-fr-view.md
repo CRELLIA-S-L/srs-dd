@@ -1193,3 +1193,61 @@ One reading **shall** print every decision the project recorded as a line each c
 
 The status is printed as the project wrote it, never translated, for the reason `IF-SPEC-030` gives; the narrowing by status is what finds the superseded ones in a journal of a hundred records.
 Ordered by identifier, which is the order they were decided in, because a journal read from the top is read for what was settled recently.
+
+### FR-VIEW-530 — Every kind of record the project holds is read by its identifier
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-450]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh, tests/arch-set-smoke.sh, tests/article-smoke.sh, tests/grounds-measure-smoke.sh]
+created: 2026-12-03
+```
+
+Given the identifier of any record the project holds — a decision, an
+article of its constitution, or a record of a layer it keeps — the reading
+that prints a record **shall** print that record with its fields, as it
+prints a requirement and an open question.
+
+**Rationale.** Measured on 2026-12-03: `spec show ADR-0126`, `spec show
+S-310` and `spec show ART-070` each answer `no requirement <ID>`. Only two
+of the kinds the project holds are reachable, requirements and open
+questions, the second of them by `FR-VIEW-500`, which is the shape this
+follows. The write is already whole — `FR-SPEC-080` has a field of a
+record written by identifier, and the operation finds a requirement, a
+question or a decision alike — so the asymmetry is that a record can be
+written by its number and not read by it.
+
+`ADR-0106` settled the mechanism: a kind is a declaration and a reading,
+and that is the whole of what a third kind costs. So nothing here is a
+second engine, and no decision is owed for how it is done.
+
+Two choices the statement had to make. A record of a layer is reached
+although the layer is optional: the command is one, a project without the
+layer holds no such record and the reading finds nothing, and
+`spec arch --cite` already reaches those records from this same command.
+An article is reached although it carries no block of fields: it carries a
+heading and prose, which the one form prints as a name and a value spanning
+lines, and the amendment journal belongs to the file rather than to the
+article.
+
+One requirement over three kinds. They are separable, which is the
+compound tell, and they stay one because what a reader relies on is that
+any identifier the project hands out reads by one call; a fourth kind
+added later joins this statement rather than starting a fourth
+requirement.
+
+`ADR-0109` is not narrowed by this. It settled that a listing of the other
+kinds is a noun of its own rather than a kind added to the filters of the
+listing that answers about requirements, and the listings stay as it left
+them: this is the reading that prints one record, which that decision did
+not reach.
+
+What it is for is measured in this repository's own record of 10 489
+distinct commands: 612 of them open a file of `specs/` with `grep`, `awk`,
+`sed` or `cat`. Five of those happened in one session, and three of the
+five had no reading to use — the file was the only way to the record.

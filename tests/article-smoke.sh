@@ -215,6 +215,88 @@ AFTER=$(cksum < "$HELD")
     || { echo "FAIL FR-SPEC-300 — the file with no version was written into"; exit 1; }
 # srs-end: FR-SPEC-300
 
+# verifies: FR-VIEW-530
+# An article read by its identifier, through the reading that prints a
+# record: its name and what it obliges. It carries no block of fields at all
+# — a heading and prose is the whole of one — so what it obliges is the
+# field, as a requirement's statement is, and the journal of amendments
+# belongs to the file rather than to any article in it.
+# Its own constitution rather than whatever the fixtures above left: a
+# section that is no article stands after one, so that what follows a
+# heading of its own is seen not to be read as the article's.
+cp "$HELD" $WORK/article-held.md
+cat > "$HELD" <<'MD'
+# Constitution
+
+Standing principles of this project.
+
+- **Version:** 1.2.0
+- **Amended:** 2026-05-05 — v1.2.0: ART-020 added
+
+## ART-010 — The first one
+
+What the first one obliges.
+
+## ART-020 — The second one
+
+What the second one obliges.
+
+## How these are amended
+
+Not an article, and nothing of this belongs to one.
+MD
+# An article whose prose carries a fenced block, whose first line opens with
+# the character a heading opens with: inside a fence that is a comment
+# somebody wrote, and reading it as a heading cuts the article off at the
+# first line of its own example.
+cat >> "$HELD" <<'MD'
+
+#### ART-030 — One carrying an example
+
+What it obliges, shown:
+
+```sh
+# a comment inside a fence, which is no heading
+spec check
+```
+
+And a paragraph after the fence.
+MD
+./srs-dd/spec show ART-030 > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — an article at another heading level was not read"; cat $WORK/article.log; exit 1; }
+grep -qF "And a paragraph after the fence." $WORK/article.log \
+    || { echo "FAIL FR-VIEW-530 — the article was cut off inside its own fenced block"; cat $WORK/article.log; exit 1; }
+grep -qF '    ```' $WORK/article.log \
+    || { echo "FAIL FR-VIEW-530 — the fenced block was not carried whole"; cat $WORK/article.log; exit 1; }
+./srs-dd/spec show ART-010 > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — an article was not read by its identifier"; cat $WORK/article.log; exit 1; }
+{ printf 'ART-010:\n  title: The first one\n  statement: |\n'
+  printf '    What the first one obliges.\n'; } > $WORK/article.want
+diff -u $WORK/article.want $WORK/article.log \
+    || { echo "FAIL FR-VIEW-530 — the article was not printed in the one form"; exit 1; }
+# The line that leads the file is no article, and neither is the journal.
+absent "Version" $WORK/article.log
+rc=0
+./srs-dd/spec show ART-404 > $WORK/article.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — an article nobody wrote was answered"; exit 1; }
+grep -qF "no article ART-404" $WORK/article.log \
+    || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/article.log; exit 1; }
+# The section that is no article was not read as the last one's prose.
+./srs-dd/spec show ART-020 > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the last article of the file was not read"; cat $WORK/article.log; exit 1; }
+absent "amended" $WORK/article.log
+# A project that keeps no constitution has no article to read, and says so in
+# the same words rather than reading a file that is not there.
+rm "$HELD"
+rc=0
+./srs-dd/spec show ART-010 > $WORK/article.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — an article was read from a project that keeps no constitution"; exit 1; }
+grep -qF "no article ART-010" $WORK/article.log \
+    || { echo "FAIL FR-VIEW-530 — a project with no constitution was answered in other words"; cat $WORK/article.log; exit 1; }
+cp $WORK/article-held.md "$HELD"
+echo "article-smoke: an article is read by its identifier, in the form every record is printed in"
+# srs-end: FR-VIEW-530
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "article-smoke: an article is written under the project's own next number, with its amendment, and six calls are refused"

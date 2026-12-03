@@ -620,7 +620,7 @@ derives_from: [INV-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/article.py, srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/arch.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/parse.py, tools/srs_cite_eval.py, tools/srs_init.py]
+code: [srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/renumber.py, srs-dd/tools/srs_cli/ops/rewrite.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/arch.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/view.py, tools/srs_cite_eval.py, tools/srs_init.py]
 tests: [tests/checker-rules.sh, tests/grounds-rules.sh, tests/arch-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
