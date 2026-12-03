@@ -8,10 +8,11 @@
 # language is written into — the prose under the table stays prose, and the
 # character the table is made of is left to the table.
 #
-# Seven refusals leave the document byte for byte: a document holding no such
+# Eight refusals leave the document byte for byte: a document holding no such
 # table, a word that is no identifier, a requirement the specification does
-# not hold, nothing said of the measurement, a sentence breaking across two lines, a day that is no
-# day, and a project that keeps no verification document.
+# not hold, a requirement a suite asserts, nothing said of the measurement, a
+# sentence breaking across two lines, a day that is no day, and a project that
+# keeps no verification document.
 set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
@@ -36,6 +37,19 @@ created: 2026-11-18
 ```
 
 The system **shall** be measured for the sake of the table.
+BLOCK
+# A third, verified by test: what a suite asserts is not what a row of this
+# table establishes, so a measurement of it is refused.
+./srs-dd/spec new --area CORE --type FR >/dev/null <<'BLOCK'
+Example: a requirement a suite asserts
+
+```yaml
+status: deferred
+verification: T
+created: 2026-12-03
+```
+
+The system **shall** be asserted by a suite rather than measured.
 BLOCK
 
 writes() {
@@ -152,10 +166,21 @@ grep -qF "| FR-CORE-010 | старое измерение | 2026-01-01 |" "$HELD
 BEFORE=$(cksum < "$HELD")
 refuses "a word that is no identifier" "'the checker' is no identifier" \
     "the checker" --says "something"
-# A number nobody wrote: nothing reads this table afterwards, so an
-# identifier the specification does not hold would stand in it for good.
+# A number nobody wrote: the rule that reads this table says nothing about a
+# row it cannot resolve, so an identifier the specification does not hold
+# would stand in the table unremarked.
 refuses "a requirement the specification does not hold" "no record FR-CORE-404" \
     FR-CORE-404 --says "something"
+# verifies: FR-SPEC-320
+# A requirement a suite asserts: the method is read off the record the call
+# resolves, never off the sentence, and the refusal says where a figure that
+# settled a design is recorded instead.
+refuses "a requirement a suite asserts" "FR-CORE-030 is verified by test" \
+    FR-CORE-030 --says "2 min 13 s at 8 against 7 min 03 s one after another"
+grep -qF "srs-dd/spec decide" $WORK/measured.log \
+    || { echo "FAIL FR-SPEC-320 — the refusal does not say where the figure is recorded instead"
+         cat $WORK/measured.log; exit 1; }
+# srs-end: FR-SPEC-320
 refuses "nothing said of the measurement" "a measurement with nothing said of it" \
     FR-CORE-010 --says "   "
 refuses "a sentence breaking across two lines" "what was measured takes one line" \
@@ -189,4 +214,4 @@ refuses "a project that keeps no verification document" "this project keeps no 5
 
 cd - >/dev/null
 rm -rf "$LAB"
-echo "measured-smoke: a measurement is written above the rows already there, and seven calls are refused"
+echo "measured-smoke: a measurement is written above the rows already there, and eight calls are refused"

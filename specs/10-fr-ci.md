@@ -582,19 +582,159 @@ derives_from: []
 depends_on: [FR-CI-240, IF-CI-030]
 refines: []
 conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py, srs-dd/tools/srs_cli/ops/base/repository.py]
+tests: [tests/checks-smoke.sh]
+created: 2026-11-30
+```
+
+Where a run of the checks left the project's files other than it found them, the command **shall** name what changed and end as a failure; the project's files are those under its root, less whatever the project itself declares is not its content.
+
+**Rationale.** *Running the checks* states three rules of writing a check and says
+that nothing in the engine holds them. `INV-CI-010` made the first
+mechanical for this repository's own checks alone; the third — a check
+does not write into the repository it is checking — was held by nothing
+anywhere. Measured on 2026-11-30: a whole run of this repository's 61
+checks leaves all 400 files it counts as its own byte for byte and the
+git index unmoved, so this is green the day it lands and what it catches
+is a regression rather than a standing fault.
+
+Over the run and not over each check. At any width above one the before
+and after of fourteen checks overlap, so a change cannot be attributed
+to the check that made it, and attributing it anyway would name the
+check whose turn came second — which is the thing a guard of this kind
+exists to prevent. The reading is of the run at every width, a declared
+one of one included: the paths it names are what a reader has, and
+taking a reading around each check where nothing overlaps is not built.
+
+Over what the files hold rather than when they were touched. The
+specification's checker rewrites the traceability matrix wherever it
+finds no error, so a check that runs it writes the same bytes back, and
+a comparison by timestamp would redden every run of this repository's
+own set.
+
+What the project counts as its own, and not every path under its root.
+Measured on 2026-11-30, on a real project in another language with the
+framework installed from scratch and its one check written as its owner
+writes it — build the package, run its tests: the check passed and the
+reading named 753 changed paths, every one of them under the directory
+that project's own first rule excludes. A project that compiles inside
+its working tree meets this on its first call and stays red until it
+rebuilds from nothing on every run, which is minutes where it had
+seconds; and compiling inside the working tree is the default of Swift,
+of Rust, of node and of every Python cache. So the reading asks the
+project what it counts as its own and leaves the rest alone. It costs
+one question: on that project 3265 of its 3397 paths are left out, the
+question answers in 0.03s and spares 0.74s of reading, twice a run.
+
+The declaration is read by asking git rather than by reading the file it
+is usually written in, because git reads it the way the project's own
+tools do: a declaration in a subdirectory governs what stands under it,
+and a later pattern negates an earlier one.
+
+Only a rule the project itself wrote. Git answers from every rule it
+has, and for a project standing inside a repository it does not own that
+includes that repository's — measured on 2026-12-01, a project installed
+under a tree whose one rule was `*.md` had its own introduction rewritten
+by a check and the run passed naming nothing. So each answer is asked for
+together with the file its rule was written in, and counts only where
+that file stands inside the project: not the tree around it, and not a
+file outside the work tree altogether, which is one person's machine and
+would make the answer turn on who ran it.
+
+A path the project's own rules match and the project holds all the same
+is not left out — git answers for a path in its index that it is not
+excluded, and a path staged and never committed is in its index — so a
+project keeping a generated file of its own under a pattern of its own
+keeps that file in this reading.
+
+A project outside git and a project git cannot be asked about declare
+nothing, and every path under the root is read, which is the reading as
+it stood before the question was asked: the answer this cannot get is
+the strict answer and never the permissive one. A path whose name no
+encoding carries goes the same way for itself alone — handed over
+altered, it comes back unnamed and is read as the project's own, while
+the paths beside it are answered for as they would have been.
+
+Two things it does not reach. A check that stages: `git add` leaves
+every file as it was and moves the index alone, which this does not
+read — the subject is the command and a project need not be in git, so
+that half stays with whatever gate a project runs, as `FR-CI-090` holds
+it here. And a file changed and put back stands unchanged in both
+readings.
+
+### FR-CI-260 — A check that passes without saying so is reported, not failed
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-CI-230]
+depends_on: [FR-CI-240]
+refines: []
+conflicts_with: []
 code: [srs-dd/tools/srs_cli/ops/checks.py]
 tests: [tests/checks-smoke.sh]
 created: 2026-11-30
 ```
 
-Where a run of the checks left the project's files other than it found them, the command **shall** name what changed and end as a failure.
+Where a check it ran ended on nothing to report without closing its output with a line that begins with its own name, the command **shall** say so and leave the run passing.
 
-**Rationale.** *Running the checks* states three rules of writing a check and says that nothing in the engine holds them. `INV-CI-010` made the first mechanical for this repository's own checks alone; the third — a check does not write into the repository it is checking — was held by nothing anywhere. Measured on 2026-11-30: a whole run of this repository's 61 checks leaves all 449 files under its root byte for byte and the git index unmoved, so this is green the day it lands and what it catches is a regression rather than a standing fault.
+**Rationale.** A check that exits 0 and says nothing looks exactly like one whose filter matched nothing, and the reader of a green run cannot tell the two apart. `FR-CI-230` holds this repository's own gate to it as a failure, and it caught four on the first run it made — each of them ending in the voice of a command it drove rather than its own.
 
-Over the run and not over each check. At any width above one the before and after of fourteen checks overlap, so a change cannot be attributed to the check that made it, and attributing it anyway would name the check whose turn came second — which is the thing a guard of this kind exists to prevent. The reading is of the run at every width, a declared one of one included: the paths it names are what a reader has, and taking a reading around each check where nothing overlaps is not built.
+Said and not failed, because the rule is universal and the mechanism is a convention. What it is for holds for any project; what it compares — a line beginning with the check's own name — is a way of writing a check that nobody outside this repository agreed to, and a stranger whose checks end otherwise would find them refused by an upgrade. A warning imposes nothing and tells a project something true about its own set, which is how this project gave a cost to the warning on a decision naming requirements: measured over seven repositories first, priced afterwards.
 
-Over what the files hold rather than when they were touched. The specification's checker rewrites the traceability matrix wherever it finds no error, so a check that runs it writes the same bytes back, and a comparison by timestamp would redden every run of this repository's own set.
+The name is the check's file without its extension, which is what the gate compares; the command knows the check by the path its verification document registered, so the comparison is over that path's last part.
 
-Two things it does not reach. A check that stages: `git add` leaves every file as it was and moves the index alone, which this does not read — the subject is the command and a project need not be in git, so that half stays with whatever gate a project runs, as `FR-CI-090` holds it here. And a file changed and put back stands unchanged in both readings.
+The weaker form that needs no convention — a check that ends on nothing to report and prints nothing at all — was read against what the rule has actually caught and rejected: all four of those cases printed another command's name, so a rule about silence would have caught none of them.
 
-No exemption, for the reason `INV-CI-010` took the absolute form: a project whose checks regenerate a file of its own meets this on the first call, as it meets a collision on the first call, and the way out is the same one — the check writes under the place it was handed.
+### FR-CI-270 — The gate refuses a file that points outside this repository
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-CI-020]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-12-03
+```
+
+The local gate **shall** refuse a file this repository keeps that names a
+web address this repository has not declared as one of its own, or an
+absolute path into a home directory.
+
+**Rationale.** This repository is published, and a measurement taken over
+somebody's project does not give the framework the right to name it or to
+write down where it sits. `CON-SPEC-020` is the mirror and keeps ours out
+of theirs; `ART-070` of the constitution states the principle for the
+payload and `ART-080` for the languages, and an article binds without
+being checked. This is the half a check can hold.
+
+Two cases and one obligation. By *How to phrase* they are separable — an
+address and a path could each be refused while the other was not, and a
+reader would not be able to tell — which is the compound tell. They stay
+one requirement under the exception that section names: what a reader
+relies on is that these are all the ways a file here can point outside,
+and splitting the set would destroy that claim. A third way found later
+joins this statement rather than starting a third requirement.
+
+What this does not reach is said rather than left implied: a project's
+bare name, with no address and no path, is not detectable, because a
+check refusing it would have to write down what it forbids. The only
+mechanical form is an allow-list of proper nouns, whose noise costs more
+than the case is worth, and that half stays a rule nobody automates.
+
+The declaration is this repository's own and does not ship: the addresses
+it allows are ours, and a target receiving that list would be held to a
+stranger's. Measured on 2026-12-03 over the tracked files: about twenty
+distinct address prefixes in four groups — this repository's own, the
+project the landing page names as the framework's user, the deliberate
+placeholders the suites and the documents use, and infrastructure — so the
+list is about eight entries and holds only what is permitted. One absolute
+home path, itself a placeholder. The check is clean on the day it is
+written, which is what makes a new hit a finding rather than noise.
+
+`FR-DOC-190` is the other direction of the same question: it holds a
+relative link to a file that exists, and this holds an absolute one to
+something that should not be named at all.

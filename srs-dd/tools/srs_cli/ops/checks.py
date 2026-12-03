@@ -34,6 +34,7 @@ from pathlib import Path
 from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Voice
 from srs_cli.ops.base.covers import Registered
+from srs_cli.ops.base.repository import Repository
 from srs_cli.read import check
 
 SAYS = Voice("checks")
@@ -53,9 +54,10 @@ PLACE = "SRS_DD_WORK"
 
 
 # implements: FR-CI-250
-# The one directory a reading of the project leaves out: a check that runs git
-# moves the index and nothing else, and reading that would make every such
-# check a change. The requirement records it as what this does not reach.
+# The one directory a reading of the project leaves out whatever the project
+# says: a check that runs git moves the index and nothing else, and reading
+# that would make every such check a change. The requirement records it as what
+# this does not reach.
 GIT = ".git"
 # How many of the paths a run changed the answer carries, the rest counted: a
 # run that emptied a directory is read by somebody who then opens the project.
@@ -74,22 +76,33 @@ class Snapshot:
         return f"Snapshot({self.root})"
 
     def taken(self) -> dict[str, str]:
-        """Each file by what it holds, in a mapping of path to that.
+        """Each of the project's own files by what it holds, in a mapping of path to that.
 
         A file this cannot open is held by the reason instead, so one that
         became unreadable while the checks ran reads as changed rather than
         as gone.
+
+        The project is asked what it counts as its own before anything is
+        read, and what it leaves out is not opened at all: a project that
+        compiles inside its working tree keeps thousands of files there that
+        it has already said are not its content, and hashing them costs more
+        than every file it does keep.
         """
-        held: dict[str, str] = {}
+        found: dict[str, Path] = {}
         for here, folders, files in os.walk(self.root):
             folders[:] = [name for name in folders if name != GIT]
             for name in files:
                 path = Path(here) / name
-                named = str(path.relative_to(self.root))
-                try:
-                    held[named] = hashlib.sha256(path.read_bytes()).hexdigest()
-                except OSError as refused:
-                    held[named] = f"unreadable: {refused.strerror or refused}"
+                found[str(path.relative_to(self.root))] = path
+        left_out = Repository(self.root).ignores(list(found))
+        held: dict[str, str] = {}
+        for named, path in found.items():
+            if named in left_out:
+                continue
+            try:
+                held[named] = hashlib.sha256(path.read_bytes()).hexdigest()
+            except OSError as refused:
+                held[named] = f"unreadable: {refused.strerror or refused}"
         return held
 
 
@@ -165,7 +178,15 @@ class Check:
             finished = subprocess.run(  # noqa: S603
                 [str(self.project.root / self.named)],
                 cwd=self.project.root,
-                capture_output=True,
+                # implements: FR-CI-260
+                # The two streams merged as they were written rather than one
+                # after the other: a check's last line is what somebody reading
+                # it would have read last, and a tool it drives writing to the
+                # error stream would otherwise stand after the check's own
+                # closing line.
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                # srs-end: FR-CI-260
                 text=True,
                 check=False,
                 env={**os.environ, PLACE: str(self.place)},
@@ -181,13 +202,30 @@ class Check:
             self.said = f"{self.named} could not be run: {refused.strerror or refused}"
             return self
         self.code = finished.returncode
-        self.said = finished.stdout + finished.stderr
+        self.said = finished.stdout
         return self
 
     @property
     def failed(self) -> bool:
         """Whether this check ended on anything other than nothing to report."""
         return self.code != 0
+
+    # implements: FR-CI-260
+    @property
+    def quiet(self) -> bool:
+        """Whether it ended on nothing to report and said nothing of what it established.
+
+        The line looked for begins with the check's own name, which is its
+        file without the extension: a check that ended on nothing and printed
+        nothing, or printed the voice of a command it drove, is one a reader
+        of a green run cannot tell from a check whose filter matched nothing.
+        """
+        if self.failed:
+            return False
+        lines = [line for line in self.said.split("\n") if line.strip()]
+        return not lines or not lines[-1].startswith(Path(self.named).stem)
+
+    # srs-end: FR-CI-260
 
     @property
     def complaint(self) -> str:
@@ -230,6 +268,17 @@ class Batch:
         changed = moved.paths
         # srs-end: FR-CI-250
         failed = [one for one in ran if one.failed]
+        # implements: FR-CI-260
+        # Beside the answer and not in it: the rule is this framework's way of
+        # writing a check rather than anything a project agreed to, so it is
+        # said and the run is left as the checks left it.
+        quiet = [one.named for one in ran if one.quiet]
+        aside = ""
+        if quiet:
+            aside = "\n".join(
+                ["these checks passed without saying what they established:", *(f"  {named}" for named in quiet)]
+            )
+        # srs-end: FR-CI-260
         counted = f"{len(ran)} checks at {at_once} at a time, {len(failed) or 'none'} failed"
         if not failed:
             # Nothing to come back to: what the places hold is of interest only
@@ -237,14 +286,14 @@ class Batch:
             shutil.rmtree(under, ignore_errors=True)
         said = [one.complaint for one in failed] + ([moved.complaint] if changed else [])
         if not said:
-            return Answer(text=counted, data={"checks": len(ran), "failed": [], "at_once": at_once})
+            return Answer(text=counted, data={"checks": len(ran), "failed": [], "at_once": at_once}, aside=aside)
         data = {"checks": len(ran), "failed": [one.named for one in failed], "at_once": at_once}
         if changed:
             data["changed"] = changed
         if failed:
             counted = f"{counted}; what they left is under {under}"
             data["left"] = str(under)
-        return Answer(text="\n\n".join([*said, counted]), data=data, severity=1)
+        return Answer(text="\n\n".join([*said, counted]), data=data, severity=1, aside=aside)
 
 
 # implements: FR-DB-020, FR-DB-040

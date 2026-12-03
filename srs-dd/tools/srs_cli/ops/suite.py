@@ -55,10 +55,21 @@ class Table:
                 "and the words of its heading are the project's, not this engine's"
             )
         standing = [index for index in rows if Row(self.lines[index]).named == named]
+        # implements: FR-SPEC-195
+        shape = [index for index in rows if Row(self.lines[index]).shows_the_shape]
         if standing:
             self.lines[standing[0]] = self._row(named, said)
+        elif len(shape) == len(rows):
+            # The table holds nothing but the rows a starter carries to show
+            # the shape of one, and a document whose first check reads
+            # `*a file of checks*` is worse than one nobody opened. Only
+            # while nothing else stands there: afterwards a row of that shape
+            # is somebody's own entry.
+            self.lines[shape[0]] = self._row(named, said)
+            self.lines = [line for index, line in enumerate(self.lines) if index not in set(shape[1:])]
         else:
             self.lines.insert(rows[-1] + 1, self._row(named, said))
+        # srs-end: FR-SPEC-195
         document.write_text("\n".join(self.lines), encoding="utf-8")
         # The file the caller named, not the document the row was written
         # into, as every other write of a specification answers.
@@ -93,7 +104,14 @@ class Table:
         return [
             index
             for index, line in enumerate(self.lines)
-            if line.startswith("|") and any(Row(line).named.startswith(f"{root}/") for root in self.roots)
+            if line.startswith("|")
+            # implements: FR-SPEC-195
+            # The row a starter carries to show the shape of one is a row of
+            # this table as well: without it a project as the installer left
+            # it holds no table either operation can find, and its first
+            # check would be refused.
+            and (Row(line).shows_the_shape or any(Row(line).named.startswith(f"{root}/") for root in self.roots))
+            # srs-end: FR-SPEC-195
         ]
 
     @staticmethod

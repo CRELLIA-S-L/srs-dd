@@ -1784,6 +1784,60 @@ MD
 silent "an entry that is no question at all" 0 "question"
 # srs-end: FR-CHK-360, IF-SPEC-070
 
+# --- verifies: FR-CHK-370 — a measurement recorded against a requirement a
+# --- suite asserts. Nothing read that document before this rule, so three
+# --- such rows of this repository's own table stood through two releases.
+HELD=$LAB/specs/50-verification.md
+measured() { { printf '# Verification\n\n## Recorded measurements\n\n| Requirement | Measurement | Date |\n|---|---|---|\n'; cat; printf '\nNewest first.\n'; } > "$HELD"; }
+TESTED='status: implemented
+verification: T
+created: 2026-01-05
+code: [src/app.py]
+tests: [t/app_test.py]'
+printf '# file impl''ements: FR-CORE-010\nx = 1\n' > "$LAB/src/app.py"
+printf '# file veri''fies: FR-CORE-010\nx = 1\n' > "$LAB/t/app_test.py"
+spec < <(block FR-CORE-010 "Asserted by a suite" "$TESTED" 'The system **shall** act.')
+measured <<'MD'
+| FR-CORE-010 | 2 min 13 s at 8, so the width plateaus near 8 | 2026-11-27 |
+| FR-CORE-010 | 2 min 11.66 s at the width the machine reads | 2026-11-27 |
+MD
+rule "FR-CHK-370 names the requirement and how many rows" 0 \
+     "FR-CORE-010 is verified by test and the recorded measurements hold 2 rows of it"
+grep -q "^note: .*FR-CORE-010 is verified by test and the recorded measurements" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-370 — not reported at its default cost"; cat $WORK/srs-rules.log; exit 1; }
+# `unlinked` is silenced in the three runs below so that the exit is this
+# rule's alone: the lab's one requirement links nowhere, and --strict would
+# fail on that whatever this rule did.
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
+rule "FR-CHK-370 does not fail --strict by default" 0 "the recorded measurements hold 2 rows" --strict
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "measurement-asserted": "warn"}}'
+rule "FR-CHK-370 raised to warn" 1 "treated as errors" --strict
+as_warning "FR-CHK-370" "the recorded measurements hold 2 rows of it"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"measurement-asserted": "off"}}'
+silent "FR-CHK-370 silenced" 0 "the recorded measurements hold"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
+# A requirement verified otherwise: its rows are the evidence of that, and
+# the table is where the article says they go.
+spec < <(block FR-CORE-010 "Verified by inspection" "$META" 'The system **shall** act.')
+silent "FR-CHK-370 spares a requirement verified otherwise" 0 "the recorded measurements hold"
+# A row of a requirement the specification does not carry is another rule's,
+# and this one says nothing about it.
+measured <<'MD'
+| FR-CORE-404 | something nobody can resolve | 2026-11-27 |
+MD
+silent "FR-CHK-370 says nothing of a row it cannot resolve" 0 "the recorded measurements hold"
+# A document that keeps no such table: the words of its headings are the
+# project's, and a table nobody wrote is not a finding.
+spec < <(block FR-CORE-010 "Asserted by a suite" "$TESTED" 'The system **shall** act.')
+{ printf '# Verification\n\n| Method | Meaning here |\n|---|---|\n| `T` | a suite |\n'; } > "$HELD"
+silent "FR-CHK-370 is silent where the document holds no such table" 0 "the recorded measurements hold"
+# A project with no such document hears nothing at all. The record goes back
+# to the one naming no file first, because the two files go with the document.
+spec < <(block FR-CORE-010 "Verified by inspection" "$META" 'The system **shall** act.')
+rm -f "$HELD" "$LAB/src/app.py" "$LAB/t/app_test.py"
+silent "FR-CHK-370 is silent where there is no verification document" 0 "the recorded measurements hold"
+# srs-end: FR-CHK-370
+
 # verifies: IF-CI-020
 # The fourth way the checker cannot run: the record shape is not in the
 # package beside it, as a copy by hand leaves it. Exit 2 and the file named,

@@ -14,12 +14,27 @@ the rows rather than by the words of the heading above them.
 
 from __future__ import annotations
 
+import re
+
 from srs_cli.read import check
 
 # The fewest segments a row leaves when it is split on the character the table
 # is made of: the empty piece before its first bar, the first cell, and
 # whatever stands after it.
 SEGMENTS = 3
+# implements: FR-SPEC-195
+# What a row of this table leaves when it is split on the character the table
+# is made of: the empty piece before its first bar, its two cells, and
+# whatever stands after the second. The count is read because this document's
+# other table carries a row of the same kind with three cells, and a reading
+# that asked only whether every cell was italicised would hand the first
+# check's row to the recorded measurements.
+CELLS = 4
+# A cell that is one italicised phrase: how a table holding no check yet shows
+# the shape of a row, in whatever language the project wrote it in, and it is
+# recognised by its shape because its words are the project's.
+RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
+# srs-end: FR-SPEC-195
 
 
 class Row:
@@ -43,6 +58,24 @@ class Row:
         """
         cells = self.line.split("|")
         return cells[1].strip().strip("`") if len(cells) >= SEGMENTS else ""
+
+    # implements: FR-SPEC-195
+    @property
+    def shows_the_shape(self) -> bool:
+        """Whether the row is the one a starter carries to show what a row looks like."""
+        cells = self.line.split("|")
+        if not self.line.startswith("|") or len(cells) != CELLS:
+            return False
+        # A row naming a file is that file's row, however it was written: a
+        # registered path stands under one of the project's test roots and so
+        # carries the separator, and a phrase showing the shape of a row does
+        # not. Without this a project that wrote its one row in italics loses
+        # it to the next check described.
+        if "/" in cells[1]:
+            return False
+        return all(RE_PLACEHOLDER_CELL.match(cell.strip()) for cell in cells[1:-1])
+
+    # srs-end: FR-SPEC-195
 
 
 class Registered:

@@ -99,3 +99,9 @@ the project's authoring procedure
 srs-new
 # the sign for a field the record carries nothing for (FR-VIEW-450)
 N/A
+
+# the region's account of the build procedure says where the build ends
+# (FR-SKILL-755): the line ended at the closed loop while the line beside it
+# presented the review as an act of its own, and the region is read before
+# any procedure is opened
+ends by handing the work to the check and review procedures

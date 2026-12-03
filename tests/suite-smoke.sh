@@ -8,6 +8,7 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+ROOT=$(pwd)
 WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
@@ -16,11 +17,18 @@ rm -rf "$LAB"
 python3 tools/srs_init.py "$LAB" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
 cd "$LAB" || exit 9
 
-# The document the installer wrote carries no table of checks, so the fixture
-# puts one there with one file already described, and a paragraph under it:
-# a row appended at the end of the file rather than at the end of the table
+# These cases are about a table a project has already filled, so the fixture
+# puts one there with one file already described, and a paragraph under it: a
+# row appended at the end of the file rather than at the end of the table
 # would land after that paragraph and pass an assertion that only counts rows.
+# The row the starter carries to show the shape of one goes, because what
+# happens to that row is the case below and not these.
 mkdir -p tests
+python3 - <<'STARTER'
+text = open("specs/50-verification.md", encoding="utf-8").read()
+open("specs/50-verification.md", "w", encoding="utf-8").write(
+    text.replace("| *a file of checks* | *what running it establishes* |\n", ""))
+STARTER
 printf '#!/usr/bin/env bash\necho one\n' > tests/one.sh
 printf '#!/usr/bin/env bash\necho two\n' > tests/two.sh
 cat >> specs/50-verification.md <<'MD'
@@ -154,6 +162,96 @@ cp specs/50-verification.md $WORK/suite-before.md
 refused "a document keeping no table of what a check covers" "no table" \
         tests/one.sh --covers "a sentence with nowhere to go"
 # srs-end: FR-SPEC-190
+
+# verifies: FR-SPEC-195
+# A project as the installer left it: the table of checks carries one row of
+# italicised phrases showing the shape of one, and the first check described
+# takes its place rather than standing under it. The same document carries
+# such a row in its table of recorded measurements, of three cells, and that
+# one is left where it stands.
+SHAPE=$WORK/srs-suite-shape
+rm -rf "$SHAPE"
+cd "$ROOT" || exit 9
+python3 tools/srs_init.py "$SHAPE" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$SHAPE" || exit 9
+mkdir -p tests
+printf '#!/usr/bin/env bash\necho first\n' > tests/first.sh
+# A second row of the same shape, which a project could have written itself:
+# the first check takes over the one that comes first and the rest go, or the
+# table keeps a row reading `*a file of checks*` under a real one forever.
+python3 - <<'TWICE'
+text = open("specs/50-verification.md", encoding="utf-8").read()
+row = "| *a file of checks* | *what running it establishes* |\n"
+open("specs/50-verification.md", "w", encoding="utf-8").write(text.replace(row, row + row, 1))
+TWICE
+./srs-dd/spec suite tests/first.sh --covers "What the first check establishes" > $WORK/shape.log 2>&1 \
+    || { echo "FAIL FR-SPEC-195 — the first row of checks was refused"; cat $WORK/shape.log; exit 1; }
+grep -qF "tests/first.sh described" $WORK/shape.log \
+    || { echo "FAIL FR-SPEC-195 — the answer does not name the file described"; cat $WORK/shape.log; exit 1; }
+python3 - <<'SHAPE'
+import sys
+
+lines = open("specs/50-verification.md", encoding="utf-8").read().split("\n")
+two = [line for line in lines if line.startswith("|") and len(line.split("|")) == 4]
+named = [line for line in two if "tests/first.sh" in line]
+shapes = [line for line in two if line.count("*") >= 4]
+if len(named) != 1:
+    sys.exit("FAIL FR-SPEC-195 - the check's row stands %d times among %s" % (len(named), two))
+if shapes:
+    sys.exit("FAIL FR-SPEC-195 - the row showing the shape of one is still there: %s" % shapes)
+three = [line for line in lines
+         if line.startswith("|") and len(line.split("|")) == 5 and line.count("*") >= 6]
+if len(three) != 1:
+    sys.exit("FAIL FR-SPEC-195 - the measurements' own row showing the shape was touched: %s" % three)
+SHAPE
+# The check described next lands in the table the first one took over, under
+# the row that is there, rather than at the end of the file: a take-over that
+# left the table unreadable would pass every assertion above.
+printf '#!/usr/bin/env bash\necho second\n' > tests/second.sh
+./srs-dd/spec suite tests/second.sh --covers "What the second check establishes" > $WORK/shape.log 2>&1 \
+    || { echo "FAIL FR-SPEC-195 — the row after the take-over was refused"; cat $WORK/shape.log; exit 1; }
+python3 - <<'AGAIN'
+import sys
+
+lines = open("specs/50-verification.md", encoding="utf-8").read().split("\n")
+rows = [index for index, line in enumerate(lines) if line.startswith("| `tests/")]
+named = [lines[index].split("|")[1].strip().strip("`") for index in rows]
+if named != ["tests/first.sh", "tests/second.sh"]:
+    sys.exit("FAIL FR-SPEC-195 - the rows name %s" % named)
+if rows[1] != rows[0] + 1:
+    sys.exit("FAIL FR-SPEC-195 - the second row did not land in the table: %s" % rows)
+AGAIN
+rm -rf "$SHAPE"
+
+# A row of the project's own, written in italics and naming a file, standing
+# alone where the starter's row stood: it is that file's row and not a shape
+# to be taken over, and the separator in its first cell is what tells them
+# apart. Alone, because a real row beside it would keep the take-over from
+# being reached at all.
+OWN=$WORK/srs-suite-own
+rm -rf "$OWN"
+cd "$ROOT" || exit 9
+python3 tools/srs_init.py "$OWN" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$OWN" || exit 9
+mkdir -p tests
+printf '#!/usr/bin/env bash\necho one\n' > tests/one.sh
+printf '#!/usr/bin/env bash\necho two\n' > tests/two.sh
+python3 - <<'ITALIC'
+text = open("specs/50-verification.md", encoding="utf-8").read()
+open("specs/50-verification.md", "w", encoding="utf-8").write(
+    text.replace("| *a file of checks* | *what running it establishes* |",
+                 "| *tests/one.sh* | *what the first one is for* |", 1))
+ITALIC
+# The call is refused, because such a row names no path this reads and the
+# table then has none it can find; what matters is that the row is still
+# there, since the reading without the separator in it gave it away.
+if ./srs-dd/spec suite tests/two.sh --covers "What the second one establishes" > $WORK/own.log 2>&1; then
+    echo "FAIL FR-SPEC-195 — a table whose one row this cannot read was written into"; cat $WORK/own.log; exit 1
+fi
+grep -qF "| *tests/one.sh* | *what the first one is for* |" specs/50-verification.md \
+    || { echo "FAIL FR-SPEC-195 — a row of the project's own, written in italics, was taken over"; exit 1; }
+rm -rf "$OWN"
+# srs-end: FR-SPEC-195
 
 cd "$FRAMEWORK" 2>/dev/null || cd - >/dev/null
 rm -rf "$LAB"

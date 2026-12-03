@@ -135,13 +135,14 @@ RULES = (
     "decision-unknown-requirement",
     "question-key",
     "question-unknown-record",
+    "measurement-asserted",
 )
 # srs-end: IF-SPEC-020
 
 # What a rule costs unpriced: `warn`, except these. A rule added at `warn` fails `--strict`
 # in every project on the upgrade that brings it, so one whose harm is in some cases and
 # whose cure is a line in every file arrives at `report`.
-DEFAULT_SEVERITY = {"annotation-unended": "report"}
+DEFAULT_SEVERITY = {"annotation-unended": "report", "measurement-asserted": "report"}
 
 # `warn` fails a --strict run, `report` is printed and fails nothing, `off`
 # is not printed at all.
@@ -159,6 +160,12 @@ CANCELLED = ("superseded", "withdrawn")
 # The two statuses that say something is built: they differ by how much.
 REALIZED = ("implemented", "partial")
 VERIFICATIONS = ("T", "D", "I", "A")
+# The one method of the four whose conformance a suite asserts rather than
+# anybody recording what they measured. Named here because three readings ask
+# which method it is, and the letter written out at each of them is three
+# places for one fact; it is a member of the set above, and a format that
+# stopped declaring it would be a different format.
+TESTED = "T"
 
 # What the format says a key's value may be: one word out of a set, with the name
 # a message gives that key, or a form spelled the way a reader writes it. The
@@ -345,6 +352,121 @@ PROSE = {
     "verification": "50-verification.md",
 }
 # srs-end: FR-SPEC-290, FR-SPEC-300
+
+
+# implements: FR-SPEC-310, FR-SPEC-330
+# The table of recorded measurements, as the three readings of it find it. It
+# is written by one operation, cleared by another and read by a rule, and the
+# shape it is found by is one fact: a second spelling of it in any of the
+# three is a reading that stops finding the table the day the other two still
+# do. It lives beside the names of the documents above because what a
+# document of the specification is, is the format's and not a caller's.
+#
+# The separator under the head of a table of exactly three columns, which is
+# what this table is: the other tables of that document hold two, so the
+# table is found by its shape and never by the words of the heading above it,
+# which are the project's own sentence.
+RE_THREE_COLUMNS = re.compile(r"^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*$")
+# The fewest pieces a row of three cells leaves when it is split on the
+# character the table is made of: the empty piece before its first bar, the
+# three cells, and whatever stands after the last bar.
+ROW_SEGMENTS = 5
+# A row whose every cell is one italicised phrase: how a table that holds no
+# measurement yet shows the shape of a row, in whatever language the project
+# wrote it in. It is what the first measurement written takes the place of,
+# and it is recognised by its shape because its words are the project's.
+RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
+# The character the table is made of, where it divides two cells rather than
+# standing inside one: a sentence carrying it is written escaped, and a row
+# counted by the raw character is a row this would stop recognising the
+# moment such a sentence was written into it.
+RE_BAR = re.compile(r"(?<!\\)\|")
+
+
+class Row:
+    """One line of a table of three columns: whether it is a row at all, and its shape."""
+
+    def __init__(self, line: str) -> None:
+        """That line, as the document holds it."""
+        self.line = line
+
+    def __repr__(self) -> str:
+        """The first cell, which is what the row is about."""
+        return f"Row({self.named})"
+
+    @property
+    def cells(self) -> list[str]:
+        """The line divided where the table divides it, which is at a character no cell escaped."""
+        return RE_BAR.split(self.line)
+
+    @property
+    def is_row(self) -> bool:
+        """Whether the line is a row of three cells rather than prose or another table's row."""
+        return self.line.startswith("|") and len(self.cells) == ROW_SEGMENTS
+
+    @property
+    def named(self) -> str:
+        """What stands in its first cell, which is the requirement the measurement is of."""
+        return self.cells[1].strip() if self.is_row else ""
+
+    @property
+    def shows_the_shape(self) -> bool:
+        """Whether the row is the one a starter carries to show what a row looks like."""
+        return self.is_row and all(RE_PLACEHOLDER_CELL.match(cell.strip()) for cell in self.cells[1:-1])
+
+
+class Recorded:
+    """The recorded measurements a document holds: where the rows are, and which requirement each is of."""
+
+    def __init__(self, lines: list[str]) -> None:
+        """That document, as its lines, which is how each of the three readings holds it."""
+        self.lines = lines
+
+    def __repr__(self) -> str:
+        """How many rows were found, which is what every caller asks first."""
+        return f"Recorded({len(self.rows())} rows)"
+
+    def head(self) -> int | None:
+        """Where the head of the first table of three columns ends, or nothing where the document holds no such table.
+
+        Asked apart from the rows, because a table holding no row is still
+        the table: an operation that took the last row out leaves one, and a
+        caller reading no rows as no table would refuse to write into a
+        document it had just emptied itself.
+        """
+        return next((index for index, line in enumerate(self.lines) if RE_THREE_COLUMNS.match(line)), None)
+
+    def rows(self) -> list[int]:
+        """Where the rows of the first table of three columns stand, in the order the document keeps them.
+
+        The table ends where its rows do: the prose a document carries under
+        a table is not a row, and a row written after it would be read as
+        prose by every renderer.
+        """
+        separator = self.head()
+        if separator is None:
+            return []
+        held: list[int] = []
+        for index in range(separator + 1, len(self.lines)):
+            if not Row(self.lines[index]).is_row:
+                break
+            held.append(index)
+        return held
+
+    def of(self, named: str) -> list[int]:
+        """Where the rows of that one requirement stand, newest first as the table keeps them."""
+        return [index for index in self.rows() if Row(self.lines[index]).named == named]
+
+    def counted(self) -> dict[str, int]:
+        """How many rows the table holds for each requirement it names, in the order they first appear."""
+        tally: dict[str, int] = {}
+        for index in self.rows():
+            named = Row(self.lines[index]).named
+            tally[named] = tally.get(named, 0) + 1
+        return tally
+
+
+# srs-end: FR-SPEC-310, FR-SPEC-330
 
 HERE = Project(ROOT)
 SPECS = HERE.specs
@@ -934,6 +1056,22 @@ class Requirement:
     def realized(self) -> bool:
         """Whether it says something is built."""
         return self.status in REALIZED
+
+    # implements: FR-SPEC-320
+    @property
+    def asserted(self) -> bool:
+        """Whether a suite is what says it holds, rather than a measurement anybody records.
+
+        The method, read as the article about verification divides it: a
+        requirement verified by test is flipped by the suite its `tests`
+        field names, and verification by demonstration, inspection or
+        analysis is carried out as the verification document describes. Two
+        rules and one operation ask this question, so it is asked of the
+        record rather than spelled out beside each of them.
+        """
+        return self.meta.get("verification") == TESTED
+
+    # srs-end: FR-SPEC-320
 
     @property
     def cancelled(self) -> bool:
@@ -1658,7 +1796,7 @@ class Rules:
         """A requirement verified by testing says which test."""
         # Only where the method is `T`, and read from this requirement.
         # implements: FR-CHK-140
-        if req.realized and req.meta.get("verification") == "T" and not req.meta.get("tests"):
+        if req.realized and req.asserted and not req.meta.get("tests"):
             self.findings.rule("test-missing", f"{req.id} says verification T and lists no test", req)
         # srs-end: FR-CHK-140
 
@@ -2148,6 +2286,63 @@ class Questions:
 # srs-end: FR-CHK-360
 
 
+# implements: FR-CHK-370
+# The one reader of the recorded measurements. The operation that writes a
+# row resolves the requirement at the write for want of this — a number
+# nobody wrote would otherwise stand in the table for good — and the article
+# about verification divides the methods, so the pairing a row carries is
+# checkable at both ends and this is the end a row already written is at.
+#
+# What is read is the pairing and never the sentence. Whether what a row
+# says is the evidence a method asks for or the figure that settled a design
+# is a judgement of prose, which nothing here makes; which requirement the
+# row is of, and what method that requirement declares, are two fields.
+class Evidence:
+    """The recorded measurements a project keeps, read against the methods its requirements declare."""
+
+    def __init__(self, run: Run) -> None:
+        """Read that run's recorded measurements against the requirements it found."""
+        self.by_id = run.by_id
+        self.findings = run.findings
+        self.document = run.project.verification
+
+    def __repr__(self) -> str:
+        """The document the rows are read from."""
+        return f"Evidence({self.document})"
+
+    def check(self) -> None:
+        """A requirement a suite asserts that the table holds rows for.
+
+        Nothing where the project keeps no such document or the document
+        holds no such table: the words of its headings are the project's,
+        and a table nobody wrote is not a finding. A row naming a number
+        this specification does not carry is left alone — the write resolves
+        that, and a row older than the write is another rule's to report.
+        """
+        if not self.document.is_file():
+            return
+        try:
+            lines = self.document.read_text(encoding="utf-8").split("\n")
+        except (OSError, UnicodeDecodeError):
+            # Said by the reader of the specification, not by a rule about rows.
+            return
+        for named, rows in Recorded(lines).counted().items():
+            found = self.by_id.get(named)
+            if found is None or not found.asserted:
+                continue
+            said = "one row" if rows == 1 else f"{rows} rows"
+            self.findings.rule(
+                "measurement-asserted",
+                f"{self.document.name} — {named} is verified by test and the recorded measurements hold "
+                f"{said} of it: a suite is what asserts it, and a figure that settled a design belongs "
+                "in the decision it settled",
+                found,
+            )
+
+
+# srs-end: FR-CHK-370
+
+
 # implements: CON-SPEC-010
 # The matrix is compared byte-for-byte by the gate, so everything here stays
 # deterministic: sorted files and ids, LINK_FIELDS in its fixed order.
@@ -2333,6 +2528,7 @@ class Run:
         Baselines(self).check()
         Decisions(self).check()
         Questions(self).check()
+        Evidence(self).check()
 
     def said(self, *, write: bool, strict: bool) -> tuple[str, str, int]:
         """The report of this run, and the number its caller branches on."""

@@ -428,6 +428,30 @@ The row is addressed by the file's path, as a field is addressed by its requirem
 
 **What this does not oblige**, each wanting its own number: opening the table where the document keeps none, as `FR-SPEC-180` opens the first file of a type and area; removing the row of a file that has left the test roots; and the two other tables the document carries, the recorded measurements and the known gaps.
 
+### FR-SPEC-195 — The first row of checks takes over the row that shows the shape of one
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-SPEC-190]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py, skeleton/specs/50-verification.md]
+tests: [tests/suite-smoke.sh]
+created: 2026-11-30
+```
+
+The operation that writes a row of the verification document's table of what a file of checks covers **shall** write the first such row in place of the row a starter carries to show the shape of one.
+
+**Rationale.** The table is found by its rows, and a row by a path under one of the project's test roots, so a document carrying the heading and the column names and no row carries no table either operation can find. Measured on 2026-11-30 against a real project of two hundred and forty requirements, upgraded to this version: the operation refused, the first row went into the file by hand, and every call after it was answered. The starter the installer copies carries the table of methods and the table of recorded measurements and no table of checks, so this was the state of every project the framework installs.
+
+The two operations that write into a table of this document already answer it. Each carries a row of italicised phrases in the starter, showing the shape of one in whatever language the project writes, and each gives that row to the first real one written rather than standing below it — `FR-SPEC-220` for a term of the glossary and `FR-SPEC-310` for a measurement. This is that pattern for the third table, and what it adds is the reading, because this table is the one found by a path rather than by a count of columns and so is the one that cannot see such a row at all.
+
+Two things tell that row from a row of the project's own. Four cells and not five: both tables of this document carry a row of nothing but italicised phrases, the one in the table of recorded measurements has three cells, and a reading that asked only whether every cell was italicised would give the first check's row to the measurements. And no separator in the first cell: a registered path stands under one of the test roots and so carries one, a phrase showing the shape does not, and without that second reading a project that had written its one row in italics would lose it to the next check described. Such a row is then neither a shape nor a path, so the table has no row this can find and the call is refused with the row left where it stands.
+
+What a project already installed gets is the refusal it got before, as it does for a glossary or a measurements table a version older than those operations never gave it. The alternative was for the operation to write the table itself where the document holds none, heading and column names and all; it was rejected, because the words above a table are prose and prose in a specification belongs to the project, and taking them from the framework here would make this the one operation of the three that invents them.
+
 ### FR-SPEC-200 — An open question is written under the next free number by an operation
 
 ```yaml
@@ -699,8 +723,8 @@ derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/measured.py, skeleton/specs/50-verification.md]
-tests: [tests/measured-smoke.sh]
+code: [srs-dd/tools/srs_cli/ops/measured.py, srs-dd/tools/srs_cli/read/check.py, skeleton/specs/50-verification.md]
+tests: [tests/measured-smoke.sh, tests/unmeasured-smoke.sh]
 created: 2026-11-18
 ```
 
@@ -711,3 +735,90 @@ Given a requirement of the specification, what was measured and the day it was m
 The section is the format's from here rather than this repository's. `SRS-DD-ART-050` has verification by `D`, `I` or `A` carried out as the verification document describes rather than by assertion, and the framework shipped nowhere to record it: the starter a target receives carried no such section, so the one project keeping the table was the one that wrote the article. The table is found by the shape of its rows, as the glossary's is under `FR-SPEC-220`, so a project whose document is in its own language is written into as readily as this one.
 
 The row goes above those already there, newest first as the baseline log reads, and a measurement retaken is a row of its own rather than a correction of the old one: the older row is what the newer one is a change from, which is why `FR-GND-590` appends rather than replaces in the register. What was measured, and how, is a sentence nobody computes — the operation takes it as the caller's words and writes the day beside it.
+
+### FR-SPEC-320 — A measurement of a requirement a suite asserts is refused at the write
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-310]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/measured.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/ops/base/address.py]
+tests: [tests/measured-smoke.sh]
+created: 2026-12-03
+```
+
+Where the requirement named is one the specification verifies by test,
+the operation that records a measurement **shall** refuse the write,
+naming the operation that records a decision as where a figure that
+settled a design is written.
+
+**Rationale.** `SRS-DD-ART-050` has verification by `D`, `I` or `A`
+carried out as the verification document describes rather than by
+assertion, and a requirement with `verification: T` asserted by the suite
+its `tests` field names. A measurement recorded against such a requirement
+is therefore never what establishes its conformance, whatever the sentence
+says, and the table `FR-SPEC-310` writes into is the wrong file for it.
+
+The refusal reads one field of the record the call already resolves, and
+never the caller's sentence. `FR-SPEC-310` resolves the named requirement
+at the write, so the method is in the operation's hand before the row is
+composed; what was measured stays the caller's words, uninspected, as that
+requirement has it. This is also the only boundary a machine can draw: a
+figure that settled a design recorded against a `D`, `I` or `A`
+requirement is not detectable, because there a measurement is the right
+kind of content for that file and only the sentence differs.
+
+It names where the figure goes rather than only refusing. The write had no
+other home when this was written, and a refusal that routes nowhere is
+answered by editing a file; `INV-SPEC-210` is why what it names is the
+operation and not a path.
+
+Three of the seven rows this repository's table held on 2026-12-03 were
+`FR-CI-240`'s, verified by test, and all three carried the figures that
+settled the width of its pool — the plateau near 8 and the 3.2x — which
+`ADR-0123` is the record of.
+
+### FR-SPEC-330 — A measurement recorded against a requirement a suite asserts is taken out by an operation
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-210]
+depends_on: [FR-SPEC-310]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/unmeasured.py, srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/unmeasured-smoke.sh]
+created: 2026-12-03
+```
+
+Given the identifier of a requirement the specification verifies by test,
+one operation **shall** take every row the verification document's table
+of recorded measurements holds for it out of that table, leaving every
+other row as it was and answering with the requirement it took them from,
+and refuse the call where that requirement is verified by demonstration,
+inspection or analysis.
+
+**Rationale.** Without this the rule beside it is a prohibition nothing
+can satisfy. The table has only ever been appended to — a measurement
+retaken is a row of its own and never a correction of the old one, which
+is `FR-SPEC-310`, and the register appends for the same reason under
+`FR-GND-200` — while `FR-SPEC-240` takes records out of files rather than
+rows out of tables. The only way to clear a reported row was to edit the
+document, which is what `INV-SPEC-210` is written against.
+
+The condition is what keeps the append-only grain where it earns its keep.
+A row recorded against a requirement verified by `D`, `I` or `A` is
+evidence, and the older one is what the newer is a change from; a row
+recorded against a requirement a suite asserts is evidence of nothing, so
+taking it out removes no history anybody would compare against.
+
+No condition is put on the history, unlike `FR-SPEC-240`, which refuses a
+record a commit carries. A published identifier is an address other
+records point at; a row of this table is addressed by nothing, which is
+the same silence the rule beside it ends. The three rows this was written
+for are in the history already, and a condition on it would leave them
+where they are for good.

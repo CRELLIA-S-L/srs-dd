@@ -74,6 +74,14 @@ class Addressed:
         self.path: Path | None = None
         self.kind = check.REQUIREMENT
         self.heading: re.Pattern[str] = check.RE_HEADING
+        # implements: FR-SPEC-320
+        # The record itself where the address landed on a requirement, so a
+        # caller that has to read one of its fields does not walk the
+        # specification a second time for the record this walk already had in
+        # hand. Nothing for the other kinds: a question and a decision are
+        # found by their own readers here and neither is parsed as a block.
+        self.record: check.Requirement | None = None
+        # srs-end: FR-SPEC-320
         # implements: FR-ARCH-1035
         # Which store the record came out of, and not only which file: the
         # caller that reads the history for it asks about the whole store,
@@ -92,6 +100,7 @@ class Addressed:
             for record in self.specification.parse_file(full, rel, []):
                 if record.id == self.identifier:
                     self.path = Path(full)
+                    self.record = record
                     return True
         return self._question() or self._decision() or (self.layers and self._element())
 

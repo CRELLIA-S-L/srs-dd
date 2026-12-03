@@ -58,6 +58,7 @@ def test_the_operations_shipped_are_discovered_without_a_list() -> None:
         "show",
         "suite",
         "summary",
+        "unmeasured",
         "upgrade",
         "vocabulary",
     ]
@@ -106,6 +107,7 @@ def test_every_module_in_the_directory_is_a_file_nobody_listed() -> None:
         "show.py",
         "suite.py",
         "summary.py",
+        "unmeasured.py",
         "upgrade.py",
         "vocabulary.py",
     ]

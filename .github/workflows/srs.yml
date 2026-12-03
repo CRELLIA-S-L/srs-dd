@@ -140,6 +140,9 @@ jobs:
       - name: Measured smoke
         run: tests/measured-smoke.sh
 
+      - name: Unmeasured smoke
+        run: tests/unmeasured-smoke.sh
+
       - name: Define smoke
         run: tests/define-smoke.sh
 

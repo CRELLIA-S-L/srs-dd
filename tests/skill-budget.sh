@@ -524,7 +524,31 @@ TRANSITIVE=9650
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
-GUIDE=4220
+#   2026-12-02: the guide 4 220 -> 4 260, for where the build ends
+#               (FR-SKILL-755): the region's line about the build procedure
+#               ended at the closed loop, while the line beside it presented
+#               the review as an act of its own, and the region is read
+#               before any procedure is opened — so the correction inside
+#               the procedure (FR-SKILL-365) arrived against a reading
+#               already taken. The clause names the two procedures the work
+#               is handed to and what the build does not end at. The guide
+#               stands at 4 221 with it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+#   2026-12-03: the guide 4 260 -> 4 310, for what the table of recorded
+#               measurements is not for (FR-SPEC-320, FR-SPEC-330,
+#               FR-CHK-370): the write now refuses a requirement a suite
+#               asserts, a verb takes such rows back out, and the checker
+#               reports one already standing. An agent that reads only the
+#               region learns the operation from it or does not learn it at
+#               all, and the refusal it would otherwise meet says nothing
+#               about where the rows that exist go. The guide stands at
+#               4 270 with it.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+GUIDE=4310
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

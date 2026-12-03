@@ -277,6 +277,25 @@ grep -qF "tests/quiet.sh failed, ending on 5, saying nothing" "$TWO/run.log" \
     || { echo "FAIL FR-CI-240 — a check that failed without a word was not answered for as one"; cat "$TWO/run.log"; exit 1; }
 # srs-end: FR-CI-240
 
+# verifies: FR-CI-260
+# A check that failed is answered for as one that failed and not also as one
+# that said nothing of itself; and the name looked for is the file's, so the
+# one standing inside a directory of its own is read by its file and not by
+# the path that reaches it.
+./srs-dd/spec checks --json > "$TWO/run.json" 2>/dev/null || true
+python3 - <<'QUIET' || exit 1
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import json, sys
+aside = json.load(open(WORK + "/srs-checks-two/run.json")).get("aside", [])
+if any("tests/quiet.sh" in line for line in aside):
+    sys.exit("FAIL FR-CI-260 - a check that failed was named as one that said nothing: %s" % aside)
+if not any("tests/a/b.sh" in line for line in aside):
+    sys.exit("FAIL FR-CI-260 - the check inside a directory of its own was not read by its own file: %s" % aside)
+QUIET
+echo "checks-smoke: a check that failed is not also named as one that said nothing"
+# srs-end: FR-CI-260
+
 # verifies: FR-CI-250
 # A run leaves the project as it found it. The change belongs to the run and
 # not to a check: above a width of one the readings of fourteen checks overlap,
@@ -323,14 +342,141 @@ runs 1 "a run whose check took a file out of the project"
 grep -qF "removed kept.md" "$THREE/run.log" \
     || { echo "FAIL FR-CI-250 — the file the run removed was not named"; cat "$THREE/run.log"; exit 1; }
 
+# What the project counts as its own, and the project outside git that counts
+# everything: the declaration is read where there is one, and a tree git cannot
+# be asked about is read whole, as it was before anybody asked.
+printf 'first\n' > kept.md
+printf '/scratch/\n*.noise\n' > .gitignore
+writes_nothing 'mkdir -p scratch && echo built > scratch/one.o'
+runs 1 "a run whose check wrote where a project outside git excludes nothing"
+grep -qF "added scratch/one.o" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — a project outside git had a path left out of the reading"; cat "$THREE/run.log"; exit 1; }
+rm -rf scratch
+
 # The one exclusion, and the limit the requirement records: the repository's own
 # directory is not read, so a check that stages is out of this reading's reach.
 printf 'first\n' > kept.md
 git init -q . && git add -A
 writes_nothing 'git add -A'
 runs 0 "a run whose check moved the git index alone"
+
+# The same check and the same path, in a project that now declares that path is
+# not its content: the run passes and the answer names nothing.
+writes_nothing 'mkdir -p scratch && echo built > scratch/one.o'
+runs 0 "a run whose check wrote under a path the project excludes"
+absent "left the project" "$THREE/run.log"
+rm -rf scratch
+
+# A file the declaration excludes by pattern and the project holds all the same
+# is the project's content: what git answers for a path it holds is that the
+# path is not excluded, and a file merely staged is one it holds.
+printf 'first\n' > held.noise
+git add -f held.noise
+writes_nothing 'echo second > held.noise'
+runs 1 "a run whose check altered a file held under an excluded pattern"
+grep -qF "changed held.noise" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — a file the project holds was left out of the reading"; cat "$THREE/run.log"; exit 1; }
+printf 'first\n' > held.noise
+
+# A rule from a file outside the work tree — the one file every repository on
+# one machine is read against — is nobody's declaration and leaves nothing out,
+# so the answer does not turn on who ran it. Here and not beside the project
+# standing inside another repository: there the prefix rejects such a source
+# already, and the case would pass with the rule taken out.
+printf 'machine.junk\n' > "$THREE/.git/excludes-of-this-machine"
+git config core.excludesFile "$THREE/.git/excludes-of-this-machine"
+writes_nothing 'echo built > machine.junk'
+runs 1 "a run whose check wrote where a file outside the work tree excludes"
+grep -qF "added machine.junk" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-250 — a rule from outside the work tree was read as the project's declaration"; cat "$THREE/run.log"; exit 1; }
+rm -f machine.junk
+git config --unset core.excludesFile
+
+# A path whose name no encoding carries is handed over altered, so it comes
+# back unnamed and is read as the project's own, and the paths beside it are
+# answered for as they would have been: the question does not end the call
+# that was reading the project.
+python3 - <<'GUARD' || { echo "FAIL FR-CI-250 — a name no encoding carries was not read as the project's, or took the answer with it"; exit 1; }
+import sys
+
+sys.path.insert(0, "srs-dd/tools")
+from pathlib import Path
+
+from srs_cli.ops.base.repository import Repository
+
+left = Repository(Path(".")).ignores(["scratch/one.o", "a-name-\udcff"])
+sys.exit(0 if left == {"scratch/one.o"} else f"the reading answered {left}")
+GUARD
+echo "checks-smoke: a path whose name no encoding carries is read as the project's own"
+# srs-end: FR-CI-250
+
+# verifies: FR-CI-260
+# A check that ends on nothing to report without saying what it established is
+# named beside the answer and fails nothing: what the rule is for holds for any
+# project, and what it compares is a way of writing a check.
+writes_nothing ':'
+runs 0 "a run whose check closed with a line of its own"
+absent "without saying what they established" "$THREE/run.log"
+printf '#!/bin/sh\necho "all good"\n' > tests/tidy.sh
+chmod +x tests/tidy.sh
+runs 0 "a run whose check said nothing of what it established"
+grep -qF "without saying what they established" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-260 — the run did not say a check had passed without saying so"; cat "$THREE/run.log"; exit 1; }
+grep -qF "tests/tidy.sh" "$THREE/run.log" \
+    || { echo "FAIL FR-CI-260 — the check that said nothing of itself was not named"; cat "$THREE/run.log"; exit 1; }
+# A check that drives a tool writing to the error stream and then closes with
+# its own line on the output stream has said what it established: the streams
+# are read as they were written, and reading one after the other would put the
+# tool's last word after the check's.
+printf '#!/bin/sh\necho "a tool of its own spoke first" >&2\necho "tidy ran"\n' > tests/tidy.sh
+chmod +x tests/tidy.sh
+runs 0 "a run whose check closed after a tool had written to the error stream"
+absent "without saying what they established" "$THREE/run.log"
+# srs-end: FR-CI-260
+
+# verifies: FR-CI-250
+# A project standing inside a repository it does not own. The rules of that
+# repository are not the project's declaration: a file of the project's own is
+# read however the tree around it was told to ignore files of that name, and a
+# rule the project wrote in its own directory is honoured all the same.
+cd "$ROOT"
+FOUR=${SRS_DD_WORK:-/tmp}/srs-checks-four
+rm -rf "$FOUR"
+mkdir -p "$FOUR"
+( cd "$FOUR" && git init -q . && printf '*.md\n' > .gitignore \
+  && git -c user.email=ci@example.com -c user.name=CI commit -q --allow-empty -m base )
+python3 tools/srs_init.py "$FOUR/inner" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+cd "$FOUR/inner" || exit 9
+mkdir -p tests
+printf '/own-build/\n' > .gitignore
+printf 'first\n' > notes.md
+cat >> specs/50-verification.md <<'TABLE'
+
+## What each file of checks covers
+
+| Check | Covers |
+|---|---|
+| `tests/tidy.sh` | the one whose writing is the subject |
+TABLE
+four() {
+    printf '#!/bin/sh\n%s\necho "tidy ran"\n' "$1" > tests/tidy.sh
+    chmod +x tests/tidy.sh
+    rc=0
+    ./srs-dd/spec checks > "$FOUR/run.log" 2>&1 || rc=$?
+    [ "$rc" = "$2" ] || { echo "FAIL FR-CI-250 — $3 ended on $rc, not $2"; cat "$FOUR/run.log"; exit 1; }
+}
+four 'echo second > notes.md' 1 "a check that wrote into a file of the project the tree around it ignores"
+grep -qF "changed notes.md" "$FOUR/run.log" \
+    || { echo "FAIL FR-CI-250 — a rule of the repository around the project left the project's own file out"; cat "$FOUR/run.log"; exit 1; }
+printf 'first\n' > notes.md
+
+four 'mkdir -p own-build && echo built > own-build/x.o' 0 "a check that wrote where the project's own rule excludes"
+absent "left the project" "$FOUR/run.log"
+rm -rf own-build
+
+echo "checks-smoke: only a rule the project itself declares leaves a path out of the reading"
 # srs-end: FR-CI-250
 
 cd "$ROOT"
-rm -rf "$LAB" "$TWO" "$THREE"
+rm -rf "$LAB" "$TWO" "$THREE" "$FOUR"
 echo "checks-smoke: every registered check runs at the declared width, past the first failure, three calls are refused, and a run that changed the project says so"

@@ -13,6 +13,15 @@ Implemented or partially implemented requirements with an empty `tests` field ap
 
 Test files may additionally carry `verifies:` annotations — see the Annotations section of `srs-dd/standard.md`.
 
+## Checks
+
+| Check | Covers |
+|---|---|
+| *a file of checks* | *what running it establishes* |
+
+`srs-dd/spec checks` runs every file this table names, each in a directory of its own.
+A row is written by `srs-dd/spec suite <path> --covers <text>`.
+
 ## Recorded measurements
 
 | Requirement | Measurement | Date |

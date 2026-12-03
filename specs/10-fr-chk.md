@@ -879,3 +879,46 @@ The checker **shall** read the document a project keeps its open questions in an
 **Rationale.** The document is one of the three the checker reads no record out of, which was the right answer while it held prose and is the wrong one the moment it holds records: a question could then name a requirement that does not exist, carry a status nothing defines, or lose the date it was found, and nothing would say so. The same three holes are closed for a requirement by the rules the standard already names, and a record kind the checker does not read is a record kind that drifts until somebody reads the whole file.
 
 A question is reported and the run goes on, because a malformed question stops nothing: unlike a requirement, nothing is built against it, and the severity a project prices this rule at is its own, as every rule's is.
+
+### FR-CHK-370 — A requirement a suite asserts with a recorded measurement is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-310]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-12-03
+```
+
+The checker **shall** report a requirement the specification verifies by
+test that the verification document's table of recorded measurements holds
+a row for, naming the requirement and how many rows the table holds for
+it.
+
+**Rationale.** This is the table's second reader. `FR-SPEC-310` resolves
+the requirement at the write precisely because nothing read the table
+afterwards, and that is how three rows of this repository's own document
+stood through every gate of two releases: the operation that wrote them
+had no rule to break, and no checker opened the file. The rule catches
+what the refusal beside it will not — a row an older version of the
+operation wrote, and a row somebody wrote by hand, which is every row in
+every project installed before the refusal shipped.
+
+The reading is the same field read as the refusal's, in the other place:
+the identifier comes off the row, the method off the record the
+specification holds. The table is found by the shape of its rows, as the
+operation that writes them finds it, so a document in the project's own
+language is read as readily as this one.
+
+It arrives at `report`. A rule that arrives at `warn` fails `--strict` in
+every project on the upgrade that brings it, this one reddens this
+repository's own gate on arrival, and the cure for what it reports is an
+operation nobody has built yet. `FR-CHK-160` leaves the price to the
+project, which may raise it once its own table is clean.
+
+The count rather than a finding per row, because the rows of one
+requirement are illegitimate for one reason and are taken out together.

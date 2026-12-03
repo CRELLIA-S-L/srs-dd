@@ -182,7 +182,7 @@ A kind of record is a type inside this form for the same reason an area is one: 
 ```yaml
 status: built
 inside: E-010
-requirements: [FR-CHK-170, FR-CHK-180, FR-CHK-250, FR-CHK-260, FR-CHK-340, FR-CHK-350, FR-SPEC-290, FR-SPEC-300]
+requirements: [FR-CHK-170, FR-CHK-180, FR-CHK-250, FR-CHK-260, FR-CHK-340, FR-CHK-350, FR-SPEC-290, FR-SPEC-300, FR-SPEC-320]
 names: [Requirement, Specification, Project, file_range_of, SKIP_FILES, SKIP_DIRS, RE_RANGE_NAME, RE_MAP_NAME, IN_SPECS, THOUSAND, HERE, ROOT, SPECS, CONFIG, PROSE]
 owns: [SKIP_FILES, SKIP_DIRS, HERE, ROOT, SPECS, CONFIG, PROSE]
 holds: [S-090]
@@ -450,3 +450,19 @@ The three packages the engine's modules are grouped into, and the direction an i
 **Rationale.** A form rather than a property of the part because it is a boundary somebody crosses by writing one line: the modules were directly in `srs_cli/` with the operations below them, and every plugin reached up into the package it sits in without anything saying so.
 It is this part's rather than any reading's because what it describes is the shape of the package the command publishes: the file that makes each of the three a package is carried here, while the modules inside two of them answer to the parts whose readings they are.
 It names no symbol and owns no state, and there is nothing of it to compare with the code: what it obliges is where a module sits and which package an import may name, which is read off the files by the suite rather than off any type.
+
+### S-310 — The recorded measurements as a table of three columns
+
+```yaml
+status: built
+inside: E-010
+requirements: [FR-SPEC-330, FR-CHK-370]
+names: [Row, Recorded, Evidence, RE_THREE_COLUMNS, ROW_SEGMENTS, RE_PLACEHOLDER_CELL, RE_BAR]
+owns: [RE_THREE_COLUMNS, ROW_SEGMENTS, RE_PLACEHOLDER_CELL, RE_BAR]
+```
+
+Where the rows of that table stand, which requirement each is of, and whether the requirement it is of is one a suite asserts.
+
+**Rationale.** A form of its own because three callers enter it and none of them is the others: the operation that writes a row, the operation that takes a set of rows out, and the rule that reports a row recorded against a requirement whose conformance a suite asserts. A second spelling of the shape it is found by is a reading that stops finding the table on the day the other two still do, so the shape is what this form owns.
+
+It is inside the checker's part rather than beside the operations because the rule is the checker's and an operation may import a reading while a reading may not import an operation.

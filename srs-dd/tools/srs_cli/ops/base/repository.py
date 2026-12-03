@@ -44,12 +44,21 @@ class Repository:
         """The path, so a failure in a lab says which tree was being read."""
         return f"Repository({self.path})"
 
-    def _git(self, *args: str) -> subprocess.CompletedProcess[str]:
-        """One git command in this repository, its output held rather than printed."""
+    def _git(self, *args: str, said: str | None = None) -> subprocess.CompletedProcess[str]:
+        """One git command in this repository, its output held rather than printed.
+
+        What is said to it is for the commands that take a list too long to
+        hand over as arguments. A character the encoding will not carry is
+        replaced rather than raised, here as in what git says back, so a path
+        no encoding holds is handed over altered and answered for as some
+        other path — which is why a caller matches what came back against
+        what it sent rather than trusting the order.
+        """
         try:
             return subprocess.run(  # noqa: S603 — git, by name, with no shell
                 ["git", *args],  # noqa: S607 — found on the path, as every tool here finds it
                 cwd=self.path,
+                input=said,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.DEVNULL,
                 text=True,
@@ -119,6 +128,60 @@ class Repository:
         return None if found.returncode != 0 else bool(found.stdout.strip())
 
     # srs-end: FR-SPEC-240
+
+    # implements: FR-CI-250
+    # Asked of every path at once rather than of each in turn: one call answers
+    # for the three thousand paths a compiled project keeps under its root,
+    # where a call per path would cost more than reading them all. Each answer
+    # is asked for with the file the rule was written in, because which rules
+    # are the project's own cannot be read off the paths they match.
+    FIELDS = 4
+
+    def ignores(self, paths: list[str]) -> set[str]:
+        """Which of those paths the project itself declares are not its content.
+
+        A rule the project wrote, and no other. Git answers from every rule
+        it has, which for a project standing inside a repository it does not
+        own includes that repository's — and a tree told to ignore files of
+        some name never said anything about this project's files of that
+        name. So the file each rule was written in is asked for too, and an
+        answer counts only where that file stands inside the project: a rule
+        in the project's own directory or under it, and not one from the
+        tree around it, nor one from a file outside the work tree
+        altogether, which is one person's machine and not the project at
+        all — the reading must not turn on who ran it.
+
+        None of them where this is no repository at all or where git could
+        not be asked: a project that declares nothing leaves nothing out,
+        which is the reading as it stood before anybody asked. A path whose
+        name the encoding will not carry is handed over altered and comes
+        back unnamed, so it is not among them either, and the paths beside it
+        are answered for as they would have been.
+
+        A path the declaration matches and the project holds all the same is
+        not among them — git answers for a path in its index that it is not
+        excluded, and a file staged and never committed is in its index. So a
+        project that keeps a generated file of its own under a pattern of its
+        own keeps it in this reading too.
+        """
+        if not paths:
+            return set()
+        # Where the project stands under the repository's own root, as the
+        # prefix every source git names is written against. Empty where the
+        # two are the same directory, which is the ordinary project.
+        where = self._git("rev-parse", "--show-prefix")
+        if where.returncode != 0:
+            return set()
+        inside = where.stdout.strip()
+        asked = self._git("check-ignore", "-z", "-v", "--stdin", said="\0".join(paths) + "\0")
+        said = asked.stdout.split("\0")
+        answers = zip(said[0 :: self.FIELDS], said[self.FIELDS - 1 :: self.FIELDS], strict=False)
+        # A source git writes as an absolute path stands outside the work
+        # tree, whatever the prefix: the file every repository on one machine
+        # is read against, which no project declared.
+        return {path for source, path in answers if not source.startswith("/") and source.startswith(inside)}
+
+    # srs-end: FR-CI-250
 
     def history(self, paths: list[str]) -> str | None:
         """Every revision that added or changed those paths, oldest first, with its date and its diff.

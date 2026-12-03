@@ -11,6 +11,12 @@ retaken is a row of its own: the older one is what the newer is a change
 from. What was measured, and how, is the caller's sentence — nothing here
 composes it — and the day is the day of whoever ran the call unless `--on`
 names another.
+
+A requirement verified by test is refused. A suite is what asserts such a
+requirement, so a row here would establish nothing whatever the sentence in
+it reads, and a figure that settled a design belongs in the decision it
+settled. The rows of one already written are taken back out by the operation
+that clears them.
 """
 
 # file implements: FR-SPEC-310
@@ -26,58 +32,12 @@ from srs_cli.ops.base import Addressed, Voice
 from srs_cli.read import check
 
 SAYS = Voice("measured")
-# The separator under the head of a table of exactly three columns, which is
-# what the table of recorded measurements is: the other tables of this
-# document hold two, so the table is found by its shape and never by the
-# words of the heading above it, which are the project's own sentence.
-RE_THREE_COLUMNS = re.compile(r"^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*$")
-# The fewest segments a row of three cells leaves when it is split on the
-# character the table is made of: the empty piece before its first bar, the
-# three cells, and whatever stands after the last bar.
-SEGMENTS = 5
-# A row whose every cell is one italicised phrase: how a table that holds no
-# measurement yet shows the shape of a row, in whatever language the project
-# wrote it in. It is what the first measurement written takes the place of,
-# and it is recognised by its shape because its words are the project's.
-RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
+# Where a figure that settled a design is recorded instead, and the two calls
+# a refusal sends the reader to: a decision of its own, or the section of the
+# decision that figure settled, where one is already written.
+RECORDED_BY = "srs-dd/spec decide"
+REWRITTEN_BY = "srs-dd/spec rewrite"
 RE_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
-# The character the table is made of, where it divides two cells rather than
-# standing inside one: a sentence carrying it is written escaped, and a row
-# counted by the raw character is a row this would stop recognising the
-# moment such a sentence was written into it.
-RE_BAR = re.compile(r"(?<!\\)\|")
-
-
-class Row:
-    """One line of a table of three columns: whether it is a row at all, and its shape."""
-
-    def __init__(self, line: str) -> None:
-        """That line, as the document holds it."""
-        self.line = line
-
-    def __repr__(self) -> str:
-        """The first cell, which is what the row is about."""
-        return f"Row({self.named})"
-
-    @property
-    def cells(self) -> list[str]:
-        """The line divided where the table divides it, which is at a character no cell escaped."""
-        return RE_BAR.split(self.line)
-
-    @property
-    def is_row(self) -> bool:
-        """Whether the line is a row of three cells rather than prose or another table's row."""
-        return self.line.startswith("|") and len(self.cells) == SEGMENTS
-
-    @property
-    def named(self) -> str:
-        """What stands in its first cell, which is the requirement the measurement is of."""
-        return self.cells[1].strip() if self.is_row else ""
-
-    @property
-    def shows_the_shape(self) -> bool:
-        """Whether the row is the one a starter carries to show what a row looks like."""
-        return self.is_row and all(RE_PLACEHOLDER_CELL.match(cell.strip()) for cell in self.cells[1:-1])
 
 
 # implements: FR-SPEC-310
@@ -101,15 +61,20 @@ class Measurements:
         if wrong is not None:
             return SAYS.refuses(wrong)
         self.lines = document.read_text(encoding="utf-8").split("\n")
-        rows = self._rows()
-        if not rows:
+        recorded = check.Recorded(self.lines)
+        head = recorded.head()
+        if head is None:
             return SAYS.refuses(
                 f"{document.name} holds no table of recorded measurements, and the words "
                 "of its heading are the project's, not this engine's"
             )
-        shape = [index for index in rows if Row(self.lines[index]).shows_the_shape]
+        # The table and its rows are two questions: one holding no row is
+        # still the table, and the operation that takes the last row out
+        # leaves exactly that.
+        rows = recorded.rows()
+        shape = [index for index in rows if check.Row(self.lines[index]).shows_the_shape]
         written = self._row(named, says, on or self._today())
-        if len(shape) == len(rows):
+        if shape and len(shape) == len(rows):
             # The table holds nothing but the rows a starter carries to show
             # the shape of one, and a document whose first measurement reads
             # `*what was measured, and how*` is worse than one nobody opened.
@@ -117,8 +82,9 @@ class Measurements:
             self.lines = [line for index, line in enumerate(self.lines) if index not in set(shape[1:])]
         else:
             # Above the rows already there: newest first, and the row below
-            # is what this measurement is a change from.
-            self.lines.insert(rows[0], written)
+            # is what this measurement is a change from. Where there are
+            # none, directly under the head, which is the same place.
+            self.lines.insert(rows[0] if rows else head + 1, written)
         document.write_text("\n".join(self.lines), encoding="utf-8")
         # implements: INV-SPEC-190
         # The requirement the measurement is of, not the document the row was
@@ -146,33 +112,35 @@ class Measurements:
         """What is wrong with the requirement the call names, or None.
 
         Resolved here rather than left to the checker, which is what the
-        operation that writes a decision leaves to it: nothing reads this
-        table afterwards, so a number nobody wrote would stand in it for
-        good. A question cannot be reached — its identifier is `Q-NNN`,
-        which the grammar refuses — so what this finds is a requirement.
+        operation that writes a decision leaves to it. The rule that reads
+        this table reads the method of the requirement a row names and says
+        nothing about a row it cannot resolve, so a number nobody wrote
+        would stand in the table unremarked. A question cannot be reached —
+        its identifier is `Q-NNN`, which the grammar refuses — so what this
+        finds is a requirement.
         """
         if not self.specification.configuration.in_text.fullmatch(named.strip()):
             return f"{named!r} is no identifier: a measurement is of one requirement, and one is <TYPE>-<AREA>-<NNN>"
-        if not Addressed(named.strip(), self.specification).find():
+        addressed = Addressed(named.strip(), self.specification)
+        if not addressed.find():
             return f"no record {named.strip()}: a measurement is of a requirement this specification holds"
+        # implements: FR-SPEC-320
+        # The method, off the record this call has just resolved, and nothing
+        # of what the caller said: a requirement a suite asserts has its
+        # conformance from that suite, so a row here would establish nothing
+        # whatever the sentence in it reads. The boundary is the one a
+        # machine can draw — a figure that settled a design recorded against
+        # a requirement the document does verify is not separable from
+        # evidence by anything but somebody reading it.
+        if addressed.record is not None and addressed.record.asserted:
+            return (
+                f"{named.strip()} is verified by test, and a suite is what asserts it: this table records "
+                f"what was measured of a requirement verified by demonstration, inspection or analysis, and "
+                f"a figure that settled a design belongs in the decision it settled — {RECORDED_BY}, or "
+                f"{REWRITTEN_BY} into the decision already written"
+            )
+        # srs-end: FR-SPEC-320
         return None
-
-    def _rows(self) -> list[int]:
-        """Where the rows of the first table of three columns stand, in the order the document keeps them.
-
-        The table ends where its rows do: the prose a document carries under
-        a table is not a row, and a row written after it would be read as
-        prose by every renderer.
-        """
-        separator = next((index for index, line in enumerate(self.lines) if RE_THREE_COLUMNS.match(line)), None)
-        if separator is None:
-            return []
-        held: list[int] = []
-        for index in range(separator + 1, len(self.lines)):
-            if not Row(self.lines[index]).is_row:
-                break
-            held.append(index)
-        return held
 
     @staticmethod
     def _today() -> str:
