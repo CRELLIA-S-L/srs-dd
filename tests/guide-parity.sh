@@ -16,7 +16,7 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-750, FR-SKILL-755, FR-SKILL-760, FR-SKILL-790, FR-SKILL-810
 # file verifies: INV-SPEC-210
 python3 - <<'PY'
-import glob, os, re, subprocess, sys
+import contextlib, glob, io, os, re, subprocess, sys
 
 # (this repository's counterpart, the shipped file, the token list)
 PAIRS = (("AGENTS.md", "skeleton/AGENTS.md", "AGENTS.txt"),
@@ -139,6 +139,52 @@ assert len(performed) > 10, performed
 with open("srs-dd/guide.md", encoding="utf-8") as handle:
     for operation in unnamed(handle.read(), performed):
         found.append(("srs-dd/guide.md", "does not name %s, which the command performs" % operation))
+
+# verifies: FR-SKILL-385
+# The flags beside the operations, and asked of the command in the same way:
+# argparse writes the usage of every call the command can take, so the set is
+# read off what the command prints rather than listed here, and a flag written
+# later is asked of the guide on the day it ships.
+# The usage alone and not the whole help, because a flag named in the prose of
+# another flag's help is no declaration; the help argparse adds of its own is
+# nothing the command declared and is left out by name.
+# A flag is looked for with nothing word-like after it: `--up` stands inside
+# `--upgrade`, and a guide naming the second would have answered for the first.
+RE_USAGE = re.compile(r"\Ausage:.*?(?=\n\n)", re.S)
+RE_FLAG = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+
+
+def accepted():
+    """Every flag the command's operations accept, read off the usage each prints."""
+    from srs_cli.base.command import Command
+
+    command = Command()
+    parser = command.parser()
+    flags = set()
+    for name in sorted(command.registry.operations):
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.suppress(SystemExit):
+            parser.parse_args([name, "--help"])
+        usage = RE_USAGE.search(printed.getvalue())
+        if usage is None:
+            sys.exit("guide-parity: %s printed no usage; the command is broken, not the guide" % name)
+        flags |= set(RE_FLAG.findall(usage.group(0)))
+    return sorted(flags - {"--help"})
+
+
+def unflagged(text, flags):
+    return [flag for flag in flags
+            if not re.search("%s(?![\\w-])" % re.escape(flag), text)]
+
+
+assert unflagged("it takes `--bare`", ("--bare", "--tree")) == ["--tree"]
+assert unflagged("`--upgrade`", ("--up",)) == ["--up"], "a longer flag does not answer for a shorter one"
+taken = accepted()
+assert len(taken) > 40, taken
+with open("srs-dd/guide.md", encoding="utf-8") as handle:
+    for flag in unflagged(handle.read(), taken):
+        found.append(("srs-dd/guide.md", "does not name %s, which an operation accepts" % flag))
+# srs-end: FR-SKILL-385
 
 # The framework's guide is one text: the region of this repository's
 # AGENTS.md and of the shipped starter each carry srs-dd/guide.md verbatim.

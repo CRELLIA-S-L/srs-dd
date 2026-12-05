@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 260 | ARCH 89, CHK 8, CI 11, DB 12, DOC 1, GND 2, INIT 16, SKILL 64, SPEC 43, VIEW 14 |
+| 2026-Q4 | 261 | ARCH 89, CHK 8, CI 11, DB 12, DOC 1, GND 2, INIT 16, SKILL 65, SPEC 43, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-551 of 588 requirements. Weight is what stands on them: how many
+552 of 589 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -136,6 +136,7 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-100 | 6 | 2 | 8 |
 | INV-GND-020 | 6 | 2 | 8 |
 | INV-SKILL-010 | 3 | 5 | 8 |
+| NFR-SKILL-010 | 5 | 3 | 8 |
 | CON-ARCH-030 | 5 | 2 | 7 |
 | FR-ARCH-060 | 6 | 1 | 7 |
 | FR-ARCH-200 | 6 | 1 | 7 |
@@ -161,7 +162,6 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-010 | 5 | 2 | 7 |
 | INV-SPEC-020 | 5 | 2 | 7 |
 | INV-SPEC-050 | 4 | 3 | 7 |
-| NFR-SKILL-010 | 4 | 3 | 7 |
 | CON-SPEC-010 | 4 | 2 | 6 |
 | FR-ARCH-110 | 5 | 1 | 6 |
 | FR-ARCH-170 | 2 | 4 | 6 |
@@ -200,6 +200,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-220 | 2 | 3 | 5 |
 | FR-SKILL-250 | 1 | 4 | 5 |
 | FR-SKILL-320 | 1 | 4 | 5 |
+| FR-SKILL-380 | 2 | 3 | 5 |
 | FR-SKILL-540 | 4 | 1 | 5 |
 | FR-SKILL-850 | 4 | 1 | 5 |
 | FR-SPEC-020 | 3 | 2 | 5 |
@@ -250,7 +251,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-210 | 1 | 3 | 4 |
 | FR-SKILL-270 | 1 | 3 | 4 |
 | FR-SKILL-330 | 2 | 2 | 4 |
-| FR-SKILL-380 | 1 | 3 | 4 |
 | FR-SKILL-430 | 3 | 1 | 4 |
 | FR-SKILL-480 | 3 | 1 | 4 |
 | FR-SKILL-740 | 0 | 4 | 4 |
@@ -326,6 +326,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-280 | 0 | 3 | 3 |
 | FR-SKILL-290 | 1 | 2 | 3 |
 | FR-SKILL-360 | 1 | 2 | 3 |
+| FR-SKILL-385 | 0 | 3 | 3 |
 | FR-SKILL-400 | 1 | 2 | 3 |
 | FR-SKILL-520 | 2 | 1 | 3 |
 | FR-SKILL-530 | 2 | 1 | 3 |

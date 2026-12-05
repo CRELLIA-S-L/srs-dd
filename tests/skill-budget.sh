@@ -548,7 +548,20 @@ TRANSITIVE=9650
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
-GUIDE=4310
+#   2026-12-04: the guide 4 310 -> 4 650, for every flag the operations
+#               accept (FR-SKILL-385): twenty-four of the fifty-four were
+#               named nowhere, among them the four readings of one record
+#               `show` takes, the `--strict` that closes a loop, and the
+#               `--json` every operation answers through. Each goes on the
+#               bullet of the operation that accepts it rather than into a
+#               list of its own: a reader looking for what a reading can be
+#               asked for looks at that reading, and the flags that left
+#               this guide left it one at a time from such bullets. The
+#               guide stands at 4 598 with them.
+#               Raised rather than paid for by cutting an instruction, which
+#               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
+#               release.
+GUIDE=4650
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by
