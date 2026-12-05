@@ -13,6 +13,7 @@ cd "$(dirname "$0")/.."
 
 # file verifies: INV-SKILL-010, FR-SKILL-380, FR-SKILL-390, FR-SKILL-430, FR-SKILL-440
 # file verifies: FR-SKILL-540, FR-SKILL-550, FR-SKILL-570, FR-SKILL-590, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720
+# file verifies: FR-SKILL-545
 # file verifies: FR-SKILL-750, FR-SKILL-755, FR-SKILL-760, FR-SKILL-790, FR-SKILL-810
 # file verifies: INV-SPEC-210
 python3 - <<'PY'
@@ -231,6 +232,25 @@ assert plainness_gaps(" ".join(PLAINNESS[:-1])) \
 assert len(plainness_gaps("")) == 4
 
 
+# What a report does where the work cannot go on without the reader, and the
+# shape that stands in its place. Held by its own words for the same reason
+# the plainness phrases are: the first of the three sentences that provoked
+# this rule was already forbidden by the clause above it, so what is checked
+# is the shape and the sentence that replaces it rather than the principle.
+ASKING = ("A sentence saying whose decision something is goes out",
+          "to go on I need answers to these")
+
+
+def asking_gaps(guide):
+    return [("srs-dd/guide.md", "does not say: %s" % phrase)
+            for phrase in ASKING if phrase not in guide]
+
+
+assert asking_gaps(" ".join(ASKING)) == []
+assert asking_gaps(ASKING[0]) == [("srs-dd/guide.md", "does not say: %s" % ASKING[1])]
+assert len(asking_gaps("")) == 2
+
+
 # verifies: FR-SKILL-980
 # A reading that takes several identifiers is written as one call over all of
 # them: an agent copies the form it was shown, and a call per identifier
@@ -301,29 +321,43 @@ found += by_word_gaps(guide_text)
 SENSITIVE_KINDS = ("credentials", "personal data", "in confidence", "raw output")
 
 
+VISIBILITY = "whatever the repository's visibility"
+
+
 def sensitive_gaps(guide, method):
     gaps = []
     if "SRS-DD-ART-100" not in guide:
         gaps.append(("srs-dd/guide.md", "does not name SRS-DD-ART-100"))
+    if VISIBILITY not in guide:
+        gaps.append(("srs-dd/guide.md", "does not say the ban holds %s" % VISIBILITY))
     start = method.find("## SRS-DD-ART-100")
     article = method[start:method.find("\n## ", start + 1)] if start >= 0 else ""
     if not article:
         gaps.append(("srs-dd/method.md", "carries no SRS-DD-ART-100"))
     gaps += [("srs-dd/method.md", "SRS-DD-ART-100 does not name %s" % kind)
              for kind in SENSITIVE_KINDS if article and kind not in article]
+    if article and VISIBILITY not in article:
+        gaps.append(("srs-dd/method.md", "SRS-DD-ART-100 does not say it holds %s" % VISIBILITY))
     return gaps
 
 
-whole = "## SRS-DD-ART-100 — x\n\nNo credentials; no personal data; nothing in confidence; no raw output.\n"
-assert sensitive_gaps("rule (SRS-DD-ART-100)", whole) == []
-assert sensitive_gaps("rule", whole) == [("srs-dd/guide.md", "does not name SRS-DD-ART-100")]
-assert sensitive_gaps("SRS-DD-ART-100", "## SRS-DD-ART-090 — y\n") == [("srs-dd/method.md", "carries no SRS-DD-ART-100")]
-assert sensitive_gaps("SRS-DD-ART-100", whole.replace("no raw output", "no logs")) \
+whole = ("## SRS-DD-ART-100 — x\n\nNo credentials; no personal data; nothing in confidence; "
+         "no raw output, %s.\n" % VISIBILITY)
+rule = "rule (SRS-DD-ART-100), %s" % VISIBILITY
+assert sensitive_gaps(rule, whole) == []
+assert sensitive_gaps(VISIBILITY, whole) == [("srs-dd/guide.md", "does not name SRS-DD-ART-100")]
+assert sensitive_gaps("SRS-DD-ART-100", "## SRS-DD-ART-090 — y\n") \
+    == [("srs-dd/guide.md", "does not say the ban holds %s" % VISIBILITY),
+        ("srs-dd/method.md", "carries no SRS-DD-ART-100")]
+assert sensitive_gaps(rule, whole.replace("no raw output", "no logs")) \
     == [("srs-dd/method.md", "SRS-DD-ART-100 does not name raw output")]
+assert sensitive_gaps(rule, whole.replace(", %s" % VISIBILITY, "")) \
+    == [("srs-dd/method.md", "SRS-DD-ART-100 does not say it holds %s" % VISIBILITY)]
 with open("srs-dd/method.md", encoding="utf-8") as method:
     method_text = method.read()
 found += sensitive_gaps(guide_text, method_text)
 found += plainness_gaps(guide_text)
+found += asking_gaps(guide_text)
 
 # verifies: FR-SKILL-1040
 # The model an agent is given of the operations, before it meets any bullet:

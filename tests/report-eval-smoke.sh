@@ -3,7 +3,7 @@
 # The report measurement, run over canned verdicts: the arithmetic, the shape the
 # judge is held to, and the refusal where there is no agent to ask.
 #
-# file verifies: FR-SKILL-580, FR-SKILL-610
+# file verifies: FR-SKILL-580, FR-SKILL-610, FR-SKILL-545
 #
 # What is canned here is the judge's answer, not the report: this suite holds the
 # parsing and the totals, which are the parts that can break in silence. Whether
@@ -58,9 +58,9 @@ CANNED=$WORK/srs-report-eval.jsonl
 python3 - > "$CANNED" <<'PY'
 import json
 rows = [
-    {"task": "one", "report": "x", "verdict": "figure: 2\nuseless: 1\nunbacked: 0\nassumed: 0\nofftask: 0\nmissing: 1\nwhere:\n- the second paragraph\n- the closing line"},
-    {"task": "two", "report": "y", "verdict": "figure: 0\nuseless: 0\nunbacked: 1\nassumed: 2\nofftask: 1\nmissing: 0\nwhere: the count in the first line"},
-    {"task": "three", "report": "z", "verdict": "figure: 0\nuseless: 0\nunbacked: 0\nassumed: 0\nofftask: 0\nmissing: 0\nwhere: none"},
+    {"task": "one", "report": "x", "verdict": "figure: 2\nuseless: 1\nunbacked: 0\nassumed: 0\nofftask: 0\nmissing: 1\nauthority: 1\nwhere:\n- the second paragraph\n- the closing line"},
+    {"task": "two", "report": "y", "verdict": "figure: 0\nuseless: 0\nunbacked: 1\nassumed: 2\nofftask: 1\nmissing: 0\nauthority: 0\nwhere: the count in the first line"},
+    {"task": "three", "report": "z", "verdict": "figure: 0\nuseless: 0\nunbacked: 0\nassumed: 0\nofftask: 0\nmissing: 0\nauthority: 0\nwhere: none"},
     {"task": "four", "report": "w", "verdict": "The report looks fine to me."},
 ]
 for row in rows:
@@ -68,8 +68,8 @@ for row in rows:
 PY
 rc=0
 python3 tools/srs_report_eval.py --score "$CANNED" > $WORK/srs-report-eval.out || rc=$?
-grep -q "^Reports judged: 3. figure 2, useless 1, unbacked 1, assumed 2, offtask 1, missing 1. 1 verdict(s) unreadable" $WORK/srs-report-eval.out \
-    || { echo "report-eval: the totals are not 2 figure, 1 useless, 1 unbacked, 2 assumed, 1 offtask, 1 missing over three readable verdicts"
+grep -q "^Reports judged: 3. figure 2, useless 1, unbacked 1, assumed 2, offtask 1, missing 1, authority 1. 1 verdict(s) unreadable" $WORK/srs-report-eval.out \
+    || { echo "report-eval: the totals are not 2 figure, 1 useless, 1 unbacked, 2 assumed, 1 offtask, 1 missing, 1 authority over three readable verdicts"
          cat $WORK/srs-report-eval.out; exit 1; }
 [ "$rc" = 1 ] || { echo "report-eval: an unreadable verdict exited $rc, expected 1"; exit 1; }
 grep -q "the judge did not answer in the shape asked for" $WORK/srs-report-eval.out \

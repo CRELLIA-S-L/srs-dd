@@ -34,6 +34,7 @@ A change merges only when `srs-dd/spec check` passes and, if the change alters b
 ## SRS-DD-ART-100 — Nothing sensitive in the repository
 
 What the repository holds is read by everyone who can clone it, for as long as its history lives, and a commit that deletes a file does not remove it from that history.
+The rule holds whatever the repository's visibility: a repository private today carries the same history when it is opened, forked or handed to somebody else, so whether it is private now is not the question this article answers.
 No credentials, keys, tokens or connection strings; no personal data beyond what its authors chose to publish; no document shared in confidence or not released by its owner; no raw output of one machine or one session that carries its paths, names or environment — traces, logs, local configuration.
 A file that must stay on one machine is named in `.gitignore` before it is written, and what is untracked is looked at before anything is staged, so that no sweep takes a file nobody read.
 Where something sensitive was committed, it is revoked or withdrawn first and the history rewritten second: deleting it in a new commit is not removal.

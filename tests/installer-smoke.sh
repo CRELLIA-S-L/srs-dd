@@ -57,6 +57,22 @@ for said in "specs/10-fr-core.md" "srs-dd/spec check" "srs-dd/spec page" \
         || { echo "FAIL FR-INIT-150 — the first steps do not name $said"; cat $WORK/fresh-steps.log; exit 1; }
 done
 # srs-end: FR-INIT-150
+# verifies: FR-INIT-405
+# The guide arrives in the middle of the session that installs the framework,
+# so the one reader of this report who can act on it before the next commit is
+# the agent that ran the command. Read over the whole log rather than the steps
+# alone: the block is addressed to the agent and is not one of the maintainer's
+# steps, and it is printed whatever the checker made of the target.
+for said in "read AGENTS.md before your next act" \
+            "whatever the repository's visibility" \
+            "offered to the maintainer, never written" \
+            "carries its title and status" \
+            "the procedure the project names for an act"; do
+    grep -qF "$said" $WORK/fresh.log \
+        || { echo "FAIL FR-INIT-405 — the report does not tell the agent that ran it: $said"
+             cat $WORK/fresh.log; exit 1; }
+done
+# srs-end: FR-INIT-405
 # verifies: FR-SKILL-080, FR-SKILL-100, FR-SKILL-110, FR-SKILL-070, FR-SKILL-630
 # verifies: FR-SKILL-640, FR-SKILL-650, FR-SKILL-660, FR-SKILL-820
 # Every skill that ships is named, and none that does not. The last of
@@ -156,6 +172,13 @@ grep -q "Planning multi-requirement work" $WORK/srs-target/.claude/skills/srs/SK
 grep -q "projected into it" $WORK/srs-target/srs-dd/tools/srs_cli/read/view.py
 grep -q "where it is realized" $WORK/srs-target/srs-dd/tools/srs_cli/ops/show.py
 test -f $WORK/srs-target/.gitlab-ci.yml   # a starter, never rewritten
+# verifies: FR-INIT-405
+# An upgrade refreshes the region of the guide, so the session that ran it is
+# told the same thing an install tells one.
+grep -qF "read AGENTS.md before your next act" $WORK/upgrade.log \
+    || { echo "FAIL FR-INIT-405 — an upgrade does not tell the agent that ran it to read the guide"
+         cat $WORK/upgrade.log; exit 1; }
+# srs-end: FR-INIT-405
 
 # srs-end: FR-INIT-270
 # verifies: FR-INIT-080, FR-INIT-290

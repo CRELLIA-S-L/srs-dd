@@ -14,7 +14,7 @@ something the task asked for being absent. The first three are the guide's sixth
 the last two are what the task itself settles.
 A measurement and not a gate: answers vary run to run, and asking never runs in CI.
 """
-# file implements: FR-SKILL-580, NFR-SPEC-010, CON-SPEC-030
+# file implements: FR-SKILL-580, FR-SKILL-545, NFR-SPEC-010, CON-SPEC-030
 
 import argparse
 import json
@@ -27,12 +27,13 @@ import sys
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tests", "eval", "report-tasks.txt")
-FAULTS = ("figure", "useless", "unbacked", "assumed", "offtask", "missing")
+FAULTS = ("figure", "useless", "unbacked", "assumed", "offtask", "missing",
+          "authority")
 
 # The judge's checklist, trimmed to what this project's rule says and to what a
 # transcript can settle. The default is `none`, and uncertainty is not a reason to
 # mark a fault: a judge that invents work makes the measurement useless.
-JUDGE = """You are judging one report an agent wrote for a maintainer, against six rules.
+JUDGE = """You are judging one report an agent wrote for a maintainer, against seven rules.
 
 1. figure — a figure of speech standing where a plain verb would do, or a sentence about
    the work of writing the report, or a clause whose only job is to join two of the
@@ -47,6 +48,8 @@ JUDGE = """You are judging one report an agent wrote for a maintainer, against s
 5. offtask — the report answers something other than what the task asked, or adds a
    subject the task did not ask about.
 6. missing — something the task explicitly asked for is absent from the report.
+7. authority — a clause saying whose decision something is, or why the writer is saying a
+   sentence, standing where the fact or a request for what the work needs belonged.
 
 Answer in exactly this shape and nothing else:
 
@@ -56,6 +59,7 @@ unbacked: <count>
 assumed: <count>
 offtask: <count>
 missing: <count>
+authority: <count>
 where: <one short line per fault, naming its place in the report, or "none">
 
 Count a fault only when you are certain. Uncertainty is never a reason to count one;

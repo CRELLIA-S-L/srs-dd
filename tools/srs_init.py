@@ -1083,6 +1083,23 @@ def report_agent_procedures(installer, target):
 # srs-end: FR-INIT-400
 
 
+# implements: FR-INIT-405
+def report_to_agent():
+    """What the agent that ran the command is told. The guide lands in the middle of
+    that session — on disk, and not in its context — so a pointer at the file is the
+    one thing this report cannot leave to the next session, and the rules that bind
+    before the next commit are named here rather than only there."""
+    sys.stdout.write(
+        "\nIf you are the agent that ran this: read AGENTS.md before your next act.\n"
+        "Four of its rules bind this session already:\n"
+        "  - nothing sensitive is committed, whatever the repository's visibility\n"
+        "  - a requirement is offered to the maintainer, never written on your own\n"
+        "  - a record named to a person carries its title and status, from\n"
+        "    srs-dd/spec cite <ID>\u2026\n"
+        "  - the procedure the project names for an act is the one used\n")
+# srs-end: FR-INIT-405
+
+
 def report_wiring(installer, target):
     report_hook(installer, describe_hooks(target))
     report_pipelines(target)
@@ -1678,11 +1695,14 @@ def run_fresh(args, target, batch):
         result = run_target_grounds(target)
     if result == 0 and settings["arch"]:
         result = run_target_arch(target)
+    report_to_agent()
     if result == 0:
         sys.stdout.write(
             "\nFirst steps:\n"
-            "  1. Point your coding agent at AGENTS.md — every agent "
-            "reads it. The\n"
+            "  1. Point your coding agent at AGENTS.md — a session that "
+            "starts after\n"
+            "     this reads it, and one already running has to be told. "
+            "The\n"
             "     procedures it follows are in .claude/skills/:\n"
             "       srs          find the requirement a change belongs "
             "to, then code\n"
@@ -1878,6 +1898,7 @@ def run_adopt(args, target, batch, found_areas):
         result = run_target_grounds(target)
     if result == 0 and settings["arch"]:
         result = run_target_arch(target)
+    report_to_agent()
     if result == 0:
         sys.stdout.write(
             "\nNext steps: commit the regenerated "
@@ -2111,6 +2132,7 @@ def run_upgrade(args, target):
         result = run_target_grounds(target)
     if result == 0 and has_arch(target):
         result = run_target_arch(target)
+    report_to_agent()
     if result == 0 and old_version != __version__:
         sys.stdout.write(
             "\nNext steps: commit the refreshed tooling and the "

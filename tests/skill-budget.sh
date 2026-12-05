@@ -561,7 +561,11 @@ TRANSITIVE=9650
 #               Raised rather than paid for by cutting an instruction, which
 #               is INV-SKILL-020; FR-SKILL-620 lowers it to the file before a
 #               release.
-GUIDE=4650
+#               4650 to 4750 on 2026-12-05 for one clause of rule 6 and one
+#               of rule 11: what a report asks for and names no owner of
+#               (FR-SKILL-545), and that sensitive data stays out whatever
+#               the repository's visibility (FR-SKILL-390).
+GUIDE=4750
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

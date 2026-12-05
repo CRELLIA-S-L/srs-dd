@@ -872,6 +872,35 @@ Which procedures and not whether the file is current, because a list of names is
 Measured against the shipped file rather than against the list of procedures the installer copies, because the per-agent file is not meant to name all of them — the guide's region does that — and what belongs in it is whatever the framework put in its own; the comparison then follows `FR-SKILL-760` without a second list to keep in step.
 The line is printed with the name, because a maintainer who has to compose the sentence themselves is being handed a task rather than a fix.
 
+### FR-INIT-405 — The installer's report binds the session that ran it
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-INIT-370]
+refines: []
+conflicts_with: []
+code: [tools/srs_init.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-12-05
+```
+
+After installing or upgrading, the installer **shall** address the agent that ran it in what it reports, naming the guide to read before its next act and the rules of that guide which bind a session already in progress.
+
+**Rationale.** Everything the framework binds an agent with is in the region of the guide, and the session that installs the framework is the one session that has that region on disk and not in its context: the file appears in the middle of the run, and the agent goes on with the habits it arrived with.
+
+Measured on 2026-12-05. An agent that had just installed this framework into a project reported four faults of its own, and three of them are the guide unread: it committed personal data where the guide's rule on sensitive data forbids it, and asked whether the repository was private instead of keeping the data out; it wrote a requirement of its own where the guide offers one and leaves the writing to the maintainer; and it said a rule was nowhere written after searching words that were not the project's.
+The install itself was sound, and the first fault it named was that it never read the file.
+
+The report is the one text such a session certainly reads, since it ran the command and the output came back to it.
+What that text spends its first step on today is pointing a person at the file and saying that every agent reads it, which is the claim that run falsified.
+
+Two objects, kept together: the file alone is the pointer that already failed, and the rules alone leave the session without the file it has to read before the act after next.
+
+What a check reaches is the report, whose closing block a suite of the installer already captures.
+What it does not reach is whether the session acts on it, which is the same limit every instruction in the guide has.
+
 ### FR-INIT-410 — A specification written before the date was required is adopted anyway
 
 ```yaml
