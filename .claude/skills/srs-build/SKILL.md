@@ -50,7 +50,7 @@ Neither is a separate act somebody else asks for: the build is not finished unti
 
 ## Report
 
-Against the list, not against the checks: what is there and what is not; what was built, naming each requirement as `AGENTS.md` asks at its first mention; what the checks said, with anything skipped and why; what the documentation settled; what the review procedure found, and where it has not run, that the build is unfinished; what is open, each with where it was seen; and how many passes it took of how many the work was worth.
+Against the list, not against the checks: what is there and what is not; what was built, naming each requirement as `AGENTS.md` asks at its first mention; what the checks said, with anything skipped and why; what the documentation settled; what the review procedure found, and where it has not run, that the build is unfinished; what is open, each with where it was seen and what it affects, whatever its age; and how many passes it took of how many the work was worth.
 
 ## What this procedure does not do
 

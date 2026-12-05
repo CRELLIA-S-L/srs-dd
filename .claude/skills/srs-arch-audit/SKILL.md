@@ -31,7 +31,7 @@ What an audit adds is whether the form is a boundary at all: a record per class 
 
 ## How a finding is written
 
-Three parts, and then the act: **what the records say**, **what the code or the numbers say**, **where they diverge** — and then one of `rename`, `split`, `merge`, `redraw`, or `leave` with the reason. A finding with no act is an observation, and an observation is worked out or dropped rather than handed over.
+Three parts, and then the act: **what the records say**, **what the code or the numbers say**, **where they diverge** — and then one of `rename`, `split`, `merge`, `redraw`, or `leave` with the reason. A finding with no act is an observation, and an observation is worked out or dropped rather than handed over. So is one whose age was established and whose effect was not: say what the finding affects, whatever the records turn out to have said first.
 
 **No score.** Not a number out of ten, not a grade, not a health percentage: two runs would disagree about a cut nobody touched, and a reader would argue with the number instead of the cut. What may stand beside a finding is a count from `--price`, which anybody can re-derive.
 
