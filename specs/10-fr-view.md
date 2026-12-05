@@ -1044,7 +1044,7 @@ depends_on: [FR-VIEW-010, FR-VIEW-320]
 refines: []
 conflicts_with: []
 code: [srs-dd/tools/srs_cli/read/view.py]
-tests: [tests/view-smoke.sh]
+tests: [tests/arch-set-smoke.sh, tests/article-smoke.sh, tests/grounds-measure-smoke.sh, tests/view-smoke.sh]
 created: 2026-11-08
 ```
 
@@ -1206,15 +1206,12 @@ derives_from: []
 depends_on: [FR-VIEW-450]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/view.py]
+code: [srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh, tests/arch-set-smoke.sh, tests/article-smoke.sh, tests/grounds-measure-smoke.sh]
 created: 2026-12-03
 ```
 
-Given the identifier of any record the project holds — a decision, an
-article of its constitution, or a record of a layer it keeps — the reading
-that prints a record **shall** print that record with its fields, as it
-prints a requirement and an open question.
+Given one or more identifiers of any records the project holds — a decision, an article of its constitution, a record of a layer it keeps — the reading that prints a record **shall** print each of them with its fields, as it prints a requirement and an open question.
 
 **Rationale.** Measured on 2026-12-03: `spec show ADR-0126`, `spec show
 S-310` and `spec show ART-070` each answer `no requirement <ID>`. Only two
@@ -1254,3 +1251,53 @@ What it is for is measured in this repository's own record of 10 489
 distinct commands: 612 of them open a file of `specs/` with `grep`, `awk`,
 `sed` or `cat`. Five of those happened in one session, and three of the
 five had no reading to use — the file was the only way to the record.
+
+### FR-VIEW-540 — One field of one record is answered as a value
+
+```yaml
+status: deferred
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-460]
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: 2026-12-03
+```
+
+Given the name of one field, the viewer **shall** answer with the value that
+record holds for it and nothing else — a list comma-separated, as the
+operation that writes a field takes one — and refuse a call naming more than
+one field.
+
+**Rationale.** Every reading answers in the one form a record is printed in,
+which is a form for a reader: the identifier, the field names, two spaces of
+indent, a dash under a field of several, and the sign for what a record
+carries nothing for. A caller that wants a field's value as a value has two
+ways and both are bad. It parses that form, which is `grep` and `sed` over an
+answer whose shape is somebody else's to change — measured over this
+repository's own history of 10 489 distinct commands, 211 of them pipe a
+reading into `grep`, `head`, `tail`, `sed`, `awk` or `cut`, and twice in one
+session that parsing came back empty and the write it fed destroyed the list
+it was meant to extend. Or it writes the whole specification as JSON and reads
+that, which answers the question at the cost of the whole file.
+
+So the answer is the value and nothing around it. Comma-separated for a list
+because that is what the write takes — `ADR-0108` records that the operation
+writing a field knows three things about a value and that this is the first of
+them — so reading a field and writing it back is a round trip, which is also
+what a suite can assert end to end.
+
+Nothing for a field the record carries nothing for, rather than the sign a
+card prints: that sign is a word for a reader, and this answer is handed to a
+write, which would store the word.
+
+One field to a call, refused above that. Two values in plain text cannot be
+told apart once they are printed, and a caller that asked for two and got one
+string would hand that string to a write.
+
+What this does not reach, said rather than left implied: a caller still has to
+know which field it wants, and a field whose value holds a comma is written
+back as two items. Nothing in the format holds a comma inside an item of a
+list today, and the write has always read one that way.

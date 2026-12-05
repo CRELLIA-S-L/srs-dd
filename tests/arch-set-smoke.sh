@@ -245,6 +245,21 @@ grep -qF "no element E-404" $WORK/arch-set.log \
 echo "arch-set-smoke: a record of the layer is read by its identifier, in the form every record is printed in"
 # srs-end: FR-VIEW-530
 
+# --- verifies: FR-VIEW-450 — a field this reading computes from a requirement's
+# --- own fields comes back absent for a record that carries no such fields,
+# --- rather than as a refusal or a traceback: the answer costs one call
+# --- whatever the kind of the identifier in it.
+./srs-dd/spec show E-010 --fields where > $WORK/arch-set.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a record of the layer was not answered for the places it is realized"; cat $WORK/arch-set.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/arch-set.log \
+    || { echo "FAIL FR-VIEW-450 — the places of a record of the layer did not come back absent"; cat $WORK/arch-set.log; exit 1; }
+./srs-dd/spec show E-010 --where > $WORK/arch-set.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a record of the layer was not answered under the flag"; cat $WORK/arch-set.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/arch-set.log \
+    || { echo "FAIL FR-VIEW-450 — the flag did not answer with the field absent"; cat $WORK/arch-set.log; exit 1; }
+echo "arch-set-smoke: the places a record of the layer is realized come back absent"
+# srs-end: FR-VIEW-450
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "arch-set-smoke: a field of a record of the layer is written by identifier, and seven calls are refused"

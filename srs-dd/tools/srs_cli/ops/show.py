@@ -7,11 +7,10 @@
 from __future__ import annotations
 
 import argparse
-import re
 
 from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Voice
-from srs_cli.read import parse, view
+from srs_cli.read import check, view
 
 
 # implements: FR-DB-020, FR-DB-040
@@ -30,7 +29,11 @@ class Show:
     @classmethod
     def arguments(cls, parser: argparse.ArgumentParser) -> None:
         """The identifier, and which of the readings of it is wanted."""
-        parser.add_argument("identifier", metavar="ID", help="a requirement, e.g. FR-CORE-020")
+        parser.add_argument(
+            "identifier",
+            metavar="ID",
+            help="a record: a requirement, an open question, a decision, an article or a record of a layer",
+        )
         # implements: FR-VIEW-010
         # Several identifiers are one call of the card, because each call is a request and
         # a request re-reads the context before it, so asking once per identifier charges
@@ -103,12 +106,11 @@ class Show:
         refused, and is refused in those words rather than mistaken for a
         further record.
         """
-        # implements: INV-SPEC-080, IF-SPEC-040
-        # The shape the format fixes, whatever an area is called: one joining two words
-        # with an underscore is one identifier, not two.
-        shaped = re.compile(rf"^[A-Z]+-{parse.AREA}-{parse.NUMBER}$")
-        return [word for word in more if not shaped.match(word)]
-        # srs-end: INV-SPEC-080, IF-SPEC-040
+        # implements: FR-VIEW-530
+        # The shape is the checker's, for every kind of record the project hands an
+        # identifier out for, and is asked rather than written again here.
+        return [word for word in more if not check.shaped(word)]
+        # srs-end: FR-VIEW-530
 
     @classmethod
     def selector(cls, args: argparse.Namespace) -> str:

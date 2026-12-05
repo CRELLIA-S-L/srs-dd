@@ -360,8 +360,8 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/show.py]
-tests: [tests/checker-rules.sh, tests/installer-smoke.sh, tests/view-smoke.sh, tests/dates-smoke.sh]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/rewrite.py]
+tests: [tests/checker-rules.sh, tests/dates-smoke.sh, tests/installer-smoke.sh, tests/rewrite-prose-smoke.sh, tests/view-smoke.sh]
 created: 2026-09-29
 ```
 

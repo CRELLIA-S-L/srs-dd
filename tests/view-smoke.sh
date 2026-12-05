@@ -2135,6 +2135,20 @@ rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-MAP_ILAND-020 ) > $WORK
 absent "unrecognized arguments" $WORK/srs-two-und.out
 echo "view-smoke: an area of two words is read as one segment"
 # srs-end: IF-SPEC-040
+# --- verifies: FR-VIEW-530 — an identifier of another kind stands beside a
+# --- requirement in one call: each is read as a record of its own kind this
+# --- target does not hold, rather than refused as a stray argument.
+# A number no project ships, so that a skeleton which later carries a
+# constitution or a layer cannot turn this red.
+for pair in "Q-999 question" "ADR-9999 decision" "ART-999 article" "E-999 element" "H-999 record"; do
+    set -- $pair
+    rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 "$1" ) > $WORK/srs-two-kind.out 2>&1 || rc=$?
+    [ "$rc" = 1 ] && grep -q "no $2 $1" $WORK/srs-two-kind.out \
+        || { echo "FAIL FR-VIEW-530 — $1 beside a requirement was not read as a $2"; cat $WORK/srs-two-kind.out; exit 1; }
+    absent "unrecognized arguments" $WORK/srs-two-kind.out
+done
+echo "view-smoke: an identifier of any kind the project holds stands beside a requirement in one call"
+# srs-end: FR-VIEW-530
 # --- verifies: FR-VIEW-380, FR-VIEW-300, FR-VIEW-400 — the region an annotation
 # --- marks, read the same in every language: a block down to its end marker,
 # --- a block inside it included; without one, to the next block, the bound
@@ -2735,6 +2749,21 @@ grep -qF "no decision ADR-0404" $WORK/srs-view-adr.out \
     || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/srs-view-adr.out; exit 1; }
 echo "view-smoke: a decision is read by its identifier, in the form every record is printed in"
 # srs-end: FR-VIEW-530
+
+# --- verifies: FR-VIEW-450 — a field this reading computes from a requirement's
+# --- own fields comes back absent for a record that carries no such fields,
+# --- rather than as a refusal or a traceback: the answer costs one call
+# --- whatever the kind of the identifier in it.
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 --fields where ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a decision was not answered for the places it is realized"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -q "^  where: N/A$" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-450 — the places of a decision did not come back absent"; cat $WORK/srs-view-adr.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 --where ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a decision was not answered under the flag"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -q "^  where: N/A$" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-450 — the flag did not answer with the field absent"; cat $WORK/srs-view-adr.out; exit 1; }
+echo "view-smoke: the places a decision is realized come back absent, not as a traceback"
+# srs-end: FR-VIEW-450
 
 # --- verifies: FR-VIEW-280 — a search says which documents it never reads,
 # --- on a hit and on a miss alike: a reader never told that four files of the

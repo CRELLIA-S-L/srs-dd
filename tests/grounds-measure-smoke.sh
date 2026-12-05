@@ -196,6 +196,21 @@ grep -qF "no record H-999" $WORK/measure.log \
 echo "grounds-measure-smoke: a record of the register is read by its identifier, in the form every record is printed in"
 # srs-end: FR-VIEW-530
 
+# --- verifies: FR-VIEW-450 — a field this reading computes from a requirement's
+# --- own fields comes back absent for a record that carries no such fields,
+# --- rather than as a refusal or a traceback: the answer costs one call
+# --- whatever the kind of the identifier in it.
+./srs-dd/spec show H-010 --fields where > $WORK/measure.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a record of the register was not answered for the places it is realized"; cat $WORK/measure.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/measure.log \
+    || { echo "FAIL FR-VIEW-450 — the places of a record of the register did not come back absent"; cat $WORK/measure.log; exit 1; }
+./srs-dd/spec show H-010 --where > $WORK/measure.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a record of the register was not answered under the flag"; cat $WORK/measure.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/measure.log \
+    || { echo "FAIL FR-VIEW-450 — the flag did not answer with the field absent"; cat $WORK/measure.log; exit 1; }
+echo "grounds-measure-smoke: the places a record of the register is realized come back absent"
+# srs-end: FR-VIEW-450
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "grounds-measure-smoke: a measurement is appended under the table the format declares, and eight calls are refused"

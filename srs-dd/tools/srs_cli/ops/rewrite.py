@@ -37,9 +37,6 @@ from srs_cli.ops.base import Addressed, Voice, article
 from srs_cli.read import check, parse
 
 SAYS = Voice("rewrite")
-# implements: INV-SPEC-080
-RE_IDENTIFIER = re.compile(rf"^[A-Z]+(?:-[A-Z_]+)?-{parse.NUMBER}$")
-# srs-end: INV-SPEC-080
 
 
 # implements: FR-SPEC-230
@@ -427,18 +424,20 @@ class Rewrite:
         said = sys.stdin.read()
         if args.identifier in check.PROSE:
             return Replaced(Document.prose(args.identifier, check.HERE), args.part, said).answer()
-        # implements: INV-SPEC-080
+        # implements: IF-SPEC-040
         # Whether the call addressed a record at all is the grammar of an
-        # identifier, read where it is declared: a word that is no
-        # identifier is a document this specification does not carry, and
-        # saying so beats looking for a record under that name.
-        if not RE_IDENTIFIER.match(args.identifier) and not check.RE_DECISION_ID.match(args.identifier):
+        # identifier, asked of the reading that declares it for every kind
+        # the project hands one out for: a word that is no identifier is a
+        # document this specification does not carry, and saying so beats
+        # looking for a record under that name. Spelled here once and it
+        # refused an area with a digit that the grammar allows.
+        if not check.shaped(args.identifier):
             named = ", ".join(check.PROSE)
             return SAYS.refuses(
                 f"{args.identifier} is neither a record's identifier nor a prose document of this "
                 f"specification ({named})"
             )
-        # srs-end: INV-SPEC-080
+        # srs-end: IF-SPEC-040
         return Rewritten(args.identifier, args.part, said).answer()
 
 

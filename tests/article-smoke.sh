@@ -297,6 +297,29 @@ cp $WORK/article-held.md "$HELD"
 echo "article-smoke: an article is read by its identifier, in the form every record is printed in"
 # srs-end: FR-VIEW-530
 
+# --- verifies: FR-VIEW-450 — a field this reading computes from a requirement's
+# --- own fields comes back absent for a record that carries no such fields,
+# --- rather than as a refusal or a traceback: the answer costs one call
+# --- whatever the kind of the identifier in it.
+./srs-dd/spec show ART-010 --fields where > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — an article was not answered for the places it is realized"; cat $WORK/article.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/article.log \
+    || { echo "FAIL FR-VIEW-450 — the places of an article did not come back absent"; cat $WORK/article.log; exit 1; }
+./srs-dd/spec show ART-010 --where > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — an article was not answered under the flag"; cat $WORK/article.log; exit 1; }
+grep -q "^  where: N/A$" $WORK/article.log \
+    || { echo "FAIL FR-VIEW-450 — the flag did not answer with the field absent"; cat $WORK/article.log; exit 1; }
+echo "article-smoke: the places an article is realized come back absent, not as a refusal"
+# The tree the same way: an article holds no link field, so the fields the
+# walk would have printed stand absent and the answer is the record itself.
+./srs-dd/spec show ART-010 --tree > $WORK/article.log 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — an article was not answered for its tree"; cat $WORK/article.log; exit 1; }
+grep -q "^  derived_by: N/A$" $WORK/article.log \
+    || { echo "FAIL FR-VIEW-450 — the tree of an article did not come back absent"; cat $WORK/article.log; exit 1; }
+absent "no requirement" $WORK/article.log
+echo "article-smoke: the tree of an article comes back absent, and nothing calls it a requirement"
+# srs-end: FR-VIEW-450
+
 cd - >/dev/null
 rm -rf "$LAB"
 echo "article-smoke: an article is written under the project's own next number, with its amendment, and six calls are refused"

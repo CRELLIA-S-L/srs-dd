@@ -2267,6 +2267,31 @@ RE_ARTICLE_ID = re.compile(rf"^ART-{parse.NUMBER}$")
 RE_DECISION_ID = re.compile(r"^ADR-\d{4}$")
 RE_QUESTION_ID = re.compile(r"^Q-\d{3,}$")
 
+# implements: FR-VIEW-530, INV-SPEC-080, IF-SPEC-040
+# The shapes the remaining kinds are written in: a requirement's three parts,
+# and the one capital letter, dash and number every record of an optional
+# layer carries, which a question's identifier shares and is told apart from
+# by being asked about first. Here beside the other kinds rather than in a
+# caller, because both a reading and an operation that writes ask the same
+# question of a word somebody typed, and a caller carrying a shape of its own
+# is how the second identifier of every kind but a requirement came to be
+# refused as a word that names no record.
+RE_REQUIREMENT_ID = re.compile(rf"^[A-Z]+-{parse.AREA}-{parse.NUMBER}$")
+RE_LAYER_ID = re.compile(rf"^([A-Z])-{parse.NUMBER}$")
+ID_SHAPES = (RE_REQUIREMENT_ID, RE_QUESTION_ID, RE_DECISION_ID, RE_ARTICLE_ID, RE_LAYER_ID)
+
+
+def shaped(word: str) -> bool:
+    """Whether a word is written in the shape of an identifier the project hands out.
+
+    Asked of a word a caller typed, so that one naming no record of any kind
+    is answered as the stray it is rather than looked for under that name.
+    """
+    return any(pattern.match(word) for pattern in ID_SHAPES)
+
+
+# srs-end: FR-VIEW-530, INV-SPEC-080, IF-SPEC-040
+
 
 class Questions:
     """The questions a project has not settled, read as records and judged as records."""

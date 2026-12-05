@@ -123,6 +123,21 @@ refuses "a word that is neither a record nor a document" \
     intro "1.2 Scope" <<'TEXT'
 Something.
 TEXT
+# --- verifies: IF-SPEC-040 — which words are a record's identifier is the area
+# --- grammar this specification declares, and this operation reads it rather
+# --- than spelling it again: an area joining its words with a single
+# --- underscore is one, a doubled underscore is not, and a digit inside an
+# --- area is allowed and so was refused by a second spelling of the rule.
+refuses "an area the grammar does not allow" \
+    "FR-A__B-010 is neither a record's identifier nor a prose document of this specification" \
+    FR-A__B-010 "1.2 Scope" <<'TEXT'
+Something.
+TEXT
+./srs-dd/spec rewrite FR-V2-010 "1.2 Scope" > $WORK/rewrite-prose.log 2>&1 && {
+    echo "FAIL IF-SPEC-040 — a record this project does not hold was written"; exit 1; }
+absent "neither a record's identifier" $WORK/rewrite-prose.log
+echo "rewrite-prose-smoke: which words name a record is the declared area grammar"
+# srs-end: IF-SPEC-040
 printf '' | refuses "nothing on the standard input" \
     "nothing on the standard input: a section of no characters is not a rewriting but a deletion" \
     introduction "1.2 Scope"

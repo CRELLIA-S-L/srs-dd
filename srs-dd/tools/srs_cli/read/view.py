@@ -395,13 +395,6 @@ def wrap(text: str, width: int = 76, indent: str = "  ") -> str:
     return "\n".join(lines).strip("\n")
 
 
-# implements: FR-VIEW-530, INV-SPEC-080
-# One capital letter, a dash and a number: the shape every record of an
-# optional layer carries. A question's identifier has the same shape and is
-# told apart by being asked about first, in the one place that asks.
-RE_LAYER_ID = re.compile(rf"^([A-Z])-{parse.NUMBER}$")
-# srs-end: FR-VIEW-530, INV-SPEC-080
-
 # implements: FR-VIEW-530
 # The letters each optional layer numbers its records with, and the word each
 # refuses in: the architecture layer says `no element E-404` whatever kind the
@@ -427,7 +420,7 @@ def kind_named(identifier: str) -> str:
         return "decision"
     if check.RE_ARTICLE_ID.match(identifier):
         return "article"
-    marked = RE_LAYER_ID.match(identifier)
+    marked = check.RE_LAYER_ID.match(identifier)
     if marked is not None:
         return next((word for _, letters, word in LAYERS if marked.group(1) in letters), "requirement")
     return "requirement"
@@ -684,7 +677,15 @@ def realized(entry: dict) -> list[tuple[str, int | None, str | None]]:
     """
     found = []
     seen = set()
-    named = list(entry["code"]) + [p for p in entry["tests"] if p not in entry["code"]]
+    # implements: FR-VIEW-450
+    # The two fields are a requirement's, and a record of another kind carries
+    # neither: the places computed from them are then the field this reading
+    # writes absent, not a refusal the caller pays a second call to find out
+    # about. An answer with the asked-for field empty costs one call whatever
+    # kind of identifier was in it.
+    claimed = list(entry.get("code") or [])
+    named = claimed + [p for p in (entry.get("tests") or []) if p not in claimed]
+    # srs-end: FR-VIEW-450
     candidates = _candidates(named)
     annotated_files = set()
     for rel in candidates:
@@ -1577,7 +1578,7 @@ class Terminal:
             return ARTICLE_FULL
         if kind_named(entry["id"]) == REGISTER_WORD:
             return register_fields(entry["id"])
-        if RE_LAYER_ID.match(entry["id"]):
+        if check.RE_LAYER_ID.match(entry["id"]):
             return layer_fields(entry["id"])
         # srs-end: FR-VIEW-530
         return FULL if rationale else BARE
@@ -1715,10 +1716,22 @@ class Terminal:
         """
         self.problems()
         if tree:
-            if not self.tree(identifier, upwards=up):
-                self.writing.aside(f"no requirement {identifier}\n")
+            if self.tree(identifier, upwards=up):
+                return 0
+            # implements: FR-VIEW-450
+            # The walk is over the link fields, which only a requirement
+            # carries: a record of another kind is answered with those fields
+            # standing absent, in the same call, rather than with a refusal
+            # that calls it a requirement and sends the caller back for the
+            # record itself.
+            entry = self.resolving([identifier]).get(identifier)
+            if entry is None:
+                self.writing.aside(self.nothing_holds(identifier))
                 return 1
+            walked = ("derives_from", "refines") if up else ("derived_by", "refined_by")
+            self.printed(entry, (*LISTED, *walked))
             return 0
+            # srs-end: FR-VIEW-450
         entry = self.resolving([identifier]).get(identifier)
         if entry is None:
             self.writing.aside(self.nothing_holds(identifier))
