@@ -8,9 +8,9 @@ Total requirements: 595.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 2 |
+| `deferred` | 1 |
 | `partial` | 1 |
-| `implemented` | 588 |
+| `implemented` | 589 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -538,7 +538,7 @@ Total requirements: 595.
 | **FR-VIEW-510** The questions a project has are listed by a reading | `implemented` | T | `srs-dd/tools/srs_cli/read/view.py`<br>`srs-dd/tools/srs_cli/ops/questions.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-520** The decisions a project recorded are listed by a reading | `implemented` | T | `srs-dd/tools/srs_cli/read/view.py`<br>`srs-dd/tools/srs_cli/ops/decisions.py` | `tests/view-smoke.sh` |
 | **FR-VIEW-530** Every kind of record the project holds is read by its identifier | `implemented` | T | `srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/read/check.py`<br>`srs-dd/tools/srs_cli/read/view.py` | `tests/view-smoke.sh`<br>`tests/arch-set-smoke.sh`<br>`tests/article-smoke.sh`<br>`tests/grounds-measure-smoke.sh` |
-| **FR-VIEW-540** One field of one record is answered as a value | `deferred` | T | — | — |
+| **FR-VIEW-540** One field of one record is answered as a value | `implemented` | T | `srs-dd/tools/srs_cli/read/view.py`<br>`srs-dd/tools/srs_cli/ops/show.py` | `tests/view-smoke.sh` |
 | **IF-ARCH-010** The element record is a stable format | `implemented` | I | `srs-dd/arch.md` | — |
 | **IF-ARCH-020** Exit codes of the architecture checker | `implemented` | T | `srs-dd/tools/srs_cli/read/arch.py` | `tests/arch-rules.sh` |
 | **IF-ARCH-030** A published architecture rule name keeps its meaning | `implemented` | T | `srs-dd/tools/srs_cli/read/arch.py` | `tests/arch-rules.sh` |

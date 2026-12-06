@@ -1255,14 +1255,14 @@ five had no reading to use — the file was the only way to the record.
 ### FR-VIEW-540 — One field of one record is answered as a value
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-VIEW-460]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
 created: 2026-12-03
 ```
 

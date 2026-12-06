@@ -68,6 +68,14 @@ class Show:
             help="the fields of each record to print, comma-separated; --fields=+name adds one and --fields=-name drops one",
         )
         # srs-end: FR-VIEW-460
+        # implements: FR-VIEW-540
+        reading.add_argument(
+            "--value",
+            metavar="FIELD",
+            default="",
+            help="one field of that record, answered as the value it holds and nothing else",
+        )
+        # srs-end: FR-VIEW-540
 
     @classmethod
     def run(cls, args: argparse.Namespace) -> Answer:
@@ -75,6 +83,8 @@ class Show:
         stray = cls.stray(args.more)
         if stray:
             return Voice(cls.name).refuses(f"unrecognized arguments: {' '.join(stray)}")
+        if args.value:
+            return cls.valued(args)
         named = [args.identifier, *args.more]
         selector = cls.selector(args)
         if selector:
@@ -98,6 +108,32 @@ class Show:
         )
         # srs-end: FR-VIEW-010, FR-VIEW-430, FR-VIEW-440
 
+    # implements: FR-VIEW-540
+    @classmethod
+    def valued(cls, args: argparse.Namespace) -> Answer:
+        """The value of one field of one record, or the refusal the call earned.
+
+        One field and one record to a call: two values in plain text cannot
+        be told apart once they are printed, and a caller that asked for two
+        and was given one string would hand that string to a write. The
+        other two refusals are the readings this one cannot be combined with
+        — the fields a card prints, and the records a card walks to.
+        """
+        if args.more:
+            named = " ".join([args.identifier, *args.more])
+            return Voice(cls.name).refuses(
+                f"--value takes one record — {named} is {len(args.more) + 1}; call it once per identifier"
+            )
+        if "," in args.value:
+            counted = len([word for word in args.value.split(",") if word.strip()])
+            return Voice(cls.name).refuses(f"--value takes one field to a call — {args.value} names {counted}")
+        if args.fields:
+            return Voice(cls.name).refuses("--value answers one field as a value; --fields chooses what a card prints")
+        if args.linked:
+            return Voice(cls.name).refuses("--value answers about the record named, never about the ones it links to")
+        return view.answered(lambda terminal: terminal.value(args.identifier, args.value.strip()))
+
+    # srs-end: FR-VIEW-540
     @classmethod
     def stray(cls, more: list[str]) -> list[str]:
         """The words beside the first identifier that are no identifier at all.

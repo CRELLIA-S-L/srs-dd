@@ -444,6 +444,72 @@ grep -q "not both" $WORK/v-fields-mixed.log \
     || { echo "a mixed --fields was not refused for being mixed"; cat $WORK/v-fields-mixed.log; exit 1; }
 echo "view-smoke: a reading prints the fields the call names, over the ones it prints by default"
 # srs-end: FR-VIEW-460
+# verifies: FR-VIEW-540
+# One field of one record, answered as a value rather than as a card: a
+# caller that means to write the value back parses nothing, and what this
+# reading answers is what the write takes.
+./srs-dd/spec show FR-CORE-020 --value status > $WORK/v-value.log
+[ "$(cat $WORK/v-value.log)" = "implemented" ] \
+    || { echo "--value status did not answer the status alone"; cat $WORK/v-value.log; exit 1; }
+# A list in the form the write takes: comma-separated, without the brackets
+# a card prints around one.
+./srs-dd/spec show FR-CORE-020 --value derives_from > $WORK/v-value-list.log
+[ "$(cat $WORK/v-value-list.log)" = "FR-CORE-010" ] \
+    || { echo "--value derives_from did not answer the link alone"; cat $WORK/v-value-list.log; exit 1; }
+absent "\[" $WORK/v-value-list.log
+# A field the record carries nothing for is nothing, rather than the sign a
+# card prints: this answer is handed to a write, which would store the word.
+./srs-dd/spec show FR-CORE-020 --value exempt > $WORK/v-value-absent.log
+[ ! -s $WORK/v-value-absent.log ] \
+    || { echo "--value answered a field the record carries nothing for"; cat $WORK/v-value-absent.log; exit 1; }
+# One field to a call: two values in plain text cannot be told apart.
+rc=0; ./srs-dd/spec show FR-CORE-020 --value status,title > $WORK/v-value-two.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value naming two fields left the reading with exit $rc, expected 2"; cat $WORK/v-value-two.log; exit 1; }
+grep -q "one field" $WORK/v-value-two.log \
+    || { echo "the refusal does not say one field to a call"; cat $WORK/v-value-two.log; exit 1; }
+# One record to a call, for the same reason.
+rc=0; ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --value status > $WORK/v-value-pair.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value over two records left the reading with exit $rc, expected 2"; cat $WORK/v-value-pair.log; exit 1; }
+# A name that is no field of that record, refused with what it carries.
+rc=0; ./srs-dd/spec show FR-CORE-020 --value nonsense > $WORK/v-value-bad.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value nonsense left the reading with exit $rc, expected 2"; cat $WORK/v-value-bad.log; exit 1; }
+grep -q "no field nonsense" $WORK/v-value-bad.log && grep -q "statement" $WORK/v-value-bad.log \
+    || { echo "the refusal does not name the field or what the record carries"; cat $WORK/v-value-bad.log; exit 1; }
+# An identifier nothing holds, refused in the word of the kind it names.
+rc=0; ./srs-dd/spec show FR-CORE-990 --value status > $WORK/v-value-none.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value over an unknown record left the reading with exit $rc, expected 2"; cat $WORK/v-value-none.log; exit 1; }
+grep -q "no requirement FR-CORE-990" $WORK/v-value-none.log \
+    || { echo "the refusal does not name the kind the identifier names"; cat $WORK/v-value-none.log; exit 1; }
+# Read a field and write it back: the round trip the comma form exists for,
+# over a list of two and over a record of another kind, in a target of its
+# own so that nothing else in this suite reads what the write changed.
+VALUE=$WORK/srs-value
+rm -rf $VALUE
+python3 $FRAMEWORK/tools/srs_init.py $VALUE --defaults --ci none >/dev/null
+(cd $VALUE \
+  && ./srs-dd/spec set FR-CORE-010 tests=tests/one.sh,tests/two.sh >/dev/null \
+  && ./srs-dd/spec show FR-CORE-010 --value tests > $WORK/v-value-pair-read.log)
+[ "$(cat $WORK/v-value-pair-read.log)" = "tests/one.sh,tests/two.sh" ] \
+    || { echo "--value did not answer a list of two in the form the write takes"; cat $WORK/v-value-pair-read.log; exit 1; }
+(cd $VALUE && ./srs-dd/spec set FR-CORE-010 tests="$(cat $WORK/v-value-pair-read.log)" >/dev/null \
+  && ./srs-dd/spec show FR-CORE-010 --value tests > $WORK/v-value-round.log)
+[ "$(cat $WORK/v-value-round.log)" = "tests/one.sh,tests/two.sh" ] \
+    || { echo "writing back what the reading answered changed the field"; cat $WORK/v-value-round.log; exit 1; }
+# Every kind of record, because the record is resolved the way a card
+# resolves one: a question, written into that target and read by its number.
+(cd $VALUE && printf 'Whether this is read back\n\nWhat is being asked: nothing.\n' \
+  | ./srs-dd/spec ask > $WORK/v-value-ask.log)
+ASKED=$(grep -oE 'Q-[0-9]+' $WORK/v-value-ask.log | head -1)
+[ -n "$ASKED" ] || { echo "no question was written for this reading"; cat $WORK/v-value-ask.log; exit 1; }
+(cd $VALUE && ./srs-dd/spec show $ASKED --value title > $WORK/v-value-question.log)
+[ "$(cat $WORK/v-value-question.log)" = "Whether this is read back" ] \
+    || { echo "--value did not answer a field of a question"; cat $WORK/v-value-question.log; exit 1; }
+echo "view-smoke: one field of one record is answered as its value"
+# srs-end: FR-VIEW-540
 # verifies: FR-VIEW-030
 # And the opposite direction under the upward flag (FR-VIEW-030). Only the
 # downward walk was asserted, so `--up` could have printed the same tree, or

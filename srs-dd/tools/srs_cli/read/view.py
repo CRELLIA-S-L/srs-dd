@@ -71,6 +71,11 @@ INDENT = "  "
 # against which kind of field it is, and a status or a date has no empty of
 # its own. `N/A` rather than `none`, which a record's own text could hold.
 ABSENT = "N/A"
+# What an entry holds that is no field of the record: where it is kept, and
+# which kind and area it belongs to, all of which the files answer for
+# rather than the record. A reading that hands a value to a write offers the
+# record's own fields and none of these five.
+PLACE = ("id", "area", "type", "line", "path")
 # The name a block prints an incoming link under: the label the model gives
 # that direction, as one word rather than two.
 INCOMING_FIELD = {field: label.replace(" ", "_") for field, label in INCOMING_LABEL.items()}
@@ -1827,6 +1832,41 @@ class Terminal:
         return 1 if unknown else 0
 
     # srs-end: FR-VIEW-010
+
+    # implements: FR-VIEW-540
+    def value(self, identifier: str, field: str) -> int:
+        """One field of one record, answered as the value it holds and nothing else.
+
+        Every other reading answers in the form a record is printed in,
+        which is a form for a reader. This one is handed to a write, so a
+        list is written the way the write takes one and a field the record
+        carries nothing for is nothing rather than the sign a card prints
+        for it: that sign is a word, and a write would store the word.
+        """
+        entry = self.resolving([identifier]).get(identifier)
+        if entry is None:
+            raise ViewError(self.nothing_holds(identifier).strip())
+        held = self.held(entry, field)
+        if held:
+            self.writing.line(held)
+        return 0
+
+    @staticmethod
+    def held(entry: dict, field: str) -> str:
+        """What that record holds for that field, in the spelling a write of it takes.
+
+        The names are read off the record rather than off this module's own
+        list: a kind declared elsewhere carries fields this module never
+        hears of, and those are the ones a write of that record takes.
+        """
+        if field not in entry or field in PLACE:
+            carried = ", ".join(sorted(name for name in entry if name not in PLACE))
+            kind = kind_named(entry["id"])
+            raise ViewError(f"no field {field} of {kind} {entry['id']} — the record carries {carried}")
+        held = entry[field]
+        return ",".join(held) if isinstance(held, list) else str(held or "").strip()
+
+    # srs-end: FR-VIEW-540
 
     # implements: FR-VIEW-040
     def coverage(self) -> None:

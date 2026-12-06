@@ -479,6 +479,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-500 | 0 | 2 | 2 |
 | FR-VIEW-510 | 0 | 2 | 2 |
 | FR-VIEW-520 | 0 | 2 | 2 |
+| FR-VIEW-540 | 0 | 2 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
 | IF-DB-030 | 1 | 1 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
@@ -646,4 +647,3 @@ requirements link to them, plus how many files their `code` field names.
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
 | FR-CI-270 | 0 | 0 | 0 |
-| FR-VIEW-540 | 0 | 0 | 0 |
