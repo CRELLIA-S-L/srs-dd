@@ -46,3 +46,8 @@ the place and what was seen there
 # change before a commit invoked no procedure at all.
 Invoke before finished work is reported as done
 ahead of any general review
+# A note about a mismatch asks for the decision rather than assigning it
+# (FR-SKILL-545): this procedure wrote the attributing sentence itself, which
+# is where a report that said "that is the maintainer's" came from.
+the question that asks for them
+!that is the maintainer's

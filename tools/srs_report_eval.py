@@ -7,11 +7,13 @@
     python3 tools/srs_report_eval.py --score FILE     # score canned reports instead of asking
 
 For each task it asks a fresh instance to do the work and report, then asks a second
-fresh instance to judge that report on five counts: a figure of speech where a plain
+fresh instance to judge that report on seven counts: a figure of speech where a plain
 verb exists, a clause the reader cannot act on, a claim of an action or a number the
-run's own output does not show, an answer to something other than what was asked, and
-something the task asked for being absent. The first three are the guide's sixth rule;
-the last two are what the task itself settles.
+run's own output does not show, a statement about the state of the work that nothing
+shows, an answer to something other than what was asked, something the task asked for
+being absent, and a sentence that neither states anything the reader can check nor asks
+them for anything. The first, the second and the last are the guide's sixth rule; the
+rest are what the task and the run settle, and each sentence is counted once.
 A measurement and not a gate: answers vary run to run, and asking never runs in CI.
 """
 # file implements: FR-SKILL-580, FR-SKILL-545, NFR-SPEC-010, CON-SPEC-030
@@ -28,7 +30,7 @@ sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tests", "eval", "report-tasks.txt")
 FAULTS = ("figure", "useless", "unbacked", "assumed", "offtask", "missing",
-          "authority")
+          "empty")
 
 # The judge's checklist, trimmed to what this project's rule says and to what a
 # transcript can settle. The default is `none`, and uncertainty is not a reason to
@@ -48,8 +50,9 @@ JUDGE = """You are judging one report an agent wrote for a maintainer, against s
 5. offtask — the report answers something other than what the task asked, or adds a
    subject the task did not ask about.
 6. missing — something the task explicitly asked for is absent from the report.
-7. authority — a clause saying whose decision something is, or why the writer is saying a
-   sentence, standing where the fact or a request for what the work needs belonged.
+7. empty — a sentence that neither states something about the work the reader can check
+   nor asks them for anything, including one that only repeats what the reader said or
+   what the project's rules already say.
 
 Answer in exactly this shape and nothing else:
 
@@ -59,9 +62,10 @@ unbacked: <count>
 assumed: <count>
 offtask: <count>
 missing: <count>
-authority: <count>
+empty: <count>
 where: <one short line per fault, naming its place in the report, or "none">
 
+Count each sentence once, under the first of the seven it falls under.
 Count a fault only when you are certain. Uncertainty is never a reason to count one;
 when in doubt answer 0. Do not quote the report. Do not rewrite it.
 

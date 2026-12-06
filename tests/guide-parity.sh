@@ -216,7 +216,6 @@ found += region_gaps(guide_text, [(path, open(path, encoding="utf-8").read())
 # every session, and a rule that can be deleted silently is one that will be.
 # The phrases are the rule's own words, not a paraphrase of them.
 PLAINNESS = ("no figure of speech where a plain verb exists",
-             "delete what the reader cannot act on",
              "claim no action and no number that a tool result here does not show",
              "a subject the task did not ask about goes in one line at the end")
 
@@ -229,16 +228,20 @@ def plainness_gaps(guide):
 assert plainness_gaps(" ".join(PLAINNESS)) == []
 assert plainness_gaps(" ".join(PLAINNESS[:-1])) \
     == [("srs-dd/guide.md", "does not say: %s" % PLAINNESS[-1])]
-assert len(plainness_gaps("")) == 4
+assert len(plainness_gaps("")) == 3
 
 
-# What a report does where the work cannot go on without the reader, and the
-# shape that stands in its place. Held by its own words for the same reason
-# the plainness phrases are: the first of the three sentences that provoked
-# this rule was already forbidden by the clause above it, so what is checked
-# is the shape and the sentence that replaces it rather than the principle.
-ASKING = ("A sentence saying whose decision something is goes out",
-          "to go on I need answers to these")
+# The test every sentence of a report has to pass, held by its own words. A
+# list of forbidden shapes was what this rule had until 2026-12-05, and a
+# maintainer named three sentences none of its four clauses caught: an agent
+# writes a new shape faster than the list grows, so what is checked now is
+# the test, the two cuts it does not cover on its own, and the pass that
+# applies it.
+ASKING = ("either states something about the work that the reader can check or asks them for something",
+          "A sentence that neither states nor asks is not written",
+          "only repeats what the reader said or what the project's rules already say",
+          "where the work waits on the reader, what it needs from them takes its place",
+          "in the words of a request")
 
 
 def asking_gaps(guide):
@@ -247,8 +250,9 @@ def asking_gaps(guide):
 
 
 assert asking_gaps(" ".join(ASKING)) == []
-assert asking_gaps(ASKING[0]) == [("srs-dd/guide.md", "does not say: %s" % ASKING[1])]
-assert len(asking_gaps("")) == 2
+assert asking_gaps(ASKING[0]) == [("srs-dd/guide.md", "does not say: %s" % phrase)
+                                  for phrase in ASKING[1:]]
+assert len(asking_gaps("")) == 5
 
 
 # verifies: FR-SKILL-980
