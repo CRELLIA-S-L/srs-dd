@@ -640,3 +640,28 @@ created: 2026-11-18
 The operation that writes a recorded measurement had the same defect and was fixed where it was found, by counting a row at the characters no cell escaped (`FR-SPEC-310`). The operation that writes a row of the suites table does not have it: it filters rather than stopping at the first line that is no row, and a path cannot carry that character.
 
 What has to be settled is whether the glossary's operation is fixed the same way — which leaves two spellings of how a row is counted, in two operations that find their tables by different means — or whether counting a row becomes one thing in the operations' shared base, which is what the rule about two operations needing the same thing would ask for. The second reaches a working operation to change it.
+
+## Q-250 — A write that reads the standard input waits on it before it refuses anything
+
+```yaml
+status: open
+about: [FR-SPEC-290, IF-CI-030]
+settled_by: []
+created: 2026-12-07
+```
+
+`srs-dd/spec rewrite FR-V2-010 "1.2 Scope"` typed without its heredoc reads the standard input before it resolves the identifier, and the standard input of a terminal is a stream nobody will close: the call waits, and a command that is waiting looks like a command that is working.
+
+**Measured on 2026-12-07.** A run of `tools/ci_selftest.sh` whose standard input stayed open stood nineteen hours and forty-five minutes inside `tests/rewrite-prose-smoke.sh`, on exactly that call — the one call of that suite that sent nothing in.
+The suite now sends its text, and the whole set of sixty-two checks then passed from a clean state with the standard input deliberately left open, so no other check of this repository depends on what it was handed.
+The operations are unchanged.
+
+The refusal is already written: with an empty stream that same call answers `no record FR-V2-010`, so nothing has to be computed that the operation does not compute already, and what it does not do is reach that answer before it reads.
+Every write that takes a record on the standard input makes the same call — `new`, `ask`, `decide`, `article`, `rewrite`, `arch --add`.
+
+**Why it is recorded rather than fixed:** the three ways out are three different products.
+The operations could resolve what they can of a call before reading the stream, which costs each of them an order its code does not have and leaves a call whose identifier does resolve still waiting.
+Both runners could hand every check a closed standard input — `srs-dd/spec checks` through the process it starts, `tools/ci_selftest.sh` through the loop that runs each suite — which turns a check that reads the stream into one that fails rather than one that hangs, and says nothing about a person at a terminal.
+Or an operation could refuse a standard input that is a terminal, which is the one answer that reaches the person, and the one that reads the environment rather than the call.
+
+**Decision needed:** which of the three, or that a write waiting on the stream it was promised is correct and the checks alone are held to sending it.

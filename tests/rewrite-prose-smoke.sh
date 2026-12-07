@@ -133,8 +133,19 @@ refuses "an area the grammar does not allow" \
     FR-A__B-010 "1.2 Scope" <<'TEXT'
 Something.
 TEXT
-./srs-dd/spec rewrite FR-V2-010 "1.2 Scope" > $WORK/rewrite-prose.log 2>&1 && {
-    echo "FAIL IF-SPEC-040 — a record this project does not hold was written"; exit 1; }
+# The text goes in on the standard input, as every other call of this suite
+# sends it: the operation reads what it is to write before it resolves the
+# identifier, so a call carrying nothing waits on a stream nobody will close,
+# and a check that waits on its own standard input hangs whatever runs it from
+# a terminal rather than failing.
+rc=0
+printf 'Something.\n' | ./srs-dd/spec rewrite FR-V2-010 "1.2 Scope" > $WORK/rewrite-prose.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "FAIL IF-SPEC-040 — a record this project does not hold was written"
+         cat $WORK/rewrite-prose.log; exit 1; }
+grep -qF "spec rewrite: no record FR-V2-010" $WORK/rewrite-prose.log \
+    || { echo "FAIL IF-SPEC-040 — the refusal does not name the record it could not find"
+         cat $WORK/rewrite-prose.log; exit 1; }
 absent "neither a record's identifier" $WORK/rewrite-prose.log
 echo "rewrite-prose-smoke: which words name a record is the declared area grammar"
 # srs-end: IF-SPEC-040
