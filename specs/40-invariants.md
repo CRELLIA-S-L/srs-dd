@@ -1088,7 +1088,7 @@ What this does not oblige: the readings, which open far more files than the writ
 ### INV-SPEC-230 — An example of a record is written as the format it teaches requires
 
 ```yaml
-status: partial
+status: implemented
 verification: T
 derives_from: []
 depends_on: [IF-SPEC-010, INV-SPEC-070]

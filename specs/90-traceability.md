@@ -9,8 +9,8 @@ Total requirements: 595.
 |---|---|
 | `draft` | 0 |
 | `deferred` | 1 |
-| `partial` | 1 |
-| `implemented` | 589 |
+| `partial` | 0 |
+| `implemented` | 590 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -605,7 +605,7 @@ Total requirements: 595.
 | **INV-SPEC-200** A finding about a requirement names the requirement | `implemented` | T | `srs-dd/tools/srs_cli/read/check.py`<br>`srs-dd/tools/srs_cli/read/arch.py` | `tests/finding-address.sh`<br>`tests/arch-rules.sh` |
 | **INV-SPEC-210** An instruction names the operation, not the file to edit | `implemented` | T | `AGENTS.md`<br>`skeleton/AGENTS.md`<br>`srs-dd/guide.md`<br>`docs/install.md`<br>`.claude/skills` | `tests/guide-parity.sh`<br>`tests/skill-instructions.sh` |
 | **INV-SPEC-220** A file that cannot be written is a refusal, not a failure | `implemented` | T | `srs-dd/tools/srs_cli/base/command.py` | `tests/unwritable.sh` |
-| **INV-SPEC-230** An example of a record is written as the format it teaches requires | `partial` | T | `srs-dd/standard.md`<br>`srs-dd/grounds.md`<br>`srs-dd/arch.md` | `tests/example-shape.sh` |
+| **INV-SPEC-230** An example of a record is written as the format it teaches requires | `implemented` | T | `srs-dd/standard.md`<br>`srs-dd/grounds.md`<br>`srs-dd/arch.md` | `tests/example-shape.sh` |
 | **NFR-CHK-010** Validation stays under a second at 500 requirements | `implemented` | A | `srs-dd/tools/srs_cli/read/check.py` | — |
 | **NFR-DB-010** The command needs no installation | `implemented` | T | `srs-dd/spec` | `tests/cli-smoke.sh` |
 | **NFR-SKILL-010** A procedure needs no skill system | `implemented` | I | `.claude/skills`<br>`AGENTS.md`<br>`skeleton/AGENTS.md` | — |
