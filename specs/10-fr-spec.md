@@ -415,7 +415,7 @@ derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py]
+code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py, srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/suite-smoke.sh]
 created: 2026-11-16
 ```
@@ -437,7 +437,7 @@ derives_from: [FR-SPEC-190]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py, skeleton/specs/50-verification.md]
+code: [srs-dd/tools/srs_cli/ops/suite.py, srs-dd/tools/srs_cli/ops/base/covers.py, skeleton/specs/50-verification.md, srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/suite-smoke.sh]
 created: 2026-11-30
 ```
@@ -503,7 +503,7 @@ derives_from: [INV-SPEC-210]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/ops/define.py]
+code: [srs-dd/tools/srs_cli/ops/define.py, srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/define-smoke.sh]
 created: 2026-11-16
 ```

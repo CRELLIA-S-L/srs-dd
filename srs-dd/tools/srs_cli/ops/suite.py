@@ -117,8 +117,7 @@ class Table:
     @staticmethod
     def _row(named: str, said: str) -> str:
         """The pair as one row, with the character the table is made of left to the table."""
-        sentence = said.strip().replace("|", r"\|")
-        return f"| `{named}` | {sentence} |"
+        return f"| `{named}` | {check.escaped(said.strip())} |"
 
 
 # srs-end: FR-SPEC-190

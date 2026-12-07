@@ -32,43 +32,12 @@ SAYS = Voice("define")
 # what a glossary's table is: a wider table in the same file is another
 # table, and a row of two cells is the one shape this writes.
 RE_TWO_COLUMNS = re.compile(r"^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*$")
-# The fewest segments a row of two cells leaves when it is split on the
-# character the table is made of: the empty piece before its first bar, the
-# two cells, and whatever stands after the last bar.
-SEGMENTS = 4
-# A row whose every cell is one italicised phrase: how a table of records
-# that holds none shows the shape of a row, in whatever language the project
-# wrote it in. It is what the first term written takes the place of, and it is
-# recognised by its shape because its words are the project's.
-RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
-
-
-class Row:
-    """One line of a table of two columns: the term it names, and whether it is a row at all."""
-
-    def __init__(self, line: str) -> None:
-        """That line, as the document holds it."""
-        self.line = line
-
-    def __repr__(self) -> str:
-        """The term, which is what a row is addressed by."""
-        return f"Row({self.named})"
-
-    @property
-    def is_row(self) -> bool:
-        """Whether the line is a row of two cells rather than prose or a wider table's row."""
-        return self.line.startswith("|") and len(self.line.split("|")) == SEGMENTS
-
-    @property
-    def named(self) -> str:
-        """The term in its first cell, which is what the row is keyed on."""
-        return self.line.split("|")[1].strip() if self.is_row else ""
-
-    @property
-    def shows_the_shape(self) -> bool:
-        """Whether the row is the one a starter carries to show what a row looks like."""
-        cells = [cell.strip() for cell in self.line.split("|")[1:-1]]
-        return self.is_row and all(RE_PLACEHOLDER_CELL.match(cell) for cell in cells)
+# How many cells a row of this table holds. What a row is, how it is divided
+# and how a row showing the shape of one is recognised are the reading's,
+# which is where the three tables of the format meet: a second spelling here
+# is what stopped this operation finding its own table after it had written a
+# cell carrying the character the table is made of.
+COLUMNS = 2
 
 
 # implements: FR-SPEC-220
@@ -97,8 +66,8 @@ class Glossary:
                 f"{document.name} holds no table of terms, and the words of its heading "
                 "are the project's, not this engine's"
             )
-        standing = [index for index in rows if Row(self.lines[index]).named == named.strip()]
-        shape = [index for index in rows if Row(self.lines[index]).shows_the_shape]
+        standing = [index for index in rows if self._at(index).named == named.strip()]
+        shape = [index for index in rows if self._at(index).shows_the_shape]
         if standing:
             self.lines[standing[0]] = self._row(named, means)
         elif len(shape) == len(rows):
@@ -145,17 +114,19 @@ class Glossary:
             return []
         held: list[int] = []
         for index in range(separator + 1, len(self.lines)):
-            if not Row(self.lines[index]).is_row:
+            if not self._at(index).is_row:
                 break
             held.append(index)
         return held
 
+    def _at(self, index: int) -> check.Row:
+        """The line at that index, read as a row of this table's two columns."""
+        return check.Row(self.lines[index], COLUMNS)
+
     @staticmethod
     def _row(named: str, means: str) -> str:
         """The pair as one row, with the character the table is made of left to the table."""
-        term = named.strip().replace("|", r"\|")
-        sentence = means.strip().replace("|", r"\|")
-        return f"| {term} | {sentence} |"
+        return f"| {check.escaped(named.strip())} | {check.escaped(means.strip())} |"
 
 
 # srs-end: FR-SPEC-220

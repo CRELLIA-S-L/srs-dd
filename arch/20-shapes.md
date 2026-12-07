@@ -451,18 +451,20 @@ The three packages the engine's modules are grouped into, and the direction an i
 It is this part's rather than any reading's because what it describes is the shape of the package the command publishes: the file that makes each of the three a package is carried here, while the modules inside two of them answer to the parts whose readings they are.
 It names no symbol and owns no state, and there is nothing of it to compare with the code: what it obliges is where a module sits and which package an import may name, which is read off the files by the suite rather than off any type.
 
-### S-310 — The recorded measurements as a table of three columns
+### S-310 — A row of one of the format's tables, and the recorded measurements as one
 
 ```yaml
 status: built
 inside: E-010
 requirements: [FR-SPEC-330, FR-CHK-370]
-names: [Row, Recorded, Evidence, RE_THREE_COLUMNS, ROW_SEGMENTS, RE_PLACEHOLDER_CELL, RE_BAR]
-owns: [RE_THREE_COLUMNS, ROW_SEGMENTS, RE_PLACEHOLDER_CELL, RE_BAR]
+names: [Row, Recorded, Evidence, RE_THREE_COLUMNS, COLUMNS, RE_PLACEHOLDER_CELL, RE_BAR, divided, escaped]
+owns: [RE_THREE_COLUMNS, COLUMNS, RE_PLACEHOLDER_CELL, RE_BAR, divided, escaped]
 ```
 
-Where the rows of that table stand, which requirement each is of, and whether the requirement it is of is one a suite asserts.
+How a row of any of the format's tables is divided and how a row showing the shape of one is recognised; and, of the recorded measurements, where its rows stand, which requirement each is of, and whether that requirement is one a suite asserts.
 
-**Rationale.** A form of its own because three callers enter it and none of them is the others: the operation that writes a row, the operation that takes a set of rows out, and the rule that reports a row recorded against a requirement whose conformance a suite asserts. A second spelling of the shape it is found by is a reading that stops finding the table on the day the other two still do, so the shape is what this form owns.
+**Rationale.** A form of its own because the callers that enter it are not one another: the operation that writes a row of the recorded measurements, the operation that takes a set of those rows out, the rule that reports a row recorded against a requirement whose conformance a suite asserts, the operation that writes a term of the glossary, and the reading that says which files of checks a verification document names.
+A second spelling of how a row is divided is a reading that stops finding its table on the day the other ones still find theirs, so that is what this form owns — and it was written twice: a cell carrying the character the table is made of writes it escaped, the measurements were fixed where the defect was found, and the glossary, counting its cells the same way, was not.
 
 It is inside the checker's part rather than beside the operations because the rule is the checker's and an operation may import a reading while a reading may not import an operation.
+The obligations the shape serves outside this part stay named by the parts that carry them: a form names what its own part is answerable for, and the three tables meet in the symbols rather than in the field above.

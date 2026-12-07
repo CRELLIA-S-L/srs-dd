@@ -204,6 +204,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-380 | 2 | 3 | 5 |
 | FR-SKILL-850 | 4 | 1 | 5 |
 | FR-SPEC-020 | 3 | 2 | 5 |
+| FR-SPEC-190 | 2 | 3 | 5 |
 | FR-VIEW-040 | 3 | 2 | 5 |
 | FR-VIEW-050 | 3 | 2 | 5 |
 | FR-VIEW-080 | 2 | 3 | 5 |
@@ -260,7 +261,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-010 | 3 | 1 | 4 |
 | FR-SPEC-040 | 3 | 1 | 4 |
 | FR-SPEC-070 | 0 | 4 | 4 |
-| FR-SPEC-190 | 2 | 2 | 4 |
+| FR-SPEC-195 | 0 | 4 | 4 |
 | FR-SPEC-240 | 1 | 3 | 4 |
 | FR-VIEW-110 | 3 | 1 | 4 |
 | FR-VIEW-240 | 3 | 1 | 4 |
@@ -341,7 +342,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-990 | 0 | 3 | 3 |
 | FR-SPEC-030 | 1 | 2 | 3 |
 | FR-SPEC-150 | 2 | 1 | 3 |
-| FR-SPEC-195 | 0 | 3 | 3 |
 | FR-SPEC-200 | 0 | 3 | 3 |
 | FR-SPEC-320 | 0 | 3 | 3 |
 | FR-VIEW-030 | 1 | 2 | 3 |
@@ -462,6 +462,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-050 | 1 | 1 | 2 |
 | FR-SPEC-100 | 1 | 1 | 2 |
 | FR-SPEC-110 | 1 | 1 | 2 |
+| FR-SPEC-220 | 0 | 2 | 2 |
 | FR-SPEC-230 | 0 | 2 | 2 |
 | FR-SPEC-260 | 0 | 2 | 2 |
 | FR-SPEC-270 | 1 | 1 | 2 |
@@ -620,7 +621,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-170 | 0 | 1 | 1 |
 | FR-SPEC-180 | 0 | 1 | 1 |
 | FR-SPEC-210 | 0 | 1 | 1 |
-| FR-SPEC-220 | 0 | 1 | 1 |
 | FR-SPEC-250 | 0 | 1 | 1 |
 | FR-SPEC-280 | 0 | 1 | 1 |
 | FR-VIEW-090 | 0 | 1 | 1 |

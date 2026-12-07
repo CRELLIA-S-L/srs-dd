@@ -629,9 +629,9 @@ The question is whether the name should be the identifier and nothing else, now 
 ## Q-240 — A cell carrying the character the table is made of ends the table for every later call
 
 ```yaml
-status: open
+status: settled
 about: [FR-SPEC-220]
-settled_by: []
+settled_by: [ADR-0130]
 created: 2026-11-18
 ```
 

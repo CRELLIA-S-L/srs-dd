@@ -150,8 +150,7 @@ class Measurements:
     @staticmethod
     def _row(named: str, says: str, on: str) -> str:
         """The three cells as one row, with the character the table is made of left to the table."""
-        sentence = says.strip().replace("|", r"\|")
-        return f"| {named.strip()} | {sentence} | {on.strip()} |"
+        return f"| {named.strip()} | {check.escaped(says.strip())} | {on.strip()} |"
 
 
 # srs-end: FR-SPEC-310

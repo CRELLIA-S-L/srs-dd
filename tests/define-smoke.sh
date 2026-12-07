@@ -91,6 +91,31 @@ if len(row) != 1 or row[0] != r"| Pipework | A meaning with a \| in it |":
     sys.exit("FAIL FR-SPEC-220 - the pipe was not left to the table: %r" % row)
 PY
 
+# The row an escaped character leaves is a row like any other: the call after
+# it finds the table that row stands in, a term written lands where the table
+# ends rather than above it, and the term it names is reachable again. A
+# reading that divided a row at the raw character counted a cell that is not
+# there, and the table ended above the first row carrying one.
+./srs-dd/spec define Afterwards --means "A term written after an escaped one" > $WORK/define.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — a term written after an escaped row was refused"
+         cat $WORK/define.log; exit 1; }
+./srs-dd/spec define Pipework --means "A meaning with a | in it, said again" > $WORK/define.log 2>&1 \
+    || { echo "FAIL FR-SPEC-220 — the term whose meaning carries an escaped character was refused"
+         cat $WORK/define.log; exit 1; }
+python3 - <<'PIPED'
+import sys
+
+lines = open("specs/00-glossary.md", encoding="utf-8").read().split("\n")
+table = [line for line in lines if line.startswith("| ")]
+piped = [index for index, line in enumerate(lines) if line.startswith("| Pipework |")]
+after = [index for index, line in enumerate(lines) if line.startswith("| Afterwards |")]
+if len(piped) != 1 or lines[piped[0]] != r"| Pipework | A meaning with a \| in it, said again |":
+    sys.exit("FAIL FR-SPEC-220 - the row carrying the escaped character was not rewritten in place: %r"
+             % [lines[index] for index in piped])
+if len(after) != 1 or after[0] < piped[0]:
+    sys.exit("FAIL FR-SPEC-220 - a term written after that row landed above it: %r" % table)
+PIPED
+
 # Nothing is written for a call that would leave half a row, and nothing for
 # a document whose table of terms nobody opened.
 cp specs/00-glossary.md $WORK/define-before.md

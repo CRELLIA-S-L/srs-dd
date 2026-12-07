@@ -39,7 +39,7 @@ What each part of this project is, what it carries and what state it is in.
 | **S-180** The two modules as files the framework ships | `built` | **E-010** | NFR-CHK-010, NFR-SPEC-010 | — | — |
 | **S-190** The decisions the specification does not parse | `built` | **E-010** | FR-CHK-310 | — | — |
 | **S-290** The questions the specification has not settled | `built` | **E-010** | FR-CHK-360 | `RE_QUESTION_HEADING`, `RE_DECISION_ID` | — |
-| **S-310** The recorded measurements as a table of three columns | `built` | **E-010** | FR-SPEC-330, FR-CHK-370 | `RE_THREE_COLUMNS`, `ROW_SEGMENTS`, `RE_PLACEHOLDER_CELL`, `RE_BAR` | — |
+| **S-310** A row of one of the format's tables, and the recorded measurements as one | `built` | **E-010** | FR-SPEC-330, FR-CHK-370 | `RE_THREE_COLUMNS`, `COLUMNS`, `RE_PLACEHOLDER_CELL`, `RE_BAR`, `divided`, `escaped` | — |
 | **S-010** The model the viewer publishes | `built` | **E-110** | FR-VIEW-040, FR-VIEW-210, FR-VIEW-310, FR-VIEW-390, IF-VIEW-010, IF-VIEW-020, INV-SPEC-090 | `INCOMING_LABEL` | S-040, S-050 |
 | **S-020** A query over the model | `built` | **E-110** | FR-VIEW-220 | — | — |
 | **S-030** What a path and a line answer for | `built` | **E-110** | FR-VIEW-020, FR-VIEW-300 | — | — |

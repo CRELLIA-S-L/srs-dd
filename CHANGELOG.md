@@ -296,6 +296,8 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
 
 ### Fixed
 
+- The glossary's operation finds its own table after an escaped character. A meaning carrying the character a table is made of is written escaped, and the reading that counted a row divided the line at the raw one: the escaped row counted a cell that is not there, stopped being read as a row, and the table ended above it. A call after it was refused with `00-glossary.md holds no table of terms` where that row stood alone, and where it did not, a term written landed above that row rather than where the table ends. How a row is divided, how a row showing the shape of one is recognised, and the escaping a write owes a cell are now one component in the reading the recorded measurements are already found by, so the terms of a glossary, the files of checks and the measurements count a row the same way and each table says only how many cells it holds (`FR-SPEC-190`, `FR-SPEC-195`, `FR-SPEC-220`, `FR-SPEC-310`).
+
 - The installer refuses a target it cannot write into. A path inside a directory with no write bit, or on a read-only filesystem, took the whole interview and then died with a `PermissionError` traceback and exit 1 — the code reserved for a checker error in the target — leaving whatever had been copied where it fell. It now says what is wrong before anything is written and exits 2, the code for a refusal that changed nothing (`IF-CI-010`).
 
 ### Upgrade notes

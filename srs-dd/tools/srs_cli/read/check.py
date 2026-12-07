@@ -367,28 +367,54 @@ PROSE = {
 # table is found by its shape and never by the words of the heading above it,
 # which are the project's own sentence.
 RE_THREE_COLUMNS = re.compile(r"^\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*:?-{3,}:?\s*\|\s*$")
-# The fewest pieces a row of three cells leaves when it is split on the
-# character the table is made of: the empty piece before its first bar, the
-# three cells, and whatever stands after the last bar.
-ROW_SEGMENTS = 5
-# A row whose every cell is one italicised phrase: how a table that holds no
-# measurement yet shows the shape of a row, in whatever language the project
-# wrote it in. It is what the first measurement written takes the place of,
-# and it is recognised by its shape because its words are the project's.
-RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
+# How many cells this table holds, which is what a reading of it asks a line
+# for; the two other tables of the format hold two and say so themselves.
+COLUMNS = 3
+# srs-end: FR-SPEC-310, FR-SPEC-330
+
+
+# implements: FR-SPEC-190, FR-SPEC-195, FR-SPEC-220, FR-SPEC-310, FR-SPEC-330
+# A row of any of the format's tables, for the three the format has: the terms
+# of a glossary and the files of checks hold two cells, the recorded
+# measurements three. How a row is divided is one fact for all of them, and it
+# lives here because an operation may import a reading while a reading may not
+# import an operation.
+#
+# A cell carrying the character the table is made of writes it escaped, so a
+# reading that divided at the raw character counted a cell that is not there:
+# the row stopped being read as a row and the table ended above it. That is
+# what a second spelling costs — the measurements were fixed where the defect
+# was found and the glossary, written the same way, was not.
+#
 # The character the table is made of, where it divides two cells rather than
-# standing inside one: a sentence carrying it is written escaped, and a row
-# counted by the raw character is a row this would stop recognising the
-# moment such a sentence was written into it.
+# standing inside one.
 RE_BAR = re.compile(r"(?<!\\)\|")
+# A cell that is one italicised phrase: how a table holding no record yet
+# shows the shape of a row, in whatever language the project wrote it in. It
+# is what the first record written takes the place of, and it is recognised by
+# its shape because its words are the project's.
+RE_PLACEHOLDER_CELL = re.compile(r"^\*[^*\s].*\*$")
+
+
+def divided(line: str) -> list[str]:
+    """The cells of one row, stripped, or nothing at all where the line is no row."""
+    if not line.startswith("|"):
+        return []
+    return [cell.strip() for cell in RE_BAR.split(line)[1:-1]]
+
+
+def escaped(text: str) -> str:
+    """One cell's text with the character the table is made of left to the table."""
+    return text.replace("|", "\\|")
 
 
 class Row:
-    """One line of a table of three columns: whether it is a row at all, and its shape."""
+    """One line of a table of so many columns: whether it is a row at all, and its shape."""
 
-    def __init__(self, line: str) -> None:
-        """That line, as the document holds it."""
+    def __init__(self, line: str, columns: int = COLUMNS) -> None:
+        """That line as the document holds it, and how many cells its table holds."""
         self.line = line
+        self.columns = columns
 
     def __repr__(self) -> str:
         """The first cell, which is what the row is about."""
@@ -397,22 +423,28 @@ class Row:
     @property
     def cells(self) -> list[str]:
         """The line divided where the table divides it, which is at a character no cell escaped."""
-        return RE_BAR.split(self.line)
+        return divided(self.line)
 
     @property
     def is_row(self) -> bool:
-        """Whether the line is a row of three cells rather than prose or another table's row."""
-        return self.line.startswith("|") and len(self.cells) == ROW_SEGMENTS
+        """Whether the line is a row of its table's columns rather than prose or another table's row."""
+        return len(self.cells) == self.columns
 
     @property
     def named(self) -> str:
-        """What stands in its first cell, which is the requirement the measurement is of."""
-        return self.cells[1].strip() if self.is_row else ""
+        """What stands in its first cell, which is what the row is addressed by."""
+        return self.cells[0] if self.is_row else ""
 
     @property
     def shows_the_shape(self) -> bool:
         """Whether the row is the one a starter carries to show what a row looks like."""
-        return self.is_row and all(RE_PLACEHOLDER_CELL.match(cell.strip()) for cell in self.cells[1:-1])
+        return self.is_row and all(RE_PLACEHOLDER_CELL.match(cell) for cell in self.cells)
+
+
+# srs-end: FR-SPEC-190, FR-SPEC-195, FR-SPEC-220, FR-SPEC-310, FR-SPEC-330
+
+
+# implements: FR-SPEC-310, FR-SPEC-330
 
 
 class Recorded:
@@ -2493,8 +2525,8 @@ class Matrix:
             code = "<br>".join(f"`{path}`" for path in req.meta.get("code", [])) or "—"
             tests = "<br>".join(f"`{path}`" for path in req.meta.get("tests", [])) or "—"
             lines.append(
-                f"| **{req.id}** {self._cell(req.title)} | `{req.meta.get('status', '?')}` "
-                f"| {req.meta.get('verification', '?')} | {self._cell(code)} | {self._cell(tests)} |"
+                f"| **{req.id}** {escaped(req.title)} | `{req.meta.get('status', '?')}` "
+                f"| {req.meta.get('verification', '?')} | {escaped(code)} | {escaped(tests)} |"
             )
         # srs-end: INV-SPEC-090
         lines.append("")
@@ -2575,11 +2607,6 @@ class Matrix:
     def _ordered(self) -> list[Requirement]:
         """The requirements by their number, which is the order every tool here holds."""
         return sorted(self.requirements, key=lambda req: parse.id_key(req.id))
-
-    @staticmethod
-    def _cell(text: str) -> str:
-        """That text with its pipes escaped, so a title cannot break the table."""
-        return text.replace("|", "\\|")
 
 
 # srs-end: CON-SPEC-010
