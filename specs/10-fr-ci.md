@@ -689,14 +689,14 @@ The weaker form that needs no convention — a check that ends on nothing to rep
 ### FR-CI-270 — The gate refuses a file that points outside this repository
 
 ```yaml
-status: deferred
+status: implemented
 verification: T
 derives_from: []
 depends_on: [FR-CI-020]
 refines: []
 conflicts_with: []
-code: []
-tests: []
+code: [tests/points-outside.sh]
+tests: [tests/checker-rules.sh]
 created: 2026-12-03
 ```
 

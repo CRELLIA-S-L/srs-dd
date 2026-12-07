@@ -8,9 +8,9 @@ Total requirements: 595.
 | Status | Requirements |
 |---|---|
 | `draft` | 0 |
-| `deferred` | 1 |
+| `deferred` | 0 |
 | `partial` | 0 |
-| `implemented` | 590 |
+| `implemented` | 591 |
 | `superseded` | 4 |
 | `withdrawn` | 0 |
 
@@ -199,7 +199,7 @@ Total requirements: 595.
 | **FR-CI-240** A project's checks run several at a time | `implemented` | T | `srs-dd/tools/srs_cli/ops/checks.py`<br>`srs-dd/tools/srs_cli/ops/base/covers.py`<br>`srs-dd/tools/srs_cli/read/check.py`<br>`srs-dd/tools/srs_cli/ops/setting.py` | `tests/checks-smoke.sh` |
 | **FR-CI-250** A run of the checks leaves the project as it found it | `implemented` | T | `srs-dd/tools/srs_cli/ops/checks.py`<br>`srs-dd/tools/srs_cli/ops/base/repository.py` | `tests/checks-smoke.sh` |
 | **FR-CI-260** A check that passes without saying so is reported, not failed | `implemented` | T | `srs-dd/tools/srs_cli/ops/checks.py` | `tests/checks-smoke.sh` |
-| **FR-CI-270** The gate refuses a file that points outside this repository | `deferred` | T | — | — |
+| **FR-CI-270** The gate refuses a file that points outside this repository | `implemented` | T | `tests/points-outside.sh` | `tests/checker-rules.sh` |
 | **FR-DB-010** One command, and the first argument names the operation | `implemented` | T | `srs-dd/spec`<br>`srs-dd/tools/srs_cli/__init__.py`<br>`srs-dd/tools/srs_cli/base/command.py`<br>`srs-dd/tools/srs_cli/base/tools.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py` |
 | **FR-DB-020** The command reaches every operation | `implemented` | T | `srs-dd/tools/srs_cli/base/surface.py`<br>`srs-dd/tools/srs_cli/ops/arch.py`<br>`srs-dd/tools/srs_cli/ops/arch_doc.py`<br>`srs-dd/tools/srs_cli/ops/archive.py`<br>`srs-dd/tools/srs_cli/ops/areas.py`<br>`srs-dd/tools/srs_cli/ops/article.py`<br>`srs-dd/tools/srs_cli/ops/ask.py`<br>`srs-dd/tools/srs_cli/ops/base/filters.py`<br>`srs-dd/tools/srs_cli/ops/baseline.py`<br>`srs-dd/tools/srs_cli/ops/check.py`<br>`srs-dd/tools/srs_cli/ops/cite.py`<br>`srs-dd/tools/srs_cli/ops/coverage.py`<br>`srs-dd/tools/srs_cli/ops/dates.py`<br>`srs-dd/tools/srs_cli/ops/decide.py`<br>`srs-dd/tools/srs_cli/ops/decisions.py`<br>`srs-dd/tools/srs_cli/ops/define.py`<br>`srs-dd/tools/srs_cli/ops/diff.py`<br>`srs-dd/tools/srs_cli/ops/drop.py`<br>`srs-dd/tools/srs_cli/ops/gate.py`<br>`srs-dd/tools/srs_cli/ops/graph.py`<br>`srs-dd/tools/srs_cli/ops/grounds.py`<br>`srs-dd/tools/srs_cli/ops/list.py`<br>`srs-dd/tools/srs_cli/ops/measured.py`<br>`srs-dd/tools/srs_cli/ops/model.py`<br>`srs-dd/tools/srs_cli/ops/new.py`<br>`srs-dd/tools/srs_cli/ops/page.py`<br>`srs-dd/tools/srs_cli/ops/questions.py`<br>`srs-dd/tools/srs_cli/ops/renumber.py`<br>`srs-dd/tools/srs_cli/ops/rewrite.py`<br>`srs-dd/tools/srs_cli/ops/set.py`<br>`srs-dd/tools/srs_cli/ops/setting.py`<br>`srs-dd/tools/srs_cli/ops/show.py`<br>`srs-dd/tools/srs_cli/ops/suite.py`<br>`srs-dd/tools/srs_cli/ops/summary.py`<br>`srs-dd/tools/srs_cli/ops/upgrade.py`<br>`srs-dd/tools/srs_cli/ops/vocabulary.py`<br>`srs-dd/tools/srs_cli/ops/checks.py`<br>`srs-dd/tools/srs_cli/ops/unmeasured.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_reading.py`<br>`tests/engine/test_rendering.py`<br>`tests/engine/test_checking.py`<br>`tests/engine/test_acts.py` |
 | **FR-DB-030** The command names its operations | `implemented` | T | `srs-dd/tools/srs_cli/base/command.py`<br>`srs-dd/tools/srs_cli/base/registry.py` | `tests/cli-smoke.sh`<br>`tests/engine/test_command.py`<br>`tests/engine/test_registry.py` |

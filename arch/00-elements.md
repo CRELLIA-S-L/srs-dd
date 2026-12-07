@@ -189,7 +189,7 @@ The normative document on the specification format, and the starter files copied
 ```yaml
 status: built
 carries: [ci, .github/workflows/srs.yml, .githooks, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/checks.py, tools/ci_selftest.sh, tools/test_lib.sh, tests, specs/50-verification.md, ruff.toml]
-requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, FR-CI-240, IF-CI-030, INV-SPEC-180, INV-CI-010, FR-CI-250, FR-CI-260]
+requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, FR-CI-240, IF-CI-030, INV-SPEC-180, INV-CI-010, FR-CI-250, FR-CI-260, FR-CI-270]
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: `srs-dd/spec gate [--staged] [--strict]`, which the hook and the pipelines call and whose exit code is the commit's verdict, and `srs-dd/spec checks`, which runs every check the verification document registers

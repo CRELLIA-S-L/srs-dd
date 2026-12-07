@@ -197,6 +197,9 @@ jobs:
       - name: Line width
         run: tests/line-width.sh
 
+      - name: Nothing points outside this repository
+        run: tests/points-outside.sh
+
       - name: Checks name no fixed place
         run: tests/fixed-places.sh
 

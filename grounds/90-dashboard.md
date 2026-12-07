@@ -539,6 +539,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-170 | 0 | 1 | 1 |
 | FR-CI-210 | 0 | 1 | 1 |
 | FR-CI-260 | 0 | 1 | 1 |
+| FR-CI-270 | 0 | 1 | 1 |
 | FR-DB-060 | 0 | 1 | 1 |
 | FR-DB-080 | 0 | 1 | 1 |
 | FR-DB-100 | 0 | 1 | 1 |
@@ -646,4 +647,3 @@ requirements link to them, plus how many files their `code` field names.
 | INV-SPEC-220 | 0 | 1 | 1 |
 | NFR-CHK-010 | 0 | 1 | 1 |
 | NFR-VIEW-010 | 0 | 1 | 1 |
-| FR-CI-270 | 0 | 0 | 0 |

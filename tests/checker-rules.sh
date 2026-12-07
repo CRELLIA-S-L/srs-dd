@@ -1385,6 +1385,49 @@ rm -rf "$LAB5"
 passes=$((passes + 2))
 
 # srs-end: FR-CI-100
+# --- verifies: FR-CI-270 — the gate refuses a file that points outside this
+# --- repository, and leaves alone what this repository has declared as its
+# --- own.
+#
+# Run against a target of its own, for the reason the case above gives: a
+# fixture asserting that this repository passes would keep passing if the
+# declaration were emptied.
+LAB6=$WORK/srs-points
+# The answer is written outside the target: a log left inside it is a file of
+# that target on the next call, and the first refusal's own words then point
+# outside it.
+POINTS=$WORK/srs-points.err
+rm -rf "$LAB6"; mkdir -p "$LAB6/docs"
+# The target's file is composed, not written out: a fixture holding the
+# address it is about would make this file one that points outside, and the
+# check reads it like any other.
+ELSEWHERE=$(printf 'https://%s/%s/%s' github.com somebody their-app)
+printf 'Measured over %s last week.\n' "$ELSEWHERE" > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>"$POINTS" \
+    && { echo "FAIL FR-CI-270 — somebody else's project was accepted"; exit 1; }
+grep -q "has not declared as one of its own" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — refused without saying what the file points at"; exit 1; }
+grep -qF "$ELSEWHERE" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — the refusal does not name the address it found"; exit 1; }
+
+# The other half of the one obligation: a path into somebody's home
+# directory, which is where the machine a file was written on shows through.
+HOMEWARDS=$(printf '/%s/%s/work/their-app/specs' Users somebody)
+printf 'read out of %s\n' "$HOMEWARDS" > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>"$POINTS" \
+    && { echo "FAIL FR-CI-270 — a path into a home directory was accepted"; exit 1; }
+grep -qF "$HOMEWARDS" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — the refusal does not name the path it found"; exit 1; }
+
+# The same shape at an address this repository declares as its own, which is
+# what keeps the check from being a ban on addresses.
+printf 'see https://github.com/CRELLIA-S-L/srs-dd/blob/main/README.md\n' > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>&1 \
+    || { echo "FAIL FR-CI-270 — an address this repository declares was refused"; exit 1; }
+rm -rf "$LAB6"
+passes=$((passes + 3))
+
+# srs-end: FR-CI-270
 # --- verifies: FR-CHK-220 — the one rule that reads history meets a
 # --- checkout that is not a repository. The lab has no .git, so the only
 # --- thing needed is the log the rule reads first; without it the rule
