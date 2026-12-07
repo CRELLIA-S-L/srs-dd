@@ -234,6 +234,13 @@ if any("Rationale" in line for line in lines):
     sys.exit("FAIL FR-VIEW-530 - the marker was printed as part of what it opens:\n%s" % "\n".join(lines))
 if "  protects: N/A" not in lines:
     sys.exit("FAIL FR-VIEW-530 - a field the record carries nothing for was not printed absent:\n%s" % "\n".join(lines))
+# What the reading says beside a field of identifiers is said of the records
+# it keeps statuses for and of nothing else. A part leaning on a part names a
+# record of the layer, which this reading does not index, and the symbols a
+# form declares are not identifiers at all: calling either unknown is the
+# words a requirement number nobody wrote gets.
+if "  depends_on: [E-020]" not in lines:
+    sys.exit("FAIL FR-VIEW-530 - the reading says something beside a part it does not index:\n%s" % "\n".join(lines))
 FORM
 # The refusal is in the layer's own word for its records, which is the word
 # its citation refuses in.

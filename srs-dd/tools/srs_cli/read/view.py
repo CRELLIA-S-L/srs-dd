@@ -1025,13 +1025,26 @@ class Block:
         does not hold — because the status of every target is the same word
         for all but a handful of them.
         """
-        notes = [f"{rid} {self.status_of(rid)}" for rid in named if self.status_of(rid) != "implemented"]
+        held = [(rid, self.status_of(rid)) for rid in named]
+        notes = [f"{rid} {status}" for rid, status in held if status and status != "implemented"]
         return "  # {}".format(", ".join(notes)) if notes else ""
 
     def status_of(self, rid: str) -> str:
-        """The status the specification holds for that identifier, or that it holds none."""
+        """The status the specification holds for that identifier, or that it holds none, or nothing at all.
+
+        Nothing at all for a name this reading keeps no status for. A field of
+        another kind of record names a decision, a part of a layer or the
+        symbols a part declares, and each of those is a store this reading
+        does not open — so what it would say of one is what it says of a
+        requirement number nobody ever wrote, and that is a sentence a reader
+        acts on. Which names it does keep statuses for is the grammar the
+        format declares for a requirement, asked of the module that declares
+        it.
+        """
         other = self.known.get(rid)
-        return (other["status"] or "?") if other else "unknown"
+        if other:
+            return other["status"] or "?"
+        return "unknown" if check.Configuration.declared().in_text.fullmatch(rid) else ""
 
     def values(self, entry: dict, fields: tuple | list, *, extra: dict | None = None) -> dict:
         """Every field of that record this reading asked for, with how each is written.

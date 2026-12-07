@@ -2831,6 +2831,48 @@ grep -q "^  where: N/A$" $WORK/srs-view-adr.out \
 echo "view-smoke: the places a decision is realized come back absent, not as a traceback"
 # srs-end: FR-VIEW-450
 
+# --- verifies: FR-VIEW-530 — what the reading says beside a field of
+# --- identifiers is said of the records it keeps statuses for and of nothing
+# --- else. A field of another kind names a decision, a part of a layer or the
+# --- symbols a part declares, and each of those is a store this reading does
+# --- not open: a question settled by a decision the project holds read
+# --- `settled_by: [ADR-0001]  # ADR-0001 unknown`, which is the same words a
+# --- requirement number nobody ever wrote gets, and a reader acts on them.
+( cd "$NAV" && ./srs-dd/spec ask --about FR-CORE-020 <<'ASKED'
+Вопрос, улаженный решением
+
+Чем он улажен и почему именно так.
+ASKED
+) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not write a question"; cat $WORK/srs-view-noted.out; exit 1; }
+NOTED=$(grep -o 'Q-[0-9][0-9]*' $WORK/srs-view-noted.out | head -1)
+[ -n "$NOTED" ] \
+    || { echo "FAIL FR-VIEW-530 — the fixture's question answered with no identifier"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec set "$NOTED" settled_by=ADR-0001 ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not name what settled the question"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show "$NOTED" --fields settled_by ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the settled question was not read"; cat $WORK/srs-view-noted.out; exit 1; }
+grep -qxF "  settled_by: [ADR-0001]" $WORK/srs-view-noted.out \
+    || { echo "FAIL FR-VIEW-530 — the reading says something beside a decision it does not index"
+         cat $WORK/srs-view-noted.out; exit 1; }
+# And the note a reader does act on stands: a requirement named in a link
+# field that the specification holds no record for is said to be unknown,
+# which is this reading's own index answering about its own kind.
+# The number is one this lab holds no record at: its requirements run in
+# steps of ten, so a number between two of them is nobody's.
+( cd "$NAV" && ./srs-dd/spec set FR-CORE-020 depends_on=FR-CORE-995 ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not write a link to a number nobody wrote"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show FR-CORE-020 --fields depends_on ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the requirement was not read"; cat $WORK/srs-view-noted.out; exit 1; }
+grep -qxF "  depends_on: [FR-CORE-995]  # FR-CORE-995 unknown" $WORK/srs-view-noted.out \
+    || { echo "FAIL FR-VIEW-530 — a link nobody can follow is no longer said to be unknown"
+         cat $WORK/srs-view-noted.out; exit 1; }
+echo "view-smoke: a status is said beside a link only for the kind this reading keeps an index of"
+# srs-end: FR-VIEW-530
+
 # --- verifies: FR-VIEW-280 — a search says which documents it never reads,
 # --- on a hit and on a miss alike: a reader never told that four files of the
 # --- specification are out of reach concludes the search covers all of it,
