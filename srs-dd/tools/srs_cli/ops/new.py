@@ -32,11 +32,10 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Voice
+from srs_cli.ops.base import Stream, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("new")
@@ -522,7 +521,7 @@ class New:
         try:
             if args.area and not args.kind:
                 return SAYS.refuses("--area needs --type: a number runs per type within an area")
-            return Written(args.kind, args.area, sys.stdin.read(), beside=args.beside).answer()
+            return Written(args.kind, args.area, Stream().taken(), beside=args.beside).answer()
         except check.ConfigurationError as exc:
             return SAYS.refuses(str(exc))
 

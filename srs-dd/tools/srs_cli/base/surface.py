@@ -37,6 +37,20 @@ PROGRAM = "spec"
 REFUSED = 2
 
 
+# implements: IF-DB-040, IF-DB-060
+# Raised where the record is taken off the standard input and answered where a
+# call becomes an answer: the ways a record cannot be taken from that stream
+# are the same for every operation that takes one, and a guard in each of the
+# six is a property nobody can rely on. Here rather than beside either of
+# them, because this file is what an operation writes against and what the
+# command publishes (ADR-0133).
+class UnreadableInputError(Exception):
+    """The record a write takes could not be taken from the standard input."""
+
+
+# srs-end: IF-DB-040, IF-DB-060
+
+
 # implements: IF-DB-020
 # Both forms live on the answer, so that an operation cannot have one and
 # not the other: a form of every answer is what a caller binds to, and an

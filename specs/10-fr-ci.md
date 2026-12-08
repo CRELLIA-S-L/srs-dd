@@ -738,3 +738,24 @@ written, which is what makes a new hit a finding rather than noise.
 `FR-DOC-190` is the other direction of the same question: it holds a
 relative link to a file that exists, and this holds an absolute one to
 something that should not be named at all.
+
+### FR-CI-280 — A runner hands each check a standard input already at its end
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-CI-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py, tools/ci_selftest.sh]
+tests: [tests/checks-smoke.sh]
+created: 2026-12-08
+```
+
+A runner of a project's checks **shall** hand each check it starts a standard input that is already at its end.
+
+**Rationale.** A check that reads the stream it was handed is a check that waits where the stream stays open, and a run with one in it stops without failing: one such call stood nineteen hours and forty-five minutes.
+Handed a stream already at its end, the same check fails in milliseconds and names itself, which is the difference between a red run and a run nobody can read.
+
+At its end rather than closed: a closed descriptor is the first of the three `IF-DB-060` refuses, and what a runner owes a check is a stream it can read and find nothing in — `/dev/null`, which is what both runners hand over.

@@ -700,3 +700,74 @@ created: 2026-11-27
 The command **shall** name in the environment of every check it runs, as `SRS_DD_WORK`, a directory that exists, is empty and belongs to that check alone.
 
 **Rationale.** Two checks running at once collide wherever both write the same path, and this repository's own checks hold 513 distinct paths under `/tmp`, eleven of them shared by between two and nine checks. The place is handed down rather than invented by the check, because a name a check derives from its own process or from the clock is one nobody can clean up and nobody can find after a failure, while the runner knows what it started and can give each one a place and take it away again. The spelling stands in the statement rather than in a decision because a check written by somebody else in their own project is what reads this name, which makes it an interface and not an implementation.
+
+### IF-DB-040 — A write waits a bounded time for the record on its standard input
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input, that stream is not a terminal and the command runs on a POSIX system, the command **shall** refuse the call once ten seconds — or the number of seconds `SRS_DD_INPUT_WAIT` names, where the environment names it — have passed with nothing written to the stream.
+
+**Rationale.** The refusal was already written and unreachable: the six operations that take a record on the standard input read it before they resolve anything, and a stream nobody closes is one they wait on for as long as it stays open — measured at nineteen hours and forty-five minutes inside one run.
+Reading cannot tell an empty stream from one not yet closed, so the answer has to come from something other than the read.
+
+The limit is on the first character and not on the whole record: once anything has been written a writer exists, and how long it then takes to finish is its business.
+A producer that streams for four seconds is ordinary, and refusing it would be worse than the wait this requirement ends.
+
+Ten seconds, because the limit can only elapse where nothing at all has arrived: a heredoc and a file deliver their first character in hundredths of a second, so the only caller it can reach is a program that goes silent before writing, and ten seconds is a wide margin for that.
+The environment names another number so that a check can exercise the refusal without standing for the whole of it.
+
+A terminal is excluded because silence from one is a person thinking, and a POSIX system because the stream cannot be watched on Windows, where the call waits as it did before.
+
+### IF-DB-050 — A terminal is told that the record is being read from it
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-040]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/output.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input and that stream is a terminal, the command **shall** say on its error stream that it is reading the record and how to end it, before it reads.
+
+**Rationale.** A terminal is the one stream waited on without a limit, since silence from one is a person thinking rather than a stream nobody will close.
+What is left there is the appearance: a command that prints nothing and waits looks like a command that is working, and the person has no way to tell whether it wants something from them.
+One line costs nothing and is the whole of what they need, and it goes on the error stream because the answer belongs to the record.
+
+### IF-DB-060 — A standard input a record cannot be taken from is refused rather than crashed
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input and that stream is absent, holds bytes that are no text, or is to be waited on for a time that is no number of seconds, the command **shall** refuse the call and say which of the three it was.
+
+**Rationale.** The first two already happen and both answer with a traceback and the code of a command that broke: a call whose descriptor is closed outright reaches `AttributeError: 'NoneType' object has no attribute 'read'`, and one whose record carries a byte that is no text reaches `UnicodeDecodeError`.
+Neither is a fault of the caller's they can read, and a traceback is the one answer this command gives nowhere else.
+
+The third is the wait `IF-DB-040` lets the environment name, and it is here rather than there because what it has in common with the other two is the answer: nothing can be taken from the stream.
+A value nobody can read as a number of seconds, silently replaced by the one the engine carries, is a check that waits ten seconds for every refusal it exercises and says nothing about why.
+
+The three stay in one statement because a caller relies on the set rather than on any of them: these are the ways a record cannot be taken from that stream, and splitting them would leave three records none of which says that they are all of them.

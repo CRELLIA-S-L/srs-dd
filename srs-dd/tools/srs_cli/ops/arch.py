@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation, reported
-from srs_cli.ops.base import Page, Said, Voice, article
+from srs_cli.ops.base import Page, Said, Stream, Voice, article
 from srs_cli.read import arch, parse
 
 SAYS = Voice("arch")
@@ -193,7 +192,7 @@ class Arch:
     def run(cls, args: argparse.Namespace) -> Answer:
         """Write the record the call carried, or answer the reading it asked for."""
         if args.add:
-            return Drafted(args.add, sys.stdin.read()).answer()
+            return Drafted(args.add, Stream().taken()).answer()
         return cls._read(args)
 
     @classmethod

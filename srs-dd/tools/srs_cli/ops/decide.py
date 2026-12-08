@@ -39,11 +39,10 @@ from __future__ import annotations
 import argparse
 import datetime
 import re
-import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Said, Voice
+from srs_cli.ops.base import Said, Stream, Voice
 from srs_cli.read import check
 from srs_cli.read.view_model import Decisions
 
@@ -214,7 +213,7 @@ class Decide:
     def run(cls, args: argparse.Namespace) -> Answer:
         """Write what the standard input carries, or say why it was not written."""
         try:
-            return Decided(sys.stdin.read(), args.status, args.about).answer()
+            return Decided(Stream().taken(), args.status, args.about).answer()
         except check.ConfigurationError as exc:
             return SAYS.refuses(str(exc))
 

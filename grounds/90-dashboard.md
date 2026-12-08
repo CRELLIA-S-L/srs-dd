@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 263 | ARCH 89, CHK 8, CI 11, DB 12, DOC 1, GND 2, INIT 17, SKILL 66, SPEC 43, VIEW 14 |
+| 2026-Q4 | 268 | ARCH 89, CHK 8, CI 12, DB 15, DOC 2, GND 2, INIT 17, SKILL 66, SPEC 43, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-554 of 591 requirements. Weight is what stands on them: how many
+559 of 596 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -186,6 +186,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SPEC-080 | 3 | 3 | 6 |
 | FR-SPEC-310 | 3 | 3 | 6 |
 | FR-VIEW-020 | 5 | 1 | 6 |
+| IF-DB-010 | 3 | 3 | 6 |
 | INV-SPEC-030 | 3 | 3 | 6 |
 | INV-SPEC-040 | 3 | 3 | 6 |
 | INV-SPEC-070 | 2 | 4 | 6 |
@@ -211,6 +212,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-330 | 3 | 2 | 5 |
 | FR-VIEW-340 | 3 | 2 | 5 |
 | IF-ARCH-110 | 3 | 2 | 5 |
+| IF-DB-040 | 2 | 3 | 5 |
 | IF-SKILL-010 | 3 | 2 | 5 |
 | IF-SPEC-060 | 2 | 3 | 5 |
 | IF-VIEW-010 | 3 | 2 | 5 |
@@ -270,7 +272,7 @@ requirements link to them, plus how many files their `code` field names.
 | IF-ARCH-060 | 2 | 2 | 4 |
 | IF-ARCH-080 | 2 | 2 | 4 |
 | IF-ARCH-090 | 2 | 2 | 4 |
-| IF-DB-010 | 1 | 3 | 4 |
+| IF-CI-030 | 3 | 1 | 4 |
 | INV-GND-010 | 2 | 2 | 4 |
 | INV-SPEC-060 | 3 | 1 | 4 |
 | INV-SPEC-160 | 0 | 4 | 4 |
@@ -357,8 +359,8 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-530 | 0 | 3 | 3 |
 | IF-ARCH-050 | 1 | 2 | 3 |
 | IF-CI-010 | 2 | 1 | 3 |
-| IF-CI-030 | 2 | 1 | 3 |
 | IF-DB-020 | 0 | 3 | 3 |
+| IF-DB-060 | 0 | 3 | 3 |
 | INV-ARCH-010 | 2 | 1 | 3 |
 | INV-DB-020 | 0 | 3 | 3 |
 | INV-SPEC-065 | 2 | 1 | 3 |
@@ -418,6 +420,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-220 | 0 | 2 | 2 |
 | FR-CI-230 | 1 | 1 | 2 |
 | FR-CI-250 | 0 | 2 | 2 |
+| FR-CI-280 | 0 | 2 | 2 |
 | FR-GND-030 | 1 | 1 | 2 |
 | FR-GND-040 | 1 | 1 | 2 |
 | FR-GND-070 | 1 | 1 | 2 |
@@ -483,6 +486,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-VIEW-540 | 0 | 2 | 2 |
 | IF-ARCH-030 | 1 | 1 | 2 |
 | IF-DB-030 | 1 | 1 | 2 |
+| IF-DB-050 | 0 | 2 | 2 |
 | IF-GND-030 | 1 | 1 | 2 |
 | IF-SPEC-020 | 1 | 1 | 2 |
 | IF-VIEW-020 | 1 | 1 | 2 |
@@ -544,6 +548,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-DB-080 | 0 | 1 | 1 |
 | FR-DB-100 | 0 | 1 | 1 |
 | FR-DOC-065 | 0 | 1 | 1 |
+| FR-DOC-230 | 0 | 1 | 1 |
 | FR-GND-020 | 0 | 1 | 1 |
 | FR-GND-050 | 0 | 1 | 1 |
 | FR-GND-080 | 0 | 1 | 1 |

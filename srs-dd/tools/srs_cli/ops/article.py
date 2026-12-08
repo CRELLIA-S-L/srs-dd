@@ -30,10 +30,9 @@ from __future__ import annotations
 import argparse
 import datetime
 import re
-import sys
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Said, Voice
+from srs_cli.ops.base import Said, Stream, Voice
 from srs_cli.read import check
 
 SAYS = Voice("article")
@@ -246,7 +245,7 @@ class Article:
     def run(cls, args: argparse.Namespace) -> Answer:
         """Write the article, or say why it was not written."""
         try:
-            return Constitution(sys.stdin.read(), args.reason, check.Specification().project).answer()
+            return Constitution(Stream().taken(), args.reason, check.Specification().project).answer()
         except check.ConfigurationError as exc:
             return SAYS.refuses(str(exc))
 

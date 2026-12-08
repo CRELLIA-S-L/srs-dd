@@ -29,11 +29,10 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Page, Said, Voice
+from srs_cli.ops.base import Page, Said, Stream, Voice
 from srs_cli.read import check, parse
 
 SAYS = Voice("ask")
@@ -178,7 +177,7 @@ class Ask:
     def run(cls, args: argparse.Namespace) -> Answer:
         """Write what the standard input carries, or say why it was not written."""
         try:
-            return Asked(sys.stdin.read(), args.about).answer()
+            return Asked(Stream().taken(), args.about).answer()
         except check.ConfigurationError as exc:
             return SAYS.refuses(str(exc))
 

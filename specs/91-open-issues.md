@@ -644,9 +644,9 @@ What has to be settled is whether the glossary's operation is fixed the same way
 ## Q-250 — A write that reads the standard input waits on it before it refuses anything
 
 ```yaml
-status: open
+status: settled
 about: [FR-SPEC-290, IF-CI-030]
-settled_by: []
+settled_by: [ADR-0133]
 created: 2026-12-07
 ```
 

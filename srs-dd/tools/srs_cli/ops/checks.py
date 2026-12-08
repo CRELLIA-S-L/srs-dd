@@ -187,6 +187,13 @@ class Check:
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 # srs-end: FR-CI-260
+                # implements: FR-CI-280
+                # A check inherits what the run was handed unless it is given
+                # something, and a check that reads a stream nobody will close
+                # is a run that stops without failing: handed a closed one it
+                # fails in milliseconds and names itself.
+                stdin=subprocess.DEVNULL,
+                # srs-end: FR-CI-280
                 text=True,
                 check=False,
                 env={**os.environ, PLACE: str(self.place)},

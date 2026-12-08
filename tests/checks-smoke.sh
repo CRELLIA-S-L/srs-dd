@@ -477,6 +477,63 @@ rm -rf own-build
 echo "checks-smoke: only a rule the project itself declares leaves a path out of the reading"
 # srs-end: FR-CI-250
 
+# --- verifies: FR-CI-280
+# A check handed a stream somebody still holds open is a check that waits,
+# and a run with one in it stops without failing rather than failing: the
+# fixture gives the run itself such a stream and asks what the check it
+# started was handed. Made here rather than inherited, because under a runner
+# that already closes it this would pass on the stream it was given.
 cd "$ROOT"
-rm -rf "$LAB" "$TWO" "$THREE" "$FOUR"
+FIVE=${SRS_DD_WORK:-/tmp}/srs-checks-five
+rm -rf "$FIVE"
+python3 tools/srs_init.py "$FIVE" --defaults --areas CORE --grounds no --arch no --ci none >/dev/null
+mkdir -p "$FIVE/tests"
+cat > "$FIVE/tests/reads.sh" <<'CHECK'
+#!/bin/sh
+# What this check was handed is the subject: `cat` over a stream nobody has
+# brought to its end never comes back.
+cat > "$SRS_DD_WORK/seen"
+echo "reads ran"
+CHECK
+chmod +x "$FIVE/tests/reads.sh"
+( cd "$FIVE" && ./srs-dd/spec suite tests/reads.sh --covers "the one that reads its own standard input" >/dev/null )
+
+python3 - "$FIVE" <<'HELD'
+import os
+import subprocess
+import sys
+
+lab = sys.argv[1]
+read, write = os.pipe()
+try:
+    done = subprocess.run(
+        [os.path.join(lab, "srs-dd", "spec"), "checks"],
+        cwd=lab,
+        stdin=read,
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+except subprocess.TimeoutExpired:
+    print("FAIL FR-CI-280 — the run still waited after 30s: its check was handed the run's own stream")
+    raise SystemExit(1) from None
+finally:
+    os.close(read)
+    os.close(write)
+if done.returncode != 0:
+    print("FAIL FR-CI-280 — a check handed a stream at its end did not come back clean")
+    print(done.stdout + done.stderr)
+    raise SystemExit(1)
+HELD
+
+# The other runner is a script rather than an operation, and what it hands a
+# suite is read off the line that starts one: a run of this project's whole
+# set from inside one of its own checks is not something a check can do.
+grep -q '"$suite" </dev/null' tools/ci_selftest.sh \
+    || { echo "FAIL FR-CI-280 — the local runner starts a suite on the stream it was handed itself"; exit 1; }
+# srs-end: FR-CI-280
+
+cd "$ROOT"
+rm -rf "$LAB" "$TWO" "$THREE" "$FOUR" "$FIVE"
 echo "checks-smoke: every registered check runs at the declared width, past the first failure, three calls are refused, and a run that changed the project says so"

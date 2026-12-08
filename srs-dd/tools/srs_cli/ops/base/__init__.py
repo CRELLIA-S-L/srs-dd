@@ -45,7 +45,7 @@ from srs_cli.ops.base.address import Addressed, Published, Span
 from srs_cli.ops.base.filters import FILTERS, Filter
 from srs_cli.ops.base.page import Page
 from srs_cli.ops.base.repository import Repository
-from srs_cli.ops.base.said import Said
+from srs_cli.ops.base.said import Said, Stream
 from srs_cli.ops.base.voice import Voice, article
 
 __all__ = [
@@ -58,6 +58,7 @@ __all__ = [
     "Repository",
     "Said",
     "Span",
+    "Stream",
     "Voice",
     "article",
 ]

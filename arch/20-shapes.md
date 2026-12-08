@@ -468,3 +468,21 @@ A second spelling of how a row is divided is a reading that stops finding its ta
 
 It is inside the checker's part rather than beside the operations because the rule is the checker's and an operation may import a reading while a reading may not import an operation.
 The obligations the shape serves outside this part stay named by the parts that carry them: a form names what its own part is answerable for, and the three tables meet in the symbols rather than in the field above.
+
+### S-320 — The record a write takes on the standard input
+
+```yaml
+status: built
+inside: E-140
+requirements: [IF-DB-040, IF-DB-050, IF-DB-060]
+names: [Stream, UnreadableInputError]
+shape: [taken, waited]
+owns: []
+```
+
+The stream the six operations that write a record take it from: how long it is waited on, and the three ways nothing can be taken from it.
+
+**Rationale.** A form of the command rather than of the part that writes the specification, because every one of those six operations enters it and none of them owns it: the wait, the line a terminal is told and the refusals are one contract with whoever calls the command, which is this part (`IF-DB-010` is read the same way).
+The stream is watched rather than read, because a read cannot tell a stream with nothing in it from one nobody has closed, and it is watched without starting anything: a reader in a thread of its own holds the lock of the stream's buffer, and an interpreter finalised under one aborts (`ADR-0133`).
+The refusal is raised here and answered where a call becomes an answer, beside the file that would not open: both are failures no operation can be trusted to guard for itself, and the answer owed for them is the same one.
+What it does not cover is a writer that writes one character and stops.

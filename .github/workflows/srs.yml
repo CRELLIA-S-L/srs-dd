@@ -89,6 +89,9 @@ jobs:
       - name: Checks operation
         run: tests/checks-smoke.sh
 
+      - name: Standard input
+        run: tests/input-wait.sh
+
       - name: Viewer smoke
         run: tests/view-smoke.sh
 

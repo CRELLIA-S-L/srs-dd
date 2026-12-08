@@ -229,13 +229,13 @@ grep -qF 'Considered options' $WORK/rewrite.log \
 # told the caller to make and the next one would refuse.
 absent "The decision the suite rewrites" $WORK/rewrite.log
 
-# The heading that names the record holds every section under it, and a body
-# replaced there would take them with it.
+# The heading that names the record is no part of its prose: what stands
+# under it is the head the operation that wrote the record writes.
 rc=0
 printf 'nothing\n' | ./srs-dd/spec rewrite "$adr" "$adr — The decision the suite rewrites" > $WORK/rewrite.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — the whole of a decision was replaced through its own heading"; exit 1; }
-grep -qF 'name one of them' $WORK/rewrite.log \
-    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading holds the sections"; cat $WORK/rewrite.log; exit 1; }
+grep -qF 'the head' $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading carries the record's head"; cat $WORK/rewrite.log; exit 1; }
 
 # Nothing on the standard input is a deletion and not a rewriting, here as well.
 cksum_before=$(cksum < "$file")
@@ -244,6 +244,55 @@ printf '' | ./srs-dd/spec rewrite "$adr" "Consequences" > $WORK/rewrite.log 2>&1
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section of a decision was emptied"; exit 1; }
 [ "$(cksum < "$file")" = "$cksum_before" ] \
     || { echo "FAIL FR-SPEC-230 — a refused rewriting changed the decision"; exit 1; }
+./srs-dd/spec check > $WORK/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the specification does not pass after a decision was rewritten"; cat $WORK/rewrite.log; exit 1; }
+# srs-end: FR-SPEC-230
+
+# verifies: FR-SPEC-230
+# A section standing above subsections has prose of its own, and those
+# subsections are other parts of the same record: writing one leaves the
+# others where they stood. Before this the one section of such a record that
+# no operation could reach was the one that says what was decided, because
+# every record of that shape carries its steps and its costs under it.
+printf 'The decision whose outcome carries subsections\n\n## Context and problem statement\n\nSomething had to be chosen.\n\n## Decision outcome\n\nThe first, as written when the record was made.\n\n### How it works\n\nIn steps that must not move.\n\n### Consequences\n\nAnd a cost that must not move either.\n' \
+    | ./srs-dd/spec decide --status accepted --about FR-CORE-020 > $WORK/rewrite-decide.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — the lab has no decision carrying subsections"; cat $WORK/rewrite-decide.log; exit 1; }
+deep=$(grep -o 'ADR-[0-9]\{4\}' $WORK/rewrite-decide.log | head -1)
+[ -n "$deep" ] || { echo "FAIL FR-SPEC-230 — the operation that records a decision named none"; exit 1; }
+deepfile=$(grep -rl "^# $deep — " specs/adr)
+printf 'The first, and this body was written through the operation.\n' \
+    | ./srs-dd/spec rewrite "$deep" "Decision outcome" > $WORK/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — a section standing above subsections was not written"; cat $WORK/rewrite.log; exit 1; }
+grep -qF 'The first, and this body was written through the operation.' "$deepfile" \
+    || { echo "FAIL FR-SPEC-230 — the section does not carry what was written"; cat "$deepfile"; exit 1; }
+grep -qF 'The first, as written when the record was made.' "$deepfile" \
+    && { echo "FAIL FR-SPEC-230 — the body that was replaced is still there"; cat "$deepfile"; exit 1; }
+for kept in '### How it works' 'In steps that must not move.' '### Consequences' 'And a cost that must not move either.'; do
+    grep -qF "$kept" "$deepfile" \
+        || { echo "FAIL FR-SPEC-230 — a body written above subsections took '$kept' with it"; cat "$deepfile"; exit 1; }
+done
+# A subsection is still a section of its own, named as the record spells it.
+printf 'In steps nobody typed into the file.\n' \
+    | ./srs-dd/spec rewrite "$deep" "How it works" > $WORK/rewrite.log 2>&1 \
+    || { echo "FAIL FR-SPEC-230 — a subsection of a decision was not written"; cat $WORK/rewrite.log; exit 1; }
+grep -qF 'In steps nobody typed into the file.' "$deepfile" \
+    || { echo "FAIL FR-SPEC-230 — the subsection does not carry what was written"; cat "$deepfile"; exit 1; }
+# And a heading the record does not carry is answered with that section among
+# the ones this operation writes, where before it was named by none of them.
+rc=0
+printf 'nothing\n' | ./srs-dd/spec rewrite "$deep" "No heading of this shape" > $WORK/rewrite.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — a section the decision does not carry was written"; exit 1; }
+grep -qF 'Decision outcome' $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — a section standing above subsections is not among the ones it would write"; cat $WORK/rewrite.log; exit 1; }
+# The heading that names the record stays out of reach, and the head it
+# carries survives every one of those writes.
+rc=0
+printf 'nothing\n' | ./srs-dd/spec rewrite "$deep" "$deep — The decision whose outcome carries subsections" > $WORK/rewrite.log 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-SPEC-230 — the head of a decision was replaced through its own heading"; exit 1; }
+grep -qF 'the head' $WORK/rewrite.log \
+    || { echo "FAIL FR-SPEC-230 — the refusal does not say that the heading carries the record's head"; cat $WORK/rewrite.log; exit 1; }
+./srs-dd/spec decisions | grep -qF "$deep — The decision whose outcome carries subsections (accepted)" \
+    || { echo "FAIL FR-SPEC-230 — the head did not survive the writes"; ./srs-dd/spec decisions; exit 1; }
 ./srs-dd/spec check > $WORK/rewrite.log 2>&1 \
     || { echo "FAIL FR-SPEC-230 — the specification does not pass after a decision was rewritten"; cat $WORK/rewrite.log; exit 1; }
 # srs-end: FR-SPEC-230

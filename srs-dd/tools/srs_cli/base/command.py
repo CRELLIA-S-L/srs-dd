@@ -14,7 +14,7 @@ import argparse
 
 from srs_cli.base.output import PROGRAM, Output
 from srs_cli.base.registry import Loader, Registry
-from srs_cli.base.surface import REFUSED, Answer
+from srs_cli.base.surface import REFUSED, Answer, UnreadableInputError
 
 
 class RefusalError(Exception):
@@ -132,6 +132,15 @@ class Command:
             return Answer(text=str(refusal).rstrip("\n"), severity=REFUSED)
         try:
             answer = args.operation_object.run(args)
+        # implements: IF-DB-040, IF-DB-060
+        # Beside the file that would not open, and for the same reason: the
+        # record a write takes on the standard input is taken before anything
+        # is opened, so a stream it cannot be taken from is a refusal that
+        # changed nothing, and the six operations that take one would
+        # otherwise have answered it six times.
+        except UnreadableInputError as unreadable:
+            answer = Answer(aside=f"{PROGRAM} {args.operation}: {unreadable}", severity=REFUSED)
+        # srs-end: IF-DB-040, IF-DB-060
         except OSError as failure:
             answer = Unwritable(args.operation, failure).answer()
         return Answer(text=answer.to_json(), severity=answer.severity) if args.json else answer

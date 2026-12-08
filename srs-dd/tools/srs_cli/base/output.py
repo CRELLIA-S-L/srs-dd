@@ -51,6 +51,17 @@ class Output:
 
     # srs-end: FR-INIT-130, FR-INIT-440
 
+    # implements: IF-DB-050
+    # Beside the answer rather than in it: a caller redirecting the answer
+    # into a file would otherwise find this line in the file, and the person
+    # it is for would not see it at all. Flushed, because what it says is
+    # about something that has not happened yet.
+    def beside(self, text: str) -> None:
+        """Say something the person needs before the answer exists, where the answer is not."""
+        print(f"{PROGRAM}: {text}", file=self.err, flush=True)
+
+    # srs-end: IF-DB-050
+
     # implements: FR-DB-050
     # Prefixed with the program's name because a problem is the command
     # speaking about itself, where the answer is the operation speaking

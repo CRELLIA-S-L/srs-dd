@@ -29,11 +29,10 @@ from __future__ import annotations
 
 import argparse
 import re
-import sys
 from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
-from srs_cli.ops.base import Addressed, Voice, article
+from srs_cli.ops.base import Addressed, Stream, Voice, article
 from srs_cli.read import check, parse
 
 SAYS = Voice("rewrite")
@@ -224,6 +223,10 @@ class Section:
         # the last section of a document ends at the end of the file, and a
         # section whose body is empty ends on the line after its heading.
         self.ends: int | None = None
+        # And where the next heading of any depth stands, which is where this
+        # section's own prose ends: a section standing above subsections has
+        # prose of its own above them.
+        self.closes: int | None = None
 
     def __repr__(self) -> str:
         """The heading, which is what a call addresses it by."""
@@ -232,6 +235,10 @@ class Section:
     def body(self, held: int) -> slice:
         """The lines this section's body stands in, in a document of that many lines."""
         return slice(self.at + 1, self.ends if self.ends is not None else held)
+
+    def prose(self, held: int) -> slice:
+        """The lines of this section's own prose, which end wherever the next heading stands."""
+        return slice(self.at + 1, self.closes if self.closes is not None else held)
 
 
 class Document:
@@ -287,12 +294,39 @@ class Document:
             for section in found:
                 if section.ends is None and section.depth >= depth:
                     section.ends = index
+            if found:
+                found[-1].closes = index
             found.append(Section(marked.group(2), index, depth))
         return found
 
+    @property
+    def is_record(self) -> bool:
+        """Whether a call reaches this file by a record's identifier rather than by a document's name."""
+        return self.named not in check.PROSE
+
+    # implements: FR-SPEC-230
+    def body(self, lines: list[str], section: Section) -> slice:
+        """The lines this operation would replace for that section of this file.
+
+        In a record it is that section's own prose: a record words its own
+        sections, and one standing above subsections carries prose above them
+        which is written while they stay where they stood, because they are
+        other parts of the same record. The record of a choice is of that
+        shape — what was decided, then how it works and what it costs under
+        it — so refusing the section above them left the one section that
+        says what was decided reachable by nothing.
+
+        In a document the body runs to the next heading at this depth or
+        above, and one made of sections is refused rather than replaced: the
+        document's own first heading holds every section of it.
+        """
+        return section.prose(len(lines)) if self.is_record else section.body(len(lines))
+
+    # srs-end: FR-SPEC-230
+
     def holds(self, lines: list[str], section: Section) -> str | None:
         """What an operation of its own writes in that body, or nothing."""
-        body = lines[section.body(len(lines))]
+        body = lines[self.body(lines, section)]
         if any(RE_ROW.match(line) for line in body):
             return "a table, which the operation that writes its rows writes"
         return None
@@ -328,7 +362,7 @@ class Replaced:
         refused = self._refused(lines, held, section)
         if refused is not None:
             return SAYS.refuses(f"{self.heading} of {self.document.spoken} {refused}")
-        ends = section.body(len(lines)).stop
+        ends = self.document.body(lines, section).stop
         kept = [*lines[: section.at + 1], "", *self.text.split("\n"), ""]
         self.document.path.write_text("\n".join([*kept, *lines[ends:]]).rstrip("\n") + "\n", encoding="utf-8")
         # implements: INV-SPEC-190
@@ -344,7 +378,17 @@ class Replaced:
         the listing a wrong heading is answered with is this same question
         asked of every section the document carries.
         """
-        body = section.body(len(lines))
+        # implements: FR-SPEC-230
+        # The heading that names a record is no part of its prose: what stands
+        # under it is the head written by the operation that wrote the record,
+        # and the sections of its prose stand under that.
+        if self.document.is_record and held and section is held[0]:
+            return (
+                "names the record itself: what stands under it is the head of the record "
+                "rather than prose this operation writes"
+            )
+        # srs-end: FR-SPEC-230
+        body = self.document.body(lines, section)
         inside = [other.heading for other in held if body.start <= other.at < body.stop]
         if inside:
             return (
@@ -421,7 +465,7 @@ class Rewrite:
     @classmethod
     def _read(cls, args: argparse.Namespace) -> Answer:
         """What the call addressed: a record of the specification, or a document of its prose."""
-        said = sys.stdin.read()
+        said = Stream().taken()
         if args.identifier in check.PROSE:
             return Replaced(Document.prose(args.identifier, check.HERE), args.part, said).answer()
         # implements: IF-SPEC-040

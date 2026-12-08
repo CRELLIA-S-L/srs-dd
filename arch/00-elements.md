@@ -126,7 +126,7 @@ The procedures an agent follows — the everyday loop, authoring, auditing, harv
 ```yaml
 status: built
 carries: [README.md, CONTRIBUTING.md, docs]
-requirements: [FR-DOC-010, FR-DOC-020, FR-DOC-030, FR-DOC-040, FR-DOC-050, FR-DOC-060, FR-DOC-065, FR-DOC-070, FR-DOC-080, FR-DOC-090, FR-DOC-100, FR-DOC-110, FR-DOC-120, FR-DOC-130, FR-DOC-140, FR-DOC-150, FR-DOC-160, FR-DOC-170, FR-DOC-180, FR-DOC-190, FR-DOC-200, FR-DOC-210, IF-SKILL-010, INV-SPEC-070, FR-DOC-220, INV-SPEC-180, INV-SPEC-210]
+requirements: [FR-DOC-010, FR-DOC-020, FR-DOC-030, FR-DOC-040, FR-DOC-050, FR-DOC-060, FR-DOC-065, FR-DOC-070, FR-DOC-080, FR-DOC-090, FR-DOC-100, FR-DOC-110, FR-DOC-120, FR-DOC-130, FR-DOC-140, FR-DOC-150, FR-DOC-160, FR-DOC-170, FR-DOC-180, FR-DOC-190, FR-DOC-200, FR-DOC-210, IF-SKILL-010, INV-SPEC-070, FR-DOC-220, INV-SPEC-180, INV-SPEC-210, FR-DOC-230]
 depends_on: []
 interface: read by a person; nothing calls it
 ```
@@ -189,7 +189,7 @@ The normative document on the specification format, and the starter files copied
 ```yaml
 status: built
 carries: [ci, .github/workflows/srs.yml, .githooks, srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/ops/checks.py, tools/ci_selftest.sh, tools/test_lib.sh, tests, specs/50-verification.md, ruff.toml]
-requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, FR-CI-240, IF-CI-030, INV-SPEC-180, INV-CI-010, FR-CI-250, FR-CI-260, FR-CI-270]
+requirements: [FR-ARCH-170, FR-CI-010, FR-CI-020, FR-CI-030, FR-CI-040, FR-CI-050, FR-CI-060, FR-CI-080, FR-CI-090, FR-CI-100, FR-CI-110, FR-CI-120, FR-CI-130, FR-GND-310, FR-GND-370, INV-SPEC-100, INV-SPEC-110, FR-CI-160, FR-GND-570, FR-ARCH-300, FR-CI-180, FR-CI-170, FR-CI-190, FR-CI-200, FR-CI-210, FR-CI-220, FR-CI-230, FR-CI-240, IF-CI-030, INV-SPEC-180, INV-CI-010, FR-CI-250, FR-CI-260, FR-CI-270, FR-CI-280]
 protects: [INV-SPEC-100, INV-SPEC-110]
 depends_on: [E-010, E-050, E-060]
 interface: `srs-dd/spec gate [--staged] [--strict]`, which the hook and the pipelines call and whose exit code is the commit's verdict, and `srs-dd/spec checks`, which runs every check the verification document registers
@@ -222,7 +222,7 @@ Projects the layer as a document a person reads, and as a page beside the specif
 ```yaml
 status: built
 carries: [srs-dd/spec, srs-dd/tools/srs_cli/ops/base, srs-dd/tools/srs_cli/__init__.py, srs-dd/tools/srs_cli/base/__init__.py, srs-dd/tools/srs_cli/read/__init__.py, srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/base/output.py, srs-dd/tools/srs_cli/base/registry.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/tools.py, srs-dd/tools/srs_cli/ops/__init__.py, srs-dd/tools/srs_cli/ops/arch.py, srs-dd/tools/srs_cli/ops/arch_doc.py, srs-dd/tools/srs_cli/ops/check.py, srs-dd/tools/srs_cli/ops/cite.py, srs-dd/tools/srs_cli/ops/coverage.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/graph.py, srs-dd/tools/srs_cli/ops/grounds.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/model.py, srs-dd/tools/srs_cli/ops/decisions.py, srs-dd/tools/srs_cli/ops/page.py, srs-dd/tools/srs_cli/ops/questions.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/vocabulary.py]
-requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, FR-DB-100, IF-DB-010, IF-DB-020, IF-DB-030, INV-DB-010, INV-DB-020, NFR-DB-010, INV-SPEC-220]
+requirements: [FR-DB-010, FR-DB-020, FR-DB-030, FR-DB-040, FR-DB-050, FR-DB-060, FR-DB-070, FR-DB-080, FR-DB-100, IF-DB-010, IF-DB-020, IF-DB-030, INV-DB-010, INV-DB-020, NFR-DB-010, INV-SPEC-220, IF-DB-040, IF-DB-050, IF-DB-060]
 protects: [IF-DB-010, IF-DB-020, IF-DB-030]
 depends_on: [E-010, E-020, E-030, E-040, E-050, E-060, E-090, E-110, E-130]
 interface: one executable, `srs-dd/spec <operation> [arguments]`, with the exit codes `IF-DB-010` publishes and a machine-readable form of every answer; entered by a module through `srs_cli.base.surface` — the published type `Operation` and the declaration `operation` that gives it, the `Answer` and the `reported` that makes one of a reading's report — and, for the one operation that has to put something in front of the person before its answer exists, through the writing's own `say` and `ask` (`ADR-0095`); reached by a path rather than by a name on `PATH`

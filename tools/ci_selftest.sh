@@ -70,11 +70,17 @@ for suite in tests/*.sh; do
     # it comparing against a state that legitimately moved.
     [ -f "$index" ] && cksum < "$index" > "$tmpdir/index.before"
     bytecode_before=$(find tools srs-dd/tools -type d -name __pycache__ | sort)
-    if ! "$suite" >"$tmpdir/$name.log" 2>&1; then
+    # implements: FR-CI-280
+    # The stream is closed before the suite starts: a suite that reads it
+    # fails at once rather than standing on a stream this run was handed and
+    # nobody will close — which is how one call of one suite held a run here
+    # for nineteen hours and forty-five minutes.
+    if ! "$suite" </dev/null >"$tmpdir/$name.log" 2>&1; then
         echo "ci-selftest: $name FAILED; last output:" >&2
         tail -20 "$tmpdir/$name.log" >&2
         exit 1
     fi
+    # srs-end: FR-CI-280
     if [ -f "$tmpdir/index.before" ] && [ "$name" != "spec-check" ]; then
         cksum < "$index" > "$tmpdir/index.after"
         if ! cmp -s "$tmpdir/index.before" "$tmpdir/index.after"; then

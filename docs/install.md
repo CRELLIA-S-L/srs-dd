@@ -86,6 +86,12 @@ Standing engineering principles of this project. Every plan and every diff is ch
 <what it obliges, in a sentence or two.>
 ```
 
+## The record a write takes on the standard input
+
+The operations that write a record — `new`, `ask`, `decide`, `article`, `rewrite` and `arch --add` — take it on the standard input, as a heredoc or through a pipe.
+A call that carries nothing is refused once ten seconds have passed with nothing written to that stream, so a heredoc somebody left off is answered rather than waited on; `SRS_DD_INPUT_WAIT` names another number of seconds for a check that has reason to.
+That limit holds on a POSIX system only. On Windows the stream cannot be watched, so such a call waits on it as it did before — until whatever holds it open closes it.
+
 ## Manual fallback
 
 Copy into your repository, by hand:

@@ -488,3 +488,22 @@ Every list of this repository's tools or procedures — the rows of the landing 
 A reader who copies the framework by hand from that list gets a tool short, and one who learns the repository from the map does not learn that the evaluation tools exist.
 The procedures' lists had the same shape and were checked by nobody but `FR-DOC-160`, which holds one table of them. The lists stay prose for the reader; the suite reads the directory and the installer's tuple, so a tool added there is asked of each list on the day it lands.
 The removal lists in `docs/upgrade.md` joined on 2026-10-06, found by the audit before the 0.22.0 baseline: a reader following them to drop a layer leaves behind whatever the sentence forgot, and that sentence had to be corrected by hand twice in one release — once for the document command, once for the two procedures the layer gained.
+
+### FR-DOC-230 — The installation document says where the input limit does not hold
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [IF-DB-040]
+refines: []
+conflicts_with: []
+code: [docs/install.md]
+tests: []
+created: 2026-12-08
+```
+
+`docs/install.md` **shall** say that the time limit on the standard input holds on a POSIX system only, and that on Windows an operation waits on that stream as it did before.
+
+**Rationale.** A limit that holds on one platform and not on another is the kind of difference somebody meets rather than reads, and they meet it as a command that hangs on the machine where it was supposed to refuse.
+The installation document is where what a project takes on is written, and the platform it runs on belongs with the version of Python and the standard library alone.
