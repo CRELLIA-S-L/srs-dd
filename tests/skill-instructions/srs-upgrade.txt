@@ -32,3 +32,15 @@ inside an example
 
 # what a note asks of the project's own files (FR-SKILL-1020)
 before any check of the specification runs
+
+# the rules the run replaced are read again (FR-SKILL-1023)
+rules this run replaced
+by what the files now say
+
+# a call to a retired file is moved to the operation (FR-SKILL-1025)
+no longer ships
+move each call to the
+
+# a retired file is deleted once nothing calls it (FR-SKILL-1028)
+once nothing calls them
+name every file deleted

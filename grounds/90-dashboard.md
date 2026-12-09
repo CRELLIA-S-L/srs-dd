@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 268 | ARCH 89, CHK 8, CI 12, DB 15, DOC 2, GND 2, INIT 17, SKILL 66, SPEC 43, VIEW 14 |
+| 2026-Q4 | 271 | ARCH 89, CHK 8, CI 12, DB 15, DOC 2, GND 2, INIT 17, SKILL 69, SPEC 43, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-559 of 596 requirements. Weight is what stands on them: how many
+562 of 599 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -321,9 +321,11 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-300 | 2 | 1 | 3 |
 | FR-INIT-310 | 2 | 1 | 3 |
 | FR-INIT-340 | 2 | 1 | 3 |
+| FR-INIT-460 | 2 | 1 | 3 |
 | FR-SKILL-060 | 1 | 2 | 3 |
 | FR-SKILL-070 | 1 | 2 | 3 |
 | FR-SKILL-1010 | 0 | 3 | 3 |
+| FR-SKILL-1023 | 2 | 1 | 3 |
 | FR-SKILL-110 | 1 | 2 | 3 |
 | FR-SKILL-130 | 2 | 1 | 3 |
 | FR-SKILL-180 | 2 | 1 | 3 |
@@ -443,8 +445,10 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-160 | 1 | 1 | 2 |
 | FR-INIT-180 | 1 | 1 | 2 |
 | FR-INIT-220 | 0 | 2 | 2 |
+| FR-INIT-405 | 1 | 1 | 2 |
 | FR-INIT-440 | 0 | 2 | 2 |
 | FR-INIT-450 | 1 | 1 | 2 |
+| FR-SKILL-1025 | 1 | 1 | 2 |
 | FR-SKILL-1040 | 0 | 2 | 2 |
 | FR-SKILL-190 | 1 | 1 | 2 |
 | FR-SKILL-260 | 1 | 1 | 2 |
@@ -585,13 +589,12 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-380 | 0 | 1 | 1 |
 | FR-INIT-390 | 0 | 1 | 1 |
 | FR-INIT-400 | 0 | 1 | 1 |
-| FR-INIT-405 | 0 | 1 | 1 |
 | FR-INIT-410 | 0 | 1 | 1 |
 | FR-INIT-430 | 0 | 1 | 1 |
-| FR-INIT-460 | 0 | 1 | 1 |
 | FR-INIT-470 | 0 | 1 | 1 |
 | FR-SKILL-1000 | 0 | 1 | 1 |
 | FR-SKILL-1020 | 0 | 1 | 1 |
+| FR-SKILL-1028 | 0 | 1 | 1 |
 | FR-SKILL-1030 | 0 | 1 | 1 |
 | FR-SKILL-140 | 0 | 1 | 1 |
 | FR-SKILL-150 | 0 | 1 | 1 |

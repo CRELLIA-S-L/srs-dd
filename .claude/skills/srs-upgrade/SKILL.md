@@ -34,11 +34,27 @@ There is no clone to keep around and no address to look up.
    srs-dd/spec upgrade --yes
    ```
 
-4. **Carry out what the notes asked of this project's own files.**
+4. **Read again the rules this run replaced.**
+   The run has just rewritten the procedures under `.claude/skills/srs-*` and the region of `AGENTS.md` — this procedure among them, and the rules of working in this project that you loaded before the run started.
+   From here on the text you are holding is a version the project no longer carries: open the region of `AGENTS.md` and this file again, and carry out the rest of this upgrade, and the work after it, by what the files now say.
+   The steps a release adds land after the apply, so a run that goes on from what it loaded is the run that skips them.
+
+5. **Carry out what the notes asked of this project's own files.**
    An upgrade writes `srs-dd/`, the procedures and the region of the guide, and nothing else; where a note asks for a change in a file it does not write — this project's configuration, its hook, one of its pipelines — make that change now, before any check of the specification runs.
    Reading a note out is not carrying it out, and where the file is the configuration the refreshed engine cannot read, every reading refuses: the check that would have caught it never runs.
 
-5. **Commit the result** together with every generated file the refreshed checkers rewrite — `specs/90-traceability.md`, and `grounds/90-dashboard.md` and `arch/90-map.md` where the project carries those layers: the gate compares each of them with what git holds, and on a project with all three it refused for the two nobody staged. `srs-dd/spec gate` names the file it refused for; run it until it passes.
+6. **Move every call to a file this version no longer ships.**
+   The report names the framework's own files the new version retired, and leaves them where they stand: `SRS-DD-ART-030` reserves deleting a file this run did not write, and a call of the project's may still reach one.
+   Search the project's own files for each of those paths — the hook, the pipelines, the scripts, the commands — and move each call to the `srs-dd/spec` operation that performs what that file did.
+   A retired file left in place is not inert: on a project of two hundred and forty requirements the retired viewer still answered about every one of them, and the retired gate ran the checkers of its own version and rewrote the generated files, refusing in its own name.
+
+7. **Delete the retired files once nothing calls them.**
+   Search for each of those paths again; where nothing in the project reaches it, delete the file, and name every file deleted in what you report, so that the maintainer can put one back.
+   Deleting a file this run did not write is the one act here `SRS-DD-ART-030` reserves, so name the files and ask before any of them goes — each run, not once per session.
+   The order is the whole of it: a file still called is a file whose deletion breaks the caller.
+   Where a call is left that you could not move, the file stays, and the report says which one and why.
+
+8. **Commit the result** together with every generated file the refreshed checkers rewrite — `specs/90-traceability.md`, and `grounds/90-dashboard.md` and `arch/90-map.md` where the project carries those layers: the gate compares each of them with what git holds, and on a project with all three it refused for the two nobody staged. `srs-dd/spec gate` names the file it refused for; run it until it passes.
 
 ## What it does and does not touch
 
