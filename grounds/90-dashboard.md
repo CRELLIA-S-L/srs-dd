@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 272 | ARCH 89, CHK 8, CI 12, DB 15, DOC 2, GND 2, INIT 17, SKILL 69, SPEC 44, VIEW 14 |
+| 2026-Q4 | 274 | ARCH 89, CHK 8, CI 12, DB 15, DOC 2, GND 2, INIT 17, SKILL 71, SPEC 44, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-563 of 600 requirements. Weight is what stands on them: how many
+565 of 602 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -105,9 +105,9 @@ requirements link to them, plus how many files their `code` field names.
 | FR-ARCH-780 | 17 | 2 | 19 |
 | IF-ARCH-010 | 17 | 1 | 18 |
 | INV-SPEC-190 | 3 | 15 | 18 |
+| NFR-SPEC-010 | 4 | 14 | 18 |
 | INV-SPEC-180 | 0 | 17 | 17 |
-| NFR-SPEC-010 | 4 | 13 | 17 |
-| CON-SPEC-030 | 2 | 13 | 15 |
+| CON-SPEC-030 | 2 | 14 | 16 |
 | FR-CI-020 | 10 | 4 | 14 |
 | FR-SKILL-980 | 0 | 14 | 14 |
 | FR-ARCH-410 | 12 | 1 | 13 |
@@ -200,6 +200,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-INIT-110 | 3 | 2 | 5 |
 | FR-SKILL-050 | 3 | 2 | 5 |
 | FR-SKILL-090 | 3 | 2 | 5 |
+| FR-SKILL-1050 | 1 | 4 | 5 |
 | FR-SKILL-220 | 2 | 3 | 5 |
 | FR-SKILL-250 | 1 | 4 | 5 |
 | FR-SKILL-380 | 2 | 3 | 5 |
@@ -219,6 +220,7 @@ requirements link to them, plus how many files their `code` field names.
 | INV-GND-030 | 4 | 1 | 5 |
 | INV-SPEC-130 | 1 | 4 | 5 |
 | NFR-SPEC-020 | 4 | 1 | 5 |
+| CON-SKILL-010 | 0 | 4 | 4 |
 | FR-ARCH-1025 | 0 | 4 | 4 |
 | FR-ARCH-260 | 2 | 2 | 4 |
 | FR-ARCH-320 | 2 | 2 | 4 |
@@ -254,6 +256,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-160 | 3 | 1 | 4 |
 | FR-SKILL-210 | 1 | 3 | 4 |
 | FR-SKILL-270 | 1 | 3 | 4 |
+| FR-SKILL-290 | 2 | 2 | 4 |
 | FR-SKILL-330 | 2 | 2 | 4 |
 | FR-SKILL-390 | 0 | 4 | 4 |
 | FR-SKILL-430 | 3 | 1 | 4 |
@@ -331,13 +334,13 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-180 | 2 | 1 | 3 |
 | FR-SKILL-240 | 0 | 3 | 3 |
 | FR-SKILL-280 | 0 | 3 | 3 |
-| FR-SKILL-290 | 1 | 2 | 3 |
 | FR-SKILL-360 | 1 | 2 | 3 |
 | FR-SKILL-385 | 0 | 3 | 3 |
 | FR-SKILL-400 | 1 | 2 | 3 |
 | FR-SKILL-520 | 2 | 1 | 3 |
 | FR-SKILL-530 | 2 | 1 | 3 |
 | FR-SKILL-550 | 2 | 1 | 3 |
+| FR-SKILL-580 | 2 | 1 | 3 |
 | FR-SKILL-760 | 1 | 2 | 3 |
 | FR-SKILL-830 | 2 | 1 | 3 |
 | FR-SKILL-890 | 2 | 1 | 3 |
@@ -458,7 +461,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-420 | 0 | 2 | 2 |
 | FR-SKILL-460 | 0 | 2 | 2 |
 | FR-SKILL-570 | 1 | 1 | 2 |
-| FR-SKILL-580 | 1 | 1 | 2 |
 | FR-SKILL-660 | 0 | 2 | 2 |
 | FR-SKILL-750 | 1 | 1 | 2 |
 | FR-SKILL-780 | 0 | 2 | 2 |

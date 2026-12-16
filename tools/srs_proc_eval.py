@@ -42,6 +42,8 @@ import shutil
 import subprocess
 import sys
 
+from srs_eval_lab import copied
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENARIOS = os.path.join(ROOT, "tests", "eval", "scenarios")
 SAVE_DIR = os.path.join(ROOT, ".srs-eval")
@@ -164,7 +166,17 @@ def run_agent(scenario, baseline=False):
         "--max-turns", str(scenario["max_turns"]), "--no-session-persistence",
         "--allowedTools", allowed,
     ]
-    run = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
+    # implements: FR-SKILL-1050, CON-SKILL-010
+    # The run is given a copy of this project for itself: what a measurement
+    # does is the thing being measured, so it cannot also be the thing being
+    # trusted, and the tool list a client is handed is a fence somebody
+    # widens. The copy goes away with the directory it was made under.
+    lab = copied(ROOT)
+    try:
+        run = subprocess.run(command, capture_output=True, text=True, cwd=lab)
+    finally:
+        shutil.rmtree(lab.parent, ignore_errors=True)
+    # srs-end: FR-SKILL-1050, CON-SKILL-010
     events = []
     for line in run.stdout.split("\n"):
         line = line.strip()

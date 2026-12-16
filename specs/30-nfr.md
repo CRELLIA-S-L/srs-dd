@@ -11,7 +11,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, tools/srs_init.py, tools/srs_release.py, srs-dd/tools/srs_cli/read/arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/view.py]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, tools/srs_init.py, tools/srs_release.py, srs-dd/tools/srs_cli/read/arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/view.py, tools/srs_eval_lab.py]
 tests: []
 created: 2026-08-07
 ```

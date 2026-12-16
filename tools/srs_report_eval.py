@@ -26,6 +26,8 @@ import shutil
 import subprocess
 import sys
 
+from srs_eval_lab import copied
+
 sys.dont_write_bytecode = True
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tests", "eval", "report-tasks.txt")
@@ -149,7 +151,16 @@ def ask(prompt, max_turns, tools=None):
                "--max-turns", str(max_turns), "--no-session-persistence"]
     if tools:
         command += ["--allowedTools", tools]
-    run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    # implements: FR-SKILL-1050, CON-SKILL-010
+    # A copy for the run. This measurement hands the client no fence at all
+    # where its caller named none, so the project it was started from is out
+    # of reach by where the run stands and not by what it was permitted.
+    lab = copied(ROOT)
+    try:
+        run = subprocess.run(command, cwd=lab, capture_output=True, text=True)
+    finally:
+        shutil.rmtree(lab.parent, ignore_errors=True)
+    # srs-end: FR-SKILL-1050, CON-SKILL-010
     if run.returncode != 0:
         return None, None, "claude exited %d: %s" % (run.returncode, run.stderr.strip()[:200])
     events = []

@@ -24,6 +24,7 @@ import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "srs-dd", "tools"))
 from srs_cli.read import parse as srs_parse  # noqa: E402
+from srs_eval_lab import copied  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUESTIONS = os.path.join(ROOT, "tests", "eval", "citation-questions.txt")
@@ -170,9 +171,18 @@ def ask(question, max_turns):
         "--allowedTools", "Read,Grep,Glob,Bash(python3 tools/*),Bash(srs-dd/spec:*),"
                           "Bash(python3 srs-dd/spec:*)",
     ]
-    run = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
+    # implements: FR-SKILL-1050, CON-SKILL-010
+    # A copy for the run, as the other two measurements take one. The
+    # readings this tool makes of the project itself stay where the project
+    # is: they are the harness asking, not the instance under measurement.
+    lab = copied(ROOT)
+    try:
+        run = subprocess.run(command, capture_output=True, text=True, cwd=lab)
+    finally:
+        shutil.rmtree(lab.parent, ignore_errors=True)
     if run.returncode != 0:
         return None, "claude exited %d: %s" % (run.returncode, run.stderr.strip()[:200])
+    # srs-end: FR-SKILL-1050, CON-SKILL-010
     try:
         payload = json.loads(run.stdout)
     except ValueError:

@@ -290,7 +290,7 @@ derives_from: [INV-SPEC-040]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [tools/srs_release.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, tools/srs_init.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, tools/ci_selftest.sh, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/view.py]
+code: [tools/srs_release.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/grounds.py, tools/srs_init.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/arch.py, tools/srs_cite_eval.py, tools/srs_proc_eval.py, tools/srs_report_eval.py, tools/ci_selftest.sh, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/view.py, tools/srs_eval_lab.py]
 tests: [tests/baseline-smoke.sh, tests/release-smoke.sh]
 created: 2026-08-09
 ```
@@ -1135,3 +1135,23 @@ The declared test roots rather than everywhere this repository keeps a file of c
 Over what a file names rather than over what it writes, because what it writes is a property of a run and the text is what a gate can read; `FR-CI-090` already holds the neighbouring half, that a suite leaves this repository alone while it works on a target. The exception is the fallback and not the name, since a check has to keep working when somebody runs it on its own.
 
 A path a check assembles while it runs is invisible to this, and that is accepted: the rule is for the check written from the shape of another one, which is the thing that happens.
+
+### CON-SKILL-010 — A measurement writes into nothing but its own copy
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SKILL-1050]
+refines: []
+conflicts_with: []
+code: [tools/srs_eval_lab.py, tools/srs_proc_eval.py, tools/srs_cite_eval.py, tools/srs_report_eval.py]
+tests: [tests/eval-lab.sh]
+created: 2026-12-16
+```
+
+A command of the framework that measures by running a fresh agent instance **shall not** write into any project but the copy made for that run.
+
+**Rationale.** `FR-SKILL-1050` says where the run happens; this says what the run may not touch, and the two are separate because they are separate verbs and a run given a copy can still reach out of it.
+The prohibition is the half that can be held: a suite puts a client on the path that writes a file wherever it is started, runs the measurement, and reads the project it was started from, which must be as it was, and the copy, which must carry the write.
+Without it the fence around a measurement is a list of permitted tools, and a list is widened by whoever needs one more.

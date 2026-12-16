@@ -78,6 +78,9 @@ jobs:
       - name: Floor version
         run: tests/floor.sh
 
+      - name: Measurements run in a copy
+        run: tests/eval-lab.sh
+
       - name: Install the test runner
         run: pip install pytest==8.4.1
 
