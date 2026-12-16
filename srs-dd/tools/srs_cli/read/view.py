@@ -202,10 +202,18 @@ def order_of(setting: tuple[str, object]) -> tuple[int, str]:
 
 
 def printable(value: object) -> str:
-    """One setting on one line: a list of words, a mapping of names to what each is set to, or a scalar."""
+    """One setting on one line: a list of words, a mapping of names to what each is set to, or a scalar.
+
+    A setting of a layer may hold a list of groups — the architecture layer's
+    declared order is one — or a list of objects, and each of those prints as
+    its own parts with the next divided from it, because the language's own
+    rendering of a list inside a list is not an answer anybody can act on.
+    """
     if isinstance(value, dict):
-        return " ".join(f"{name}={value[name]}" for name in value)
+        return " ".join(f"{name}={printable(value[name])}" for name in value)
     if isinstance(value, list):
+        if any(isinstance(item, (dict, list)) for item in value):
+            return " / ".join(printable(item) for item in value)
         return " ".join(str(word) for word in value)
     return str(value)
 
@@ -260,6 +268,26 @@ def reading() -> Model:
     return Model.current()
 
 
+# implements: IF-DB-010
+# What a configuration nothing can be read through raises: the specification's
+# own refusal, and each layer's under the name that layer publishes, because
+# this module may not import a layer at the top and the layers' readings
+# import nothing of this package at all. Collected at the refusal rather than
+# kept in a constant — which layers travelled is the install's answer, and
+# asking costs one attribute each.
+def misconfigured() -> tuple[type[BaseException], ...]:
+    """Every refusal a configuration of this project can raise at a reading."""
+    found: list[type[BaseException]] = [check.ConfigurationError]
+    for name, _letters, _word in LAYERS:
+        module = SHIPPED.layer(name)
+        if module is not None:
+            found.append(module.MISCONFIGURED)
+    return tuple(found)
+
+
+# srs-end: IF-DB-010
+
+
 def answered(work: Callable[[Terminal], int | None], asked: str = "") -> Answer:
     """One reading of the specification, performed and answered for.
 
@@ -271,7 +299,7 @@ def answered(work: Callable[[Terminal], int | None], asked: str = "") -> Answer:
     writing = Writing()
     try:
         code = work(Terminal(reading(), writing, asked))
-    except ViewError as exc:
+    except (ViewError, *misconfigured()) as exc:
         writing.aside(f"{exc}\n")
         return writing.answer(REFUSED)
     return writing.answer(code or 0)
@@ -286,7 +314,7 @@ def produced(work: Callable[[Written], int | None]) -> Answer:
     writing = Writing()
     try:
         code = work(Written(reading(), writing))
-    except ViewError as exc:
+    except (ViewError, *misconfigured()) as exc:
         writing.aside(f"{exc}\n")
         return writing.answer(REFUSED)
     except OSError as exc:
@@ -1329,11 +1357,31 @@ class Terminal:
         for key, value in sorted({**declared.values, **declared.settings}.items(), key=order_of):
             if key != "areas":
                 self._said(SETTING_LABELS.get(key, key), printable(value))
+        self._layers()
         # srs-end: FR-VIEW-480
 
     def _said(self, label: str, text: str) -> None:
         """One row of a reading whose answer is a label and what stands under it."""
         self.writing.line("{} {}".format(f"{label:<13}", text))
+
+    def _layers(self) -> None:
+        """What each layer the project keeps is configured with, under that layer's own name.
+
+        Asked of the layer's own reading, the way a field of one of its records
+        is: the engine ships a layer's module only where the project keeps the
+        layer, and what a key the project declared none for falls back to is
+        that module's to answer rather than this one's.
+        The name stands in front of the key because all three configurations
+        declare `rules`, and a row that did not say whose it was would be read
+        as the specification's. The layers are the ones this file already
+        names rather than a second list of them beside it.
+        """
+        for name, _letters, _word in LAYERS:
+            module = SHIPPED.layer(name)
+            if module is None:
+                continue
+            for key, value in sorted(module.settings().items(), key=order_of):
+                self._said(f"{name} {key}", printable(value))
 
     def _declared(self, declared: check.Configuration) -> None:
         """The areas by name, and under them a line for each that says what it holds."""

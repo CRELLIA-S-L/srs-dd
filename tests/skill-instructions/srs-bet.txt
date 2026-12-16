@@ -10,11 +10,16 @@ srs-dd/spec grounds --cite
 # The bare viewer dropped on 2026-10-28: the procedure reaches every reading
 # through the command's operations, each listed above by its own name.
 srs-dd/spec cite
+# The setting the dashboard counts arrivals by, named as the reading that
+# prints it rather than as the file that holds it (FR-SKILL-1010): the
+# reading was widened to the layers' configurations on 2026-12-16, and
+# until then there was nothing to name.
+srs-dd/spec vocabulary
 
 # files
 AGENTS.md
 srs-dd/grounds.md
-grounds/grounds-config.json
+!grounds/grounds-config.json
 
 # the moments another procedure hands this one its work, which arrive mid-task
 # and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped

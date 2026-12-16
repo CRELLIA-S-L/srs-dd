@@ -284,6 +284,13 @@ class SetupError(Exception):
     """
 
 
+# implements: IF-DB-010
+# The name the core catches this layer's refusal by, as the register publishes
+# its own: the third exit code is the third wherever the configuration is.
+MISCONFIGURED = SetupError
+# srs-end: IF-DB-010
+
+
 class Layer:
     """Where one project keeps its architecture: the directory, its side files, its map."""
 
@@ -613,6 +620,25 @@ class Configuration:
 
 
 # srs-end: FR-ARCH-090
+
+
+# implements: FR-VIEW-480
+# As the register answers the same question: the fallback a key takes stays in
+# the module that declares it, and the caller prints what came back.
+def settings(root: Path | None = None) -> dict:
+    """What this project's architecture layer is configured with, or nothing where it keeps none.
+
+    Kept or not is the directory beside the specification, as it is for the
+    register: a layer kept with no configuration of its own still answers with
+    the fallbacks this format declares.
+    """
+    layer = Layer(root)
+    if not layer.present:
+        return {}
+    return Configuration.load(layer).data
+
+
+# srs-end: FR-VIEW-480
 
 
 class Findings:

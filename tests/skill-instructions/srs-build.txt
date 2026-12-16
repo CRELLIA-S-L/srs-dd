@@ -63,3 +63,8 @@ the article reserves runs, not procedures
 # the procedure's own description says where the build ends (FR-SKILL-755):
 # an agent choosing a procedure reads the description and not the file
 ends by handing the work to the check and review procedures
+
+# what is reported is a finding and not an observation (FR-SKILL-170): the
+# procedure reports what is open, so it owes the step before reporting it.
+what follows from it is established
+worked out in the pass that found it

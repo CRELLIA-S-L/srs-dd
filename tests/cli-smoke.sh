@@ -179,6 +179,37 @@ CODE=0; ( cd "$STRICT" && python3 srs-dd/spec check --no-write >/dev/null 2>&1 )
 test "$CODE" = "0"
 CODE=0; ( cd "$STRICT" && python3 srs-dd/spec check --no-write --strict >/dev/null 2>&1 ) || CODE=$?
 test "$CODE" = "1"
+
+# A configuration the run cannot be read through is the third code too, and a
+# refusal with the file in it rather than a stack: the specification's own and
+# that of each layer the project keeps. The twelve operations that write
+# already answer this way; the readings answered with a traceback and 1, which
+# no caller can branch on. The arch layer's refusal is a class of its own, so
+# it is asked for separately — one catch of one class would pass this suite
+# with that layer still crashing.
+BROKEN=$WORK/srs-cli-broken
+rm -rf "$BROKEN"
+mkdir -p "$BROKEN/specs" "$BROKEN/grounds" "$BROKEN/arch"
+cp -R srs-dd "$BROKEN/srs-dd"
+find "$BROKEN" -name '__pycache__' -type d -exec rm -rf {} +
+printf '{"areas": {"CORE": {}}}\n' > "$BROKEN/specs/srs-config.json"
+printf '{}\n' > "$BROKEN/grounds/grounds-config.json"
+printf '{}\n' > "$BROKEN/arch/arch-config.json"
+for config in specs/srs-config.json grounds/grounds-config.json arch/arch-config.json; do
+    WAS=$(cat "$BROKEN/$config")
+    printf '{ not json\n' > "$BROKEN/$config"
+    CODE=0; SAID=$(cd "$BROKEN" && python3 srs-dd/spec vocabulary 2>&1) || CODE=$?
+    test "$CODE" = "2" || { echo "FAIL IF-DB-010 — $config broken answered $CODE, not 2"
+                            printf '%s\n' "$SAID"; exit 1; }
+    printf '%s' "$SAID" | grep -q "$config" \
+        || { echo "FAIL IF-DB-010 — the refusal does not name $config"; printf '%s\n' "$SAID"; exit 1; }
+    if printf '%s' "$SAID" | grep -q "Traceback"; then
+        echo "FAIL IF-DB-010 — $config broken ended in a traceback"; printf '%s\n' "$SAID"; exit 1
+    fi
+    printf '%s' "$WAS" > "$BROKEN/$config"
+done
+echo "cli-smoke: a configuration nothing can be read through is refused in the third code, not crashed"
+
 # srs-end: IF-DB-010
 
 # verifies: FR-DB-020

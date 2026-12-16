@@ -2028,6 +2028,59 @@ for label in "rules" "repo url" "code roots"; do
 done
 echo "view-smoke: a setting the project declared empty keeps its row"
 
+# --- verifies: FR-VIEW-480 — the configuration of a layer the project keeps,
+# --- printed by the same reading. `period` is declared in the register's own
+# --- configuration and no reading printed it at all, so the one procedure that
+# --- needed it named the file; a layer's keys arrive from that layer's own
+# --- reading, so the fallback a key takes stays where the format declares it.
+# The fixture is a project installed without either layer, so the readings of
+# them are not in it: put them there as the installer does for a project that
+# keeps them, since what a key falls back to is each layer's own to answer.
+cp "$FRAMEWORK/srs-dd/tools/srs_cli/read/grounds.py" \
+   "$FRAMEWORK/srs-dd/tools/srs_cli/read/arch.py" "$SETTINGS/srs-dd/tools/srs_cli/read/"
+mkdir -p "$SETTINGS/grounds" "$SETTINGS/arch"
+printf '{"period": "month"}\n' > "$SETTINGS/grounds/grounds-config.json"
+printf '{"requirements": "derived", "layers": [["E-010", "E-020"], ["E-030"]]}\n' \
+    > "$SETTINGS/arch/arch-config.json"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-layers.out
+while IFS= read -r want; do
+    grep -qF "$want" $WORK/srs-settings-layers.out \
+        || { echo "FAIL FR-VIEW-480 — the reading does not print: $want"
+             cat $WORK/srs-settings-layers.out; exit 1; }
+done <<'WANT'
+grounds period month
+grounds confidence 0.95
+arch requirements derived
+arch layers   E-010 E-020 / E-030
+WANT
+echo "view-smoke: --vocabulary prints what a layer the project keeps is configured with"
+
+# A layer kept with no configuration of its own is kept all the same — the
+# directory beside specs/ is what every reading of a layer and both of its
+# operations decide its presence by — so the fallbacks its format declares
+# print, which is the half of the statement a missing file would otherwise eat.
+rm -f "$SETTINGS/grounds/grounds-config.json" "$SETTINGS/arch/arch-config.json"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-unset.out
+while IFS= read -r want; do
+    grep -qF "$want" $WORK/srs-settings-unset.out \
+        || { echo "FAIL FR-VIEW-480 — a layer kept with no configuration printed no fallback: $want"
+             cat $WORK/srs-settings-unset.out; exit 1; }
+done <<'WANT'
+grounds period quarter
+arch requirements written
+WANT
+echo "view-smoke: a layer kept with no configuration of its own prints the format's fallbacks"
+
+# A layer the project does not keep declares nothing, whatever the engine
+# ships: the configuration beside the records is what the pipeline reads the
+# layer's presence by, and the defaults of a layer nobody keeps are nobody's
+# settings.
+rm -rf "$SETTINGS/grounds" "$SETTINGS/arch"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-nolayer.out
+absent "grounds period" $WORK/srs-settings-nolayer.out
+absent "arch requirements" $WORK/srs-settings-nolayer.out
+echo "view-smoke: a layer the project does not keep prints no settings of its own"
+
 # srs-end: FR-VIEW-480, FR-VIEW-490
 
 # The two places the words are spelled cannot drift apart unnoticed: what

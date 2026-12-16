@@ -52,6 +52,9 @@ Neither is a separate act somebody else asks for: the build is not finished unti
 
 Against the list, not against the checks: what is there and what is not; what was built, naming each requirement as `AGENTS.md` asks at its first mention; what the checks said, with anything skipped and why; what the documentation settled; what the review procedure found, and where it has not run, that the build is unfinished; what is open, each with where it was seen and what it affects, whatever its age; and how many passes it took of how many the work was worth.
 
+Something is open only once what follows from it is established and said with it.
+Where nothing follows, it is worked out in the pass that found it or dropped, rather than handed on: an observation costs the reader the time to resolve what you already had in front of you.
+
 ## What this procedure does not do
 
 Commit — that is `.claude/skills/srs-commit/SKILL.md`.

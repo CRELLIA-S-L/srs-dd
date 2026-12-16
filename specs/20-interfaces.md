@@ -581,7 +581,7 @@ derives_from: []
 depends_on: [FR-DB-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py]
+code: [srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py, srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
 created: 2026-10-26
 ```

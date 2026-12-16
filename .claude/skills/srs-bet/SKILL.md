@@ -38,7 +38,7 @@ Before the bet is recorded, read the hypothesis back against its own three numbe
 
 A requirement that exists so the measurement can be taken — the event, the cohort tag, the attribution — is marked `instrument: yes` on its bet; it survives the refutation.
 
-Nothing obliges a requirement to be named by a bet. **Stake only on hypotheses already in the register.** Where none carries the claim, offer a `U` declaration — this requirement rests on nothing, and why; it retires itself when a real bet appears — or offer nothing. Never write an `H`: for a person it costs a population, a threshold, a date and an owner asked about it next quarter; written by an agent it costs nothing, and `owner` commits a person who was never asked. If the claim looks worth making, say so and let them make it. How often the unclaimed are looked at is the dashboard's — `period` in `grounds/grounds-config.json`, `quarter` where nothing says otherwise.
+Nothing obliges a requirement to be named by a bet. **Stake only on hypotheses already in the register.** Where none carries the claim, offer a `U` declaration — this requirement rests on nothing, and why; it retires itself when a real bet appears — or offer nothing. Never write an `H`: for a person it costs a population, a threshold, a date and an owner asked about it next quarter; written by an agent it costs nothing, and `owner` commits a person who was never asked. If the claim looks worth making, say so and let them make it. How often the unclaimed are looked at is the dashboard's — `period`, which `srs-dd/spec vocabulary` prints beside the rest of what this project is configured with, `quarter` where nothing says otherwise.
 
 ## When a measurement lands
 

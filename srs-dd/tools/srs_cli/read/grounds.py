@@ -210,6 +210,14 @@ class ConfigurationError(Exception):
         super().__init__(f"grounds/grounds-config.json: {message}")
 
 
+# implements: IF-DB-010
+# The name the core catches this layer's refusal by. A configuration nothing
+# can be read through is the third exit code wherever it is met, and the core
+# cannot name the class of a module it may not import at the top.
+MISCONFIGURED = ConfigurationError
+# srs-end: IF-DB-010
+
+
 class Register:
     """Where one project keeps its register: the directory, its configuration, its dashboard."""
 
@@ -385,6 +393,28 @@ class Rules:
 
 
 # srs-end: FR-GND-110
+
+
+# implements: FR-VIEW-480
+# The one reading of this layer the core asks for. The merge with the format's
+# own fallback is this module's, not the caller's: a second merge beside the
+# reading that prints it would be a second place for the same defaults.
+def settings(root: Path | None = None) -> dict:
+    """What this project's register is configured with, or nothing where it keeps none.
+
+    Kept or not is the directory beside the specification, which is the fact
+    every reading of this layer and its one write decide on: a register kept
+    with no configuration of its own declares nothing and still answers with
+    the fallbacks this format declares, while the defaults of a register
+    nobody keeps are nobody's settings.
+    """
+    register = Register(root)
+    if not register.present:
+        return {}
+    return Rules.load(register).data
+
+
+# srs-end: FR-VIEW-480
 
 
 class Findings:

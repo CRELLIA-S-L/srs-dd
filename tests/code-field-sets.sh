@@ -39,6 +39,34 @@ def names_records(text):
     return "spec cite" in text or "--cite" in text or "as `AGENTS.md` asks" in text
 
 
+def prescribes_a_plural_call(text):
+    """A procedure that prescribes a reading of several identifiers at once.
+    The plural placeholder is how such a call is written over all of them, so
+    a procedure that names the same reading one identifier at a time does not
+    carry it and is not of this set."""
+    return "<ID>…" in text
+
+
+def handed_work_by_a_procedure():
+    """A procedure another procedure hands work to, which is a moment rather
+    than a request from the user: the caller names it in its own text, by path
+    or by backticked name. The front matter is not read — it names the
+    procedure itself and points at its neighbours — and neither is the guide,
+    whose catalogue names every procedure there is; srs-arch-harvest, which
+    only the guide's architecture line hands work to, is named here instead."""
+    bodies = {}
+    for path in glob.glob(".claude/skills/*/SKILL.md"):
+        with open(path, encoding="utf-8") as handle:
+            bodies[path] = handle.read().split("---", 2)[-1]
+    found = {".claude/skills/srs-arch-harvest/SKILL.md"}
+    for path in bodies:
+        name = os.path.basename(os.path.dirname(path))
+        for other, body in bodies.items():
+            if other != path and (path in body or "`%s`" % name in body):
+                found.add(path)
+    return found
+
+
 # A tool that has moved into the package is still one of the tools every rule
 # below names, and is read off the directory rather than listed here: every tool
 # is a reading of the engine's package (ADR-0094), which since ADR-0096 is the
@@ -80,6 +108,11 @@ CLAIMS = (
     ("FR-SKILL-200", r"^\.claude/skills/",
      skills(names_records) - {".claude/skills/srs-upgrade/SKILL.md"}),
     ("NFR-SPEC-010", r"^(srs-dd/)?tools/.*\.py$", tools_py),
+    # Every procedure that prescribes the reading, and every procedure another
+    # one hands work to: both fields also name the guides, which the kind
+    # leaves out, since the guides are not procedures of this directory.
+    ("FR-SKILL-980", r"^\.claude/skills/", skills(prescribes_a_plural_call)),
+    ("FR-SKILL-800", r"^\.claude/skills/", handed_work_by_a_procedure()),
     # Every command: the Python tools less the module the checkers import,
     # and the local gate.
     ("CON-SPEC-030", r"^(srs-dd/)?tools/", (tools_py - {"srs-dd/tools/srs_cli/read/parse.py"}) | {"tools/ci_selftest.sh"}),

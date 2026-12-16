@@ -9,7 +9,7 @@ status: assumed
 class: II
 population: runs of a fresh agent instance through the scenarios shipped in tests/eval/scenarios of this repository, under the procedures as shipped at the release being measured
 refuted_if: proportion < 0.50 at n >= 12
-expires: 2026-12-19
+expires: 2027-03-19
 owner: @crellia_admin
 impact: the tokens every procedure run costs in every project the framework is installed in — the one number the positioning "fewer tokens, more control" can be held to
 ```
