@@ -2335,6 +2335,8 @@ class Questions:
         self.findings = run.findings
         self.project = run.project
         self.permitted = Permitted(run.configuration, QUESTION)
+        # The log, read at the first question that names a decision and not before.
+        self.numbers: set[str] | None = None
 
     def __repr__(self) -> str:
         """The document the questions are read from."""
@@ -2383,6 +2385,27 @@ class Questions:
         for named in value:
             self._names(entry, key, named)
 
+    def _recorded(self) -> set[str]:
+        """Every number the log records, read off the heading of each of its files.
+
+        The heading is the record's name and the file name is a convention,
+        so a log written across releases holds both shapes side by side and
+        neither is resolved by globbing a name (ADR-0136). Read once and kept,
+        since a document of settled questions names several.
+        """
+        if self.numbers is None:
+            self.numbers = set()
+            for record in sorted(self.project.decisions.glob("*.md")):
+                try:
+                    with record.open(encoding="utf-8") as handle:
+                        lines = handle.read().splitlines()
+                except (OSError, UnicodeDecodeError):
+                    continue
+                head = parse.decision_head(lines)
+                if head is not None:
+                    self.numbers.add(head["id"])
+        return self.numbers
+
     def _names(self, entry: parse.Entry, key: str, named: str) -> None:
         """One record a question's field names, resolved where this checker can resolve it.
 
@@ -2401,7 +2424,7 @@ class Questions:
                     f"{entry.where} — {entry.id} names {named} in {key}, which the specification does not carry",
                 )
             return
-        if RE_DECISION_ID.match(named) and not any(self.project.decisions.glob(f"{named}-*.md")):
+        if RE_DECISION_ID.match(named) and named not in self._recorded():
             self.findings.rule(
                 "question-unknown-record",
                 f"{entry.where} — {entry.id} names {named} in {key}, which this project records no decision under",

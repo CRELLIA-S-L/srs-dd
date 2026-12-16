@@ -136,7 +136,7 @@ This.
 adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' $WORK/renumber-decide.log)
 [ -n "$adr" ] || { echo "FAIL FR-SPEC-250 — the fixture's decision has no identifier"; cat $WORK/renumber-decide.log; exit 1; }
 refused "a decision" "$adr" 025 "is a decision"
-grep -q "^# $adr — " specs/adr/"$adr"-*.md \
+grep -q "^# $adr — " specs/adr/"$adr".md \
     || { echo "FAIL FR-SPEC-250 — the refused renumbering changed the decision's heading"; exit 1; }
 
 # A project outside git has published nothing, so a record there is renumbered.

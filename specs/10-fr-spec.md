@@ -625,6 +625,27 @@ The head is not the caller's either: `IF-SPEC-030` defines what a decision is re
 The status inside that head is the caller's, and is asked for rather than defaulted: the format fixes no set of words for it and cites it as written in whatever language the project writes, so a default would be an English word in the records of a project that writes none (`INV-SPEC-150`).
 What may stand in the body is already held by `INV-SPEC-160` and `FR-SPEC-030` and is not said again here: the operation writes the body it is given and judges none of it.
 
+### FR-SPEC-265 — A decision's file is named by its identifier
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-260]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/decide.py]
+tests: [tests/decide-smoke.sh]
+created: 2026-12-16
+```
+
+Given a decision to write, the operation **shall** name its file by the identifier alone.
+
+**Rationale.** The number in the heading is the record's name, and nothing reads the rest of the file name: the model takes every file under the log by its whole path and finds the record by its heading, while `srs-dd/spec show`, `srs-dd/spec cite` and `srs-dd/spec decisions` address a decision by its identifier.
+What a slug bought was a directory listing that says what each decision is about and a search over file names by a word of a title, and both are readings the operations already give — which is the argument for dropping it now that the log is written and read through them rather than browsed.
+The names already written stay as they are, because the operation renames nothing: the published page builds its links to a decision from the path on disk, so a rename would kill every address already published and heal itself only at the next render.
+`Q-230` asked this and was parked until a release boundary for that reason.
+
 ### FR-SPEC-270 — A setting of the configuration is written by an operation
 
 ```yaml

@@ -38,8 +38,6 @@ from __future__ import annotations
 
 import argparse
 import datetime
-import re
-from pathlib import Path
 
 from srs_cli.base.surface import Answer, operation
 from srs_cli.ops.base import Said, Stream, Voice
@@ -50,44 +48,6 @@ SAYS = Voice("decide")
 # The number a decision is named by, which the format gives four digits.
 DIGITS = 4
 LIMIT = 10**DIGITS - 1
-# What a title becomes in the name of its file: the apostrophes go, and every
-# other run of what is no word becomes one hyphen. Word characters rather
-# than letters of one alphabet, so a project writing in its own language
-# gets its own words in the name rather than a number and nothing.
-RE_HELD_APART = re.compile("['\u2019]")
-RE_NO_WORD = re.compile(r"\W+", re.UNICODE)
-# How much of the title the name carries. The file name is a convention and
-# the number is the decision's name, so this is cut where a reader stops
-# reading rather than where a filesystem stops accepting.
-NAME_LIMIT = 70
-
-
-class Named:
-    """The file one decision lands in: the number it is named by, and its title as a name."""
-
-    def __init__(self, directory: Path, identifier: str, title: str) -> None:
-        """That directory, the identifier written, and the title it carries."""
-        self.directory = directory
-        self.identifier = identifier
-        self.title = title
-
-    def __repr__(self) -> str:
-        """The file, which is what a failure in a lab is about."""
-        return f"Named({self.path.name})"
-
-    @property
-    def path(self) -> Path:
-        """Where the record goes: the identifier, and the title where it leaves a name at all."""
-        slugged = self._slug()
-        return self.directory / (f"{self.identifier}-{slugged}.md" if slugged else f"{self.identifier}.md")
-
-    def _slug(self) -> str:
-        """The title as a file name, cut at a word rather than inside one."""
-        slugged = RE_NO_WORD.sub("-", RE_HELD_APART.sub("", self.title.lower())).strip("-")
-        if len(slugged) <= NAME_LIMIT:
-            return slugged
-        held = slugged[:NAME_LIMIT].rpartition("-")[0]
-        return held or slugged[:NAME_LIMIT]
 
 
 class Decided:
@@ -119,7 +79,13 @@ class Decided:
                 f"{DIGITS} digits hold: nothing was written"
             )
         identifier = f"ADR-{number:0{DIGITS}d}"
-        where = Named(self.decisions.directory, identifier, self.said.title).path
+        # implements: FR-SPEC-265
+        # The identifier and nothing else. The words of the title live in the
+        # heading, which is where every reading finds the record; a name
+        # carrying them as well bought a directory listing and a search over
+        # file names, both of which the operations answer by identifier.
+        where = self.decisions.directory / f"{identifier}.md"
+        # srs-end: FR-SPEC-265
         if where.exists():
             return SAYS.refuses(f"{where.name} is already there: nothing was written")
         where.parent.mkdir(parents=True, exist_ok=True)

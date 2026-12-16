@@ -170,13 +170,13 @@ This.
     || { echo "FAIL FR-SPEC-240 — the fixture could not write a decision"; cat $WORK/drop-decide.log; exit 1; }
 adr=$(sed -n 's/^\(ADR-[0-9]*\) written$/\1/p' $WORK/drop-decide.log)
 [ -n "$adr" ] || { echo "FAIL FR-SPEC-240 — the fixture's decision has no identifier"; cat $WORK/drop-decide.log; exit 1; }
-before=$(cksum specs/adr/"$adr"-*.md)
+before=$(cksum specs/adr/"$adr".md)
 rc=0
 ./srs-dd/spec drop "$adr" > $WORK/drop.log 2>&1 || rc=$?
 [ "$rc" != 0 ] || { echo "FAIL FR-SPEC-240 — a decision was deleted out of its own file"; cat $WORK/drop.log; exit 1; }
 grep -qF "is a decision" $WORK/drop.log \
     || { echo "FAIL FR-SPEC-240 — the refusal does not say that the record is a decision"; cat $WORK/drop.log; exit 1; }
-[ "$(cksum specs/adr/"$adr"-*.md)" = "$before" ] \
+[ "$(cksum specs/adr/"$adr".md)" = "$before" ] \
     || { echo "FAIL FR-SPEC-240 — the refused deletion changed the decision"; exit 1; }
 
 # A project outside git has published nothing, so its records are deletable.

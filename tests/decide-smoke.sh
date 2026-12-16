@@ -3,9 +3,9 @@
 # Writing a decision: it takes the next free number of the log, the operation
 # writes the head itself with the status the call gave and the day, the record
 # comes back out of the engine's own citation and out of the requirement it
-# names, the body lands under the head untouched, a title in another language
-# keeps its own words in the file name, a long one is cut at a word, an
-# apostrophe leaves one word and a title of no word characters lands under the
+# names, the body lands under the head untouched, and no title of any
+# language, length or punctuation reaches the file name, which is the
+# identifier alone — a title of no word characters lands under the
 # number alone, and the log directory is opened where a project had none.
 # Seven refusals, each leaving the log as it was: nothing on the standard
 # input, a title with nothing under it, a status of no words, one broken
@@ -34,7 +34,7 @@ writes() {
     fi
 }
 
-# verifies: FR-SPEC-260
+# verifies: FR-SPEC-260, FR-SPEC-265
 # A project is installed with a template under its decision log and no
 # decision, so the first number is the first the format holds.
 if ls specs/adr | grep -qvx "template.md"; then
@@ -55,9 +55,10 @@ grep -qF "ADR-0001 written" $WORK/decide.log \
     || { echo "FAIL FR-SPEC-260 — the first decision was not written under the first number"; cat $WORK/decide.log; exit 1; }
 # The record the caller addressed, not the file it landed in.
 absent "specs/adr" $WORK/decide.log
-RECORD=specs/adr/ADR-0001-the-greeting-is-written-once-and-shown-on-first-launch.md
+RECORD=specs/adr/ADR-0001.md
 [ -f "$RECORD" ] \
-    || { echo "FAIL FR-SPEC-260 — the record is not in a file of its own named by its number"; ls specs/adr; exit 1; }
+    || { echo "FAIL FR-SPEC-265 — the record is not in a file of its own named by its identifier alone"
+         ls specs/adr; exit 1; }
 
 # The head is the operation's: the heading a decision is found by, the status
 # the call gave, the day it was written, and the requirements it is about.
@@ -95,42 +96,46 @@ writes "a second decision" --status принято <<'BLOCK'
 BLOCK
 grep -qF "ADR-0002 written" $WORK/decide.log \
     || { echo "FAIL FR-SPEC-260 — the second decision did not take the next free number"; cat $WORK/decide.log; exit 1; }
-# A title in whatever language the project writes keeps its own words in the
-# name: a name computed from one alphabet would be a number and nothing.
-SECOND=specs/adr/ADR-0002-снимок-состояния-пишется-один-раз.md
+# A title in whatever language the project writes reaches the file name in no
+# alphabet at all: the name is the identifier, and the words live in the heading.
+SECOND=specs/adr/ADR-0002.md
 [ -f "$SECOND" ] \
-    || { echo "FAIL FR-SPEC-260 — a title outside one alphabet lost its words in the file name"; ls specs/adr; exit 1; }
+    || { echo "FAIL FR-SPEC-265 — a title outside one alphabet did not land under its identifier"
+         ls specs/adr; exit 1; }
 # The status is cited as the project wrote it, never translated.
 ./srs-dd/spec cite ADR-0002 > $WORK/decide.cite 2>&1
 grep -qF "(принято)" $WORK/decide.cite \
     || { echo "FAIL FR-SPEC-260 — the status the call gave is not what comes back"; cat $WORK/decide.cite; exit 1; }
 absent "Related requirements" "$SECOND"
 
-# A long title is cut at a word rather than inside one, and the record is
-# still found by its number.
+# A long title reaches the file name nowhere, so there is nothing to cut at a
+# word and nothing that grows with the title.
 writes "a third decision" --status accepted <<'BLOCK'
 The engine reads the register of grounds and the architecture layer through one shared parser
 Short.
 BLOCK
 grep -qF "ADR-0003 written" $WORK/decide.log \
     || { echo "FAIL FR-SPEC-260 — a third decision was not written"; cat $WORK/decide.log; exit 1; }
-THIRD=$(ls specs/adr/ADR-0003-*.md)
-case "$(basename "$THIRD" .md)" in
-    *-layer) : ;;
-    *) echo "FAIL FR-SPEC-260 — the long title was not cut at a word: $THIRD"; exit 1 ;;
-esac
+THIRD=specs/adr/ADR-0003.md
+[ -f "$THIRD" ] \
+    || { echo "FAIL FR-SPEC-265 — a long title did not land under its identifier alone"; ls specs/adr; exit 1; }
+if ls specs/adr | grep -q "ADR-0003-"; then
+    echo "FAIL FR-SPEC-265 — the title reached the file name"; ls specs/adr; exit 1
+fi
 
-# An apostrophe is dropped rather than turned into a hyphen, which is how the
-# log this operation writes into has named its own files since the first one.
+# A title carrying what a name cannot: an apostrophe went into the name as
+# nothing and a colon as a hyphen while the name was built from the title, and
+# now neither reaches it.
 writes "a fourth decision" --status accepted <<'BLOCK'
-The engine's own word stays one word in a name
+The engine's own word: it stays out of the name
 
 A body.
 BLOCK
 grep -qF "ADR-0004 written" $WORK/decide.log \
     || { echo "FAIL FR-SPEC-260 — a fourth decision was not written"; cat $WORK/decide.log; exit 1; }
-[ -f specs/adr/ADR-0004-the-engines-own-word-stays-one-word-in-a-name.md ] \
-    || { echo "FAIL FR-SPEC-260 — an apostrophe in the title broke the word in the file name"; ls specs/adr; exit 1; }
+[ -f specs/adr/ADR-0004.md ] \
+    || { echo "FAIL FR-SPEC-265 — a title carrying punctuation did not land under its identifier"
+         ls specs/adr; exit 1; }
 
 # A title that leaves no name at all: the record is still written, under the
 # number alone, because the number and not the name is what it is read by.
@@ -169,12 +174,12 @@ AFTER=$(ls specs/adr | wc -l)
 
 # A file already standing where the next record would go, carrying no
 # decision: its number is free, and the write does not land on top of it.
-printf 'A draft nobody finished\n' > specs/adr/ADR-0006-taken.md
+printf 'A draft nobody finished\n' > specs/adr/ADR-0006.md
 printf 'Taken\n\nA body.\n' | refuses "a write onto a file already standing there" \
-    "ADR-0006-taken.md is already there" --status accepted
-grep -qF "A draft nobody finished" specs/adr/ADR-0006-taken.md \
+    "ADR-0006.md is already there" --status accepted
+grep -qF "A draft nobody finished" specs/adr/ADR-0006.md \
     || { echo "FAIL FR-SPEC-260 — the file standing there was written over"; exit 1; }
-rm specs/adr/ADR-0006-taken.md
+rm specs/adr/ADR-0006.md
 
 # A status broken across two lines would put a second line beside the heading
 # where the head's own bullets stand.
@@ -199,7 +204,7 @@ A body.
 BLOCK
 grep -qF "ADR-0001 written" $WORK/decide.log \
     || { echo "FAIL FR-SPEC-260 — nothing was written where the log directory was absent"; cat $WORK/decide.log; exit 1; }
-[ -f specs/adr/ADR-0001-a-decision-in-a-project-that-had-recorded-none.md ] \
+[ -f specs/adr/ADR-0001.md ] \
     || { echo "FAIL FR-SPEC-260 — the log directory was not opened by the write"; ls specs; exit 1; }
 
 # The specification is one the checker accepts after the writes, in the mode
@@ -207,7 +212,7 @@ grep -qF "ADR-0001 written" $WORK/decide.log \
 ./srs-dd/spec check --strict > $WORK/decide.check 2>&1 \
     || { echo "FAIL FR-SPEC-260 — the checker refuses the specification the writes left"; cat $WORK/decide.check; exit 1; }
 
-# srs-end: FR-SPEC-260
+# srs-end: FR-SPEC-260, FR-SPEC-265
 
 cd - >/dev/null
 rm -rf "$LAB"

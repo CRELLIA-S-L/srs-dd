@@ -100,6 +100,8 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
 
 ### Changed
 
+- A decision's file is named by its number alone. The operation built the name from the title and nothing read it: the model takes every file of the log by its whole path and finds the record by its heading, while `srs-dd/spec show`, `srs-dd/spec cite` and `srs-dd/spec decisions` address a decision by its identifier. A directory listing that says what each decision is about, and a search over file names by a word of a title, are the two readings the slug bought, and both are answered by identifier already. The files already written keep the names they have: the operation renames nothing, and a rename would kill every address a published page built from a path on disk. The checker resolves a decision a settled question names by the heading of each file of the log rather than by a file name, so a log holding both shapes, or one a person named by hand, resolves either way (`FR-SPEC-265`, `FR-CHK-360`, ADR-0136).
+
 - A procedure citing a batch of requirements writes it as one call. The harvesting procedure named the citation for a batch of drafted requirements and left the call in the singular, which is the one shape the reading of several identifiers at a time exists to replace (`FR-SKILL-980`).
 
 - The build procedure owes what follows from what it reports. It asked for what is open with where it was seen and what it affects, and said nothing about the step before that: something is open only once what follows from it is established and said with it, and where nothing follows it is worked out in the pass that found it rather than handed on (`FR-SKILL-170`).

@@ -1789,6 +1789,31 @@ created: 2026-11-16
 MD
 rule "question-unknown-record (a decision this project does not record)" 0 \
      "Q-010 names ADR-9999 in settled_by, which this project records no decision under"
+
+# A decision whose file is named by its number alone is recorded all the same:
+# the heading is the record's name, the file name is a convention, and a log
+# written across releases holds both shapes side by side (ADR-0136).
+mkdir -p "$LAB/specs/adr"
+cat > "$LAB/specs/adr/ADR-0007.md" <<'ADR'
+# ADR-0007 — The thing was decided
+
+- **Status:** accepted
+ADR
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-0007]
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+silent "question-unknown-record (a decision whose file is named by its number alone)" 0 \
+       "Q-010 names ADR-0007 in settled_by"
+rm -rf "$LAB/specs/adr"
 question <<'MD'
 ## Q-010 — Whether the thing is the right thing
 

@@ -610,9 +610,9 @@ It could take the file from the area's own settings, now that an area is an obje
 ## Q-230 — Whether a decision's file keeps the title in its name
 
 ```yaml
-status: open
+status: settled
 about: [IF-SPEC-030, FR-SPEC-260]
-settled_by: []
+settled_by: [ADR-0136]
 created: 2026-11-17
 ```
 
