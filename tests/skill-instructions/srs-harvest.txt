@@ -35,3 +35,4 @@ installed into a repository that already has code
 
 # an open question is written only on the maintainer's word (FR-SKILL-1060)
 with the user's confirmation
+asked with the question as it would be written

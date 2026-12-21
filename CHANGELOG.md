@@ -100,6 +100,8 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
 
 ### Changed
 
+- The commit procedure makes the commit where the maintainer said to. It stopped at the message whatever it had been told; told to commit, the agent now stages the files the procedure established, by name, and commits under the message it wrote, after the last step and never before it. A push and a tag are still nobody's but the maintainer's (FR-SKILL-630).
+- The report measurement judges length. `python3 tools/srs_report_eval.py` has its judge count an eighth fault, `long`, once for a report that runs longer than saying all of it takes, which is how the guide's rule on short replies is measured rather than assumed (FR-SKILL-580, FR-SKILL-1080).
 - The guide forbids an agent a memory of its own for what the work needs later. Rule 9 says where it goes instead: a rule as the requirement the guide already has offered, a decision by `srs-dd/spec decide`, a term by `srs-dd/spec define`, and anything else put to the maintainer. It arrives in the region the installer owns in a project's `AGENTS.md` (FR-SKILL-1090).
 - The commit procedure says it is carried out for every commit. A one-line change goes through it as a large one does, and so does a commit the maintainer told the agent to make; a scenario of the procedure measurement now puts that case and scores whether the procedure was reached for (FR-SKILL-635).
 - A commit message's body holds only what a reader of the history has to know. The commit procedure asked for a statement per thing that changed; it now asks for the behaviour that changed and what somebody has to do because of it, in a few lines, and leaves what the diff shows on its face unsaid (FR-SKILL-885).

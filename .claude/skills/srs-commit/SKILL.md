@@ -1,6 +1,6 @@
 ---
 name: srs-commit
-description: Invoke whenever a commit, a commit message, a title or a body is wanted, and whenever finished work is about to be handed over to be committed. This is the project's commit procedure for that act, and it comes ahead of any general commit-prep loop. It hands the change to the review and check procedures, establishes which files the message covers, puts the generated files in the index, reads the diff including untracked files, and writes the message with the requirement identifiers the change implements. It commits nothing itself: the commit is made with whatever git client the project is driven by.
+description: Invoke whenever a commit, a commit message, a title or a body is wanted, and whenever finished work is about to be handed over to be committed. This is the project's commit procedure for that act, and it comes ahead of any general commit-prep loop. It hands the change to the review and check procedures, establishes which files the message covers, puts the generated files in the index, reads the diff including untracked files, and writes the message with the requirement identifiers the change implements. It commits nothing on its own: the commit is the maintainer's, made with whatever git client the project is driven by, or by the agent on their word.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
@@ -59,10 +59,11 @@ This procedure is everything that has to be true before it: that the work was re
 6. **Hand it back.**
    Say which files are waiting, what the checks reported, and anything flagged in step 4; then give the message and stop.
    Nothing is committed, pushed or tagged here, and the maintainer takes it from there with the client they use — which may not be a console at all.
+   Where the maintainer told you to make the commit, make it after this step: the files step 2 established, staged by name, under this message, the command never piped — and say what the hook answered. A push and a tag are never read in with it.
 
 ## What this procedure does not do
 
-Commit.
+Commit, except on the maintainer's word, after step 6.
 Push.
 Tag.
 Stage anything but the generated files the gate compares.

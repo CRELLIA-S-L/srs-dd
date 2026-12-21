@@ -93,3 +93,4 @@ which the message asks for with the options
 # against the three that asked first.
 only on their word
 !write it down as an open question
+as it would be written

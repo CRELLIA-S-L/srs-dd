@@ -1409,6 +1409,9 @@ rm "$GT2/grounds/grounds-config.json" "$GT2/arch/arch-config.json"
 rc=0; ( cd "$GT2" && srs-dd/spec gate ) > $WORK/gate-bare.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-CI-290 — a layer kept without a configuration failed the gate (exit $rc)"
                    cat $WORK/gate-bare.log; exit 1; }
+rc=0; ( cd "$GT2" && srs-dd/spec gate --strict ) > $WORK/gate-bare-strict.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL FR-CI-290 — a missing configuration failed the gate under --strict (exit $rc)"
+                   cat $WORK/gate-bare-strict.log; exit 1; }
 for layer in grounds arch; do
     grep -qF "spec gate: $layer/ is kept and $layer/$layer-config.json is missing" $WORK/gate-bare.log \
         || { echo "FAIL FR-CI-290 — the gate does not say the configuration of $layer/ is missing"
