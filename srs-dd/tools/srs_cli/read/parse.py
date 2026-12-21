@@ -19,7 +19,7 @@ from __future__ import annotations
 
 import re
 
-__version__ = "0.25.0"
+__version__ = "0.26.0"
 
 # implements: INV-SPEC-080, INV-SPEC-090
 # What every identifier grammar shares: a tail of three digits or more, no
