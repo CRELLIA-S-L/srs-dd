@@ -100,6 +100,7 @@ Versions are framework releases, tagged `vX.Y.Z`; the same number is embedded in
 
 ### Changed
 
+- The guide forbids an agent a memory of its own for what the work needs later. Rule 9 says where it goes instead: a rule as the requirement the guide already has offered, a decision by `srs-dd/spec decide`, a term by `srs-dd/spec define`, and anything else put to the maintainer. It arrives in the region the installer owns in a project's `AGENTS.md` (FR-SKILL-1090).
 - The commit procedure says it is carried out for every commit. A one-line change goes through it as a large one does, and so does a commit the maintainer told the agent to make; a scenario of the procedure measurement now puts that case and scores whether the procedure was reached for (FR-SKILL-635).
 - A commit message's body holds only what a reader of the history has to know. The commit procedure asked for a statement per thing that changed; it now asks for the behaviour that changed and what somebody has to do because of it, in a few lines, and leaves what the diff shows on its face unsaid (FR-SKILL-885).
 - The guide's sixth rule bounds every reply, not only a report. A reply is as short and as plain as saying all of it allows; nothing a report owes its reader is dropped, and the bound is on the words spent saying it. It arrives in the region the installer owns in a project's `AGENTS.md` (FR-SKILL-1080).

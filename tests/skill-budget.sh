@@ -565,7 +565,14 @@ TRANSITIVE=9650
 #               of rule 11: what a report asks for and names no owner of
 #               (FR-SKILL-545), and that sensitive data stays out whatever
 #               the repository's visibility (FR-SKILL-390).
-GUIDE=4750
+#               4750 to 4800 on 2026-12-21 for one sentence of rule 6 and two
+#               of rule 9: every reply is as short and as plain as saying all
+#               of it allows (FR-SKILL-1080), and what the work will need
+#               later goes into the project and never into a memory of the
+#               agent's own, with the places named (FR-SKILL-1090). The
+#               guide stands at 4 756 with them. Raised rather than paid for
+#               by cutting an instruction, which is INV-SKILL-020.
+GUIDE=4800
 
 # What is measured: every shipped procedure, and the two agent guides —
 # this repository's and the one the installer ships — which are loaded by

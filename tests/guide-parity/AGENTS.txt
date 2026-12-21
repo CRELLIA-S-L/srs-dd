@@ -108,3 +108,8 @@ ends by handing the work to the check and review procedures
 
 # every reply is as short and as plain as saying all of it allows (FR-SKILL-1080)
 as short and as plain as saying all of it allows
+
+# what the work will need later goes into the project, never into a memory
+# of the agent's own (FR-SKILL-1090)
+never kept in a memory of your own
+It goes into the project
