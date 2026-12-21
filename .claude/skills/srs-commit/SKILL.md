@@ -50,7 +50,7 @@ This procedure is everything that has to be true before it: that the work was re
    The body is statements, one per thing that changed, and a reason only where the change does not show it — it is left out entirely where the title says all of it.
    What does not go in: the passes the work took, the checks that came back green, the options weighed and dropped, the requirement's rationale said over again, or any sentence arguing for the change. The argument has a home — `specs/adr/` and the requirement itself — and the message reaches it by the identifiers.
    A caveat is not narrative and stays: what is not built, what is left open, what was hardcoded.
-   SRS-DD-ART-060 asks the commit or the pull request for them, and this is the one place a record is named by its number alone: everywhere else `AGENTS.md` asks for the title, the file and the status, and here a citation would break the line, because a tool that prints a changelog or a log prints such a line whole.
+   SRS-DD-ART-060 asks the commit or the pull request for them, and this is the one place a record is named by its number alone: everywhere else `AGENTS.md` asks for the title and the status, and here a citation would break the line, because a tool that prints a changelog or a log prints such a line whole.
    The identifiers are the ones the change was planned from, not the ones a search turns up afterwards.
    Write it in English whatever the language of the conversation, and name no tool, agent or session in it.
 

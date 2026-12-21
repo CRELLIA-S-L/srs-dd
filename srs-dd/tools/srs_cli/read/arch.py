@@ -622,6 +622,16 @@ class Configuration:
 # srs-end: FR-ARCH-090
 
 
+# implements: FR-CI-290
+# What the gate asks before it runs this layer's checker.
+def kept(root: Path | None = None) -> bool:
+    """Whether this project keeps an architecture layer: the directory beside the specification, configured or not."""
+    return Layer(root).present
+
+
+# srs-end: FR-CI-290
+
+
 # implements: FR-VIEW-480
 # As the register answers the same question: the fallback a key takes stays in
 # the module that declares it, and the caller prints what came back.

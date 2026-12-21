@@ -1397,6 +1397,33 @@ for generated in specs/90-traceability.md grounds/90-dashboard.md arch/90-map.md
              cat $WORK/gate-stale.log; exit 1; }
     ( cd "$GT2" && git checkout -q -- "$generated" && git reset -q --hard HEAD~1 )
 done
+# verifies: FR-CI-290
+# A layer kept with no configuration of its own is still a layer: the gate
+# runs its checker on the format's fallbacks, says the file is missing, and
+# refuses a stale copy of what that checker writes as it did before.
+rm "$GT2/grounds/grounds-config.json" "$GT2/arch/arch-config.json"
+# The fallbacks are not what the install wrote, so what each checker
+# generates moves with the file and is committed as it now stands.
+( cd "$GT2" && srs-dd/spec grounds > /dev/null && srs-dd/spec arch > /dev/null )
+( cd "$GT2" && git add -A && git -c user.email=t@t -c user.name=t commit -qm "no configuration" )
+rc=0; ( cd "$GT2" && srs-dd/spec gate ) > $WORK/gate-bare.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL FR-CI-290 — a layer kept without a configuration failed the gate (exit $rc)"
+                   cat $WORK/gate-bare.log; exit 1; }
+for layer in grounds arch; do
+    grep -qF "spec gate: $layer/ is kept and $layer/$layer-config.json is missing" $WORK/gate-bare.log \
+        || { echo "FAIL FR-CI-290 — the gate does not say the configuration of $layer/ is missing"
+             cat $WORK/gate-bare.log; exit 1; }
+done
+for generated in grounds/90-dashboard.md arch/90-map.md; do
+    printf '\nedited by hand\n' >> "$GT2/$generated"
+    ( cd "$GT2" && git add -A && git -c user.email=t@t -c user.name=t commit -qm "stale $generated" )
+    rc=0; ( cd "$GT2" && srs-dd/spec gate ) > $WORK/gate-bare-stale.log 2>&1 || rc=$?
+    [ "$rc" = 1 ] && grep -qF "spec gate: $generated was regenerated and differs from what git holds" $WORK/gate-bare-stale.log \
+        || { echo "FAIL FR-CI-290 — the gate passed a stale $generated of a layer kept without a configuration (exit $rc)"
+             cat $WORK/gate-bare-stale.log; exit 1; }
+    ( cd "$GT2" && git checkout -q -- "$generated" && git reset -q --hard HEAD~1 )
+done
+# srs-end: FR-CI-290
 rm -rf "$GT2"
 NT2=$WORK/srs-gate-nolayers
 rm -rf "$NT2"
@@ -1406,6 +1433,17 @@ rc=0; ( cd "$NT2" && srs-dd/spec gate ) > $WORK/gate-nolayers.log 2>&1 || rc=$?
 [ "$rc" = 0 ] || { echo "FAIL FR-ARCH-170 — the gate refused a project that keeps no layer"; cat $WORK/gate-nolayers.log; exit 1; }
 absent "arch/90-map.md" $WORK/gate-nolayers.log
 absent "grounds/90-dashboard.md" $WORK/gate-nolayers.log
+# verifies: FR-CI-290
+# A directory of a layer's name in a project carrying no checker for it is
+# the project's own, and the gate neither refuses over it nor mentions it.
+mkdir "$NT2/grounds" "$NT2/arch"
+printf 'soil\n' > "$NT2/grounds/notes.txt"; printf 'x86\n' > "$NT2/arch/notes.txt"
+( cd "$NT2" && git add -A && git -c user.email=t@t -c user.name=t commit -qm "directories of its own" )
+rc=0; ( cd "$NT2" && srs-dd/spec gate ) > $WORK/gate-foreign.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL FR-CI-290 — the gate refused over a directory that is no layer (exit $rc)"
+                   cat $WORK/gate-foreign.log; exit 1; }
+absent "is kept" $WORK/gate-foreign.log
+# srs-end: FR-CI-290
 rm -rf "$NT2"
 echo "installer-smoke: the installed gate compares every generated file the project keeps, through one tool"
 

@@ -39,3 +39,8 @@ one part at a time
 # texts, the call sites in the guide's region and in the other procedures'
 # bodies.
 recovered from code that has none
+
+# a part that protects nothing in particular is an answer and not a failed
+# reading (FR-SKILL-510): the sentence sending such a part to be merged
+# stood here against the architecture procedure until 2026-12-21.
+!one to merge into its neighbour

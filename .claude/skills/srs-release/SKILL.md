@@ -35,7 +35,7 @@ What this procedure is for is the two things the command will not decide: which 
    Read both before writing — an entry that ignores them still passes the checker and reaches the reader in pieces, because an upgrade prints the first sentence of each *Added* and *Changed* entry, cut at 76 characters, and the notes section whole.
 
    Name the requirement identifiers the release implements — bare, and not as the citation `AGENTS.md` asks for everywhere else.
-   Two reasons, and both are about this file rather than about the rule: an upgrade prints each entry on one line, so a citation inside the first sentence breaks what the reader of an upgrade sees; and a citation carries a status, which is a value that moves, while a changelog entry is a record of what a release did and nobody will ever go back and re-date it.
+   Two reasons, both about this file rather than the rule: an upgrade prints each entry on one line, so a citation inside the first sentence breaks what the reader of an upgrade sees; and a citation carries a status, which is a value that moves, while a changelog entry is a record of what a release did and nobody will ever go back and re-date it.
    Put them in a trailing parenthesis, as the entries already there do.
    Show the draft to the maintainer before committing it.
 

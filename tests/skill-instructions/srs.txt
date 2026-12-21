@@ -87,3 +87,9 @@ srs-dd/spec show <ID>… --linked
 # procedure was one of the two files that modelled it.
 which the message asks for with the options
 !needs the maintainer's decision, with the options
+
+# an open question is written only on the maintainer's word (FR-SKILL-1060):
+# until 2026-12-21 this procedure said to write it down and tell the user,
+# against the three that asked first.
+only on their word
+!write it down as an open question

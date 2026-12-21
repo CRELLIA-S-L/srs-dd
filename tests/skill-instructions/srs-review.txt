@@ -51,3 +51,6 @@ ahead of any general review
 # is where a report that said "that is the maintainer's" came from.
 the question that asks for them
 !that is the maintainer's
+
+# an open question is written only on the maintainer's word (FR-SKILL-1060)
+only on their word

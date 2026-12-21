@@ -42,7 +42,8 @@ import shutil
 import subprocess
 import sys
 
-from srs_eval_lab import copied
+sys.dont_write_bytecode = True
+from srs_eval_lab import copied  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCENARIOS = os.path.join(ROOT, "tests", "eval", "scenarios")

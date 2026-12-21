@@ -27,6 +27,7 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-1010
 # file verifies: FR-SKILL-1020
 # file verifies: FR-SKILL-1023, FR-SKILL-1025, FR-SKILL-1028
+# file verifies: FR-SKILL-1060, FR-SKILL-1070
 # file verifies: INV-SPEC-210
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
 # token per line, `#` for a comment. A command token is `srs-dd/spec <op>`,

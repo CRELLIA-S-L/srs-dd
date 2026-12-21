@@ -395,6 +395,16 @@ class Rules:
 # srs-end: FR-GND-110
 
 
+# implements: FR-CI-290
+# What the gate asks before it runs this layer's checker.
+def kept(root: Path | None = None) -> bool:
+    """Whether this project keeps a register: the directory beside the specification, configured or not."""
+    return Register(root).present
+
+
+# srs-end: FR-CI-290
+
+
 # implements: FR-VIEW-480
 # The one reading of this layer the core asks for. The merge with the format's
 # own fallback is this module's, not the caller's: a second merge beside the

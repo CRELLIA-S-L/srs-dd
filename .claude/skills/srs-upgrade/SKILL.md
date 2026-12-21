@@ -86,6 +86,6 @@ Where it landed wrong, move the two marker lines to where the rules belong and r
 
 ## When it refuses
 
-Exit code 2 means nothing was written: no `specs/` beside `tools/`, the framework repository itself, `--ref` given with `--from`, a `--from` path that is no framework clone, no `git`, an unreachable address, or no terminal to confirm at and no `--yes`. Any other code is the installer's own — 1 where the project's checker rejects the result.
+Exit code 2 means nothing was written: no `specs/` beside `srs-dd/`, the framework repository itself, `--ref` given with `--from`, a `--from` path that is no framework clone, no `git`, an unreachable address, or no terminal to confirm at and no `--yes`. Any other code is the installer's own — 1 where the project's checker rejects the result.
 Exit 3 means the installer rolled back and the project is untouched.
 Both are safe to retry once the cause is fixed.

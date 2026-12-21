@@ -45,7 +45,7 @@ class Generated:
     def __init__(
         self, written: str, *, config: str | None = None, layer: str | None = None, reading: str | None = None
     ) -> None:
-        """The file, the configuration that says the project keeps it, and which module writes it."""
+        """The file, the configuration its layer may carry, and which module writes it."""
         self.written = written
         self.config = config
         self.layer = layer
@@ -55,9 +55,24 @@ class Generated:
         """The file, which is what the gate names when it is stale."""
         return f"Generated({self.written})"
 
+    def declared(self, repository: Repository) -> bool:
+        """Whether the layer that writes that file carries a configuration of its own."""
+        return self.config is not None and repository.path.joinpath(self.config).is_file()
+
+    # implements: FR-CI-290
     def kept(self, repository: Repository) -> bool:
-        """Whether this project keeps what writes that file."""
-        return self.config is None or repository.path.joinpath(self.config).is_file()
+        """Whether this project keeps what writes that file.
+
+        A layer is kept where its configuration says so, and where its
+        directory stands and the engine carries its checker: a directory of
+        that name in a project carrying no such checker is the project's own.
+        """
+        if self.layer is None or self.declared(repository):
+            return True
+        module = SHIPPED.layer(self.layer)
+        return module is not None and module.kept(repository.path)
+
+    # srs-end: FR-CI-290
 
     def report(self, repository: Repository, *, strict: bool) -> tuple[str, str, int] | None:
         """What that checker said, or nothing where the project keeps the layer and not its checker.
@@ -137,11 +152,24 @@ class Gate:
                     "is not installed — refresh the tooling."
                 )
                 return REFUSED
+            self.undeclared(generated)
             code = self.said(report)
             if code != 0:
                 return code
             compared.append(generated.written)
         return self.compare(compared)
+
+    # implements: FR-CI-290
+    def undeclared(self, generated: Generated) -> None:
+        """Say that a layer is kept and its configuration is missing, which fails nothing."""
+        if generated.layer is None or generated.declared(self.repository):
+            return
+        self.aside.append(
+            f"{SAYS.named}: {generated.layer}/ is kept and {generated.config} is missing — "
+            "the layer is checked on the format's own fallbacks; write the file to say so on purpose."
+        )
+
+    # srs-end: FR-CI-290
 
     def compare(self, written: list[str]) -> int:
         """Whether git holds what the checkers just wrote, naming every file it does not."""
@@ -176,7 +204,7 @@ class Gate:
         committer is repairing. Every staged file counts.
         """
         module = SHIPPED.layer("grounds")
-        if module is None or not self.repository.path.joinpath("grounds", "grounds-config.json").is_file():
+        if module is None or not module.kept(self.repository.path):
             return
         paths = self.repository.staged()
         if paths:

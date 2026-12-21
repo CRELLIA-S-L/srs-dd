@@ -759,3 +759,21 @@ A runner of a project's checks **shall** hand each check it starts a standard in
 Handed a stream already at its end, the same check fails in milliseconds and names itself, which is the difference between a red run and a run nobody can read.
 
 At its end rather than closed: a closed descriptor is the first of the three `IF-DB-060` refuses, and what a runner owes a check is a stream it can read and find nothing in — `/dev/null`, which is what both runners hand over.
+
+### FR-CI-290 — The gate checks a layer kept without a configuration, and says the configuration is missing
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-GND-370, FR-ARCH-170, FR-CI-180]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/gate.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/arch.py]
+tests: [tests/installer-smoke.sh]
+created: 2026-12-21
+```
+
+Where a project keeps a layer's directory beside its specification and carries that layer's checker, the gate **shall** run that checker and compare the file it generates whether or not the layer's configuration file is there, and where it is not, say without failing that the directory is kept and the configuration is missing.
+
+**Rationale.** The gate decided that a project keeps a layer by the configuration file, and every reading of a layer decides it by the directory, with the format's own fallbacks in force where no file was written. The two disagreed about one state — a directory with no configuration — and there the gate stopped guarding the layer without a word: measured on a project installed with the architecture layer, deleting `arch/arch-config.json` left `srs-dd/spec arch` checking the layer as before and the gate neither running it nor comparing the map. Said rather than refused, because a layer on the fallbacks is a layer the format permits; and said at all, because a configuration that went missing is more often an accident than a choice. A directory of that name in a project carrying no checker for it is not a layer, and the gate says nothing of it.

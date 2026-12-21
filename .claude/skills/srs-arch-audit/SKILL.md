@@ -13,13 +13,13 @@ Every element and requirement named to a person is cited at its first mention, a
 
 ## What to read, in this order
 
-1. **The mechanical state.** `srs-dd/spec arch --no-write`. Do not re-report what it reports: a carrier no part claims, a realized requirement no part carries, a part answering to nothing, an undeclared or forbidden dependency, a circle, a part entered by a name its interface does not state, a part standing on refuted ground. These are the checker's findings and they are already said.
+1. **The mechanical state.** `srs-dd/spec arch --no-write`. Do not re-report what it reports: a carrier no part claims, a realized requirement no part carries, a part answering to nothing, an undeclared or forbidden dependency, a circle, a part entered by a name its interface does not state, a part standing on refuted ground.
 2. **The document.** `srs-dd/spec arch-doc` — its two readings nothing else gives you: where the code disagrees with the model, and what the layer leaves unsaid.
 3. **What the cut costs.** `srs-dd/spec arch --price parts`, then `--price areas` and `--price proposed`. Links inside a group against links crossing it: a part with few inside and many crossing is a line drawn through the middle of something, and a part whose numbers are far worse than what the areas or the proposal would give is the one to argue about.
 4. **What it drives.** `srs-dd/spec arch --drivers` — the requirements that constrain structure. A driver spread across four parts is a finding; so is a part that answers to no driver at all.
 5. **What it stands on**, where the project keeps a register: the document's section on the ground under each part. A part whose protected obligations rest on something `assumed` is a part to redraw gently; one on `refuted` ground is the checker's finding already.
 
-## The five readings
+## The readings of a part
 
 Each part, against the readings `.claude/skills/srs-arch/SKILL.md` carries: the responsibility that needs no "and", the obligations it answers for, the boundary its interface states, what it protects, and what it depends on. A part failing one of them is renamed, split or merged — never documented into looking better.
 

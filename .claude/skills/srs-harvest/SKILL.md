@@ -20,7 +20,7 @@ Read first: `srs-dd/spec vocabulary` — it prints everything the project declar
 2. **One batch per area.**
    Read the area's code.
    For each observable behavior, draft a requirement: EARS phrasing in the specification language, one bolded modal verb from the lexicon, `status: draft`, `verification` chosen honestly, `code` listing the real paths (`tests` only when matching tests actually exist — never invent them).
-   A batch whose numbers cross a thousand is written into the directory form — `srs-new`, step 3, says how — before the batch is written.
+   The number each one takes and the file it lands in are the operation's — `srs-new`, step 3.
 3. **Judge the batch, then show it — BEFORE writing it.**
    Every drafted statement goes through the same judgement `srs-new` gives a new one, against the qualities `srs-dd/standard.md` requires of a statement, and what you found is said alongside the batch.
    Mined statements are where this bites hardest — a sentence read off an `if` arrives sounding precise and describing how rather than what, and a batch is where a bad one is least likely to be noticed.
@@ -56,7 +56,7 @@ Warn the user: a CI gate running `--strict` stays red until the batches are appr
 ## Boundaries
 
 - Describe only behavior that is actually in the code — do not invent, extrapolate, or "improve" while harvesting.
-- Behavior you cannot make sense of is written as an open question — `srs-dd/spec ask`, with the user's confirmation — not into a guessed requirement.
+- Behavior you cannot make sense of is written as an open question — `srs-dd/spec ask`, with the user's confirmation, asked with the question as it would be written — not into a guessed requirement.
   Say what you tried, what the open question is and what behaviour it leaves undescribed: an entry that only records that something was confusing hands the reading back to somebody with less context than you had.
 - Do not flip statuses yourself — approval is the maintainer's act.
 - Do not run builds or tests (SRS-DD-ART-030 of the method); harvesting is reading.

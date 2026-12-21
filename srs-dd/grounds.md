@@ -405,7 +405,7 @@ Both of those add no claim about the world; a hypothesis does, and a claim about
 
 ## Configuration
 
-`grounds/grounds-config.json` — its presence is what the installer, the upgrade and the shipped pipeline read as this project carrying the register.
+`grounds/grounds-config.json` — its presence is what the installer and the upgrade read as this project carrying the register. The gate checks a register whose directory stands without it, on the defaults below, and says that the file is missing.
 
 | Key | Default | |
 |---|---|---|

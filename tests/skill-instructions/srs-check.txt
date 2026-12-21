@@ -34,3 +34,7 @@ Read that report once before sending it
 # review until 2026-10-16.
 Judging the work itself is `srs-review`
 srs-dd/spec show <ID>…
+
+# the word it waits for is already given inside a build or an unattended
+# run that states an authorisation reaching the run (FR-SKILL-1070)
+that word is already given

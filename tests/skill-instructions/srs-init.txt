@@ -5,14 +5,20 @@
 
 # commands
 srs-dd/spec rewrite introduction
+srs-dd/spec rewrite <ID> statement
+srs-dd/spec define
 srs-dd/spec article
 tools/srs_init.py
 
 # files
 AGENTS.md
 CLAUDE.md
-specs/00-glossary.md
-specs/10-fr-<area>.md
+# The glossary and the area's file dropped on 2026-12-21: the placeholder
+# requirement is reworded and a verb's force recorded by the operations
+# below, and an instruction naming either file sends an agent to edit it
+# (INV-SPEC-210).
+!specs/00-glossary.md
+!specs/10-fr-<area>.md
 specs/90-traceability.md
 srs-dd/standard.md
 specs/srs-config.json

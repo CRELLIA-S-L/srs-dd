@@ -6,8 +6,7 @@ description: Working with the grounds register — writing a hypothesis, staking
 
 # Working with the grounds register
 
-The format lives in `srs-dd/grounds.md` and is not restated here.
-Read first: `srs-dd/grounds.md`, whole, in one call — it is the one file this procedure needs, and one read costs less than three.
+Read first: `srs-dd/grounds.md`, whole, in one call — the format lives there and is not restated here; it is the one file this procedure needs, and one read costs less than three.
 Every record named to a person — a hypothesis, a bet, a requirement — is cited at its first mention from `srs-dd/spec grounds --cite <ID>…` or `srs-dd/spec cite <ID>…`, pasted as printed, never typed from the file.
 The register answers what the specification does not — not what the system must do, but on what ground anyone decided it should: an ideology says who the product is for, a frame what it will not do for anyone, a hypothesis something about the world that could turn out to be false.
 Only the last is measured.

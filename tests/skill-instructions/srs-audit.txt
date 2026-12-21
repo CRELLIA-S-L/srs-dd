@@ -36,3 +36,8 @@ Read the report once before sending it
 # bodies.
 before a baseline is frozen
 looks wrong while somebody is reading the code
+
+# an open question is written only on the maintainer's word, with what it
+# would ask in the message that asks (FR-SKILL-1060)
+only with the user's explicit confirmation
+the question as it would be written

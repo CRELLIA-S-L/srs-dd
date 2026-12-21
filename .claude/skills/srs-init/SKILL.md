@@ -43,12 +43,12 @@ This skill adds the one thing the script cannot do: language.
      --rationale-markers "<...>"
    ```
 
-   Add `--period <month|quarter|year>` to that command **only with `--grounds yes`** — passed alongside `--grounds no` it has no register to configure, and the installer says so rather than dropping it, which is a note the user did not need to read.
+   Add `--period <month|quarter|year>` to that command **only with `--grounds yes`** — passed alongside `--grounds no` it has no register to configure, and the installer says so rather than dropping it.
 
    Run that command **twice**: first with `--dry-run` appended, which writes nothing and prints the exact created / refreshed / moved / skipped list — show it to the user with the lexicon — and then, once they approve, the same command without the flag.
 
-6. After a successful install, rewrite the placeholder requirement in the target (`specs/10-fr-<area>.md`) as a grammatical sentence in the specification language, then run the target's checker again.
-7. Suggest recording the force class of each chosen verb in the target's `specs/00-glossary.md`, as `srs-dd/standard.md` recommends.
+6. After a successful install, rewrite the placeholder requirement the install wrote — `srs-dd/spec list --area <AREA>` in the target names it — as a grammatical sentence in the specification language with `srs-dd/spec rewrite <ID> statement`, then run the target's checker again.
+7. Suggest recording the force class of each chosen verb in the target's glossary — `srs-dd/spec define <verb> --means <its force>` — as `srs-dd/standard.md` recommends.
 8. If the target has real code, offer to mine a specification from it with the `srs-harvest` skill.
 
 ## Adopting an existing specification
