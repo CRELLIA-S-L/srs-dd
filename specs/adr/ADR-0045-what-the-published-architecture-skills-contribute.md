@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-10-05
-- **Related requirements:** FR-ARCH-410, FR-ARCH-420, FR-ARCH-430, FR-ARCH-440, FR-ARCH-450, FR-SKILL-480, FR-SKILL-490, FR-SKILL-500
+- **Related requirements:** FR-ARCH-410, FR-ARCH-420, FR-ARCH-430, FR-ARCH-440, FR-ARCH-450, FR-SKILL-480, FR-SKILL-490, FR-SKILL-500, FR-ARCH-470, FR-ARCH-570, FR-SKILL-530, FR-SKILL-870
 
 ## Context and problem statement
 

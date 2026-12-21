@@ -1,15 +1,36 @@
 {
-  "areas": [
-    "SPEC",
-    "CHK",
-    "VIEW",
-    "INIT",
-    "SKILL",
-    "CI",
-    "GND",
-    "ARCH",
-    "DOC"
-  ],
+  "areas": {
+    "SPEC": {
+      "description": "The record format, the operations that write it, and what the specification is as a store"
+    },
+    "CHK": {
+      "description": "The checker of the specification: the rules it reports and what each one costs"
+    },
+    "VIEW": {
+      "description": "The readings of the specification — the terminal, the page, the model and the citations"
+    },
+    "INIT": {
+      "description": "Installing the framework into a project, adopting an existing specification and upgrading one"
+    },
+    "SKILL": {
+      "description": "The procedures and the agent guides the framework ships, and what each must say"
+    },
+    "CI": {
+      "description": "The pipelines, the gate and the pre-commit hook, here and in a target"
+    },
+    "GND": {
+      "description": "The grounds register: ideologies, frames, hypotheses, bets and the dashboard"
+    },
+    "ARCH": {
+      "description": "The architecture layer: the parts a system is cut into, the forms inside them and their moves"
+    },
+    "DOC": {
+      "description": "The documentation this framework publishes about itself"
+    },
+    "DB": {
+      "description": "The command every operation is reached through, and what an operation is"
+    }
+  },
   "code_roots": [
     "tools",
     "srs-dd/tools"
@@ -21,7 +42,9 @@
     ".py",
     ".sh"
   ],
-  "rules": {"annotation-unended": "warn"},
+  "rules": {
+    "annotation-unended": "warn"
+  },
   "repo_url": "https://github.com/CRELLIA-S-L/srs-dd/blob/main",
   "modal_verbs": [
     "shall",
@@ -34,5 +57,6 @@
   ],
   "rationale_markers": [
     "Rationale"
-  ]
+  ],
+  "checks_at_once": "auto"
 }

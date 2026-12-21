@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-09-02
-- **Related requirements:** FR-ARCH-010, IF-ARCH-010, INV-ARCH-010, CON-ARCH-010, FR-ARCH-200, IF-VIEW-010
+- **Related requirements:** FR-ARCH-010, IF-ARCH-010, INV-ARCH-010, CON-ARCH-010, FR-ARCH-200, IF-VIEW-010, FR-ARCH-240, FR-ARCH-350, FR-ARCH-440
 
 ## Context and problem statement
 

@@ -15,7 +15,8 @@
 #   3. After each suite, that the git index it was handed is unchanged —
 #      a suite that reaches this repository's index from a hook would
 #      stage its target's files into the commit being made (FR-CI-090).
-#   4. After each suite, that it left no bytecode under tools/ (FR-CI-160).
+#   4. After each suite, that it left no bytecode anywhere under either
+#      tree the tooling lives in (FR-CI-160).
 #
 # The suites include the specification gate: it runs the checker and
 # fails when the committed traceability matrix is stale.
@@ -68,15 +69,18 @@ for suite in tests/*.sh; do
     # matrix on purpose, so a single snapshot would leave every suite after
     # it comparing against a state that legitimately moved.
     [ -f "$index" ] && cksum < "$index" > "$tmpdir/index.before"
-    bytecode_before=""
-    for cache in tools/__pycache__ srs-dd/tools/__pycache__; do
-        if [ -d "$cache" ]; then bytecode_before="$bytecode_before $cache"; fi
-    done
-    if ! "$suite" >"$tmpdir/$name.log" 2>&1; then
+    bytecode_before=$(find tools srs-dd/tools -type d -name __pycache__ | sort)
+    # implements: FR-CI-280
+    # The stream is closed before the suite starts: a suite that reads it
+    # fails at once rather than standing on a stream this run was handed and
+    # nobody will close — which is how one call of one suite held a run here
+    # for nineteen hours and forty-five minutes.
+    if ! "$suite" </dev/null >"$tmpdir/$name.log" 2>&1; then
         echo "ci-selftest: $name FAILED; last output:" >&2
         tail -20 "$tmpdir/$name.log" >&2
         exit 1
     fi
+    # srs-end: FR-CI-280
     if [ -f "$tmpdir/index.before" ] && [ "$name" != "spec-check" ]; then
         cksum < "$index" > "$tmpdir/index.after"
         if ! cmp -s "$tmpdir/index.before" "$tmpdir/index.after"; then
@@ -85,16 +89,31 @@ for suite in tests/*.sh; do
         fi
     fi
     # srs-end: FR-CI-090
+    # implements: FR-CI-230
+    # A suite that exits 0 and says nothing looks exactly like one whose
+    # filter matched nothing, and the reader of a green run cannot tell them
+    # apart. The name is compared and not the content: what a suite proved is
+    # not something a gate can read.
+    if ! tail -1 "$tmpdir/$name.log" | grep -q "^$name"; then
+        echo "ci-selftest: $name passed without saying what it established" >&2
+        echo "ci-selftest: its last line has to begin with '$name'; it was:" >&2
+        tail -1 "$tmpdir/$name.log" >&2
+        exit 1
+    fi
+    # srs-end: FR-CI-230
     # implements: FR-CI-160
     # A suite that imports a tool without sys.dont_write_bytecode leaves that
-    # tool's __pycache__ beside it, in either tree the tooling lives in; taken
-    # per directory and per suite, so the message names what was left where.
-    for cache in tools/__pycache__ srs-dd/tools/__pycache__; do
-        case " $bytecode_before " in *" $cache "*) continue ;; esac
-        if [ -d "$cache" ]; then
-            echo "ci-selftest: $name left bytecode in $cache" >&2
-            exit 1
-        fi
+    # tool's __pycache__ beside it, at whatever depth in either tree the
+    # tooling lives in. The two directory names this check once carried were
+    # the whole of it only while every tool was a file in one of them: the
+    # engine is a package of packages now, and a cache inside it was watched
+    # by nobody. Each tree is asked for what it holds, before and after, so a
+    # cache that stood before the suite ran covers for itself and for nothing
+    # deeper, and the message names what was left where.
+    for cache in $(find tools srs-dd/tools -type d -name __pycache__); do
+        if printf '%s\n' "$bytecode_before" | grep -Fxq "$cache"; then continue; fi
+        echo "ci-selftest: $name left bytecode in $cache" >&2
+        exit 1
     done
 done
 echo "ci-selftest: all suites pass"

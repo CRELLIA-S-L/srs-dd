@@ -225,7 +225,6 @@ instrument: yes
 
 Holds the image the page shows to the file the pipeline publishes; the picture itself is regenerated at every deploy, which is the whole point of not keeping one.
 
-
 ### B-220 — The listing carries statements so that the file is not opened
 
 ```yaml
@@ -316,3 +315,73 @@ all_of: [H-040]
 ```
 
 A pass over the shipped procedures and their budgets before a release is what keeps B-290 from being a ratchet; the same hypothesis, and the rows of two successive releases are where a pass that was declined every time would show.
+
+### B-310 — One entry point rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-010
+all_of: [H-050]
+```
+
+One command is worth building only if the calls it saves exist to be saved; H-050 is where that share is measured.
+
+### B-320 — The coverage rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-020
+all_of: [H-050]
+```
+
+Reaching every operation through one command is worth the work only if the calls it collapses exist to be collapsed; the same hypothesis as B-310, and one bet names one requirement.
+
+### B-330 — Naming the operations rests on the lookups being redundant
+
+```yaml
+status: active
+requirement: FR-DB-030
+all_of: [H-050]
+```
+
+A printed list of operations is worth the lines only if the calls it redirects exist to be redirected; H-050 is where that share is measured.
+
+### B-340 — The settings are printed so that the configuration is not read
+
+```yaml
+status: active
+requirement: FR-VIEW-480
+all_of: [H-040]
+```
+
+Seven of the configuration's keys have no reading, so a procedure needing one of them opens the whole file; whether printing them instead keeps a run within its cost is what H-040 measures, as it does for B-220, B-230, B-270 and B-280.
+
+### B-350 — The closing step is reached only where it carries weight
+
+```yaml
+status: active
+requirement: FR-SKILL-365
+all_of: [H-040]
+```
+
+A procedure's last obligation written as prose beside an enumerated prohibition is the one a run reconstructs wrongly — measured in one session, three times over, by a reading that had followed it correctly earlier in that same session. Giving it a section of its own costs words, and the second half of H-040 — that the run still meets the checks its scenario states — is what says the section was enough, as it is for B-250.
+
+### B-360 — Saying what the authorisation reaches rests on runs withholding it otherwise
+
+```yaml
+status: active
+requirement: FR-SKILL-368
+all_of: [H-040]
+```
+
+A run reading SRS-DD-ART-030 as reserving the procedure rather than the runs it names stops one step short of finishing and reports the work as done. Saying the reach costs one sentence, and whether runs then meet the checks their scenarios state is the half of H-040 that says the sentence was needed.
+
+### B-370 — The short account of a procedure is where its ending is lost
+
+```yaml
+status: active
+requirement: FR-SKILL-755
+all_of: [H-040]
+```
+
+A run reads the guide's one line about a procedure, and the procedure's own description, before it opens the procedure at all; where those end one step short of the real ending, the correction inside the procedure arrives against a reading already taken. Whether a run then meets the checks its scenario states is the half of H-040 that says the two clauses were needed, as it is for B-350 and B-360.

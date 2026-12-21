@@ -29,3 +29,42 @@ One line of log per pass
 at the version installed rather than the newest one
 two passes running do not reduce what is open
 the second time from a clean state
+
+# the description claims the act and the moment it is invoked at, and says
+# what it comes ahead of (FR-SKILL-730, FR-SKILL-740): measured on
+# 2026-10-16, three runs of a fresh instance given a plain order to build
+# reached for `srs` and never for this procedure.
+Invoke when work begins
+ahead of any general build
+
+# a test added in a pass is seen to fail before the pass closes
+# (FR-SKILL-870): the observation, where it is recorded, and the boundary
+only once it has been seen red
+The change it failed against goes in the pass's line of log
+the pass does not close without it
+
+# where the build ends is a section of its own, and the report says what the
+# review found or that the build is unfinished (FR-SKILL-365): a mention in
+# prose inside the section about stopping was what the procedure had when a
+# run reported work as finished and called the review somebody else's act.
+# The heading itself cannot stand here — a line opening with the comment
+# character is a comment — so the section is held by the sentence it opens
+# with, which stands nowhere else in the file.
+Not at stable.
+Neither is a separate act somebody else asks for
+what the review procedure found, and where it has not run, that the build is unfinished
+
+# what the confirmation that authorised the build reaches (FR-SKILL-368): the
+# article reserves runs and not procedures, and a run that reads it the other
+# way withholds the review's runs from the authorisation that covered its own
+the review that closes it among them
+the article reserves runs, not procedures
+
+# the procedure's own description says where the build ends (FR-SKILL-755):
+# an agent choosing a procedure reads the description and not the file
+ends by handing the work to the check and review procedures
+
+# what is reported is a finding and not an observation (FR-SKILL-170): the
+# procedure reports what is open, so it owes the step before reporting it.
+what follows from it is established
+worked out in the pass that found it

@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-19
-- **Related requirements:** INV-GND-020, INV-GND-030, IF-VIEW-010
+- **Related requirements:** INV-GND-020, INV-GND-030, IF-VIEW-010, FR-GND-080
 
 ## Context and problem statement
 

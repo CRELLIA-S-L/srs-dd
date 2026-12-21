@@ -8,7 +8,7 @@
 git status --short
 git diff --cached --stat
 git diff --cached
-python3 srs-dd/tools/srs_gate.py
+srs-dd/spec gate
 git add
 
 # articles
@@ -35,3 +35,32 @@ merge, rebase or cherry-pick is in progress
 --no-verify
 bare, in a trailing parenthesis
 .claude/skills/srs-review/SKILL.md
+
+# the description claims the act and the moment it is invoked at, and says
+# what it comes ahead of (FR-SKILL-730, FR-SKILL-740). This is the one of
+# the three a fresh instance already reached for on 2026-10-16, three runs
+# of three; the words are held so that it stays that way.
+Invoke whenever a commit
+ahead of any general commit-prep loop
+
+# the body says what changed, not how the work went (FR-SKILL-880): the
+# bound, the one exception, and the body left out altogether
+says what changed and nothing about how the work went
+a reason only where the change does not show it
+left out entirely where the title says all of it
+
+# the body holds only what a reader of the history has to know, and is
+# short (FR-SKILL-885)
+what a reader of the history has to know
+is not said
+!one per thing that changed
+
+# every commit goes through the procedure, whatever its size and whoever
+# makes it (FR-SKILL-635)
+Every commit goes through this procedure
+a commit the maintainer told you to make
+
+# the body is short (FR-SKILL-885), and the commit is made after the last
+# step where the maintainer told the agent to make it (FR-SKILL-630)
+A few lines
+Where the maintainer told you to make the commit

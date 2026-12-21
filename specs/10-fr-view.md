@@ -1,8 +1,8 @@
 # Functional requirements — view
 
-The viewer, `srs-dd/tools/srs_view.py`: the read-only projections of what the checker validates — terminal queries and one self-contained page.
+The viewer, the reading operations of `srs-dd/spec` over `srs-dd/tools/srs_cli/read/view.py`: the read-only projections of what the checker validates — terminal queries and one self-contained page.
 
-### FR-VIEW-010 — One requirement with its links resolved
+### FR-VIEW-010 — Requirements with their links resolved
 
 ```yaml
 status: implemented
@@ -11,14 +11,18 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
 
-When given a requirement identifier, the viewer **shall** print that requirement with its metadata, its statement, and its links resolved in both directions, incoming links included.
+When given one or more requirement identifiers, the viewer **shall** print each of them with its metadata, its statement, and its links resolved in both directions, incoming links included.
 
 **Rationale.** Incoming links are the blast radius of a change and are computed, so they exist nowhere in the source files.
+
+**The statement said "a requirement identifier" until 2026-11-03**: one identifier was never decided — no record argues for it — and the operation refused several in those words, so a caller after three requirements paid three requests, each of which re-reads the whole context before it.
+Measured over 24 runs of the scenarios: 108 full reads standing in 56 consecutive chains, which is 52 requests for nothing.
+The three readings behind the selectors each stay written for one requirement — the places, the regions behind them and the tree are their own requirements and say nothing about several — so a call naming several under one of them is refused in a sentence that names the selector.
 
 ### FR-VIEW-020 — Which requirements describe a file
 
@@ -29,7 +33,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -47,7 +51,7 @@ derives_from: []
 depends_on: [FR-VIEW-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -65,7 +69,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -89,7 +93,7 @@ derives_from: []
 depends_on: [INV-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh, tests/standard-vocabulary.sh]
 created: 2026-08-07
 ```
@@ -111,7 +115,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -129,7 +133,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -147,7 +151,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-07
 ```
@@ -165,7 +169,7 @@ derives_from: []
 depends_on: [FR-VIEW-060, INV-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -184,7 +188,7 @@ derives_from: [FR-VIEW-050]
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -204,7 +208,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-08
 ```
@@ -229,7 +233,7 @@ derives_from: [FR-VIEW-050]
 depends_on: [FR-VIEW-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/ops/baseline.py]
 tests: [tests/baseline-smoke.sh]
 created: 2026-08-08
 ```
@@ -250,7 +254,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -269,7 +273,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -288,7 +292,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -308,7 +312,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-10
 ```
@@ -334,7 +338,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-11
 ```
@@ -357,7 +361,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-12
 ```
@@ -380,7 +384,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: [FR-VIEW-040]
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-12
 ```
@@ -402,7 +406,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -426,7 +430,7 @@ derives_from: []
 depends_on: [FR-VIEW-060, INV-SPEC-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
@@ -455,7 +459,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-20
 ```
@@ -488,19 +492,21 @@ derives_from: [FR-VIEW-010]
 depends_on: [FR-SKILL-200]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-01
 ```
 
-When asked to cite requirements, the viewer **shall** print each one ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite requirements, the viewer **shall** print each one ready to paste: its identifier, its title and its status.
 
 **Rationale.** A citation assembled by hand is a citation invented by hand.
 This project shipped `FR-CORE-020 — Autosave on loss of focus (specs/10-fr-core.md:42)` in the guide of every target it installed — a title belonging to nothing and a file that never existed — inside the example of the very rule that asks for citations, and it stood there until somebody read it against the specification.
 Nothing about that was careless in an unusual way; it is what retyping from memory produces, and it is why the annotation warnings print the line to copy rather than describe it, and why the baseline row is printed rather than composed (FR-VIEW-120).
 
 Titles were never the expensive half — `--list` prints all of them in one call.
-What was missing is a form nobody has to assemble: the identifier, the title, the file and the status in the order they are read, so that what reaches the reader is what the specification says at the moment of asking.
+What was missing is a form nobody has to assemble: the identifier, the title and the status in the order they are read, so that what reaches the reader is what the specification says at the moment of asking.
+
+**The file it is written in went on 2026-11-08.** The citation exists so that a person is told precisely which record is meant, and a path is no part of that: inside `specs/` the identifier is the record's name, and a reader who wants the file has one call. What the path cost is on the other side — every citation an agent printed handed it a way into the file, and reading the file instead of asking the next question is the habit this framework's readings exist to remove.
 
 Several at once, because the plans this exists for cite ten requirements rather than one, and a citation that costs a call each is a citation that gets abbreviated back to the number.
 
@@ -515,7 +521,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -544,7 +550,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -573,7 +579,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, INV-SPEC-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
@@ -607,22 +613,25 @@ derives_from: []
 depends_on: [FR-VIEW-270]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
-tests: [tests/view-smoke.sh]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh, tests/archive-smoke.sh]
 created: 2026-09-09
 ```
 
-Where a search leaves something out — the prose because a filter asked about requirements, a document because the project does not have it, or hits beyond the number it prints — the viewer **shall** say which.
+Where a search leaves something out — the prose because a filter asked about requirements, a document because the project does not have it, the documents of `specs/` it never reads, or hits beyond the number it prints — the viewer **shall** say which.
 
 **Rationale.** The page already works this way and says why: what is dropped is stated rather than silently cut, which is how a reader learns that the graph drew a hundred and fifty nodes and how many it left undrawn.
 A terminal answer had the same problem and no such rule.
 
-The three cases fail the same way and would fail invisibly.
+The four cases fail the same way and would fail invisibly.
 A filter suppressing the prose is right — `--status draft` is a question about requirements — but a reader who is never told will conclude the prose is not searched at all and stop asking.
 A document the project does not have is the ordinary case in a project that adopted the framework rather than starting from it, and silence there reads as "searched, nothing found".
-A truncated list read as complete is the worst of the three, because the reader acts on it.
+A truncated list read as complete is the worst of the four, because the reader acts on it.
+The documents a search never reads are the case this requirement was silent about until 2026-12-03, and the silence had a cost that was measured: over this repository's own history of 10 489 distinct commands, 612 of them opened a file of `specs/` with `grep`, `awk`, `sed` or `cat`, and the answer that sends a reader there is the one that says `nothing matches` without saying that four files were out of reach.
+The case is said on a hit as well, because an answer whose shape changes with whether anything matched teaches nothing on the call that found something.
 
 Which, rather than that: naming the missing thing is what lets the reader ask again differently, and a bare "some results were omitted" costs a line and answers nothing.
+A document the project does not keep is said to be absent and not also said to be never read, which would be two sentences about one silence.
 
 ### FR-VIEW-290 — A path searched for is answered by the mode for paths
 
@@ -633,14 +642,14 @@ derives_from: []
 depends_on: [FR-VIEW-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-09
 ```
 
 Where the text searched for names a path the project carries, the viewer **shall** also name the mode that answers about a path.
 
-**Rationale.** A path is not in what the search reads: it lives in the `code` and `tests` fields, and a hit happens only where the text being searched mentions the path in passing — searching for `srs-dd/tools/srs_arch.py` finds this sentence and nothing else, while the mode beside it returns nineteen requirements.
+**Rationale.** A path is not in what the search reads: it lives in the `code` and `tests` fields, and a hit happens only where the text being searched mentions the path in passing — searching for `srs-dd/tools/srs_cli/read/arch.py` finds the one rationale that happens to mention it, while the mode beside it returns ninety-six requirements.
 Silence is the wrong answer twice over — it is indistinguishable from "the project does not mention this file", and it arrives at the reader least able to tell the difference, since a reader who knew the mode would have used it.
 
 Also, never instead: a needle can be a path and a word at once — `tools` is a directory here and a word in a dozen rationales — and a hint that replaced the results would answer a question nobody asked while dropping the one they did.
@@ -654,7 +663,7 @@ derives_from: []
 depends_on: [FR-VIEW-020, FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-16
 ```
@@ -687,7 +696,7 @@ derives_from: []
 depends_on: [FR-VIEW-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-16
 ```
@@ -701,7 +710,7 @@ The command line wins over the configuration because the configuration names the
 Written down six weeks after the flag: the behaviour was promised by a requirement about the pipeline the day after the flag arrived, built in the viewer, and described by nothing in this area — which the audit found because the annotation nearest the code named a requirement about baselines.
 Files and requirements in one sentence because one function makes both links and a page with half of them pointing at a clone the reader does not have is a broken page, not half of a working one.
 
-### FR-VIEW-320 — A listed requirement is named where it is written
+### FR-VIEW-320 — A listed requirement carries what a reader chooses by
 
 ```yaml
 status: implemented
@@ -710,18 +719,16 @@ derives_from: [FR-SKILL-200]
 depends_on: [FR-VIEW-220]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
 
-When listing requirements, the viewer **shall** print for each one its identifier, its status, its title and the file it is written in.
+When listing requirements, the viewer **shall** print for each one its identifier, its status and its title.
 
-**Rationale.** The list is what a procedure reads before it names a requirement to a person — the answer to which requirements describe a file, to what an area holds, to a search — and it printed three of the four parts a citation is made of.
-The file was the one left out, so the procedure that had the list in front of it went back for it or, more often, did without.
-`FR-VIEW-240` argues that titles were never the expensive half because the list prints them all in one call; the same list now prints the file, for the same reason.
+**Rationale.** The list is what a procedure reads before it names a requirement to a person — the answer to which requirements describe a file, to what an area holds, to a search — and it is read to choose between records, which is done on the status and the title.
 
-The line stays one line, in the order the parts are read — identifier, status, title, file — and the file is the path alone, not the line: a line number is right for the minute it is written, which is the argument `FR-SKILL-200` makes for keeping it out of a citation.
+**The file it is written in went on 2026-11-08**, with the citation's: a reading of the specification is a reading of a database, and a path in it is an invitation to open the file instead of asking the next question. The one act that genuinely needed the path — opening the file of the next thousand — is the writing operation's since `FR-SPEC-110`, and nothing else that reads a record needs to know where it lies. What the list prints is what choosing is done on; the identifier is the name of the record inside `specs/` and reaches it.
 
 ### FR-VIEW-330 — A decision is cited like a requirement
 
@@ -732,12 +739,12 @@ derives_from: []
 depends_on: [FR-VIEW-240, FR-SKILL-200, IF-SPEC-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-17
 ```
 
-When asked to cite a decision by its identifier, the viewer **shall** print it ready to paste: its identifier, its title, the file it is written in and its status.
+When asked to cite a decision by its identifier, the viewer **shall** print it ready to paste: its identifier, its title and its status.
 
 **Rationale.** `FR-SKILL-200` binds a procedure to cite a decision as it cites a requirement, and until now nothing printed the form: an agent naming `ADR-0009` to a person invented one, or gave the number and left the lookup to the reader.
 A decision has the parts a citation needs — its heading carries the identifier and the title, its first lines carry a status — and it lives in `specs/adr/`, which the viewer already reads for a text search (`FR-VIEW-270`), so the viewer is where the citation belongs; the layers cite their own records with their own commands for the reason `FR-SKILL-200` gives.
@@ -754,7 +761,7 @@ derives_from: [FR-VIEW-110]
 depends_on: [FR-VIEW-220, FR-VIEW-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-18
 ```
@@ -782,12 +789,12 @@ derives_from: [FR-SKILL-220]
 depends_on: [FR-VIEW-220]
 refines: [FR-VIEW-320]
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-19
 ```
 
-When asked for the statements, the viewer **shall** print beneath the line of each listed requirement the statement it makes, and not its rationale.
+When asked for the statements, the viewer **shall** print the statement of each listed requirement beside what that listing prints of it already, and not its rationale.
 
 **Rationale.** The list is what a procedure reads to choose what to open.
 A title says what a requirement is about; the statement says what it obliges, and the two differ exactly where the choice is hard.
@@ -805,7 +812,7 @@ derives_from: [FR-SKILL-020]
 depends_on: [IF-SPEC-010, FR-CHK-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-19
 ```
@@ -826,7 +833,7 @@ derives_from: [FR-SKILL-220]
 depends_on: [FR-VIEW-010, FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -851,7 +858,7 @@ derives_from: [FR-VIEW-370]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-20
 ```
@@ -877,12 +884,12 @@ derives_from: [FR-VIEW-380]
 depends_on: [FR-VIEW-300]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py]
+code: [srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-25
 ```
 
-Where a region the viewer prints or answers from has no `srs-end:`, the viewer **shall** say so in the line that names the region, never among the file's lines, naming where the region stopped instead — the next block, the bound or the end of the file.
+Where a region the viewer prints or answers from has no `srs-end:`, the viewer **shall** say so where it names that region, never among the file's lines, naming where the region stopped instead — the next block, the bound or the end of the file.
 
 **Rationale.** A region without an end marker is the viewer's fallback, and it is right when what the block marks ends where the next block starts and wrong when a block inside it, or code nobody annotated, stands before its end.
 The reader cannot tell which from the lines alone, so the viewer says what it did.
@@ -899,7 +906,7 @@ derives_from: [FR-VIEW-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-09-25
 ```
@@ -918,7 +925,7 @@ derives_from: []
 depends_on: []
 refines: [FR-VIEW-060]
 conflicts_with: []
-code: [srs-dd/tools/srs_view_page.py]
+code: [srs-dd/tools/srs_cli/read/view_page.py]
 tests: [tests/view-smoke.sh]
 created: 2026-09-29
 ```
@@ -928,3 +935,371 @@ The page's filter by file **shall** offer every file that holds requirements as 
 **Rationale.** The filter named a file by its name alone, and the names repeat: an area past its thousandth requirement is a directory of `000-999.md`, `1000-1999.md` and on, so two such areas gave one button, `000-999.md`, that selected both, and neither file could be chosen alone.
 A piece of a file cut by subject repeats the same way, `storage.md` in two areas' directories.
 The path under `specs/` is unique where the name is not, and the card already shows it after `specs/`, so the button and the card name the file alike; for a file directly under `specs/` it is the name, and nothing a reader knew changes.
+
+### FR-VIEW-420 — The card names the decisions that name the requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-010, FR-VIEW-330, IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-23
+```
+
+When the viewer prints one requirement, it **shall** print every decision whose related-requirements field names it, in the form a decision is cited in, ordered by identifier.
+
+**Rationale.** The link is stored in the decision alone (`INV-SPEC-020`), so what bears on a requirement can only be computed, and nothing computed it: 260 of this repository's 475 requirements are named by a decision, and 52 blocks mention one in their prose, which no tool reads and no checker holds.
+The reader this is for is the one about to change the code behind a requirement, and the card is what the everyday procedure sends them to.
+
+The card, and not the page or the published model. The page is a document for a person and the model is an interface a gate binds to (`IF-VIEW-010`), each with requirements of its own; widening either here would have put the same computation in three places before anybody asked for it in two.
+Both were asked for the next day — `FR-VIEW-425` for the page, `IF-VIEW-020` for the model — and both read the index this card reads, which is what kept the computation in one place.
+
+The citation form rather than the bare number, because the line is relayed as `AGENTS.md` asks a record to be named and the title is what tells the reader whether to open the record at all.
+Ordered by identifier, as every tool orders them (`INV-SPEC-090`).
+
+### FR-VIEW-425 — The page's card names them too, as links
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-060, IF-VIEW-020]
+refines: [FR-VIEW-420]
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view_page.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-24
+```
+
+On the page, a requirement's card **shall** name every decision whose related-requirements field names it — its identifier, its title and its status, each a link to the file the decision is written in — ordered by identifier.
+
+**Rationale.** `FR-VIEW-420` put the line in the terminal alone and said why: the page and the published model are interfaces of their own, and nobody had asked for the same computation in three places.
+Asked for on 2026-10-24, and for the reason `FR-VIEW-200` was: the reader the page is for does not run a command, and a link stored at one end only (`INV-SPEC-020`) that no view of the other end follows is a link that exists for the tooling and not for a reader.
+
+A refinement of `FR-VIEW-420` for the branch that renders, with the cost that one names: reword the parent and this is reworded in silence.
+Linked rather than named, because every other reference on the page is a link and a number a reader cannot follow is worse here than in a terminal, where there is at least a path to paste.
+Read from the model (`IF-VIEW-020`), so the page resolves nothing itself.
+
+### FR-VIEW-430 — The same requirement without its rationale
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-220]
+refines: [FR-VIEW-010]
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-04
+```
+
+When asked for the requirement bare, the viewer **shall** print its metadata, its statement and its links resolved in both directions, and not its rationale.
+
+**Rationale.** The rationale is the expensive half, `FR-VIEW-350` says so, and until now the only reading that held it was the one that held everything.
+Over twenty-nine measured runs of the procedures the agent cut the output of the full read a hundred times — three calls of it in four.
+Twenty-four of those cuts named fields; the other seventy-six cut by line number, `head -3`, `head -12`, `head -45`, `tail -25`, because where the rationale ends is not fixed: over eight records the card ran from fourteen to forty-two lines and the links began between line eleven and line twenty-seven.
+A cut that misses is a second call for the same record, and five records were read twice that way.
+Measured on fifteen records of the project under test, the card is 3 584 characters and this reading 913.
+
+**The status is in the metadata and is printed here as everywhere**, at the maintainer's word: a reading that leaves out whether the requirement is built is a reading nobody can act on.
+
+**A projection the caller composes was measured and refused.** Twenty of the twenty-four cuts that named fields asked for one set — `code`, `tests`, `verification` — so a choice of fields buys nothing a fixed reading does not, and costs the guide a dozen field names and the caller one more thing to guess at. The guess is what the cutting by line number already is.
+
+### FR-VIEW-440 — The bare reading can carry the requirements it is linked to
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-430]
+depends_on: [FR-VIEW-220]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-04
+```
+
+When asked for the linked requirements as well, the viewer **shall** print beneath the requirement every requirement its links name, each of them bare, and go no further than those.
+
+**Rationale.** Of a hundred and six measured reads that had links to follow, thirty-six in a hundred were followed by a read of something the record was linked to: the identifiers alone leave the caller a call away from what they name.
+One level of links is 859 tokens on the project under test, where a record names 3.4 others on average; a token that enters the context is re-read by every request after it, 7.9 times on average over a run, so that level costs 6 753 tokens and the call it saves is worth 54 876 — 19 755 of them expected at thirty-six in a hundred.
+
+**On request rather than always, and this is what the measurement settled.** The arithmetic above inverts with the number of links: eight of them cost 13 967 against the same expected 19 755, and eighteen — which this specification has — cost 32 297, half again more than the call they save. Always is cheaper only below about eleven.
+Which reads need the radius is the procedure's to say and not the caller's to guess (`FR-SKILL-300` holds a procedure to naming it), and that is the difference between this request and the cutting it replaces.
+
+**One level, and nothing printed twice.** The links of the linked are a second level, and at 3.4 each a second level is a dozen records for one question; a record already printed in the same answer is not printed again, or a call naming twelve identifiers in one area prints most of that area three times over.
+
+### FR-VIEW-450 — One form a record is printed in
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-010, FR-VIEW-320]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/arch-set-smoke.sh, tests/article-smoke.sh, tests/grounds-measure-smoke.sh, tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+Wherever the viewer prints a record of the specification to the terminal, it **shall** print it in one form — the identifier and a colon on a line of its own, each field of that record beneath it indented by two spaces as `name: value`, one field to a line, the fields in the same order in every reading, every field that reading prints written whether the record carries a value for it or not and `N/A` where it carries none, a value that spans lines opened as a block under its own name and indented within it, and no value padded to a width.
+
+**Rationale.** Every reading of a record printed it in a shape of its own: the listing in columns, the record in labelled lines, the derivation in box drawing, the place in numbered source. An agent that has read one of them has learned nothing about the next, and what it does instead is open the file — which is the cost this removes. The properties are stated together because the claim anything reading the output relies on is that they are all of them: a form missing one of them is a form that has to be learned again at the next reading.
+
+**Amended on 2026-11-08**, before the form had shipped: a field the record carried nothing for was left out, and the three ways of asking where an unrealized requirement is realized answered three different ways — a sentence of prose, a bare identifier with nothing under it, and the card with the field missing from it.
+None of the three can be read as *nothing* rather than as an answer cut short: a field a call named and did not get back is indistinguishable from output that stopped early, and a field left out of a record is indistinguishable from a field that reading does not print, which only a reader who knows the twenty names of a card by heart can tell apart.
+The sign is one word for every kind of value rather than the empty of each kind, because `[]` has to be read against which kind of field it is and a status or a date has no empty of its own, and it is `N/A` rather than `none` because a record's own text could hold that word.
+Measured over the forty-seven requirements of the VIEW area: a card carries 10.6 of the twenty fields it prints, so the answer grew from 1 641 lines to 2 084 and from 76 377 characters to 84 567 — a tenth more for the card, and nothing at all for the listing, whose two fields every record carries.
+
+### FR-VIEW-460 — The fields a reading prints are given to it
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-450]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/list.py, srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/ops/diff.py, srs-dd/tools/srs_cli/ops/summary.py, srs-dd/tools/srs_cli/ops/coverage.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+When given the names of fields, the viewer **shall** print those fields of every record in its answer instead of the ones that reading prints by default, and where a name is given as an addition or a removal, print that default widened or narrowed by it.
+
+**Rationale.** A reading has three parameters nothing had tied together: which records it answers about, which of their fields it prints, and the encoding it prints them in. Most of the readings differ from one another by the second alone, and each took a flag of its own — so a caller wanting a listing with the statements and without the rationale had a flag, a caller wanting one field more had none, and what it did instead was open the file. The verbs stay as `ADR-0075` settled them and the selection stays with them; only the projection becomes a parameter, which is the shape that decision's accepted option left room for. The field names are the names the output prints, so one answer teaches the next call.
+
+### FR-VIEW-470 — What a field holds several of is a sequence of blocks
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-450]
+depends_on: [FR-VIEW-370, FR-VIEW-380]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-08
+```
+
+Where a field holds not one value but several things of one kind that carry no identifier of their own — the annotations that name a requirement, the regions they mark, the hits a search returned — the viewer **shall** print each of them beneath that field's name as a block whose fields are written as a record's fields are, opened by a dash in place of an identifier.
+
+**Rationale.** The readings that answer where a requirement is realized print several things for one record, and none of them has an identifier to key a block by: an annotation is a file, a line and whether it implements or verifies, and the region under it is a file, two lines and the text between them. Written as prose each was a shape of its own to learn; written as a sequence of blocks they are the shape the record around them already has. The dash carries what the identifier carries for a record — where one of them ends and the next begins.
+
+### FR-VIEW-480 — Every setting the project declares is printed by one reading
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-360]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/arch.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-10
+```
+
+The reading that prints the vocabulary of the format **shall** print the value of every setting the project declares in its own configuration and in the configuration of every layer it keeps, and the format's own fallback for a setting the project declares none for.
+
+**Rationale.** Seven of the configuration's keys have no reading at all — `negation_words`, `rationale_markers`, `code_roots`, `test_roots`, `code_extensions`, `rules` with the prices the project set, and `repo_url` — so an agent that needs one of them has nowhere to go but the file, and an agent that opens the file for one key reads the rest of it, including whatever a project wrote there that the format never asked for.
+The widening goes into the reading that already prints the areas and the modal verbs rather than into a reading of its own: a second reading of the same file would print the areas and the verbs twice and leave the caller choosing between two answers, which is a choice on every call.
+`FR-VIEW-360` stays as it is and keeps its own obligation, the words a block may use; the code roots and the rule prices are not the vocabulary of a block, and one statement covering both would carry two obligations.
+The fallback is printed with the declared value because what a caller needs is the value in force: a reading that answered only for the declared keys would send whoever asked about an undeclared one to the file, which is the read this requirement exists to remove, and five of the format's keys have no fallback to print, so for those the sentence obliges nothing.
+A setting the project declared empty keeps its row with nothing under it: no row and an empty row read the same to whoever is looking for the key, while the answers behind them differ — one is what the project set, the other sends the reader to the fallback.
+
+Widened on 2026-12-16 from the specification's own configuration to the configuration of each layer the project keeps: `period`, the unit the register's dashboard counts arrivals in, is declared in the register's configuration and was printed by no reading at all, so the one procedure that needs it named the file, which `FR-SKILL-1010` forbids and nothing else could have satisfied. A layer's settings are asked of that layer's own reading rather than merged a second time here, so the fallback a key takes stays in the module that declares it.
+
+### FR-VIEW-490 — What the format does not define is not printed
+
+```yaml
+status: implemented
+verification: T
+derives_from: [FR-VIEW-480]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-10
+```
+
+When it prints the settings the project declares, the viewer **shall not** print a key the configuration format does not define.
+
+**Rationale.** A project may write anything into its configuration, and a reading that hands out the file's keys as it finds them hands out whatever that is — a path of somebody's machine, an address, a note to a colleague — to every agent that asks for the areas.
+The obligation is of a different kind from the one it derives from, which is why it is a record of its own: the first says that nothing the format defines is withheld, this one that nothing else is given, and a reading can meet either without the other.
+What the format defines is the table in `srs-dd/standard.md`, and a key outside it is the project's business and no reading's.
+
+### FR-VIEW-500 — An open question is read by its identifier, through the reading that prints a record
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/read/view_model.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-16
+```
+
+Given the identifier of an open question, the reading that prints a record **shall** print that question with its fields and the records its links name.
+
+**Rationale.** A question written as a record and readable only by opening the file it sits in is a record in name alone, and the instruction that sends a reader to a question today tells them to read the file and the entry whole. One reading over both kinds is also the whole of the reason for giving a question the shape of a requirement: a second reading written beside the first would be the mechanism this record kind exists not to need.
+
+What a question has and a requirement does not — the decision it needs — is printed as a question's own field, the way each kind's fields are printed today.
+
+### FR-VIEW-510 — The questions a project has are listed by a reading
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/questions.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-17
+```
+
+One reading **shall** print every question the project holds, open and settled alike, as a line each carrying its identifier, its status and its title, and only those of one status where the call names one.
+
+**Rationale.** A question is read by its identifier (`FR-VIEW-500`) and nothing answers "what is open" — the number has to come from somewhere, and the only place it was written down is the document, which a reader opens by eye or searches by a word they guessed. That is the shape this engine exists to remove, and it is the half nobody noticed while the writes were being built: the document was still the index.
+
+The settled ones are printed beside the open ones because a settled question keeps its number and is still read by it, and because what a project has already answered is what a reader asks for second; the narrowing by status is how the one question a caller came with is asked instead — the archive of a long-lived project is most of the list.
+A line each rather than a card: the identifier is what the next call takes, and the whole record is one `show` away.
+
+### FR-VIEW-520 — The decisions a project recorded are listed by a reading
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/decisions.py]
+tests: [tests/view-smoke.sh]
+created: 2026-11-17
+```
+
+One reading **shall** print every decision the project recorded as a line each carrying its identifier, its status and its title, and only those of one status where the call names one.
+
+**Rationale.** The journal had one index and it was the directory listing: `FR-VIEW-330` cites a decision whose number you already have, the model carries them all as JSON, and nothing printed the list. So the question "what has this project decided" was answered by reading file names — which is why the file name carried the title in the first place, and why taking it out of the name would have left the journal unreadable.
+
+The status is printed as the project wrote it, never translated, for the reason `IF-SPEC-030` gives; the narrowing by status is what finds the superseded ones in a journal of a hundred records.
+Ordered by identifier, which is the order they were decided in, because a journal read from the top is read for what was settled recently.
+
+### FR-VIEW-530 — Every kind of record the project holds is read by its identifier
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-450]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/show.py, srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view.py]
+tests: [tests/view-smoke.sh, tests/arch-set-smoke.sh, tests/article-smoke.sh, tests/grounds-measure-smoke.sh]
+created: 2026-12-03
+```
+
+Given one or more identifiers of any records the project holds — a decision, an article of its constitution, a record of a layer it keeps — the reading that prints a record **shall** print each of them with its fields, as it prints a requirement and an open question.
+
+**Rationale.** Measured on 2026-12-03: `spec show ADR-0126`, `spec show
+S-310` and `spec show ART-070` each answer `no requirement <ID>`. Only two
+of the kinds the project holds are reachable, requirements and open
+questions, the second of them by `FR-VIEW-500`, which is the shape this
+follows. The write is already whole — `FR-SPEC-080` has a field of a
+record written by identifier, and the operation finds a requirement, a
+question or a decision alike — so the asymmetry is that a record can be
+written by its number and not read by it.
+
+`ADR-0106` settled the mechanism: a kind is a declaration and a reading,
+and that is the whole of what a third kind costs. So nothing here is a
+second engine, and no decision is owed for how it is done.
+
+Two choices the statement had to make. A record of a layer is reached
+although the layer is optional: the command is one, a project without the
+layer holds no such record and the reading finds nothing, and
+`spec arch --cite` already reaches those records from this same command.
+An article is reached although it carries no block of fields: it carries a
+heading and prose, which the one form prints as a name and a value spanning
+lines, and the amendment journal belongs to the file rather than to the
+article.
+
+One requirement over three kinds. They are separable, which is the
+compound tell, and they stay one because what a reader relies on is that
+any identifier the project hands out reads by one call; a fourth kind
+added later joins this statement rather than starting a fourth
+requirement.
+
+`ADR-0109` is not narrowed by this. It settled that a listing of the other
+kinds is a noun of its own rather than a kind added to the filters of the
+listing that answers about requirements, and the listings stay as it left
+them: this is the reading that prints one record, which that decision did
+not reach.
+
+What it is for is measured in this repository's own record of 10 489
+distinct commands: 612 of them open a file of `specs/` with `grep`, `awk`,
+`sed` or `cat`. Five of those happened in one session, and three of the
+five had no reading to use — the file was the only way to the record.
+
+### FR-VIEW-540 — One field of one record is answered as a value
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-VIEW-460]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/ops/show.py]
+tests: [tests/view-smoke.sh]
+created: 2026-12-03
+```
+
+Given the name of one field, the viewer **shall** answer with the value that
+record holds for it and nothing else — a list comma-separated, as the
+operation that writes a field takes one — and refuse a call naming more than
+one field.
+
+**Rationale.** Every reading answers in the one form a record is printed in,
+which is a form for a reader: the identifier, the field names, two spaces of
+indent, a dash under a field of several, and the sign for what a record
+carries nothing for. A caller that wants a field's value as a value has two
+ways and both are bad. It parses that form, which is `grep` and `sed` over an
+answer whose shape is somebody else's to change — measured over this
+repository's own history of 10 489 distinct commands, 211 of them pipe a
+reading into `grep`, `head`, `tail`, `sed`, `awk` or `cut`, and twice in one
+session that parsing came back empty and the write it fed destroyed the list
+it was meant to extend. Or it writes the whole specification as JSON and reads
+that, which answers the question at the cost of the whole file.
+
+So the answer is the value and nothing around it. Comma-separated for a list
+because that is what the write takes — `ADR-0108` records that the operation
+writing a field knows three things about a value and that this is the first of
+them — so reading a field and writing it back is a round trip, which is also
+what a suite can assert end to end.
+
+Nothing for a field the record carries nothing for, rather than the sign a
+card prints: that sign is a word for a reader, and this answer is handed to a
+write, which would store the word.
+
+One field to a call, refused above that. Two values in plain text cannot be
+told apart once they are printed, and a caller that asked for two and got one
+string would hand that string to a write.
+
+What this does not reach, said rather than left implied: a caller still has to
+know which field it wants, and a field whose value holds a comma is written
+back as two items. Nothing in the format holds a comma inside an item of a
+list today, and the write has always read one that way.

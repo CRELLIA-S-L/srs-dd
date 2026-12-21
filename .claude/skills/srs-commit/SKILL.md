@@ -1,12 +1,13 @@
 ---
 name: srs-commit
-description: Prepare a commit of finished work — hand it to the review and check procedures, establish what the message covers, put the generated files in the index, read the diff including untracked files, and write the message with the requirement identifiers the change implements. Invoke when a change is finished and a commit is the next step. It commits nothing itself: the commit is made with whatever git client the project is driven by.
+description: Invoke whenever a commit, a commit message, a title or a body is wanted, and whenever finished work is about to be handed over to be committed. This is the project's commit procedure for that act, and it comes ahead of any general commit-prep loop. It hands the change to the review and check procedures, establishes which files the message covers, puts the generated files in the index, reads the diff including untracked files, and writes the message with the requirement identifiers the change implements. It commits nothing on its own: the commit is the maintainer's, made with whatever git client the project is driven by, or by the agent on their word.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
 # Preparing a commit
 
 The commit is the maintainer's act.
+Every commit goes through this procedure — a one-line change as much as a large one, and a commit the maintainer told you to make as much as one handed back.
 This procedure is everything that has to be true before it: that the work was reviewed and checked, that the message covers what is actually being committed, and that what the gate compares is in the index.
 
 ## Procedure
@@ -32,7 +33,7 @@ This procedure is everything that has to be true before it: that the work was re
 3. **Put the generated files in the index.**
 
    ```
-   python3 srs-dd/tools/srs_gate.py
+   srs-dd/spec gate
    ```
 
    It runs what the hook runs, and it compares every generated file with what git holds rather than with the working tree: `specs/90-traceability.md`, and `arch/90-map.md` and `grounds/90-dashboard.md` where the project carries those layers.
@@ -46,18 +47,23 @@ This procedure is everything that has to be true before it: that the work was re
    Flag, rather than describe, what should not be committed at all: a credential or anything else SRS-DD-ART-100 keeps out of a repository, a scratch file, a debug print, an edit that landed in the wrong file.
 
 5. **Write the message.**
-   An imperative title; a body of plain sentences where there is something to say and none where there is not; and the requirement identifiers the change implements, bare, in a trailing parenthesis.
-   SRS-DD-ART-060 asks the commit or the pull request for them, and this is the one place a record is named by its number alone: everywhere else `AGENTS.md` asks for the title, the file and the status, and here a citation would break the line, because a tool that prints a changelog or a log prints such a line whole.
+   An imperative title; a body that says what changed and nothing about how the work went; and the requirement identifiers the change implements, bare, in a trailing parenthesis.
+   The body is statements, and a reason only where the change does not show it — it is left out entirely where the title says all of it.
+   Only what a reader of the history has to know — what step 4 took out of the diff: the behaviour that changed, and what somebody has to do because of it. What the diff shows on its face — a sentence reworded, a field filled in, a file renamed — is not said. A few lines; a body that runs past that is describing the work.
+   What does not go in: the passes the work took, the checks that came back green, the options weighed and dropped, the requirement's rationale said over again, or any sentence arguing for the change. The argument has a home — `specs/adr/` and the requirement itself — and the message reaches it by the identifiers.
+   A caveat is not narrative and stays: what is not built, what is left open, what was hardcoded.
+   SRS-DD-ART-060 asks the commit or the pull request for them, and this is the one place a record is named by its number alone: everywhere else `AGENTS.md` asks for the title and the status, and here a citation would break the line, because a tool that prints a changelog or a log prints such a line whole.
    The identifiers are the ones the change was planned from, not the ones a search turns up afterwards.
    Write it in English whatever the language of the conversation, and name no tool, agent or session in it.
 
 6. **Hand it back.**
    Say which files are waiting, what the checks reported, and anything flagged in step 4; then give the message and stop.
    Nothing is committed, pushed or tagged here, and the maintainer takes it from there with the client they use — which may not be a console at all.
+   Where the maintainer told you to make the commit, make it after this step: the files step 2 established, staged by name, under this message, the command never piped — and say what the hook answered. A push and a tag are never read in with it.
 
 ## What this procedure does not do
 
-Commit.
+Commit, except on the maintainer's word, after step 6.
 Push.
 Tag.
 Stage anything but the generated files the gate compares.

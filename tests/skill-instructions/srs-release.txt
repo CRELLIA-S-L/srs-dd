@@ -5,15 +5,25 @@
 
 # commands
 tools/srs_release.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --cite
-srs-dd/tools/srs_view.py --diff
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec cite
+srs-dd/spec diff
 
 # files
 AGENTS.md
 CHANGELOG.md
 CONTRIBUTING.md
-srs-dd/tools/srs_parse.py
+srs-dd/tools/srs_cli/read/parse.py
 
 # procedures
 srs-baseline
+
+# the pass that tightens the budgets, offered and never taken on the way
+# past (FR-SKILL-620)
+tests/skill-budget.sh
+INV-SKILL-020
+SRS-DD-ART-030
+run no part of it until the maintainer agrees
+Declining is a complete answer
+Shorten a procedure, or lower a budget, without being asked

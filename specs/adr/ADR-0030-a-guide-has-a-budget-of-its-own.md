@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-09-24
-- **Related requirements:** NFR-SKILL-020, INV-SKILL-010, FR-SKILL-350
+- **Related requirements:** NFR-SKILL-020, INV-SKILL-010, FR-SKILL-350, FR-SKILL-380
 
 ## Context and problem statement
 

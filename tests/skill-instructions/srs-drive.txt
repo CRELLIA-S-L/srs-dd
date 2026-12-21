@@ -1,0 +1,87 @@
+# What the `srs-drive` procedure must name — written off the original on
+# 2026-10-17, as the procedure was first written. One literal token per line;
+# the suite fails when one is missing from the procedure's text. Add a line
+# when the procedure gains an instruction; remove one only with the sentence
+# that says why.
+
+# articles
+SRS-DD-ART-010
+SRS-DD-ART-020
+SRS-DD-ART-030
+
+# procedures — the three it is the loop around, and what it is not
+.claude/skills/srs-build/SKILL.md
+.claude/skills/srs-review/SKILL.md
+.claude/skills/srs-commit/SKILL.md
+.claude/skills/srs-new/SKILL.md
+
+# commands — the queue comes from the project's own backlog, and from
+# nowhere else (FR-SKILL-910)
+srs-dd/spec coverage
+srs-dd/spec arch --plan
+srs-dd/spec grounds
+specs/91-open-issues.md
+Write the queue from the project's own backlog
+not from a search over the repository
+
+# files
+srs-dd/method.md
+srs-dd/standard.md
+AGENTS.md
+
+# the authorisation it runs on (FR-SKILL-820)
+in the maintainer's own words
+name what those words do not cover
+No authorisation
+
+# what the method reserves is a block (FR-SKILL-830)
+is a block and not a judgement call
+withdrawing or superseding a requirement
+irreversible or outward-facing
+
+# a decision taken alone (FR-SKILL-840), and the bound the record it is
+# written into is held to (INV-SPEC-160)
+the alternative it beat
+short as judging it later allows
+Re-check the decision before anything is built on it
+srs-dd/spec decide
+
+# a blocked item (FR-SKILL-850)
+`partial` is a status
+Never two items open at once
+A block met twice
+
+# the description claims the act and the moment it is invoked at
+# (FR-SKILL-730, FR-SKILL-740)
+Invoke when the maintainer leaves the work running without them
+comes ahead of any general autonomous
+
+# the commit is the run's unless it was withheld (FR-SKILL-860)
+unless the maintainer's words withheld it
+One commit per item
+A push and a tag are never read in with it
+
+# the queue is computed again after every item (FR-SKILL-890) and a
+# put-down item returns only on a named change (FR-SKILL-900)
+Compute the queue again, whatever the item's outcome
+The recount adds nothing
+Read every item you put down against what has changed since
+only where you can name the change that makes it takeable
+does not become yours by being read a second time
+whether the item was blocked at all
+
+# what a resumed run reads out of the repository before taking anything
+# (FR-SKILL-920)
+If this run is resuming
+read what it already did out of the repository
+git log
+specs/adr/
+Two things do not carry across
+
+# the kind a block belongs to (FR-SKILL-950)
+Name which reserved kind the block is
+is a judgement call, and that item is taken rather than put down
+
+# what a stop for want of work shows (FR-SKILL-940)
+give what each of the four sources returned at that recount
+cannot be falsified on its own

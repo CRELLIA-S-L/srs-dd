@@ -5,20 +5,22 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_check.py
-srs-dd/tools/srs_grounds.py
-srs-dd/tools/srs_grounds.py --blast
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --area
-srs-dd/tools/srs_view.py --areas
-srs-dd/tools/srs_view.py --cite
-srs-dd/tools/srs_view.py --code
-srs-dd/tools/srs_view.py --coverage
-srs-dd/tools/srs_view.py --statements
-srs-dd/tools/srs_view.py --vocabulary
-srs-dd/tools/srs_view.py --where
-srs-dd/tools/srs_view.py --source
-srs-dd/tools/srs_view.py --list
+srs-dd/spec check
+srs-dd/spec decide
+srs-dd/spec grounds
+srs-dd/spec grounds --blast
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --area
+srs-dd/spec areas
+srs-dd/spec cite
+srs-dd/spec list --code
+srs-dd/spec coverage
+srs-dd/spec list --statements
+srs-dd/spec vocabulary
+srs-dd/spec show --where
+srs-dd/spec show --source
+srs-dd/spec list
 
 # articles
 SRS-DD-ART-020
@@ -42,9 +44,11 @@ specs/02-overview.md
 specs/90-traceability.md
 specs/91-open-issues.md
 srs-dd/standard.md
-specs/adr/
+# The decisions directory dropped on 2026-11-17: a decision is written by
+# `srs-dd/spec decide`, listed above, and an instruction naming the
+# directory sends an agent to edit the file (INV-SPEC-210).
 specs/constitution.md
-specs/srs-config.json
+!specs/srs-config.json
 
 # procedures
 srs-arch
@@ -53,12 +57,40 @@ srs-bet
 srs-new
 
 # instructions
+# the project's one language, pointed at the standard (INV-SPEC-150)
+# and the bound on a decision record (INV-SPEC-160)
+short as judging it later allows
+is in the one language the project's lexicon defines
 Name what you chose
 then the `srs-check` procedure
 the checker and the `srs-check` procedure
 the files in its `code` that restate it
-# an open issue the change settles is removed when the loop is closed (FR-SKILL-400)
-An open issue the change settles leaves
+# an open question the change answers is settled when the loop is closed (FR-SKILL-400)
+An open question the change answers is settled where it stands
 
 # the report is re-read before it is sent (FR-SKILL-550)
 re-read before sending
+
+# the narrower act names the wider one (FR-SKILL-780): one pass is this
+# procedure, and the work over more than one is the build procedure, which
+# a fresh instance reached past on 2026-10-16 — three runs of three took
+# this procedure for an order to build two requirements.
+srs-build
+where the work takes more than one
+srs-dd/spec show <ID>…
+# the radius in the same answer, named where the radius is what the step is for
+# (FR-VIEW-440): reading it a call later is a whole request for 859 tokens of links
+srs-dd/spec show <ID>… --linked
+# How a finding is disposed of where the decision is the maintainer's
+# (FR-SKILL-545): the sentence that only said whose decision it was is what a
+# maintainer named on 2026-12-05 as the thing he could not read past, and this
+# procedure was one of the two files that modelled it.
+which the message asks for with the options
+!needs the maintainer's decision, with the options
+
+# an open question is written only on the maintainer's word (FR-SKILL-1060):
+# until 2026-12-21 this procedure said to write it down and tell the user,
+# against the three that asked first.
+only on their word
+!write it down as an open question
+as it would be written

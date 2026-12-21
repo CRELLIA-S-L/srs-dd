@@ -9,3 +9,13 @@ srs-audit
 srs-check
 srs-page
 srs-baseline
+
+# the procedure for every act a session performs by reflex, named as an
+# instruction to invoke it (FR-SKILL-760): the file named six procedures and
+# not one of the three the work is driven by, and a project installed in
+# that state has no route to the line but the installer's report
+# (FR-INIT-400).
+srs-build
+srs-review
+srs-commit
+ahead of any general build, review or commit loop

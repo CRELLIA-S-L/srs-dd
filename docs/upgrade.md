@@ -3,7 +3,7 @@
 One command, run inside the project:
 
 ```
-python3 srs-dd/tools/srs_upgrade.py
+srs-dd/spec upgrade
 ```
 
 It fetches the framework this project was installed from, prints the version transition, the upgrade notes for the versions being crossed and the exact created / refreshed / skipped list — and only then asks.
@@ -13,9 +13,9 @@ There is no framework clone to keep around and no address to look up: the one th
 An agent working in the project follows `.claude/skills/srs-upgrade/SKILL.md`, which is the same procedure written for it.
 
 ```
-python3 srs-dd/tools/srs_upgrade.py --yes            apply without the prompt
-python3 srs-dd/tools/srs_upgrade.py --ref v1.2.0     fetch a specific release
-python3 srs-dd/tools/srs_upgrade.py --from ../srs-dd use a clone already on disk
+srs-dd/spec upgrade --yes            apply without the prompt
+srs-dd/spec upgrade --ref v1.2.0     fetch a specific release
+srs-dd/spec upgrade --from ../srs-dd use a clone already on disk
 ```
 
 Without a terminal to confirm at — a script, an agent session — the command refuses unless `--yes` is given, and says so.
@@ -25,9 +25,9 @@ Exit codes match the installer: 0 installed, 1 checker errors, 2 refused before 
 
 Rewritten whole, without a flag: `srs-dd/` — the tools, the standard of the specification and of each layer the project keeps, the method's articles, the framework's guide — and the procedures under `.claude/skills/srs-*`.
 Tooling has to move with the framework or a project drifts away from the standard it says it follows.
-Inside `AGENTS.md`, only the region between `<!-- srs-dd -->` and `<!-- /srs-dd -->` is rewritten, with the current `srs-dd/guide.md`; everything around it stays as you wrote it.
+Inside `AGENTS.md`, only the region between `<!-- srs-dd -->` and `<!-- /srs-dd -->` is rewritten, with the current `srs-dd/guide.md` less the lines of an optional layer you do not keep, so the region never names a command your project has not got; everything around it stays as you wrote it.
 
-Left alone: `AGENTS.md` outside the region, `CLAUDE.md`, `.gitattributes`, the pre-commit hook, the pipelines — the project's files, written once as starters; what they hold of the framework is a call to `srs-dd/tools/srs_gate.py` or the region.
+Left alone: `AGENTS.md` outside the region, `CLAUDE.md`, `.gitattributes`, the pre-commit hook, the pipelines — the project's files, written once as starters; what they hold of the framework is a call to `srs-dd/spec gate` or the region.
 
 A project installed before 0.22.0 is moved into the directory: the tools leave `tools/`, the standards leave `specs/`, `grounds/` and `arch/`, the copies are deleted, and the report after the upgrade says what the hook, the pipelines and the guide now have to call.
 The articles of the method that the shipped constitution carried until then — ART-010 to ART-060 and ART-100 — are `SRS-DD-ART-*` in `srs-dd/method.md` now; the copies in your `specs/constitution.md` may be deleted.
@@ -51,8 +51,8 @@ python3 path/to/srs-dd/tools/srs_init.py path/to/your-project --grounds yes \
 It is written into `grounds/grounds-config.json` when the register is created and never touched again; omit the flag and it is `quarter`.
 To change it afterwards, edit the file.
 
-To be rid of it, delete `grounds/`, `srs-dd/tools/srs_grounds.py` and the `srs-bet` skill.
-Nothing else refers to them.
+To be rid of it, delete `grounds/`, the register's checker and its operation in the engine's package — `srs-dd/tools/srs_cli/read/grounds.py` and `srs-dd/tools/srs_cli/ops/grounds.py` — and the `srs-bet` skill.
+Nothing else refers to them, and `srs-dd/spec` then offers no `grounds` operation, because the module that declared it is gone.
 
 ## The architecture layer
 
@@ -66,8 +66,8 @@ python3 path/to/srs-dd/tools/srs_init.py path/to/your-project --arch yes
 
 The layer has two settings in `arch/arch-config.json`, `rules` and `requirements`, and the install asks about neither: every rule starts at its default and the requirements start written, and a project lowers a rule or switches to derived requirements while it is still describing its parts.
 
-To be rid of it, delete `arch/`, `srs-dd/tools/srs_arch.py`, `srs-dd/tools/srs_arch_doc.py` and the `srs-arch`, `srs-arch-harvest` and `srs-arch-audit` skills.
-Nothing else refers to them.
+To be rid of it, delete `arch/`, the layer's checker, its document and the operations in the engine's package — `srs-dd/tools/srs_cli/read/arch.py`, `srs-dd/tools/srs_cli/read/arch_doc.py`, `srs-dd/tools/srs_cli/ops/arch.py` and `srs-dd/tools/srs_cli/ops/arch_doc.py` — and the `srs-arch`, `srs-arch-harvest` and `srs-arch-audit` skills.
+Nothing else refers to them, and `srs-dd/spec` then offers neither `arch` nor `arch-doc`, because the modules that declared them are gone.
 
 ## The long way
 

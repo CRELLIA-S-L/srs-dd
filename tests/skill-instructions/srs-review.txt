@@ -18,11 +18,11 @@ srs-new
 
 # files
 srs-dd/method.md
-specs/91-open-issues.md
+srs-dd/spec ask
 AGENTS.md
 
 # commands
-srs_view.py --code
+srs-dd/spec list --code
 git status --short
 git diff HEAD
 git merge-base
@@ -39,3 +39,18 @@ Re-reading is not a different means
 Keep one pass in reserve
 Two passes running that do not reduce what is open
 the place and what was seen there
+
+# the description claims the act and the moment it is invoked at, and says
+# what it comes ahead of (FR-SKILL-730, FR-SKILL-740): measured on
+# 2026-10-16, three runs of a fresh instance asked to go over a finished
+# change before a commit invoked no procedure at all.
+Invoke before finished work is reported as done
+ahead of any general review
+# A note about a mismatch asks for the decision rather than assigning it
+# (FR-SKILL-545): this procedure wrote the attributing sentence itself, which
+# is where a report that said "that is the maintainer's" came from.
+the question that asks for them
+!that is the maintainer's
+
+# an open question is written only on the maintainer's word (FR-SKILL-1060)
+only on their word

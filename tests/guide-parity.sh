@@ -13,8 +13,12 @@ cd "$(dirname "$0")/.."
 
 # file verifies: INV-SKILL-010, FR-SKILL-380, FR-SKILL-390, FR-SKILL-430, FR-SKILL-440
 # file verifies: FR-SKILL-540, FR-SKILL-550, FR-SKILL-570, FR-SKILL-590, FR-SKILL-700, FR-SKILL-710, FR-SKILL-720
+# file verifies: FR-SKILL-545
+# file verifies: FR-SKILL-1080, FR-SKILL-1090
+# file verifies: FR-SKILL-750, FR-SKILL-755, FR-SKILL-760, FR-SKILL-790, FR-SKILL-810
+# file verifies: INV-SPEC-210
 python3 - <<'PY'
-import glob, os, re, sys
+import contextlib, glob, io, os, re, subprocess, sys
 
 # (this repository's counterpart, the shipped file, the token list)
 PAIRS = (("AGENTS.md", "skeleton/AGENTS.md", "AGENTS.txt"),
@@ -113,26 +117,76 @@ if (template, template) not in srs_init.collect_spec_skeleton():
 if os.path.exists(os.path.join("skeleton", template)):
     found.append((os.path.join("skeleton", template), "is a second copy of %s" % template))
 
-# The shipped guide names every command the installer ships: a layer or a
-# tool added later reaches a project's agents only through the guide they
-# read in every session. Three of the shipped files are modules nobody runs,
-# and a guide that named them would send an agent to a file with no usage.
-NOT_COMMANDS = {"srs_parse.py": "a module the checkers import, not a command",
-                "srs_view_model.py": "a module the viewer imports, not a command",
-                "srs_view_page.py": "a module the viewer imports, not a command"}
+# The shipped guide names every operation the command performs: an answer
+# the tooling gained reaches a project's agents only through the guide they
+# read in every session, and a guide that leaves one out costs its reader
+# the round trip of asking the command what it does (FR-SKILL-380).
+# The set is the command's own, asked of it rather than listed here.
+def operations():
+    run = subprocess.run(["srs-dd/spec", "--help"], capture_output=True, text=True)
+    listed = re.search(r"\{([a-z0-9,-]+)\}", run.stdout)
+    if not listed:
+        sys.exit("guide-parity: the command listed no operations; it is broken, not the guide")
+    return listed.group(1).split(",")
 
 
-def unnamed(text, commands):
-    return ["srs-dd/tools/%s" % name for name in commands
-            if name not in NOT_COMMANDS and "srs-dd/tools/%s" % name not in text]
+def unnamed(text, names):
+    return ["srs-dd/spec %s" % name for name in names if "srs-dd/spec %s" % name not in text]
 
 
-assert unnamed("run `python3 srs-dd/tools/srs_check.py`", ("srs_check.py", "srs_parse.py", "srs_dates.py")) \
-    == ["srs-dd/tools/srs_dates.py"], "a command the guide leaves out must be reported"
-shipped = srs_init.TOOLS + srs_init.GROUNDS_TOOLS + srs_init.ARCH_TOOLS
+assert unnamed("run `srs-dd/spec check`", ("check", "dates")) == ["srs-dd/spec dates"], \
+    "an operation the guide leaves out must be reported"
+performed = operations()
+assert len(performed) > 10, performed
 with open("srs-dd/guide.md", encoding="utf-8") as handle:
-    for command in unnamed(handle.read(), shipped):
-        found.append(("srs-dd/guide.md", "does not name %s, which the installer ships" % command))
+    for operation in unnamed(handle.read(), performed):
+        found.append(("srs-dd/guide.md", "does not name %s, which the command performs" % operation))
+
+# verifies: FR-SKILL-385
+# The flags beside the operations, and asked of the command in the same way:
+# argparse writes the usage of every call the command can take, so the set is
+# read off what the command prints rather than listed here, and a flag written
+# later is asked of the guide on the day it ships.
+# The usage alone and not the whole help, because a flag named in the prose of
+# another flag's help is no declaration; the help argparse adds of its own is
+# nothing the command declared and is left out by name.
+# A flag is looked for with nothing word-like after it: `--up` stands inside
+# `--upgrade`, and a guide naming the second would have answered for the first.
+RE_USAGE = re.compile(r"\Ausage:.*?(?=\n\n)", re.S)
+RE_FLAG = re.compile(r"(?<![\w-])--[a-z][a-z0-9-]*")
+
+
+def accepted():
+    """Every flag the command's operations accept, read off the usage each prints."""
+    from srs_cli.base.command import Command
+
+    command = Command()
+    parser = command.parser()
+    flags = set()
+    for name in sorted(command.registry.operations):
+        printed = io.StringIO()
+        with contextlib.redirect_stdout(printed), contextlib.suppress(SystemExit):
+            parser.parse_args([name, "--help"])
+        usage = RE_USAGE.search(printed.getvalue())
+        if usage is None:
+            sys.exit("guide-parity: %s printed no usage; the command is broken, not the guide" % name)
+        flags |= set(RE_FLAG.findall(usage.group(0)))
+    return sorted(flags - {"--help"})
+
+
+def unflagged(text, flags):
+    return [flag for flag in flags
+            if not re.search("%s(?![\\w-])" % re.escape(flag), text)]
+
+
+assert unflagged("it takes `--bare`", ("--bare", "--tree")) == ["--tree"]
+assert unflagged("`--upgrade`", ("--up",)) == ["--up"], "a longer flag does not answer for a shorter one"
+taken = accepted()
+assert len(taken) > 40, taken
+with open("srs-dd/guide.md", encoding="utf-8") as handle:
+    for flag in unflagged(handle.read(), taken):
+        found.append(("srs-dd/guide.md", "does not name %s, which an operation accepts" % flag))
+# srs-end: FR-SKILL-385
 
 # The framework's guide is one text: the region of this repository's
 # AGENTS.md and of the shipped starter each carry srs-dd/guide.md verbatim.
@@ -163,7 +217,6 @@ found += region_gaps(guide_text, [(path, open(path, encoding="utf-8").read())
 # every session, and a rule that can be deleted silently is one that will be.
 # The phrases are the rule's own words, not a paraphrase of them.
 PLAINNESS = ("no figure of speech where a plain verb exists",
-             "delete what the reader cannot act on",
              "claim no action and no number that a tool result here does not show",
              "a subject the task did not ask about goes in one line at the end")
 
@@ -176,7 +229,94 @@ def plainness_gaps(guide):
 assert plainness_gaps(" ".join(PLAINNESS)) == []
 assert plainness_gaps(" ".join(PLAINNESS[:-1])) \
     == [("srs-dd/guide.md", "does not say: %s" % PLAINNESS[-1])]
-assert len(plainness_gaps("")) == 4
+assert len(plainness_gaps("")) == 3
+
+
+# The test every sentence of a report has to pass, held by its own words. A
+# list of forbidden shapes was what this rule had until 2026-12-05, and a
+# maintainer named three sentences none of its four clauses caught: an agent
+# writes a new shape faster than the list grows, so what is checked now is
+# the test, the two cuts it does not cover on its own, and the pass that
+# applies it.
+ASKING = ("either states something about the work that the reader can check or asks them for something",
+          "A sentence that neither states nor asks is not written",
+          "only repeats what the reader said or what the project's rules already say",
+          "where the work waits on the reader, what it needs from them takes its place",
+          "in the words of a request")
+
+
+def asking_gaps(guide):
+    return [("srs-dd/guide.md", "does not say: %s" % phrase)
+            for phrase in ASKING if phrase not in guide]
+
+
+assert asking_gaps(" ".join(ASKING)) == []
+assert asking_gaps(ASKING[0]) == [("srs-dd/guide.md", "does not say: %s" % phrase)
+                                  for phrase in ASKING[1:]]
+assert len(asking_gaps("")) == 5
+
+
+# verifies: FR-SKILL-980
+# A reading that takes several identifiers is written as one call over all of
+# them: an agent copies the form it was shown, and a call per identifier
+# charges the whole context again per identifier. The ellipsis after the
+# metavariable is the form this guide already uses for the citation.
+BATCHED = ("srs-dd/spec show <ID>…", "srs-dd/spec cite <ID>…")
+
+
+def batched_gaps(guide):
+    return [("srs-dd/guide.md", "does not write it as one call over all of them: %s" % call)
+            for call in BATCHED if call not in guide]
+
+
+assert batched_gaps(" ".join(BATCHED)) == []
+assert batched_gaps(BATCHED[1]) \
+    == [("srs-dd/guide.md", "does not write it as one call over all of them: %s" % BATCHED[0])]
+assert len(batched_gaps("")) == 2
+
+found += batched_gaps(guide_text)
+
+# srs-end: FR-SKILL-980
+# verifies: FR-SKILL-990
+# The sentence that forbids the filter, held by its own literal. The other
+# road — showing no cut-down call — is already true of every shipped
+# instruction and an absence proves nothing, so the sentence is what is
+# checked; FR-SKILL-300 is what holds the procedures to naming the reading.
+WHOLE = "read whole, never through"
+
+
+def whole_gaps(guide):
+    if WHOLE in guide:
+        return []
+    return [("srs-dd/guide.md", "does not say an operation's output is read whole: %s" % WHOLE)]
+
+
+assert whole_gaps("its output is read whole, never through a filter") == []
+assert len(whole_gaps("")) == 1
+
+found += whole_gaps(guide_text)
+
+# srs-end: FR-SKILL-990
+# verifies: FR-SKILL-985
+# The call that searches by word, held by its own literal: over one session an
+# agent searched those files by hand 1 083 times and asked the command 151,
+# and this filter is what answers four fifths of those searches. An agent
+# writes the form it was shown, so the form has to be in the guide.
+BY_WORD = "srs-dd/spec list --grep <word>"
+
+
+def by_word_gaps(guide):
+    if BY_WORD in guide:
+        return []
+    return [("srs-dd/guide.md", "does not write the call that searches by word: %s" % BY_WORD)]
+
+
+assert by_word_gaps("… %s for the requirements holding it …" % BY_WORD) == []
+assert len(by_word_gaps("")) == 1
+
+found += by_word_gaps(guide_text)
+
+# srs-end: FR-SKILL-985
 
 
 # What the installer ships keeps sensitive data out of the repository: the
@@ -186,34 +326,111 @@ assert len(plainness_gaps("")) == 4
 SENSITIVE_KINDS = ("credentials", "personal data", "in confidence", "raw output")
 
 
+VISIBILITY = "whatever the repository's visibility"
+
+
 def sensitive_gaps(guide, method):
     gaps = []
     if "SRS-DD-ART-100" not in guide:
         gaps.append(("srs-dd/guide.md", "does not name SRS-DD-ART-100"))
+    if VISIBILITY not in guide:
+        gaps.append(("srs-dd/guide.md", "does not say the ban holds %s" % VISIBILITY))
     start = method.find("## SRS-DD-ART-100")
     article = method[start:method.find("\n## ", start + 1)] if start >= 0 else ""
     if not article:
         gaps.append(("srs-dd/method.md", "carries no SRS-DD-ART-100"))
     gaps += [("srs-dd/method.md", "SRS-DD-ART-100 does not name %s" % kind)
              for kind in SENSITIVE_KINDS if article and kind not in article]
+    if article and VISIBILITY not in article:
+        gaps.append(("srs-dd/method.md", "SRS-DD-ART-100 does not say it holds %s" % VISIBILITY))
     return gaps
 
 
-whole = "## SRS-DD-ART-100 — x\n\nNo credentials; no personal data; nothing in confidence; no raw output.\n"
-assert sensitive_gaps("rule (SRS-DD-ART-100)", whole) == []
-assert sensitive_gaps("rule", whole) == [("srs-dd/guide.md", "does not name SRS-DD-ART-100")]
-assert sensitive_gaps("SRS-DD-ART-100", "## SRS-DD-ART-090 — y\n") == [("srs-dd/method.md", "carries no SRS-DD-ART-100")]
-assert sensitive_gaps("SRS-DD-ART-100", whole.replace("no raw output", "no logs")) \
+whole = ("## SRS-DD-ART-100 — x\n\nNo credentials; no personal data; nothing in confidence; "
+         "no raw output, %s.\n" % VISIBILITY)
+rule = "rule (SRS-DD-ART-100), %s" % VISIBILITY
+assert sensitive_gaps(rule, whole) == []
+assert sensitive_gaps(VISIBILITY, whole) == [("srs-dd/guide.md", "does not name SRS-DD-ART-100")]
+assert sensitive_gaps("SRS-DD-ART-100", "## SRS-DD-ART-090 — y\n") \
+    == [("srs-dd/guide.md", "does not say the ban holds %s" % VISIBILITY),
+        ("srs-dd/method.md", "carries no SRS-DD-ART-100")]
+assert sensitive_gaps(rule, whole.replace("no raw output", "no logs")) \
     == [("srs-dd/method.md", "SRS-DD-ART-100 does not name raw output")]
+assert sensitive_gaps(rule, whole.replace(", %s" % VISIBILITY, "")) \
+    == [("srs-dd/method.md", "SRS-DD-ART-100 does not say it holds %s" % VISIBILITY)]
 with open("srs-dd/method.md", encoding="utf-8") as method:
     method_text = method.read()
 found += sensitive_gaps(guide_text, method_text)
 found += plainness_gaps(guide_text)
+found += asking_gaps(guide_text)
+
+# verifies: FR-SKILL-1040
+# The model an agent is given of the operations, before it meets any bullet:
+# a write that answered has written, the identifier is the address from then
+# on, and where a record is kept is nobody else's business. Held in the guide
+# and in the standard both, and by the sentence's own words rather than by a
+# paraphrase, because the paraphrase a reader forms instead of the model is
+# the habit this replaces.
+STORE = ("are trusted as one",
+         "a write that answered has happened",
+         "the record's address from then on",
+         "the store's own business")
+
+
+def store_gaps(guide, standard):
+    return [(path, "does not say %r" % phrase)
+            for path, text in (("srs-dd/guide.md", guide), ("srs-dd/standard.md", standard))
+            for phrase in STORE if phrase not in text]
+
+
+_SAID = ("are trusted as one, a write that answered has happened, the record's address from then on, "
+         "the store's own business")
+assert store_gaps(_SAID, _SAID) == []
+assert store_gaps(_SAID, "") == [("srs-dd/standard.md", "does not say %r" % phrase) for phrase in STORE]
+assert store_gaps(_SAID.replace("are trusted as one", "are fine"), _SAID) \
+    == [("srs-dd/guide.md", "does not say 'are trusted as one'")]
+with open("srs-dd/standard.md", encoding="utf-8") as standard:
+    standard_text = standard.read()
+found += store_gaps(guide_text, standard_text)
+# srs-end: FR-SKILL-1040
+
+# verifies: FR-SKILL-1030
+# The article that keeps an agent from handing a person work it has the means
+# to do itself. The three kinds a person may be asked for are what make a
+# refusal answerable — "I cannot" and "I did not look" read alike until one of
+# the three is named — so each is held by its own words.
+ASKABLE_KINDS = ("the agent carries out",
+                 "established before the asking",
+                 "a decision the method reserves",
+                 "an authority or a credential it must not hold",
+                 "an act outside the machine it runs on")
+
+
+def askable_gaps(method):
+    start = method.find("## SRS-DD-ART-140")
+    if start < 0:
+        return [("srs-dd/method.md", "carries no SRS-DD-ART-140")]
+    end = method.find("\n## ", start + 1)
+    article = method[start:] if end < 0 else method[start:end]
+    return [("srs-dd/method.md", "SRS-DD-ART-140 does not name %s" % kind)
+            for kind in ASKABLE_KINDS if kind not in article]
+
+
+_ALL = ("## SRS-DD-ART-140 — x\n\nA step it can take, the agent carries out. What it can do is established before the asking.\n"
+        "Ask for a decision the method reserves, an authority or a credential it must not hold, an act outside the "
+        "machine it runs on.\n")
+assert askable_gaps(_ALL) == []
+assert askable_gaps(_ALL + "\n## SRS-DD-ART-150 — y\n") == [], "an article followed by another is read to its own end"
+assert askable_gaps("## SRS-DD-ART-130 — y\n") == [("srs-dd/method.md", "carries no SRS-DD-ART-140")]
+assert askable_gaps(_ALL.replace("an act outside the machine it runs on", "something else")) \
+    == [("srs-dd/method.md", "SRS-DD-ART-140 does not name an act outside the machine it runs on")]
+found += askable_gaps(method_text)
+# srs-end: FR-SKILL-1030
 
 # Every article the framework asserts stands in srs-dd/method.md, spelled
 # apart from a project's own (SRS-DD-ART-*), so none of them takes a number in
 # the project's space.
-METHOD_ARTICLES = ("010", "020", "030", "050", "060", "100", "110", "120", "130")
+METHOD_ARTICLES = ("010", "020", "030", "050", "060", "100", "110", "120", "130", "140")
 for number in METHOD_ARTICLES:
     if "## SRS-DD-ART-%s — " % number not in method_text:
         found.append(("srs-dd/method.md", "carries no SRS-DD-ART-%s" % number))
@@ -258,6 +475,42 @@ for path, why in found:
 if found:
     print("guide-parity: %d problem(s)" % len(found))
     sys.exit(1)
+# verifies: FR-SKILL-988
+# The fields a reading can be asked for are declared in the engine and named
+# in the guide, which is two places for one fact: the list is read off the
+# engine rather than copied here, so a field added to a reading and not to the
+# guide is red (INV-SPEC-110).
+sys.path.insert(0, "srs-dd/tools")
+sys.dont_write_bytecode = True
+from srs_cli.read.view import FIELD_NAMES  # noqa: E402 — the engine is on the path from the line above
+
+for counterpart, shipped, _listed in (PAIRS[0],):
+    for where in (counterpart, shipped, "srs-dd/guide.md"):
+        with open(where, encoding="utf-8") as handle:
+            guide = handle.read()
+        absent = [name for name in FIELD_NAMES if name not in guide]
+        if absent:
+            print("  %s: names no field %s, which a reading prints" % (where, ", ".join(absent)))
+            sys.exit(1)
+        # The guide names them in a sequence, and a record is printed in one
+        # order: a reader who takes the sequence for the order is right, so the
+        # two are the same list. Presence alone was green while two pairs stood
+        # swapped against what every reading prints (2026-11-09).
+        after = guide.split("--fields", 1)[1]
+        seen, named = set(), []
+        for word in re.findall(r"[a-z_]+", after):
+            if word in FIELD_NAMES and word not in seen:
+                seen.add(word)
+                named.append(word)
+        if named != list(FIELD_NAMES):
+            pairs = [(a, b) for a, b in zip(named, FIELD_NAMES) if a != b]
+            print("  %s: names the fields in another order than a record is printed in: %s"
+                  % (where, ", ".join("%s where %s is printed" % pair for pair in pairs)))
+            sys.exit(1)
+print("guide-parity: both guides name every one of the %d fields a reading can be asked for, in the printed order"
+      % len(FIELD_NAMES))
+# srs-end: FR-SKILL-988
+
 count = sum(len(tokens(os.path.join("tests/guide-parity", listed))) for _, _, listed in PAIRS)
 print("guide-parity: every counterpart carries what its shipped file states (%d tokens over %d pairs)"
       % (count, len(PAIRS)))

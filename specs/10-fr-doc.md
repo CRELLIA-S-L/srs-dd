@@ -3,7 +3,7 @@
 What this repository's own documentation — the landing page and `docs/` — answers, and what it may claim.
 The standard for the specification is `srs-dd/standard.md` and is not documentation in this sense; the guides for agents are the `SKILL` area's.
 
-### FR-DOC-010 — The landing page consists of eleven sections, in the order a reader's questions arise
+### FR-DOC-010 — The landing page consists of twelve sections, in the order a reader's questions arise
 
 ```yaml
 status: implemented
@@ -17,14 +17,14 @@ tests: []
 created: 2026-09-18
 ```
 
-The repository's landing page **shall** consist, in this order, of an opening without a heading and the sections *What breaks without it*, *What it looks like*, *A requirement, and what the tooling does with it*, *What you get back*, *Why the thing exists, not only what it does*, *Install*, *Handing this to an agent* with *What you then tell the agent to do* under it, *The loop*, *Reading the specification* and *Where things are*, and of no other section.
+The repository's landing page **shall** consist, in this order, of an opening without a heading and the sections *What breaks without it*, *What it looks like*, *A requirement, and what the tooling does with it*, *What you get back*, *What it costs in tokens* with *How it was measured* under it, *Why the thing exists, not only what it does*, *Install*, *Handing this to an agent* with *What you then tell the agent to do* under it, *The loop*, *Reading the specification* and *Where things are*, and of no other section.
 
-**Rationale.** Which sections and in what order is a decision, and ADR-0027 records it with the alternatives it was chosen over — a short page that links out, and a page that is an index.
-The order is the reader's path from stranger to maintainer: why, what it looks like, what, what I get, why the register, how to install, how to hand it to an agent, how a day goes, how to read, where things are; each section answers the question the one before it raised, which is why a section moved is a page broken even when nothing in it changed.
+**Rationale.** Which sections and in what order is a decision, and ADR-0117 records it with the alternatives it was chosen over — the numbers in the opening, and the numbers nowhere on the page — as ADR-0027 before it recorded the cut into eleven.
+The order is the reader's path from stranger to maintainer: why, what it looks like, what, what I get, what it costs, why the register, how to install, how to hand it to an agent, how a day goes, how to read, where things are; each section answers the question the one before it raised, which is why a section moved is a page broken even when nothing in it changed.
 The picture stands second because a reader who has just recognised the problem wants to see the thing before being told what a requirement is; demonstration before argument is the one place the path bends toward the adopter rather than the stranger.
 
 Named by heading rather than by question, because the headings are what a test can hold and what a reader scans, and because the decision is about this cut and not about any cut that would answer the same questions.
-"No other section" is the half that keeps the list a decision: a section added in passing is a change to ADR-0027 made without opening it.
+"No other section" is the half that keeps the list a decision: a section added in passing is a change to ADR-0117 made without opening it.
 
 Each section carries a requirement of its own saying what it owes the reader and which requirements of the specification it restates; this one says only that the sections exist and in what order.
 The headings are held to the list by `FR-DOC-140`; whether each section answers its question is a judgement, and this is verified by inspection.
@@ -46,7 +46,7 @@ created: 2026-09-18
 Where the landing page or a document in `docs/` names a tool of this repository together with a flag, the tool **shall** accept that flag.
 
 **Rationale.** Documentation restates what the specification obliges, and nothing compared the two: `docs/upgrade.md` said the architecture layer had one setting for a release after it had two, and passed every gate in between.
-Most of what a document claims about behaviour is prose no test can read, but a command is not — `srs_view.py --cite` is a string the page prints and a string the tool either accepts or refuses, and the pair can be checked without running anything for its effect.
+Most of what a document claims about behaviour is prose no test can read, but a command is not — `srs-dd/spec cite` is a string the page prints and a string the tool either accepts or refuses, and the pair can be checked without running anything for its effect.
 Each tool already says what it accepts: the ones built on `argparse` print it for `-h`, and the three that read their arguments by hand print their usage line on any flag they do not know.
 
 The check is over the pair — tool and flag on one line, or on the lines a command continues onto with a backslash — because a flag on its own belongs to nothing: `--strict` is accepted by three tools and `--cite` by three, two of them the same, and a document naming the wrong one for a flag is exactly the drift this exists to catch.
@@ -138,6 +138,28 @@ The last of those had no requirement until this one asked for it: the page claim
 
 Five entries and not nine, which is where the section stood when it was first specified.
 The four that left were true and were said elsewhere on the page — immutable identifiers and the lifecycle in the opening, a milestone compared in the reading section, any language and nothing to install in the constraints line — and a list of benefits is read to the fifth entry and skimmed past it; what stays is what a team writing with agents has not heard before: that the lookup does not grow, that the gate cannot be agreed around, that a test is proof only when it could fail, that a specification can be mined from code they already have, and that none of it binds them to one agent.
+
+### FR-DOC-065 — The cost section gives the measured numbers, the instrument and what they do not establish
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [FR-SKILL-310]
+refines: [FR-DOC-010]
+conflicts_with: []
+code: [README.md]
+tests: []
+created: 2026-11-20
+```
+
+*What it costs in tokens* **shall** give what the framework's procedures cost the agent that follows them — the requests to the model, the context a run starts from, the context it adds and the parts of what was burned — beside the same tasks measured on the same code without the framework, name the instrument and the day the numbers were taken, and say what they do not establish.
+
+**Rationale.** The first entry of `FR-DOC-060` already claims that the work becomes proportional to the neighbourhood of a change rather than to the size of the project, and says that this is where the tokens of every fix go; until this section the page made that claim with no number behind it, which is positioning rather than a statement about the system.
+The section owes the reader the comparison and not only the absolute figures, because a specification an agent reads costs context on every request and the only question worth answering is whether it saves more than it costs.
+The instrument and the day are part of what the section owes, because a number nobody can retake is not evidence and the figures move with every release of the procedures.
+What the numbers do not establish is part of it for the same reason: the outcome of the control arm was never scored, the per-scenario figures are noisy at three runs each, and a reader who finds that out anywhere but here has been given a reason to disbelieve the rest of the page.
+The method is not in the statement — which tasks, which weighting, how many runs — because those are the instrument's and change with it, and a section held to them would break on every improvement to the measurement.
 
 ### FR-DOC-070 — The grounds section says what the register and the layer add, and when not to keep one
 
@@ -466,3 +488,22 @@ Every list of this repository's tools or procedures — the rows of the landing 
 A reader who copies the framework by hand from that list gets a tool short, and one who learns the repository from the map does not learn that the evaluation tools exist.
 The procedures' lists had the same shape and were checked by nobody but `FR-DOC-160`, which holds one table of them. The lists stay prose for the reader; the suite reads the directory and the installer's tuple, so a tool added there is asked of each list on the day it lands.
 The removal lists in `docs/upgrade.md` joined on 2026-10-06, found by the audit before the 0.22.0 baseline: a reader following them to drop a layer leaves behind whatever the sentence forgot, and that sentence had to be corrected by hand twice in one release — once for the document command, once for the two procedures the layer gained.
+
+### FR-DOC-230 — The installation document says where the input limit does not hold
+
+```yaml
+status: implemented
+verification: I
+derives_from: []
+depends_on: [IF-DB-040]
+refines: []
+conflicts_with: []
+code: [docs/install.md]
+tests: []
+created: 2026-12-08
+```
+
+`docs/install.md` **shall** say that the time limit on the standard input holds on a POSIX system only, and that on Windows an operation waits on that stream as it did before.
+
+**Rationale.** A limit that holds on one platform and not on another is the kind of difference somebody meets rather than reads, and they meet it as a command that hangs on the machine where it was supposed to refuse.
+The installation document is where what a project takes on is written, and the platform it runs on belongs with the version of Python and the standard library alone.

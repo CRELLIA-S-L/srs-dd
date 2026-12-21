@@ -4,7 +4,8 @@
 # the job below into it instead.
 #
 # Full python image on purpose: the *-slim images lack git, which the
-# freshness check needs.
+# freshness check needs. The tag is the newest version the framework's own
+# gate runs its tooling on, rather than the older floor that also works.
 #
 # GIT_DEPTH: 0 is per job rather than global: the baselines the rendered
 # page compares are commits, and GitLab's default shallow clone holds none
@@ -12,22 +13,22 @@
 # project may already have.
 
 spec-check:
-  image: python:3.12
+  image: python:3.14
   variables:
     GIT_DEPTH: 0
   script:
-    # The gate is srs-dd/tools/srs_gate.py, refreshed with the rest of the
-    # tooling: the checker, and the grounds register's and the architecture
+    # The gate is the command's `gate` operation, refreshed with the rest of
+    # the tooling: the checker, and the grounds register's and the architecture
     # layer's where the project keeps them, then every generated file
     # compared with the one committed. Add --strict to fail on warnings.
-    - python3 srs-dd/tools/srs_gate.py
+    - srs-dd/spec gate
 
 # The readable specification as a build artifact: one self-contained
 # HTML file, no Pages setup required. Delete this job if you do not
 # want it. To publish through GitLab Pages instead, rename the job to
 # `pages` — the artifact path is already the one Pages expects.
 spec-site:
-  image: python:3.12
+  image: python:3.14
   variables:
     GIT_DEPTH: 0
   rules:
@@ -40,17 +41,17 @@ spec-site:
       beside=""
       if [ -d arch ]; then beside="arch.html"; fi
       if [ -d grounds ]; then beside="${beside:+$beside,}grounds.html"; fi
-      python3 srs-dd/tools/srs_view.py --html public/index.html ${beside:+--link "$beside"} \
+      srs-dd/spec page public/index.html ${beside:+--link "$beside"} \
         --repo-url "$CI_PROJECT_URL/-/blob/$CI_COMMIT_SHA"
       if [ -d arch ]; then
         others="index.html"
         if [ -d grounds ]; then others="index.html,grounds.html"; fi
-        python3 srs-dd/tools/srs_arch_doc.py --html --link "$others" > public/arch.html
+        srs-dd/spec arch-doc --html --link "$others" > public/arch.html
       fi
       if [ -d grounds ]; then
         others="index.html"
         if [ -d arch ]; then others="index.html,arch.html"; fi
-        python3 srs-dd/tools/srs_grounds.py --html --link "$others" > public/grounds.html
+        srs-dd/spec grounds --html --link "$others" > public/grounds.html
       fi
   artifacts:
     paths:

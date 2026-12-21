@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-19
-- **Related requirements:** FR-CHK-110, NFR-SPEC-010
+- **Related requirements:** FR-CHK-110, NFR-SPEC-010, FR-CHK-220
 
 ## Context and problem statement
 

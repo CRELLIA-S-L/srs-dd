@@ -30,12 +30,12 @@ derives_from: []
 depends_on: [FR-CHK-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
 
-The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_parse.py` beside it.
+The checker **shall** exit 0 where it found no error and, under `--strict`, no warning either; 1 on errors — or on warnings under `--strict` — and 2 when it could not run at all: an unusable configuration, an unknown flag, no `specs/` directory, or no `srs_cli/read/parse.py` in the engine's package beside it.
 
 **Rationale.** CI distinguishes "your specification is wrong" from "the checker never got as far as reading it": the second is not something a contributor's change to the specification can cause.
 
@@ -66,29 +66,32 @@ The installation procedure for an agent **shall** remain reachable at the raw UR
 ```yaml
 status: implemented
 verification: T
-derives_from: []
+derives_from: [INV-SPEC-190]
 depends_on: [IF-SPEC-010, INV-SPEC-020]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view.py, srs-dd/tools/srs_view_model.py]
+code: [srs-dd/tools/srs_cli/read/view_model.py, srs-dd/tools/srs_cli/read/view.py]
 tests: [tests/view-smoke.sh]
 created: 2026-08-17
 ```
 
-Where the model is asked for as JSON, the viewer **shall** emit every requirement with the fields of its block, its location, and the reverse links computed for it.
+Where the model is asked for as JSON, the viewer **shall** emit every requirement with the fields of its block and the reverse links computed for it.
 
 **Rationale.** This is the one machine-readable thing the framework offers, and it was an implementation detail: something to pipe into `python -c` while debugging.
 It stopped being that when things started binding to it.
 Two suites parse it today, and one of them is the check that proves no requirement of this framework leaked into a target — the guard on CON-SPEC-020. A shape a gate depends on and no rule describes is a shape that can be changed by somebody who thinks they are tidying.
 
-What is promised is the requirement and what surrounds it: the block's own fields, where it was read from, and the incoming links, which exist nowhere in the source files and are the reason to ask a tool rather than parse the markdown.
+What is promised is the requirement and what surrounds it: the block's own fields, and the incoming links, which exist nowhere in the source files and are the reason to ask a tool rather than parse the markdown.
 What is deliberately not promised is the rest of the object — the unreferenced files and their count, what outlived a cancellation, the list of documents.
 Those are gathered for the page and change as it does, and a caller that pinned them would be pinning a rendering.
+
+**The location went on 2026-11-29**, and it had been promised since this was written: the file a requirement was read from and the line it began at. A record of this specification is reached by its identifier, and a path handed out is a block edited by hand — the operations stop being the way in, and every rule they hold is bypassed without a trace. The file is still carried through the object the page renders, which is what keeps the page's own link and its filter by file, and it is stripped where the JSON is written; a caller that pinned those two keys is told so in the upgrade notes.
+
+`IF-VIEW-020` keeps the file of a decision, and that is the asymmetry it should be: a decision is a file of its own and its name is that file, while a requirement is a record standing in a file among others, which the operations place and nobody else needs to know.
 
 An `IF-*` in a new area rather than a `FR-VIEW-*`, because the type is the question: this is a surface somebody else's tooling binds to, and what binds to it does not care which command produced it.
 
 It rests on the block format and on the rule that reverse links are computed, which is what it has to offer: the fields come from IF-SPEC-010, and the incoming links exist only because INV-SPEC-020 keeps them out of the files.
-Not on the page — the page is one reader of the model among several, and a caller piping JSON into a script has nothing to do with rendering.
 
 ### IF-SPEC-010 — The requirement block is a stable format
 
@@ -99,7 +102,7 @@ derives_from: [NFR-SPEC-020]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_check.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py]
 tests: []
 created: 2026-08-07
 ```
@@ -117,7 +120,7 @@ derives_from: []
 depends_on: [FR-CHK-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -155,7 +158,7 @@ derives_from: []
 depends_on: [INV-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/grounds.md, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/grounds.md, srs-dd/tools/srs_cli/read/grounds.py]
 tests: []
 created: 2026-08-20
 ```
@@ -179,7 +182,7 @@ derives_from: []
 depends_on: [FR-GND-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -202,7 +205,7 @@ derives_from: []
 depends_on: [FR-GND-010, FR-GND-110]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_grounds.py]
+code: [srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/grounds-rules.sh]
 created: 2026-08-20
 ```
@@ -242,7 +245,7 @@ derives_from: []
 depends_on: [FR-ARCH-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -261,7 +264,7 @@ derives_from: []
 depends_on: [FR-ARCH-010, FR-ARCH-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-02
 ```
@@ -280,7 +283,7 @@ derives_from: []
 depends_on: [FR-ARCH-260]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py]
+code: [srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh]
 created: 2026-09-17
 ```
@@ -301,7 +304,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-04
 ```
@@ -324,12 +327,12 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_view_model.py, srs-dd/standard.md]
-tests: [tests/view-smoke.sh]
+code: [srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/view_model.py, srs-dd/standard.md, specs/adr/template.md]
+tests: [tests/view-smoke.sh, tests/standard-sections.sh]
 created: 2026-09-20
 ```
 
-A decision **shall** be a markdown file under `adr/` whose first heading is `# ADR-NNNN — <title>`, preceded by nothing but an optional front matter between two `---` lines and blank lines, and whose status is the front matter's `status` key or a `- **Status:**` line among the first lines after the heading.
+A decision **shall** be a markdown file under `adr/` whose first heading is `# ADR-NNNN — <title>`, preceded by nothing but an optional front matter between two `---` lines and blank lines, whose status is the front matter's `status` key or a `- **Status:**` line among the first lines after the heading, and whose related requirements, where it carries them, are the identifiers in the front matter's `related_requirements` key or on a `- **Related requirements:**` line among those same lines, whichever the file carries.
 
 **Rationale.** The viewer cites a decision from its head (`FR-VIEW-330`) and read the head in the one shape the shipped template has — heading on the first line, status as a bullet.
 The first project to write its decisions in its own language opened each with a front matter, `status: принято` above the heading, and `--cite ADR-0019` answered "no decision" for a file that was one.
@@ -337,6 +340,16 @@ Nothing said which shapes a decision may take, so the reader's shape was the rul
 A front matter is the commonest way a markdown file carries its own keys, and a status is what such a file puts there, so both are read; the bullet keeps working because the template ships it.
 The status is cited as written, because it is the project's word for its own decision and the citation quotes, never translates.
 A file under `adr/` without the heading is not a decision, which is what an index and a template under `adr/` need to be.
+
+**The field that names the requirements, defined and not demanded.** Measured on 2026-10-23 over this repository and the six projects installed from it: 381 records, of which 352 carry a `- **Related requirements:**` line — one each, no more than four lines below the heading — and not one identifier on any of them fails to resolve.
+Read from the front matter as well as from the bullet, for the reason the status is: a project whose records open with a front matter writes its keys there and no bullet at all, and 23 of those 381 records are that project's.
+Reading only the bullet would have left the field unusable by exactly the practice that made this requirement necessary.
+So the field was a convention of the shipped template that nothing declared, and it was already being read as authoritative: `FR-ARCH-210`'s rationale weighs requirements by it as the stricter of two readings.
+Declared as what the field is rather than as a line a record must carry, because the standard is replaced whole by every upgrade: an obligation to carry the line would take conformance away from every installed project whose decisions have none, on the day it upgrades, and a decision that names no requirement is an ordinary decision.
+A record carrying neither names no requirement to a tool, whatever its prose says, and that is also what keeps an identifier a record uses as an example out of every reading — `ADR-0016` and `ADR-0019` each carry one in their prose.
+The link is stored at this end alone (`INV-SPEC-020`): no requirement's block gains a field, and what names a requirement is computed from the records, the way the architecture layer computes what answers for one (`INV-ARCH-030`).
+What the clause is for is what reads it next — a checker rule resolving the identifiers, a viewer printing the decisions behind a requirement — and neither exists yet: this is what they may rely on instead of inferring it, which is the whole reason this requirement was written.
+`tests/view-smoke.sh` asserts what the viewer reads, the heading and the status, so the new clause is held where it is stated: `tests/standard-sections.sh` keeps the standard's own words, as it does for a section the standard is the only home of a rule in.
 
 ### IF-SPEC-040 — An area's name joins its words with an underscore
 
@@ -347,8 +360,8 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_parse.py, srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/tools/srs_view.py, srs-dd/tools/srs_dates.py]
-tests: [tests/checker-rules.sh, tests/installer-smoke.sh, tests/view-smoke.sh, tests/dates-smoke.sh]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/parse.py, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py, srs-dd/tools/srs_cli/ops/dates.py, srs-dd/tools/srs_cli/ops/rewrite.py]
+tests: [tests/checker-rules.sh, tests/dates-smoke.sh, tests/installer-smoke.sh, tests/rewrite-prose-smoke.sh, tests/view-smoke.sh]
 created: 2026-09-29
 ```
 
@@ -369,7 +382,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-05
 ```
@@ -389,7 +402,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/standard.md, srs-dd/tools/srs_view_page.py, srs-dd/tools/srs_arch_doc.py, srs-dd/tools/srs_grounds.py]
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/tools/srs_cli/read/arch_doc.py, srs-dd/tools/srs_cli/read/grounds.py]
 tests: [tests/standard-vocabulary.sh]
 created: 2026-10-06
 ```
@@ -409,7 +422,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -430,7 +443,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-06
 ```
@@ -451,7 +464,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -471,7 +484,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-07
 ```
@@ -483,7 +496,6 @@ Names and not identifiers of this layer: the file speaks the project's own vocab
 `taken` and `source` are required because a fact whose age and origin are unknown cannot be weighed against a model, and `life` is optional because a project may have no idea how fast its own answer rots — that admission is better recorded than guessed at.
 `links` is optional: a project may know what it runs long before it knows what talks to what.
 
-
 ### IF-ARCH-110 — The shape record is a stable format
 
 ```yaml
@@ -493,7 +505,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/arch.md, srs-dd/tools/srs_arch.py]
+code: [srs-dd/arch.md, srs-dd/tools/srs_cli/read/arch.py]
 tests: [tests/arch-rules.sh, tests/standard-vocabulary.sh]
 created: 2026-10-13
 ```
@@ -523,7 +535,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_arch.py, srs-dd/arch.md]
+code: [srs-dd/tools/srs_cli/read/arch.py, srs-dd/arch.md]
 tests: [tests/arch-rules.sh]
 created: 2026-10-14
 ```
@@ -534,3 +546,228 @@ Facts about a project's symbols **shall** be written in `arch/symbols.json` as a
 `kind` is the layer's own three words rather than a language's, because a shape record names types, operations and state, and a file speaking Swift, Kotlin or Go has its own word for each of them — a format that said `class` would be readable by one language's producer and a translation for everybody else.
 `taken` and `source` are required and `life` optional for the reason `IF-ARCH-100` gives: facts whose age and origin are unknown cannot be weighed against a model, and a producer may have no idea how long they hold.
 `entries` is separate from `symbols` because a declaration and a crossing are different facts about the same name, and a project can produce the first long before it can produce the second.
+
+### IF-VIEW-020 — The model carries the decisions as well
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-VIEW-010, IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/view_model.py]
+tests: [tests/view-smoke.sh]
+created: 2026-10-24
+```
+
+Where the model is asked for as JSON, the viewer **shall** emit every decision the specification holds — its identifier, its title, the file it is written in, its status, and the requirements its related-requirements field names.
+
+**Rationale.** `IF-VIEW-010` promises the requirements and deliberately promises nothing else, and the architecture checker — which reads the model through this very command (`FR-ARCH-010`) — was resolving a decision against the model's list of documents, by the name of its file.
+A rule bound to a part of a rendering that was promised to nobody, and bound to it by the one thing `IF-SPEC-030` says is not a decision's identity.
+Measured on 2026-10-23 over six projects installed from this framework: 378 decision records, of which 252 in three projects are named without their identifier at all, so that resolution found none of them, and one project had bent the values in its layer to bare numbers to make the names match.
+
+So the identity is published where the identity is read: the head and the field, which `IF-SPEC-030` already defines — never the record's prose, which is a document for a person and not an interface.
+Computed once, by the reader that already computes it (`ADR-0064`), and read from here by the page (`FR-VIEW-425`), by the architecture layer (`FR-ARCH-870`) and by anybody's script.
+
+The file is promised here and is not promised by `IF-VIEW-010`, and that asymmetry is the point rather than an oversight: a decision is a file, so the file is its name, while a requirement is a record standing in a file among others, which the operations place and nobody else has to know.
+
+### IF-DB-010 — Exit codes of the command
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/ops/base/voice.py, srs-dd/tools/srs_cli/read/view.py, srs-dd/tools/srs_cli/read/grounds.py, srs-dd/tools/srs_cli/read/arch.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py]
+created: 2026-10-26
+```
+
+The command **shall** exit 0 where the operation it ran found nothing to report, 1 where it reported an error or, under `--strict`, a warning, and 2 where it could not run at all.
+
+**Rationale.** A gate branches on the number and not on the prose, so this is an interface and not a detail.
+The three numbers are one statement because what a caller relies on is that these are all of them.
+They are deliberately the same three `IF-CI-020`, `IF-GND-020` and `IF-ARCH-020` already publish, so nothing bound to those has to change when the operations move behind one command, and an unknown operation falls under the third, as an unknown flag does today.
+The installer's four codes stay the installer's: it lives under `tools/`, which `FR-DB-020` leaves outside the set.
+
+### IF-DB-020 — Every operation answers machine-readably
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py, srs-dd/tools/srs_cli/ops/base/voice.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_command.py, tests/engine/test_operation.py]
+created: 2026-10-26
+```
+
+The command **shall** offer the answer of every operation it performs as JSON.
+
+**Rationale.** Today one operation has a machine-readable form by accident of history and the rest are terminal text, so anything built on the tooling parses printed output or does without.
+This promises availability and not shape: what the model's JSON contains stays `IF-VIEW-010`'s and `IF-VIEW-020`'s, and this statement does not restate either.
+
+### IF-DB-030 — An operation is a class the declaration gives the published type
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-DB-040]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/base/surface.py]
+tests: [tests/cli-smoke.sh, tests/engine/test_operation.py]
+created: 2026-10-26
+```
+
+An operation **shall** be a class carrying the abstract type the command publishes, given by the declaration a module writes above it rather than by an ancestor the module names, and performed without being constructed.
+
+**Rationale.** A contract written as text a module fills in is one every module fills in slightly differently, and the first wrong spelling is found at run time by whoever was running something else.
+An abstract type carries the three members — the operation's name, the arguments it accepts and the call that produces its answer — and carrying that type is what makes those members the module's obligation rather than a convention: `FR-DB-100` is the refusal, and it happens as the declaration runs.
+The declaration gives the type rather than the module naming it, so a module holds no ancestry at all: there is no base list to forget, to reorder or to edit into something else, and nothing in a module becomes an operation because it happened to inherit something.
+The arguments are declared by filling the operation's own parser, which is the argument parser of the standard library, so that what a call may contain, the usage it prints and the refusal of a bad call are that parser's and not this engine's; an operation that accepts nothing declares nothing and inherits the published type's own.
+It is also the one name a module enters the command by, which is what the part's interface states and what the architecture layer compares with the code.
+
+**Constructed by nobody, since 2026-10-29.** The statement said *object*, and until that date it was one: the declaration registered a plain class as a virtual subclass of the type and the loader built one of each.
+No operation has ever had state or an `__init__` — the state of a run lives in the objects the operation makes for it — so the instance answered for nothing, and the virtual registration meant the abstract type validated nothing either, since the one point at which `abc` enforces an abstract member is construction.
+What the declaration gives is a real ancestor now, so the validation the type carries runs as the declaration does, and the two members are the class's own calls (`ADR-0086`).
+What it does not give is an ancestry the module writes: that spelling was weighed and refused, and the reason is in the decision.
+A family of operations may share a reading through a base of its own — a plain class nothing declared, which is therefore no operation and answers for none of the members, and which is how the loader tells a family's base from its leaves.
+
+### IF-SPEC-060 — An area is declared as an object of its own settings
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-040]
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-10
+```
+
+An area **shall** be declared under its name as an object of that area's own settings, one of which is the sentence saying what the area holds.
+
+**Rationale.** An area is ten bare strings today, and what each one is for is written nowhere: the only per-area prose in the project is the `# ` heading of the area's first file, which exists in three inconsistent spellings and one stale instance, and which the engine cannot read at all before that first file exists.
+A sentence per area is what lets a tool answer what an area holds, and what lets the first requirement of an area be written without a person deciding on the spot what the area was for.
+The object rather than a name beside a sentence: an area will carry more than a description — the folder its files are grouped in, whatever the engine comes to need — and each of those is a key of the same object instead of another parallel list to keep in step.
+The name stays the key, which is what the grammar of `IF-SPEC-040` is about and what makes two declarations of one area impossible to write.
+
+### IF-SPEC-070 — An open question is a record of the same shape as a requirement
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/standard.md, srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-16
+```
+
+An open question **shall** be written as a level-two heading of the form `Q-NNN — <title>`, a fenced `yaml` metadata block of flat keys with scalar or bracketed-list values whose keys are declared either required or optional, what is being asked, and the decision it needs.
+
+**Rationale.** An open question is prose under a heading today, with everything a tool would want to know about it in bolded lead-ins a person wrote — when it was found, what it is about, what decision it needs — and nothing reads any of it: the document is one of the three the checker skips. So a question cannot be written, read, closed or counted by the engine, and every one of those acts is somebody editing the file.
+
+**The same shape, so the same engine serves it.** The block form every reading of a record is projected through is one, and a kind of record that invents its own is a second mechanism to maintain, a second parser to write and a second thing to teach. `status` and `created` are required of a question as they are of a requirement; `about` is to a question what `depends_on` is to a requirement, the records it is a question about; `settled_by` is its `superseded_by`, and what it names is how the question stopped being one.
+
+The heading is at the second level because that is the level the document already keeps its questions at, and a question is not inside a section the way a requirement is inside its type's file. The identifier carries no area, as a decision's and an element's do not: a question may be about several areas or about none, and whichever it is about is in `about`.
+
+### IF-CI-030 — Where a check does its work
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-CI-240]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/checks.py]
+tests: [tests/checks-smoke.sh]
+created: 2026-11-27
+```
+
+The command **shall** name in the environment of every check it runs, as `SRS_DD_WORK`, a directory that exists, is empty and belongs to that check alone.
+
+**Rationale.** Two checks running at once collide wherever both write the same path, and this repository's own checks hold 513 distinct paths under `/tmp`, eleven of them shared by between two and nine checks. The place is handed down rather than invented by the check, because a name a check derives from its own process or from the clock is one nobody can clean up and nobody can find after a failure, while the runner knows what it started and can give each one a place and take it away again. The spelling stands in the statement rather than in a decision because a check written by somebody else in their own project is what reads this name, which makes it an interface and not an implementation.
+
+### IF-DB-040 — A write waits a bounded time for the record on its standard input
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input, that stream is not a terminal and the command runs on a POSIX system, the command **shall** refuse the call once ten seconds — or the number of seconds `SRS_DD_INPUT_WAIT` names, where the environment names it — have passed with nothing written to the stream.
+
+**Rationale.** The refusal was already written and unreachable: the six operations that take a record on the standard input read it before they resolve anything, and a stream nobody closes is one they wait on for as long as it stays open — measured at nineteen hours and forty-five minutes inside one run.
+Reading cannot tell an empty stream from one not yet closed, so the answer has to come from something other than the read.
+
+The limit is on the first character and not on the whole record: once anything has been written a writer exists, and how long it then takes to finish is its business.
+A producer that streams for four seconds is ordinary, and refusing it would be worse than the wait this requirement ends.
+
+Ten seconds, because the limit can only elapse where nothing at all has arrived: a heredoc and a file deliver their first character in hundredths of a second, so the only caller it can reach is a program that goes silent before writing, and ten seconds is a wide margin for that.
+The environment names another number so that a check can exercise the refusal without standing for the whole of it.
+
+A terminal is excluded because silence from one is a person thinking, and a POSIX system because the stream cannot be watched on Windows, where the call waits as it did before.
+
+### IF-DB-050 — A terminal is told that the record is being read from it
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-040]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/output.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input and that stream is a terminal, the command **shall** say on its error stream that it is reading the record and how to end it, before it reads.
+
+**Rationale.** A terminal is the one stream waited on without a limit, since silence from one is a person thinking rather than a stream nobody will close.
+What is left there is the appearance: a command that prints nothing and waits looks like a command that is working, and the person has no way to tell whether it wants something from them.
+One line costs nothing and is the whole of what they need, and it goes on the error stream because the answer belongs to the record.
+
+### IF-DB-060 — A standard input a record cannot be taken from is refused rather than crashed
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-DB-010]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/ops/base/said.py, srs-dd/tools/srs_cli/base/surface.py, srs-dd/tools/srs_cli/base/command.py]
+tests: [tests/input-wait.sh]
+created: 2026-12-08
+```
+
+Where an operation takes the record it writes on the standard input and that stream is absent, holds bytes that are no text, or is to be waited on for a time that is no number of seconds, the command **shall** refuse the call and say which of the three it was.
+
+**Rationale.** The first two already happen and both answer with a traceback and the code of a command that broke: a call whose descriptor is closed outright reaches `AttributeError: 'NoneType' object has no attribute 'read'`, and one whose record carries a byte that is no text reaches `UnicodeDecodeError`.
+Neither is a fault of the caller's they can read, and a traceback is the one answer this command gives nowhere else.
+
+The third is the wait `IF-DB-040` lets the environment name, and it is here rather than there because what it has in common with the other two is the answer: nothing can be taken from the stream.
+A value nobody can read as a number of seconds, silently replaced by the one the engine carries, is a check that waits ten seconds for every refusal it exercises and says nothing about why.
+
+The three stay in one statement because a caller relies on the set rather than on any of them: these are the ways a record cannot be taken from that stream, and splitting them would leave three records none of which says that they are all of them.

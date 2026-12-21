@@ -1,6 +1,6 @@
 ---
 name: srs-check
-description: Name and run the checks a finished change calls for — the specification checker, the grounds checker where the project keeps a register, the architecture checker where it keeps the layer, the tests the requirements it touched list in their own fields, and what a person has to look at where the method is not a test. Invoke when the user asks to check, verify or review work before committing, or when a change is finished and nothing has been run yet. Offers; never runs a suite unasked.
+description: Name and run the checks a finished change calls for — the specification checker, the grounds checker where the project keeps a register, the architecture checker where it keeps the layer, the tests the requirements it touched list in their own fields, and what a person has to look at where the method is not a test. Invoke when a change is finished and nothing has been run yet, or when the user asks what to run. Judging the work itself is `srs-review`, which uses this procedure as one of its passes. Offers; never runs a suite unasked.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
@@ -15,21 +15,21 @@ Every requirement carries a `verification` method and the paths that verify it, 
    The requirements it names, or, from the files it edited:
 
    ```
-   python3 srs-dd/tools/srs_view.py --code <path>
+   srs-dd/spec list --code <path>
    ```
 
-   Name each of them as `AGENTS.md` asks the first time it appears — what this procedure reports is read by a person, and `--cite` prints the line.
+   Name each of them as `AGENTS.md` asks the first time it appears — what this procedure reports is read by a person, and `cite` prints the line.
    Say which paths you gave, not only which requirements came back: a path spelled wrong returns an empty list, and an empty list is also what a change governed by nothing looks like.
 
 2. **Read what each of them asks for.**
-   `python3 srs-dd/tools/srs_view.py <ID>` prints the method and the `tests` field.
+   `srs-dd/spec show <ID>…` prints the method and the `tests` field of each, in one call.
    Sort them into lists:
 
    - **the checker** — always, for every change to `specs/`:
-     `python3 srs-dd/tools/srs_check.py`;
-   - **the architecture checker**, where the project carries the layer — `arch/arch-config.json` beside `specs/`, what the shipped pipeline reads it by: `python3 srs-dd/tools/srs_arch.py`.
+     `srs-dd/spec check`;
+   - **the architecture checker**, where the project carries the layer — an `arch/` directory beside `specs/`, what the gate reads it by: `srs-dd/spec arch`.
      It regenerates `arch/90-map.md` on the same terms as the dashboard below, and a change that moved a file between parts is exactly what it reports.
-   - **the grounds checker**, where the project carries a register — `grounds/grounds-config.json` beside `specs/`, what the gate reads it by: `python3 srs-dd/tools/srs_grounds.py`.
+   - **the grounds checker**, where the project carries a register — a `grounds/` directory beside `specs/`, what the gate reads it by: `srs-dd/spec grounds`.
      It regenerates `grounds/90-dashboard.md`, and the project's gate fails on a committed copy that no longer matches, so a change that moved a requirement or a record and did not run this hands back work that passes everything else and reddens the pipeline.
      Where there is no register the command is not there, and this line does not apply — say nothing about it;
    - **the suites** those requirements name in `tests`, and nothing else:
@@ -41,6 +41,7 @@ Every requirement carries a `verification` method and the paths that verify it, 
 
 3. **Offer, and wait.**
    Builds and test runs need the user's word each time — that is SRS-DD-ART-030 of `srs-dd/method.md`, not politeness.
+   Carried out within a build or an unattended run that states an authorisation reaching the run, that word is already given: name the words it rests on and go on.
    List the commands and ask.
    Where the project has checks of its own that the specification does not name, ask rather than guess.
 

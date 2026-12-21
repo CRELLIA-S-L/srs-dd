@@ -89,12 +89,9 @@ owner: @kira
 impact: about half the 2027 paid-subscription plan; nothing else drives it
 ```
 
-At least three studios in ten spend more than an hour a week assembling
-time reports by hand.
+At least three studios in ten spend more than an hour a week assembling time reports by hand.
 
-**Rationale.** Six of the eight discovery calls raised it unprompted, which
-is why this is written down at all — and also why it is `class: III`: eight
-calls are not a measurement.
+**Rationale.** Six of the eight discovery calls raised it unprompted, which is why this is written down at all — and also why it is `class: III`: eight calls are not a measurement.
 
 | date | value | n | verdict | by |
 |---|---|---|---|---|
@@ -408,11 +405,11 @@ Both of those add no claim about the world; a hypothesis does, and a claim about
 
 ## Configuration
 
-`grounds/grounds-config.json` — its presence is what the installer, the upgrade and the shipped pipeline read as this project carrying the register.
+`grounds/grounds-config.json` — its presence is what the installer and the upgrade read as this project carrying the register. The gate checks a register whose directory stands without it, on the defaults below, and says that the file is missing.
 
 | Key | Default | |
 |---|---|---|
-| `rules` | `{}` | What a finding costs: `warn` (the default, and what `--strict` fails on), `report` (said, never fatal), `off` (not said at all). Keys are rule names; `srs_grounds.py` lists them when you name one it does not know |
+| `rules` | `{}` | What a finding costs: `warn` (the default, and what `--strict` fails on), `report` (said, never fatal), `off` (not said at all). Keys are rule names; `srs-dd/spec grounds` lists them when you name one it does not know |
 | `grades` | `{}` | Which actions each grade permits: `{"high": ["release", "quarter"], "low": ["experiment"]}`. A grade absent from the map permits anything, which is what an empty map means for every grade |
 | `period` | `"quarter"` | The unit the dashboard counts arrivals in: `month`, `quarter` or `year` |
 | `confidence` | `0.95` | How sure a measurement has to be before it refutes: `0.9`, `0.95` or `0.99`. Higher keeps doubtful hypotheses alive longer |
@@ -454,11 +451,11 @@ The dashboard names the unit it used in the section itself, so nobody has to loo
 ## Checking
 
 ```
-python3 srs-dd/tools/srs_grounds.py            check, and rewrite the dashboard where there is no error
-python3 srs-dd/tools/srs_grounds.py --no-write check only
-python3 srs-dd/tools/srs_grounds.py --strict   treat warnings as errors
-python3 srs-dd/tools/srs_grounds.py --blast PATH…  what the requirements behind these files stand on
-python3 srs-dd/tools/srs_grounds.py --cite ID… name records to a person: identifier, title, file, status
+srs-dd/spec grounds            check, and rewrite the dashboard where there is no error
+srs-dd/spec grounds --no-write check only
+srs-dd/spec grounds --strict   treat warnings as errors
+srs-dd/spec grounds --blast PATH…  what the requirements behind these files stand on
+srs-dd/spec grounds --cite ID… name records to a person: identifier, title, file, status
 ```
 
 Exit 0 where nothing was found and, under `--strict`, no warning either; 1 on errors, or on warnings under `--strict`; 2 where it could not run at all. `--cite` exits 1 where an identifier names no record, and `--blast` reports and exits 0 — a report, never a verdict.

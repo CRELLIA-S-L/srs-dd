@@ -1,21 +1,21 @@
 ---
 name: srs-audit
-description: Semantic drift audit between the specification and the code, including test adequacy — whether the listed tests actually prove the statements — and the links between requirements, which nothing else looks for. Invoke when the user asks to audit the spec, verify that code matches requirements, find undocumented behavior, check whether requirements are adequately tested, or derive test cases from statements. Read-only analysis with a report; fixes nothing by itself, except that on explicit request it can author the missing tests. For the everyday workflow use the srs skill.
+description: Semantic drift audit between the specification and the code, including test adequacy — whether the listed tests actually prove the statements — and the links between requirements, which nothing else looks for. Invoke when the user asks to audit the spec, verify that code matches requirements, find undocumented behavior, check whether requirements are adequately tested, or derive test cases from statements; and at the moments another procedure reaches this one — before a baseline is frozen, and where a requirement looks wrong while somebody is reading the code. Read-only analysis with a report; fixes nothing by itself, except that on explicit request it can author the missing tests. For the everyday workflow use the srs skill.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
 # Auditing the specification
 
-The checker (`srs-dd/tools/srs_check.py`) catches everything mechanical — broken links, missing paths, stale annotations by ID. This audit covers what it cannot judge: whether the code does what the statements say, whether the listed tests would prove them, and whether the links between requirements are all there. Do not re-report what the checker reports.
+The checker (`srs-dd/spec check`) catches everything mechanical — broken links, missing paths, stale annotations by ID. This audit covers what it cannot judge: whether the code does what the statements say, whether the listed tests would prove them, and whether the links between requirements are all there. Do not re-report what the checker reports.
 
 ## Drift
 
-1. `python3 srs-dd/tools/srs_check.py --no-write` for a known mechanical state; note the warnings. `python3 srs-dd/tools/srs_view.py --coverage` names where to look first: realized requirements with no tests, drafts with code, realized ones resting on a draft, code files no requirement references.
-2. For every `implemented` and `partial` requirement — `python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements` gives an area's statements in one call — read the files in its `code` and `tests` fields and judge whether the behavior matches the whole statement: condition and constraint, not only the action.
+1. `srs-dd/spec check --no-write` for a known mechanical state; note the warnings. `srs-dd/spec coverage` names where to look first: realized requirements with no tests, drafts with code, realized ones resting on a draft, code files no requirement references.
+2. For every `implemented` and `partial` requirement — `srs-dd/spec list --area <AREA> --statements` gives an area's statements in one call — read the files in its `code` and `tests` fields and judge whether the behavior matches the whole statement: condition and constraint, not only the action.
 3. For each file under *Code files outside the specification* in `specs/90-traceability.md`, decide whether it carries behavior that deserves a requirement.
 4. Ask the question nothing reports: **does the statement reach further than the `code` field names?** "Every tool", "the skills", "each command" claims a set; list what is in the set and compare. An incomplete field is green forever — the checker proves the paths exist, never that they are all of them — and it shows up as a rule that `--code <the other half>` never mentions.
 5. Compare `tests` entries against what the tests assert; a test that exists and checks something else is drift too.
-6. Report findings grouped by requirement, each in three parts — what the spec says, what the code does, where they diverge (`file:line`) — and classified as "code is wrong", "spec is outdated" or "cannot tell"; do not guess which. Name each requirement as `AGENTS.md` asks the first time it appears. Before anything is written down, finish the sentence *therefore*: where nothing follows, drop it rather than pass it on — an unresolved observation costs a reader who knows less than you the time to resolve it, and a report that mixes them with findings gets skimmed. "Cannot tell" is a decision the maintainer owns, reported with the options.
+6. Report findings grouped by requirement, each in three parts — what the spec says, what the code does, where they diverge (`file:line`) — and classified as "code is wrong", "spec is outdated" or "cannot tell"; do not guess which. Name each requirement as `AGENTS.md` asks the first time it appears. Each one says what the divergence affects, whatever its age turned out to be. Before anything is written down, finish the sentence *therefore*: where nothing follows, drop it rather than pass it on — an unresolved observation costs a reader who knows less than you the time to resolve it, and a report that mixes them with findings gets skimmed. "Cannot tell" is a decision the maintainer owns, reported with the options.
 
 ## Test adequacy
 
@@ -28,7 +28,7 @@ Only `verification: T` requirements get derived cases; for `D`, `I` and `A`, che
 
 ## Links between requirements
 
-The checker proves that every link written resolves and cannot prove that any was left out; its one rule fires only on total isolation, so a single link satisfies it. Every question of the form *what does this change reach* rests on the links. **One area at a time**: `python3 srs-dd/tools/srs_view.py --areas`, then `python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements`.
+The checker proves that every link written resolves and cannot prove that any was left out; its one rule fires only on total isolation, so a single link satisfies it. Every question of the form *what does this change reach* rests on the links. **One area at a time**: `srs-dd/spec areas`, then `srs-dd/spec list --area <AREA> --statements`.
 
 1. Read the area's statements together — the unit small enough to hold in one reading; a link is only proposed between requirements that were read together.
 2. For each requirement, open what looks related and judge which links are missing, in both directions: `depends_on` where one is meaningless without the other, `derives_from` where one exists because the other does, `refines` where one is the same obligation narrowed for a branch, `conflicts_with` where the divergence is deliberate. A link under the wrong field misdescribes the radius as surely as a missing one.
@@ -41,5 +41,5 @@ Read the report once before sending it, and delete the clauses that only joined 
 ## Boundaries
 
 - Do not flip statuses, edit requirements or change code during the audit — which side is wrong is the maintainer's call (SRS-DD-ART-010).
-- Write findings into `specs/91-open-issues.md` only with the user's explicit confirmation.
+- Write a finding down as an open question — `srs-dd/spec ask` — only with the user's explicit confirmation, the question as it would be written in the message that asks.
 - Do not run builds or tests (SRS-DD-ART-030); authoring missing tests on explicit request is the one exception.

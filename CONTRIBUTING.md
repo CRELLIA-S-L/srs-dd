@@ -8,7 +8,7 @@ After cloning, point git at the repository's hooks:
 git config core.hooksPath .githooks
 ```
 
-The pre-commit hook first runs the gate a target's hook runs, `python3 srs-dd/tools/srs_gate.py --staged` — the checkers, every generated file compared with what is staged, then the bets the staged files touch — and then `tools/ci_selftest.sh`: a YAML parse of the pipeline and of the templates shipped to target projects, then every suite in `tests/`, the specification gate and the installer smoke among them, each but the specification gate followed by a check that it left the git index it was handed as it found it — that gate stages the matrix on purpose.
+The pre-commit hook first runs the gate a target's hook runs, `srs-dd/spec gate --staged` — the checkers, every generated file compared with what is staged, then the bets the staged files touch — and then `tools/ci_selftest.sh`: a YAML parse of the pipeline and of the templates shipped to target projects, then every suite in `tests/`, the specification gate and the installer smoke among them, each but the specification gate followed by a check that it left the git index it was handed as it found it — that gate stages the matrix on purpose.
 The parse goes first because a suite fails routinely on a matrix that has been regenerated but not staged, and that must not hide a broken template.
 
 These are the same scripts `.github/workflows/srs.yml` runs, one step each, and `tests/pipeline-suites.sh` holds that list of steps to the directory, so the local gate and CI cannot drift apart; any suite can also be run on its own:
@@ -33,7 +33,7 @@ Two directories are easy to confuse, and the difference is the one rule ART-070 
   A requirement of ours landing here fails a stranger's checker on their first install, pointing at files that do not exist in their project.
   An identifier merely cited in the prose fails nothing, which is what makes it worse: in a project that declares that area it resolves, to their requirement, saying something else (CON-SPEC-020).
 
-The tooling that travels — `srs_check.py`, `srs_parse.py`, `srs_view.py`, `srs_view_model.py`, `srs_view_page.py`, `srs_upgrade.py`, `srs_baseline.py`, `srs_dates.py`, `srs_gate.py`, `srs_grounds.py` where a project keeps a register, and `srs_arch.py` with `srs_arch_doc.py` where it keeps an architecture layer — is annotated here like everything else and arrives without it: the installer replaces every `implements:`/ `verifies:` line and every `srs-end:` marker as it copies, leaving the line where it was (FR-INIT-180, ADR-0022).
+The tooling that travels — the engine's package `srs_cli/`, with the record shape, the specification's checker, the model behind every reading of it, the terminal every reading is projected into, the page it renders as, the dating command, the baseline writer, the gate and the upgrade among its modules; the register's own checker `srs_cli/read/grounds.py` with its operation `srs_cli/ops/grounds.py` where a project keeps a register, and the architecture layer's own checker `srs_cli/read/arch.py` and document `srs_cli/read/arch_doc.py` with their operations `srs_cli/ops/arch.py` and `srs_cli/ops/arch_doc.py` where it keeps an architecture layer — is annotated here like everything else and arrives without it: the installer replaces every `implements:`/ `verifies:` line and every `srs-end:` marker as it copies, leaving the line where it was (FR-INIT-180, ADR-0022).
 So annotate them freely: those lines are half of a two-way check, and it runs here, where the requirements are.
 What not to do is quiet one with `srs-ignore`, whose exemption is unconditional and would silence it here as well.
 `tools/srs_init.py`, `tools/srs_release.py`, `tools/srs_cite_eval.py`, `tools/srs_proc_eval.py`, `tools/srs_report_eval.py`, `tools/ci_selftest.sh`, `tools/test_lib.sh` and `tests/` never leave this repository.
@@ -54,15 +54,17 @@ Three things outside this repository depend on what is inside it, and all three 
   Do not rename or move it.
 - The clone URL and that raw URL live in `README.md`, each marked with an HTML comment: `grep -n canonical-url README.md`.
   They belong on the landing page, not in `docs/` — an agent given the repository URL reads the README.
-  Changing hosts also touches the other clone commands in `README.md` and `docs/install.md` and the default address in `tools/srs_init.py` and `srs-dd/tools/srs_upgrade.py` — `grep -rn CRELLIA-S-L` finds them all; make it in one commit.
+  Changing hosts also touches the other clone commands in `README.md` and `docs/install.md` and the default address in `tools/srs_init.py` and `srs-dd/tools/srs_cli/ops/upgrade.py` — `grep -rn CRELLIA-S-L` finds them all; make it in one commit.
 - The keys of the requirement metadata block (IF-SPEC-010).
   Adding one is compatible; **renaming or withdrawing one is not**, and the projects that break are not yours to fix (ADR-0009).
-  When you do it, add the old name to `RETIRED_FIELDS` in `srs-dd/tools/srs_check.py` — `{old: (replacement or None, version)}` — so the checker says what to change instead of "unknown field", and put the instruction in that release's upgrade notes.
+  **Making an optional key required is not compatible either**, and the format does not say so anywhere: every requirement written before the change is suddenly missing a required key, and every one of those projects is red on the first run after the upgrade.
+  ADR-0073 did it to `created`, and what the upgrade note owes the reader there is the one command that fills the key.
+  When you do it, add the old name to `RETIRED_FIELDS` in `srs-dd/tools/srs_cli/read/check.py` — `{old: (replacement or None, version)}` — so the checker says what to change instead of "unknown field", and put the instruction in that release's upgrade notes.
   A merge or a split of keys cannot be expressed as a replacement name, so there the note is all the reader gets.
 
 ## Ground rules
 
-- `python3 srs-dd/tools/srs_check.py --strict` must pass on your branch.
+- `srs-dd/spec check --strict` must pass on your branch.
 - An `### Upgrade notes` entry stands on its own.
   The installer prints that section and nothing around it, so "see the list above", "the fix described earlier" and their kind reach the reader as dangling references — spell the thing out instead.
 - If your change affects the generated matrix, commit the regenerated `specs/90-traceability.md` in the same change set — CI compares it byte-for-byte.
@@ -70,6 +72,8 @@ Three things outside this repository depend on what is inside it, and all three 
 - **Moving a file rewrites the paths that named it, and only those.** `grep -rn <the old path>` is the candidate list, not the edit: a sentence written releases ago may spell that path and mean another file — the one a project of its own keeps where the framework has a path of the same name, or a file since gone — so each hit is read in its sentence before it is changed.
   The rule, and why it is verified by inspection rather than by a gate, is in the Identifier section of `srs-dd/standard.md` (INV-SPEC-120).
 - The tooling stays standard-library-only Python ≥ 3.9 (ART-040).
+- **A budget of words in the way of an instruction rises; the room is never made by cutting one.**
+  The numbers are in `tests/skill-budget.sh`, each beside the reason for it, and the rule with them (INV-SKILL-020) — which also names the two other ways out of a full budget and why neither is cutting.
 - **Line width: 120 columns in code, none in markdown, none over what the tools print.**
   Python, shell and YAML wrap at 120 — the hooks included, which are shell without the extension to say so.
   JSON does not: the files of it here — the specification's configuration and each layer's — are written by `tools/srs_init.py`, so their width is the installer's output rather than anybody's choice, and JSON offers no continuation and no concatenation, so a long string value cannot be narrowed at all.
@@ -84,6 +88,9 @@ Three things outside this repository depend on what is inside it, and all three 
 - A tool that imports another tool, and a suite that imports one, sets `sys.dont_write_bytecode = True` **before** the import; the local gate fails on a suite that forgets (`FR-CI-160`).
   The loader writes `__pycache__` before a module's body runs, so the flag only works in the importer — and a cached module is validated by modification time and size alone, which a version-string change does not alter.
   Stale bytecode has already made the installer report a version it was not installing.
+  A case that turns the flag off to prove something about it puts back what it found, in a `finally`: the process outlives the case, and a module imported after it — one a later case reaches lazily — leaves its bytecode in the tree.
+- A suite that gains a case gets its row through `srs-dd/spec suite <path> --covers <text>`, which writes the pair into `specs/50-verification.md` (`FR-SPEC-190`).
+  The gate reads whether a file of `tests/` is named there and whether its cell holds anything, never whether the sentence is still true, so a row edited by hand goes out of date silently — which is how one of them came to be a case behind.
 
 ## Cutting a release
 
@@ -103,7 +110,7 @@ It cuts no baseline.
 Freezing the specification is its own act, with its own command and its own number:
 
 ```
-python3 srs-dd/tools/srs_baseline.py X.Y.Z
+srs-dd/spec baseline X.Y.Z
 ```
 
 Cut one when the specification reached a milestone, cut the other when the framework ships, and cut both when both are true — in either order.
@@ -119,7 +126,7 @@ Three independent version numbers exist by design; do not mix them.
 | rows in `specs/92-baselines.md` | each project, this one included | baselines of that project's specification; a `spec/vX.Y.Z` tag is an optional bookmark |
 | Version field in `specs/constitution.md` | each project | its constitution, amended per its own amendment procedure |
 
-`srs-dd/tools/srs_check.py` prints the framework version it shipped with on every run that reads a specification — the first thing to ask for when debugging a target project.
+`srs-dd/spec check` prints the framework version it shipped with on every run that reads a specification — the first thing to ask for when debugging a target project.
 
 What the framework's own number means, read from the target's side:
 

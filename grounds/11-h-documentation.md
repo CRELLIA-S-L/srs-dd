@@ -9,7 +9,7 @@ status: assumed
 class: II
 population: documents of this repository that a requirement names — the landing page and docs/
 refuted_if: count > 1 at n >= 4
-expires: 2026-12-18
+expires: 2027-03-18
 owner: @crellia_admin
 impact: the landing page as the one document read before anything is cloned; the cost of a stale claim there is a reader who found it first
 ```

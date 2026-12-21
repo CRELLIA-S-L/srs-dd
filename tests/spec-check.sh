@@ -13,10 +13,11 @@
 set -eo pipefail
 cd "$(dirname "$0")/.."
 
-python3 srs-dd/tools/srs_check.py --strict
+srs-dd/spec check --strict
 
 git add -N specs/90-traceability.md
 git diff --exit-code -- specs/90-traceability.md || {
-    echo "specs/90-traceability.md is stale — run python3 srs-dd/tools/srs_check.py and commit the result"
+    echo "specs/90-traceability.md is stale — run srs-dd/spec check and commit the result"
     exit 1
 }
+echo "spec-check: the checker passes strictly and the committed matrix is what it generates now"

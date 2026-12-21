@@ -1,0 +1,71 @@
+# Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
+# The lint rules the project declares (FR-CI-200). The scope is the engine and
+# nothing else: `tests/lint.sh` names the paths, and the seventeen tools written
+# before this are a separate decision with a price of its own.
+
+line-length = 120  # read by nothing here; E501 is off, FR-CI-100 owns width
+
+[lint]
+select = ["ALL"]
+
+ignore = [
+    # Width is this project's own rule and not a linter setting: FR-CI-100
+    # measures a line after its string literals are removed, which no linter
+    # expresses, and `CONTRIBUTING.md` has said 120 columns since before it.
+    "E501",
+    # One blank line before a class docstring, not two: D203 and D211 are
+    # incompatible by ruff's own warning, and D211 is the convention here.
+    "D203",
+    # The summary goes on the first line of a multi-line docstring.
+    "D213",
+    # The docstrings of this project are written in the indicative, as every
+    # record and every standard here is: "What a run is worth to whatever
+    # called it", not "Return what a run is worth". An imperative docstring
+    # reads as an instruction to the reader rather than as a description.
+    "D401",
+    # An import used only in an annotation stays where the others are, whether
+    # it is the standard library's or this package's own. The rule exists for
+    # codebases whose annotations name heavy third-party packages; here
+    # `NFR-SPEC-010` forbids a dependency at all, the imports in question are
+    # `collections.abc`, `types` and modules of this same package, and the
+    # saving is a second place to keep imports in return for nothing.
+    "TC001", "TC002", "TC003",
+    # A message belongs where it is raised. These three ask for the text to be
+    # put in a variable first, or kept inside the exception class, so that the
+    # line a traceback prints last stays short; the message is printed either
+    # way, and what it costs is two lines and a name for every refusal. Where
+    # a refusal is composed in more than one place it is still worth a class
+    # of its own — `RefusalError` is one — and that is a judgement, not a rule.
+    "EM101", "EM102", "TRY003",
+    # Ruff warns that this one fights its own formatter, and the formatter
+    # decides commas here.
+    "COM812",
+    # A commit message carries the identifiers; a TODO in the source does not
+    # exist in this repository and a rule about its author reads as advice.
+    "TD002", "TD003", "FIX002",
+    # A traceability annotation is not commented-out code, and the rule
+    # cannot tell the two apart: `# implements: FR-INIT-280` parses as an
+    # annotated assignment — `FR - INIT - 280` is an expression — while
+    # `# implements: FR-DB-020` does not, because a leading zero is not a
+    # number in Python 3. So the rule fires on an annotation naming one
+    # requirement whose number happens to have no leading zero, and the
+    # annotations are what the two-way check with the specification is made
+    # of; they are not optional here.
+    "ERA001",
+]
+
+[lint.per-file-ignores]
+# The one file that writes anything. Lifted here and nowhere else, so that a
+# `print` elsewhere in the engine is an error rather than a matter of taste.
+"srs-dd/tools/srs_cli/base/output.py" = ["T201"]
+
+# A fixture-free package: the operations are the payload, not test material.
+"srs-dd/tools/srs_cli/ops/*" = [
+    # An operation's `run` takes the parsed call the published type fixes, and
+    # one that reads nothing out of it still answers to the same signature
+    # (IF-DB-030). Both codes, for one reason: the member is the class's own
+    # call, so the unused argument is reported as a class method's; it was a
+    # method's while an operation was constructed (ADR-0086).
+    "ARG002",
+    "ARG003",
+]

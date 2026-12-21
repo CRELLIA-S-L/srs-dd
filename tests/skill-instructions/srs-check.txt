@@ -4,11 +4,12 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_arch.py
-srs-dd/tools/srs_check.py
-srs-dd/tools/srs_grounds.py
-srs-dd/tools/srs_view.py
-srs-dd/tools/srs_view.py --code
+srs-dd/spec arch
+srs-dd/spec check
+srs-dd/spec grounds
+# The bare viewer dropped on 2026-10-28: the procedure reaches every reading
+# through the command's operations, each listed above by its own name.
+srs-dd/spec list --code
 
 # articles
 SRS-DD-ART-030
@@ -27,3 +28,13 @@ offer the whole set again
 
 # the report is re-read before it is sent (FR-SKILL-550)
 Read that report once before sending it
+
+# the narrower act names the wider one (FR-SKILL-780): this procedure's act
+# is one of the review's passes, and its description claimed the word
+# review until 2026-10-16.
+Judging the work itself is `srs-review`
+srs-dd/spec show <ID>…
+
+# the word it waits for is already given inside a build or an unattended
+# run that states an authorisation reaching the run (FR-SKILL-1070)
+that word is already given

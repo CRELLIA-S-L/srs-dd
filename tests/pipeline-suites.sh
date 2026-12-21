@@ -70,7 +70,7 @@ print("pipeline-suites: a suite with no step or no row, a row saying nothing, a 
 # A file a shipped gate compares byte for byte is one autocrlf can turn
 # stale on a checkout that changed nothing, so the .gitattributes the
 # framework ships pins each of them to LF. The list is read off the gates:
-# the files srs-dd/tools/srs_gate.py compares, which is where the hook and the CI
+# the files the gate's own operation compares, which is where the hook and the CI
 # templates now leave the comparison, and anything a template still compares
 # itself.
 RE_GATED = re.compile(r"git diff --exit-code -- ([\w./-]+)")
@@ -96,9 +96,9 @@ for path in sorted(glob.glob("ci/*.yml")) + ["ci/pre-commit"]:
         gates.append(handle.read())
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
-import srs_gate
-assert srs_gate.GENERATED, "srs-dd/tools/srs_gate.py compares nothing"
-gates.append("".join("git diff --exit-code -- %s\n" % written for _c, written, _cfg in srs_gate.GENERATED))
+from srs_cli.ops.gate import GENERATED
+assert GENERATED, "the gate compares nothing"
+gates.append("".join("git diff --exit-code -- %s\n" % item.written for item in GENERATED))
 with open(".gitattributes", encoding="utf-8") as handle:
     found += [".gitattributes does not pin %s to LF, and a shipped gate compares it byte for byte" % name
               for name in unpinned(gates, handle.read())]

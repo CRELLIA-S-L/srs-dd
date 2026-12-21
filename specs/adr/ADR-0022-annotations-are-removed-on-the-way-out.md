@@ -2,7 +2,7 @@
 
 - **Status:** accepted
 - **Date:** 2026-08-25
-- **Related requirements:** CON-SPEC-020, FR-INIT-180, FR-INIT-190, FR-CHK-080
+- **Related requirements:** CON-SPEC-020, FR-INIT-180, FR-INIT-190, FR-CHK-080, FR-INIT-260
 
 ## Context and problem statement
 

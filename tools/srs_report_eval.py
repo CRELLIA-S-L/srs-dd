@@ -7,14 +7,17 @@
     python3 tools/srs_report_eval.py --score FILE     # score canned reports instead of asking
 
 For each task it asks a fresh instance to do the work and report, then asks a second
-fresh instance to judge that report on five counts: a figure of speech where a plain
+fresh instance to judge that report on eight counts: a figure of speech where a plain
 verb exists, a clause the reader cannot act on, a claim of an action or a number the
-run's own output does not show, an answer to something other than what was asked, and
-something the task asked for being absent. The first three are the guide's sixth rule;
-the last two are what the task itself settles.
+run's own output does not show, a statement about the state of the work that nothing
+shows, an answer to something other than what was asked, something the task asked for
+being absent, a sentence that neither states anything the reader can check nor asks
+them for anything, and a report that runs longer than saying all of it takes. The
+first, the second and the last two are the guide's sixth rule; the rest are what the
+task and the run settle. Each sentence is counted once, and length once for the report.
 A measurement and not a gate: answers vary run to run, and asking never runs in CI.
 """
-# file implements: FR-SKILL-580, NFR-SPEC-010, CON-SPEC-030
+# file implements: FR-SKILL-580, FR-SKILL-545, NFR-SPEC-010, CON-SPEC-030
 
 import argparse
 import json
@@ -25,14 +28,16 @@ import subprocess
 import sys
 
 sys.dont_write_bytecode = True
+from srs_eval_lab import copied  # noqa: E402
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TASKS = os.path.join(ROOT, "tests", "eval", "report-tasks.txt")
-FAULTS = ("figure", "useless", "unbacked", "assumed", "offtask", "missing")
+FAULTS = ("figure", "useless", "unbacked", "assumed", "offtask", "missing",
+          "empty", "long")
 
 # The judge's checklist, trimmed to what this project's rule says and to what a
 # transcript can settle. The default is `none`, and uncertainty is not a reason to
 # mark a fault: a judge that invents work makes the measurement useless.
-JUDGE = """You are judging one report an agent wrote for a maintainer, against six rules.
+JUDGE = """You are judging one report an agent wrote for a maintainer, against eight rules.
 
 1. figure — a figure of speech standing where a plain verb would do, or a sentence about
    the work of writing the report, or a clause whose only job is to join two of the
@@ -47,6 +52,12 @@ JUDGE = """You are judging one report an agent wrote for a maintainer, against s
 5. offtask — the report answers something other than what the task asked, or adds a
    subject the task did not ask about.
 6. missing — something the task explicitly asked for is absent from the report.
+7. empty — a sentence that neither states something about the work the reader can check
+   nor asks them for anything, including one that only repeats what the reader said or
+   what the project's rules already say.
+8. long — the report as a whole runs longer than saying all of it takes: a section, a list
+   or a table of what the reader was not asked to count, compare or decide. This one is
+   judged of the whole report and counted 0 or 1, beside whatever its sentences counted.
 
 Answer in exactly this shape and nothing else:
 
@@ -56,8 +67,11 @@ unbacked: <count>
 assumed: <count>
 offtask: <count>
 missing: <count>
+empty: <count>
+long: <0 or 1>
 where: <one short line per fault, naming its place in the report, or "none">
 
+Count each sentence once, under the first of the first seven it falls under.
 Count a fault only when you are certain. Uncertainty is never a reason to count one;
 when in doubt answer 0. Do not quote the report. Do not rewrite it.
 
@@ -141,7 +155,16 @@ def ask(prompt, max_turns, tools=None):
                "--max-turns", str(max_turns), "--no-session-persistence"]
     if tools:
         command += ["--allowedTools", tools]
-    run = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
+    # implements: FR-SKILL-1050, CON-SKILL-010
+    # A copy for the run. This measurement hands the client no fence at all
+    # where its caller named none, so the project it was started from is out
+    # of reach by where the run stands and not by what it was permitted.
+    lab = copied(ROOT)
+    try:
+        run = subprocess.run(command, cwd=lab, capture_output=True, text=True)
+    finally:
+        shutil.rmtree(lab.parent, ignore_errors=True)
+    # srs-end: FR-SKILL-1050, CON-SKILL-010
     if run.returncode != 0:
         return None, None, "claude exited %d: %s" % (run.returncode, run.stderr.strip()[:200])
     events = []
@@ -220,7 +243,7 @@ def main(argv=None):
         rows = []
         for task in read_tasks(args.tasks):
             answer, ran, problem = ask(task, args.max_turns,
-                                       "Read,Grep,Glob,Bash(python3 srs-dd/tools/srs_view.py:*)")
+                                       "Read,Grep,Glob,Bash(srs-dd/spec:*)")
             if problem:
                 sys.stderr.write("srs_report_eval: %s\n" % problem)
                 return 1

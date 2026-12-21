@@ -1,44 +1,65 @@
 ---
 name: srs-new
-description: Guided interactive authoring of a single new requirement in specs/ — choosing type, area, number, phrasing, and metadata step by step in a dialog with the user. Invoke when the user wants to add a requirement. For the general specification workflow (finding affected requirements, closing the loop after code) use the srs skill; for mining a spec from existing code use srs-harvest.
+description: Invoke when the user wants to add a requirement, and at the moments another procedure hands this one its work rather than the user asking for it: work that finds behaviour no requirement covers, a requirement that no longer says what is about to be built, a statement that has to be reworded as the loop closes, and a conversation that settles a rule which will bind the work after this task. Guided interactive authoring of a single new requirement in specs/ — choosing type, area, number, phrasing, and metadata step by step in a dialog with the user, ending at the written requirement and not at the code. For the general specification workflow (finding affected requirements, closing the loop after code) use the srs skill; for mining a spec from existing code use srs-harvest.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
 # Authoring a new requirement
 
 The rules live in `srs-dd/standard.md`, not here: *Requirement block*, *Lifecycle* and *How to phrase* are the sections this dialog uses.
-`python3 srs-dd/tools/srs_view.py --vocabulary` prints the words a block may use — types, statuses, methods, fields, and the areas and modal verbs of `specs/srs-config.json`; the lexicon there defines the specification language, whatever language this file is in.
+`srs-dd/spec vocabulary` prints the words a block may use — types, statuses, methods, fields — and everything the project declares beside them, the areas and the lexicon among it; the lexicon defines the specification language, whatever language this file is in.
 
 ## Dialog
 
-Every step puts what it proposes — the statement, the number, the method, the links — in the message that asks, as it would be written and quoted in a block where it is long; "as shown above" sends the user back through the conversation for a text that may have moved.
+Every step puts what it proposes — the statement, the method, the links — in the message that asks, as it would be written and quoted in a block where it is long; "as shown above" sends the user back through the conversation for a text that may have moved.
 
 1. **What behavior?** One capability per requirement. If the user describes two, say so and split.
-2. **Type and area.** The area is one of the `areas` the project declares — `python3 srs-dd/tools/srs_view.py --areas` prints them with how many requirements each holds. Propose both, let the user confirm.
-3. **Number.** The next free one in the area, in steps of 10: `python3 srs-dd/tools/srs_view.py --list --area <AREA>` prints every number the area holds, whichever files they are in. The paths it prints are where the area lives: a folder may group areas for a reader, and the paths below then start from that folder. Where the next number is the area's first past a thousand — `1000`, `2000` — the area's file becomes a directory before the requirement is written, and this is the one moment it happens:
-
-   ```
-   git mv specs/10-fr-<area>.md specs/10-fr-<area>/000-999.md   # the whole file, history with it
-   ```
-
-   then open `specs/10-fr-<area>/1000-1999.md` with the area's heading and write the requirement there. Nothing in the moved file changes; `python3 srs-dd/tools/srs_check.py` reports the same requirements as before plus the new one, and `python3 srs-dd/tools/srs_view.py --diff HEAD` names only the new one. An area already a directory takes the new requirement in the file whose name holds its thousand, opening the next file when the thousand is full. A number between tens — `025` beside `020` — is for a requirement written beside an existing one, goes in the file of its thousand, and never continues the sequence.
-4. **Statement.** Pick the pattern from the *How to phrase* table, a modal verb from the lexicon, and write in the lexicon's language. Then judge what no checker reaches, and say what you found: the checker proves the form — one bolded verb, a resolvable link, a fitting status — and cannot tell whether the sentence describes **one** capability, whether a reader could **confirm** it holds, whether a word like "quickly", "as needed" or "where possible" has made it unfalsifiable, or whether it describes **how** instead of what. Say it — "this names two capabilities, I would split it"; "nothing here says how anyone would check it" — and where it is sound, say that too, in a clause. Two instruments make it cheaper: **count the obligations, not the verbs** — a verb carrying a list of objects is as compound as two verbs (*How to phrase* says what to do), and more than one means more than one requirement, said before the number is chosen, because identifiers are never reused; and **where conditions combine, draw the decision table** — causes down the side, effects across, one row per combination that can occur — which answers whether the statement is singular and what the tests will have to cover; skip it for an unconditional statement.
+2. **Type and area.** The area is one of the `areas` the project declares — `srs-dd/spec areas` prints them with how many requirements each holds. Propose both, let the user confirm.
+3. **Where it goes.** The number is the operation's: it writes the record under the next free one its type holds in that area and answers with the identifier it wrote, so a proposal names the type and the area and no number — one named before the write is a guess, and a wrong one as soon as another requirement lands there first. Which file it goes in is the operation's too: the file whose range holds the number, the next range opened by it, the area's single file moved into a directory of ranges where that is the shape it was still in, and the first file of a type the project keeps none of, opened in the words the project gives that type. Where the requirement belongs beside an existing one rather than after the last of its type, name that neighbour: `--beside <ID>` takes a free number between it and the next.
+4. **Statement.** Pick the pattern from the *How to phrase* table, a modal verb from the lexicon, and write in the lexicon's language. Then judge what no checker reaches, and say what you found: the checker proves the form — one bolded verb, a resolvable link, a fitting status — and cannot tell whether the sentence describes **one** capability, whether a reader could **confirm** it holds, whether a word like "quickly", "as needed" or "where possible" has made it unfalsifiable, whether it describes **how** instead of what, or whether it can be read at all without opening another requirement. Say it — "this names two capabilities, I would split it"; "nothing here says how anyone would check it" — and where it is sound, say that too, in a clause. Two instruments make it cheaper: **count the obligations, not the verbs** — a verb carrying a list of objects is as compound as two verbs (*How to phrase* says what to do), and more than one means more than one requirement, said before anything is written, because identifiers are never reused; and **where conditions combine, draw the decision table** — causes down the side, effects across, one row per combination that can occur — which answers whether the statement is singular and what the tests will have to cover; skip it for an unconditional statement.
+   A statement that leans on another record is the one of the five an agent writes on purpose, because the other record already holds the list: inline what this one obliges, and where the set is genuinely that requirement's — splitting it would destroy the claim that these are all of them — name it and put it in a link field in step 7, which is the half the checker sees.
 5. **Verification method.** Ask how conformance will be checked (`T`/`D`/`I`/`A`); no answer means it is not a requirement yet. Then read the statement back against the answer and say where the method has nothing to confirm — `T` over a sentence no test could assert is the usual one, and this is the one moment the question costs nothing.
 6. **What is already written.** Before the links are chosen, resolve which requirements already speak to this behaviour and what points at those, and say what you found — including "nothing". **Say what you searched, not only what came back** — the area, the words, the paths: a text search matches the word you guessed, the project's word may differ, and only the maintainer can tell, in one glance, if the words are in the report.
 
    ```
-   python3 srs-dd/tools/srs_view.py --list --area <AREA> --statements
-   python3 srs-dd/tools/srs_view.py --grep <word from the statement>
-   python3 srs-dd/tools/srs_view.py --code <path the behaviour touches> --statements
-   python3 srs-dd/tools/srs_view.py <ID>          # incoming links: the blast radius
+   srs-dd/spec list --area <AREA> --statements
+   srs-dd/spec list --grep <word from the statement>
+   srs-dd/spec list --code <path the behaviour touches> --statements
+   srs-dd/spec show <ID>…  # incoming links: the blast radius
    ```
 
-   The search over words reads the project's prose beside its requirements, so a term the project uses and no requirement states is found here. Whatever turns up is named as `AGENTS.md` asks at its first mention, from `python3 srs-dd/tools/srs_view.py --cite <ID>…`. Two questions, neither substituting for the other: whether this is already said somewhere, and what a new obligation lands on top of. Filling the links from memory answers the first badly and the second not at all.
-7. **Links.** Propose candidates from what step 6 turned up, for each link field.
+   The search over words reads the project's prose beside its requirements, so a term the project uses and no requirement states is found here. Whatever turns up is named as `AGENTS.md` asks at its first mention, from `srs-dd/spec cite <ID>…`. Two questions, neither substituting for the other: whether this is already said somewhere, and what a new obligation lands on top of. Filling the links from memory answers the first badly and the second not at all.
+7. **Links.** Propose candidates from what step 6 turned up, for each link field. A requirement the statement itself names belongs here too, in the field that says why it is leaned on: the sentence may name it, the link bears the weight.
 8. **Initial status.** Per the *Lifecycle* section of `srs-dd/standard.md`.
 9. **Rationale.** Ask why this way, if the answer is not obvious; write it down.
 
-Then write the requirement into the file and run `python3 srs-dd/tools/srs_check.py`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
+Before it goes in, run `srs-dd/spec cite` over every requirement the record itself names — the statement and the rationale both — and read the status that comes back: a `superseded` or `withdrawn` number in your own text is either the successor's number or a sentence that says the old one has gone. The identifiers come from the record you wrote rather than from step 6, which ran before there was a text to read.
+
+Then write it. One operation records the requirement and reads the block on its standard input — the title on the first line, the fields fenced as `yaml`, the statement, the rationale under its marker, which is the order the record keeps in the file. `srs-dd/spec new --beside <ID>` takes the type and the area from that requirement instead of being given them:
+
+````
+srs-dd/spec new --area <AREA> --type <TYPE> <<'BLOCK'
+<the title, on the first line>
+
+```yaml
+status: <per Lifecycle>
+verification: <T|D|I|A>
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: []
+tests: []
+created: <the date you write it on>
+```
+
+<the statement>
+
+**Rationale.** <why this way>
+BLOCK
+````
+
+It answers with the identifier it wrote. `created` is the one field nothing recovers afterwards, since the history holds the day the commit landed. Then run `srs-dd/spec check`; show the result. Do not batch-create requirements silently — each one goes through the dialog.
 
 ## What it stands on
 
@@ -48,4 +69,4 @@ The requirement now exists and can be named, so ask once what it stands on. Thre
 
 ## Where this ends
 
-At the written requirement, and at the architecture decision if the discussion settled one — a choice with consequences goes to `specs/adr/`; a discussion that settled nothing goes nowhere. **Not at the code.** Building it is a separate act, started deliberately; the `srs` skill is that procedure. Authoring that slides into implementing is why a requirement is born `implemented` in the same commit as its code, `deferred` never happens, and a baseline only ever records what already shipped. Say what was written, say that it is not built, and stop.
+At the written requirement, and at the architecture decision if the discussion settled one — a choice with consequences is written by `srs-dd/spec decide`; a discussion that settled nothing goes nowhere. **Not at the code.** Building it is a separate act, started deliberately; the `srs` skill is that procedure. Authoring that slides into implementing is why a requirement is born `implemented` in the same commit as its code, `deferred` never happens, and a baseline only ever records what already shipped. Say what was written, say that it is not built, and stop.

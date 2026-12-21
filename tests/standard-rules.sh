@@ -17,14 +17,14 @@ import re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, "tools"); sys.path.insert(0, "srs-dd/tools")
-import srs_arch
-import srs_check
-import srs_grounds
+from srs_cli.read import arch
+from srs_cli.read import check
+from srs_cli.read import grounds
 
 # Each standard beside the checker whose rules it names.
-STANDARDS = (("srs-dd/standard.md", srs_check.RULES),
-             ("srs-dd/grounds.md", srs_grounds.RULES),
-             ("srs-dd/arch.md", srs_arch.RULES))
+STANDARDS = (("srs-dd/standard.md", check.RULES),
+             ("srs-dd/grounds.md", grounds.RULES),
+             ("srs-dd/arch.md", arch.RULES))
 
 RE_ROW = re.compile(r"^\| `([a-z][a-z-]*)` \|([^|\n]*)\|\s*$", re.M)
 

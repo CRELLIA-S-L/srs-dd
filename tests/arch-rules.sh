@@ -3,11 +3,11 @@
 # One fixture per rule of the architecture checker, each breaking exactly one
 # thing, so a failure names the rule that stopped working.
 #
-# verifies: FR-ARCH-010, FR-ARCH-020, FR-ARCH-030, FR-ARCH-040, FR-ARCH-050
+# verifies: FR-ARCH-010, FR-ARCH-020, FR-ARCH-030, FR-ARCH-035, FR-ARCH-040, FR-ARCH-050
 # verifies: FR-ARCH-060, FR-ARCH-070, FR-ARCH-080, FR-ARCH-090, FR-ARCH-100
 # verifies: IF-ARCH-020, IF-ARCH-030, CON-ARCH-010, FR-ARCH-200, FR-ARCH-210
 # verifies: FR-ARCH-220, FR-ARCH-230, FR-ARCH-240, FR-ARCH-250, FR-ARCH-260, IF-ARCH-040
-# verifies: FR-ARCH-310, FR-ARCH-320, FR-ARCH-330, FR-ARCH-340, FR-ARCH-350
+# verifies: FR-ARCH-310, FR-ARCH-315, FR-ARCH-320, FR-ARCH-330, FR-ARCH-340, FR-ARCH-350
 # verifies: FR-ARCH-360, FR-ARCH-370, FR-ARCH-380, FR-ARCH-390, FR-ARCH-400, IF-ARCH-050
 # verifies: FR-ARCH-470, FR-ARCH-480, IF-ARCH-060, FR-ARCH-490, FR-ARCH-500
 # verifies: FR-ARCH-560, FR-ARCH-540, FR-ARCH-570, FR-ARCH-580
@@ -37,19 +37,20 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
-LAB=/tmp/srs-arch
+LAB=$WORK/srs-arch
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/arch" "$LAB/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$LAB/srs-dd/tools/"
+command_into "$LAB/srs-dd"
+engine_into "$LAB/srs-dd/tools"
 printf 'x\n' > "$LAB/src/a.py"
 printf 'x\n' > "$LAB/src/b.py"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py"]
@@ -105,12 +106,12 @@ passes=0
 rule() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_arch.py --no-write "$@" ) > /tmp/srs-arch.log 2>&1 || rc=$?
+    ( cd "$LAB" && ./srs-dd/spec arch --no-write "$@" ) > $WORK/srs-arch.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-arch.log; exit 1
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-arch.log; exit 1
     fi
-    if ! grep -qF "$msg" /tmp/srs-arch.log; then
-        echo "FAIL $name — no message matching: $msg"; cat /tmp/srs-arch.log; exit 1
+    if ! grep -qF "$msg" $WORK/srs-arch.log; then
+        echo "FAIL $name — no message matching: $msg"; cat $WORK/srs-arch.log; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -119,13 +120,13 @@ rule() {
 silent() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_arch.py --no-write "$@" ) > /tmp/srs-arch.log 2>&1 || rc=$?
+    ( cd "$LAB" && ./srs-dd/spec arch --no-write "$@" ) > $WORK/srs-arch.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-arch.log; exit 1
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-arch.log; exit 1
     fi
-    if grep -qF "$msg" /tmp/srs-arch.log; then
+    if grep -qF "$msg" $WORK/srs-arch.log; then
         echo "FAIL $name — said something it should not: $msg"
-        cat /tmp/srs-arch.log; exit 1
+        cat $WORK/srs-arch.log; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -211,6 +212,25 @@ MD
 rule "FR-ARCH-030 missing key" 1 "required key 'carries' is missing"
 
 # srs-end: FR-ARCH-030
+# --- verifies: FR-ARCH-035 — an element's status is one the standard names.
+elements <<'MD'
+# Elements
+
+### E-010 — A status nobody named
+
+```yaml
+status: designed
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Carries it.
+MD
+rule "FR-ARCH-035 a status the standard does not name" 1 \
+     "status 'designed' is not one of proposed, partial, built, superseded, withdrawn"
+
+# srs-end: FR-ARCH-035
 # --- verifies: FR-ARCH-040 — an element names a requirement that exists.
 elements <<'MD'
 # Elements
@@ -288,7 +308,9 @@ rule "FR-ARCH-060 carrier unclaimed" 0 "src/b.py — named by FR-CORE-020 and ca
 mkdir -p "$LAB/t"
 printf 'x = 1\n' > "$LAB/t/a_test.py"
 python3 - <<'PY2'
-path = '/tmp/srs-arch/specs/10-fr-core.md'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+path = WORK + '/srs-arch/specs/10-fr-core.md'
 text = open(path, encoding='utf-8').read()
 open(path, 'w', encoding='utf-8').write(
     text.replace('code: [src/a.py]\ntests: []', 'code: [src/a.py]\ntests: [t/a_test.py]', 1))
@@ -326,6 +348,16 @@ depends_on: []
 Carries it.
 MD
 rule "FR-ARCH-070 requirement uncarried" 0 "FR-CORE-020 is implemented and no element carries it"
+# verifies: INV-SPEC-200
+# The finding opens with the requirement and not with the file of the
+# specification it stands in: a reader handed a place opens the file, and the
+# answer to this finding is a record of this layer rather than an edit there.
+grep -q "^warning: FR-CORE-020 is implemented and no element carries it" $WORK/srs-arch.log \
+    || { echo "FAIL INV-SPEC-200 — the finding is addressed by something other than the requirement"
+         cat $WORK/srs-arch.log; exit 1; }
+absent "specs/10-fr-core.md — FR-CORE-020" $WORK/srs-arch.log
+passes=$((passes + 1))
+# srs-end: INV-SPEC-200
 
 # srs-end: FR-ARCH-070
 # --- verifies: FR-ARCH-080 — an element carrying no requirement.
@@ -439,10 +471,11 @@ printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
 
 # srs-end: FR-ARCH-090, IF-ARCH-030
 # --- verifies: IF-ARCH-020 — the third exit code is for what cannot be read.
-rule "IF-ARCH-020 unknown flag" 2 "unknown flag(s): --nope" --nope
-mv "$LAB/srs-dd/tools/srs_view.py" "$LAB/srs-dd/tools/srs_view.hidden"
-rule "IF-ARCH-020 no viewer to read the model through" 2 "srs-dd/tools/srs_view.py is not here"
-mv "$LAB/srs-dd/tools/srs_view.hidden" "$LAB/srs-dd/tools/srs_view.py"
+rule "IF-ARCH-020 unknown flag" 2 "error: unrecognized arguments: --nope" --nope
+mv "$LAB/srs-dd/tools/srs_cli/read/view_model.py" "$LAB/srs-dd/tools/srs_cli/view_model.hidden"
+rule "IF-ARCH-020 no model to read the requirements through" 2 \
+     "srs-dd/tools/srs_cli/read/view_model.py is not here"
+mv "$LAB/srs-dd/tools/srs_cli/view_model.hidden" "$LAB/srs-dd/tools/srs_cli/read/view_model.py"
 
 # srs-end: IF-ARCH-020
 # --- verifies: FR-ARCH-200 — a dependency the code has and the model does not.
@@ -677,11 +710,11 @@ rule "FR-ARCH-260 lowered to report under the published name" 0 \
 
 # --- The same pair from both suppliers is one finding.
 printf 'import b\n' > "$LAB/src/a.py"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py --no-write ) > /tmp/srs-arch.log 2>&1 || true
-n=$(grep -c "and E-010 does not declare it" /tmp/srs-arch.log)
+( cd "$LAB" && ./srs-dd/spec arch --no-write ) > $WORK/srs-arch.log 2>&1 || true
+n=$(grep -c "and E-010 does not declare it" $WORK/srs-arch.log)
 if [ "$n" != "1" ]; then
     echo "FAIL FR-ARCH-260 a pair said by the import and by the file is one finding — got $n"
-    cat /tmp/srs-arch.log; exit 1
+    cat $WORK/srs-arch.log; exit 1
 fi
 passes=$((passes + 1))
 printf 'x = 1\n' > "$LAB/src/a.py"
@@ -810,8 +843,8 @@ silent "FR-ARCH-220 an unresolved dependency ends the path, not the run" 1 "circ
 # Exit 1 is also what a traceback exits with: the run has to have reached
 # the end and said so, the error for E-999 printed and no crash in between.
 silent "FR-ARCH-220 the walk does not crash on it" 1 "Traceback"
-grep -qF "E-010 depends on E-999, which no element carries" /tmp/srs-arch.log \
-    || { echo "FAIL FR-ARCH-220 — the run did not finish with the error for E-999"; cat /tmp/srs-arch.log; exit 1; }
+grep -qF "E-010 depends on E-999, which no element carries" $WORK/srs-arch.log \
+    || { echo "FAIL FR-ARCH-220 — the run did not finish with the error for E-999"; cat $WORK/srs-arch.log; exit 1; }
 
 # --- And the degenerate circle, said in words that fit one element.
 elements <<'MD'
@@ -1023,8 +1056,8 @@ carries: [src/b.py]
 
 Owns b.py alone.
 MD
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 \
-    || { echo "FAIL FR-ARCH-240 — the derived layer does not pass"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 \
+    || { echo "FAIL FR-ARCH-240 — the derived layer does not pass"; cat $WORK/srs-arch.log; exit 1; }
 grep -qE '^\| \*\*E-010\*\*.*\| FR-CORE-010 \(1 realized\) \|$' "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-240 — the directory carries only what no nearer carrier owns"
          cat "$LAB/arch/90-map.md"; exit 1; }
@@ -1130,8 +1163,8 @@ Owns t/ and nothing a requirement realizes.
 MD
 rule "FR-ARCH-240 derived: a test file an element owns carries nothing" 0 \
      "E-020 carries no requirement"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 \
-    || { echo "FAIL FR-ARCH-240 — the derived layer does not pass"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 \
+    || { echo "FAIL FR-ARCH-240 — the derived layer does not pass"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF '| **FR-CORE-010**, FR-CORE-020, FR-CORE-060 (3 realized) |' "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-240 — only realized requirements, through code, each once, in order"
          cat "$LAB/arch/90-map.md"; exit 1; }
@@ -1166,8 +1199,8 @@ requirements: [FR-CORE-010]
 
 Answers for the first and owns what realizes the second.
 MD
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 \
-    || { echo "FAIL FR-ARCH-250 — the derived layer does not pass"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 \
+    || { echo "FAIL FR-ARCH-250 — the derived layer does not pass"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF '| **FR-CORE-010**, FR-CORE-020, FR-CORE-060 (3 realized) |' "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-250 — the map does not mark written apart from derived"
          cat "$LAB/arch/90-map.md"; exit 1; }
@@ -1176,8 +1209,8 @@ grep -qF 'Requirements are derived' "$LAB/arch/90-map.md" \
          cat "$LAB/arch/90-map.md"; exit 1; }
 passes=$((passes + 1))
 printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 \
-    || { echo "FAIL FR-ARCH-250 — the written layer does not pass"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 \
+    || { echo "FAIL FR-ARCH-250 — the written layer does not pass"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF '| **FR-CORE-010** (1 realized) |' "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-250 — under the default nothing is derived"
          cat "$LAB/arch/90-map.md"; exit 1; }
@@ -1207,15 +1240,15 @@ created: 2026-09-02
 
 The system **shall** lean.
 MD
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py --drivers ) > /tmp/srs-arch-drivers.log 2>&1 \
+( cd "$LAB" && ./srs-dd/spec arch --drivers ) > $WORK/srs-arch-drivers.log 2>&1 \
     || { echo "FAIL FR-ARCH-210 — --drivers exited non-zero"
-         cat /tmp/srs-arch-drivers.log; exit 1; }
-head -3 /tmp/srs-arch-drivers.log | grep -qF "FR-CORE-010" \
+         cat $WORK/srs-arch-drivers.log; exit 1; }
+head -3 $WORK/srs-arch-drivers.log | grep -qF "FR-CORE-010" \
     || { echo "FAIL FR-ARCH-210 — the most linked requirement does not lead"
-         cat /tmp/srs-arch-drivers.log; exit 1; }
-grep -qF "1 incoming" /tmp/srs-arch-drivers.log \
+         cat $WORK/srs-arch-drivers.log; exit 1; }
+grep -qF "1 incoming" $WORK/srs-arch-drivers.log \
     || { echo "FAIL FR-ARCH-210 — the ranking does not say what it counted"
-         cat /tmp/srs-arch-drivers.log; exit 1; }
+         cat $WORK/srs-arch-drivers.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-ARCH-210
@@ -1228,10 +1261,10 @@ passes=$((passes + 1))
 # --- shells out to the viewer, and bytecode landing in tools/ is exactly
 # --- the kind of writing this forbids and the kind a narrower comparison
 # --- never sees.
-LAB2=/tmp/srs-arch-write
+LAB2=$WORK/srs-arch-write
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs" "$LAB2/arch" "$LAB2/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$LAB2/srs-dd/tools/"
+command_into "$LAB2/srs-dd"
+engine_into "$LAB2/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$LAB/specs/10-fr-core.md" "$LAB2/specs/"
 printf '{"rules": {}}\n' > "$LAB2/arch/arch-config.json"
 printf 'x\n' > "$LAB2/src/a.py"
@@ -1256,11 +1289,11 @@ weigh() { ( cd "$LAB2" && find . -type f ! -name 90-map.md \
 # Distinct from the names the fixture this replaced used for a pair of
 # directories: a machine that ran the old one still has them, and a
 # redirect onto a directory is a suite that fails for its own reasons.
-BEFORE=/tmp/srs-arch-write.before
-AFTER=/tmp/srs-arch-write.after
+BEFORE=$WORK/srs-arch-write.before
+AFTER=$WORK/srs-arch-write.after
 rm -rf "$BEFORE" "$AFTER"
 weigh > "$BEFORE"
-( cd "$LAB2" && python3 srs-dd/tools/srs_arch.py ) > /dev/null 2>&1
+( cd "$LAB2" && ./srs-dd/spec arch ) > /dev/null 2>&1
 [ -f "$LAB2/arch/90-map.md" ] \
     || { echo "FAIL CON-ARCH-010 — the run wrote no map, so this assertion"
          echo "would hold for a checker that did nothing"; exit 1; }
@@ -1302,20 +1335,20 @@ Gone, and cited with the status that says so.
 MD
 rm -f "$LAB/arch/90-map.md"
 rc=0
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py --cite E-020 E-010 E-990 ) \
-    > /tmp/srs-arch-cite.out 2> /tmp/srs-arch-cite.err || rc=$?
-cat > /tmp/srs-arch-cite.want <<'WANT'
-E-020 — The second, cancelled (arch/00-elements.md, withdrawn)
-E-010 — The first (arch/00-elements.md, built)
+( cd "$LAB" && ./srs-dd/spec arch --cite E-020 E-010 E-990 ) \
+    > $WORK/srs-arch-cite.out 2> $WORK/srs-arch-cite.err || rc=$?
+cat > $WORK/srs-arch-cite.want <<'WANT'
+E-020 — The second, cancelled (withdrawn)
+E-010 — The first (built)
 WANT
-diff -u /tmp/srs-arch-cite.want /tmp/srs-arch-cite.out \
+diff -u $WORK/srs-arch-cite.want $WORK/srs-arch-cite.out \
     || { echo "FAIL FR-ARCH-270 — --cite printed something other than the form, or lost the order"; exit 1; }
 [ "$rc" = 1 ] || { echo "FAIL FR-ARCH-270 — an unknown element left --cite with exit $rc"; exit 1; }
-grep -q "no element E-990" /tmp/srs-arch-cite.err \
+grep -q "no element E-990" $WORK/srs-arch-cite.err \
     || { echo "FAIL FR-ARCH-270 — --cite did not say which element it could not resolve"; exit 1; }
 [ -f "$LAB/arch/90-map.md" ] \
     && { echo "FAIL FR-ARCH-270 — a citation wrote the map"; exit 1; }
-rule "FR-ARCH-270 --cite with nothing to cite is a setup fault" 2 "needs at least one" --cite
+rule "FR-ARCH-270 --cite with nothing to cite is a setup fault" 2 "expected at least one argument" --cite
 passes=$((passes + 4))
 
 # srs-end: FR-ARCH-270
@@ -1362,9 +1395,9 @@ MD
 # Warnings are expected of this fixture — a proposed part carrying nothing,
 # requirements no element carries — and are not what it asserts; an error
 # would be, and the exit code says which it was.
-rc=0; ( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 || rc=$?
-[ "$rc" = 0 ] || { echo "FAIL INV-SPEC-080 — the wide fixture exited $rc"; cat /tmp/srs-arch.log; exit 1; }
-grep -q "identifier does not match" /tmp/srs-arch.log && { echo "FAIL INV-SPEC-080 — a wide element number was refused"; cat /tmp/srs-arch.log; exit 1; }
+rc=0; ( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 || rc=$?
+[ "$rc" = 0 ] || { echo "FAIL INV-SPEC-080 — the wide fixture exited $rc"; cat $WORK/srs-arch.log; exit 1; }
+grep -q "identifier does not match" $WORK/srs-arch.log && { echo "FAIL INV-SPEC-080 — a wide element number was refused"; cat $WORK/srs-arch.log; exit 1; }
 python3 - "$LAB/arch/90-map.md" <<'PY' || { echo "FAIL INV-SPEC-090 — the map orders elements as strings"; exit 1; }
 import re, sys
 rows = re.findall(r"^\| \*\*(E-\d+)\*\*", open(sys.argv[1], encoding="utf-8").read(), re.M)
@@ -1436,10 +1469,10 @@ silent "FR-ARCH-280 a directory that exists is not reported" 0 "does not exist"
 
 # The git lab: a file renamed and committed, a file deleted and committed, a
 # file renamed in the working tree, and a file git never saw.
-GITLAB=/tmp/srs-arch-git
+GITLAB=$WORK/srs-arch-git
 rm -rf "$GITLAB"; mkdir -p "$GITLAB/srs-dd/tools" "$GITLAB/specs" "$GITLAB/arch" "$GITLAB/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$GITLAB/srs-dd/tools/"
+command_into "$GITLAB/srs-dd"
+engine_into "$GITLAB/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$GITLAB/specs/"
 cp "$LAB/specs/10-fr-core.md" "$GITLAB/specs/"
 printf '{"rules": {}}\n' > "$GITLAB/arch/arch-config.json"
@@ -1465,19 +1498,19 @@ MD
   && git mv src/old.py src/new.py && git rm -q src/gone.py && git mv src/файл.py src/файл2.py \
   && git -c user.email=ci@example.com -c user.name=CI commit -qm moved \
   && git mv src/wt.py src/wt2.py )
-( cd "$GITLAB" && python3 srs-dd/tools/srs_arch.py --no-write ) > /tmp/srs-arch-git.log 2>&1 || true
-grep -q "E-010 carries src/old.py, which does not exist; git renamed it to src/new.py in [0-9a-f]\{7,\}$" /tmp/srs-arch-git.log \
-    || { echo "FAIL FR-ARCH-280 — a committed rename is not named with its new path and commit"; cat /tmp/srs-arch-git.log; exit 1; }
-grep -q "E-010 carries src/gone.py, which does not exist; git deleted it in [0-9a-f]\{7,\}$" /tmp/srs-arch-git.log \
-    || { echo "FAIL FR-ARCH-280 — a committed deletion is not named with its commit"; cat /tmp/srs-arch-git.log; exit 1; }
-grep -q "E-010 carries src/wt.py, which does not exist; renamed to src/wt2.py in the working tree$" /tmp/srs-arch-git.log \
-    || { echo "FAIL FR-ARCH-280 — a rename in the working tree is not named"; cat /tmp/srs-arch-git.log; exit 1; }
-grep -q "E-010 carries src/never.py, which does not exist$" /tmp/srs-arch-git.log \
-    || { echo "FAIL FR-ARCH-280 — a file git never saw got a hint, or no warning"; cat /tmp/srs-arch-git.log; exit 1; }
-grep -q "E-010 carries src/файл.py, which does not exist; git renamed it to src/файл2.py in [0-9a-f]\{7,\}$" /tmp/srs-arch-git.log \
-    || { echo "FAIL FR-ARCH-280 — a rename of a path outside ASCII is not named as git wrote it"; cat /tmp/srs-arch-git.log; exit 1; }
-grep -q "src/a.py, which does not exist\|src/b.py, which does not exist" /tmp/srs-arch-git.log \
-    && { echo "FAIL FR-ARCH-280 — a file that exists was reported"; cat /tmp/srs-arch-git.log; exit 1; }
+( cd "$GITLAB" && ./srs-dd/spec arch --no-write ) > $WORK/srs-arch-git.log 2>&1 || true
+grep -q "E-010 carries src/old.py, which does not exist; git renamed it to src/new.py in [0-9a-f]\{7,\}$" $WORK/srs-arch-git.log \
+    || { echo "FAIL FR-ARCH-280 — a committed rename is not named with its new path and commit"; cat $WORK/srs-arch-git.log; exit 1; }
+grep -q "E-010 carries src/gone.py, which does not exist; git deleted it in [0-9a-f]\{7,\}$" $WORK/srs-arch-git.log \
+    || { echo "FAIL FR-ARCH-280 — a committed deletion is not named with its commit"; cat $WORK/srs-arch-git.log; exit 1; }
+grep -q "E-010 carries src/wt.py, which does not exist; renamed to src/wt2.py in the working tree$" $WORK/srs-arch-git.log \
+    || { echo "FAIL FR-ARCH-280 — a rename in the working tree is not named"; cat $WORK/srs-arch-git.log; exit 1; }
+grep -q "E-010 carries src/never.py, which does not exist$" $WORK/srs-arch-git.log \
+    || { echo "FAIL FR-ARCH-280 — a file git never saw got a hint, or no warning"; cat $WORK/srs-arch-git.log; exit 1; }
+grep -q "E-010 carries src/файл.py, which does not exist; git renamed it to src/файл2.py in [0-9a-f]\{7,\}$" $WORK/srs-arch-git.log \
+    || { echo "FAIL FR-ARCH-280 — a rename of a path outside ASCII is not named as git wrote it"; cat $WORK/srs-arch-git.log; exit 1; }
+grep -q "src/a.py, which does not exist\|src/b.py, which does not exist" $WORK/srs-arch-git.log \
+    && { echo "FAIL FR-ARCH-280 — a file that exists was reported"; cat $WORK/srs-arch-git.log; exit 1; }
 passes=$((passes + 1))
 
 # --- verifies: FR-ARCH-310, FR-ARCH-320 — design mode: a part designed and
@@ -1535,7 +1568,7 @@ depends_on: []
 
 Carries every file and every realized obligation.
 MD
-rule "FR-ARCH-320 a note by default" 0 "note: specs/10-fr-core.md — FR-CORE-070 is deferred"
+rule "FR-ARCH-320 a note by default" 0 "note: FR-CORE-070 is deferred"
 silent "FR-ARCH-320 a strict run passes over the note" 0 "treated as errors" --strict
 printf '{"rules": {"requirement-unassigned": "warn"}}\n' > "$LAB/arch/arch-config.json"
 rule "FR-ARCH-320 priced up, it fails a strict run" 1 "treated as errors" --strict
@@ -1606,7 +1639,7 @@ rule "FR-ARCH-340 a designed part does not own its files yet" 0 \
 silent "FR-ARCH-340 and it does carry the obligation" 0 \
     "FR-CORE-010 is implemented and no element carries it"
 silent "FR-ARCH-330 a design with an unbuilt obligation is not called built" 0 \
-    "every requirement it carries is realized"
+    "every requirement it carries is implemented"
 
 # srs-end: FR-ARCH-340
 # --- verifies: FR-ARCH-330 — a design whose files are all here and whose
@@ -1626,7 +1659,7 @@ depends_on: []
 Everything it names is already here.
 MD
 rule "FR-ARCH-330 a design that is already built" 0 \
-    "E-010 is proposed, and every file it carries exists and every requirement it carries is realized"
+    "E-010 is proposed, and every file it carries exists and every requirement it carries is implemented"
 
 elements <<'MD'
 # Elements
@@ -1643,7 +1676,194 @@ depends_on: []
 Answers to nothing yet.
 MD
 rule "FR-ARCH-330 an empty design is reported as empty" 0 "carries no requirement"
-silent "FR-ARCH-330 and not as built" 0 "every requirement it carries is realized"
+silent "FR-ARCH-330 and not as built" 0 "every requirement it carries is implemented"
+
+# srs-end: FR-ARCH-330
+
+# --- verifies: FR-ARCH-315 — a part partly built: every file written, one
+# --- obligation still open. It owns what it carries, which is what tells it
+# --- from a design, and it is held to the files it names, which is what the
+# --- design's exemption does not extend to.
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020, FR-CORE-070]
+depends_on: []
+```
+
+Every file of it is written and one obligation is still open.
+MD
+silent "FR-ARCH-315 the status is one the checker takes" 0 \
+    "is not one of"
+silent "FR-ARCH-315 a part partly built owns the files it carries" 0 \
+    "src/a.py — named by FR-CORE-010 and carried by no element"
+silent "FR-ARCH-330 and with an obligation open it is not called built" 0 \
+    "every requirement it carries is implemented"
+
+# The one reading it does not take from a design: a path nobody has.
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built, naming a path nobody has
+
+```yaml
+status: partial
+carries: [src, src/later]
+requirements: [FR-CORE-010, FR-CORE-020, FR-CORE-070]
+depends_on: []
+```
+
+Partly built, and one of its paths is not in the repository.
+MD
+rule "FR-ARCH-315 a part partly built is held to the files it names" 0 \
+    "src/later, which does not exist"
+
+# Ownership is read in two places and each has its own: the file a realized
+# requirement names is carried by the part, and the code of a part that owns
+# its files is attributed to it, which is what a dependency between two parts
+# is computed from. The import is written here and put back after: at this
+# point in the file the first source holds no import at all.
+printf 'import b\n' > "$LAB/src/a.py"
+elements <<'MD'
+# Elements
+
+### E-010 — The part partly built, leaning on another
+
+```yaml
+status: partial
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-070]
+depends_on: []
+```
+
+Partly built, and its code imports another part's.
+
+### E-020 — The part it leans on
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the module the first one imports.
+MD
+rule "FR-ARCH-315 the code of a part partly built is attributed to it" 0 \
+    "src/a.py — imports b, carried by E-020, and E-010 does not declare it"
+printf 'x = 1\n' > "$LAB/src/a.py"
+
+# srs-end: FR-ARCH-315
+# --- verifies: FR-ARCH-330 — and the day the last obligation closes, the
+# --- record is the only thing still saying the part is unfinished.
+elements <<'MD'
+# Elements
+
+### E-010 — The part that finished
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Nothing it carries is open any more.
+MD
+rule "FR-ARCH-330 a part partly built whose every obligation closed" 0 \
+    "E-010 is partial, and every file it carries exists and every requirement it carries is implemented"
+
+# srs-end: FR-ARCH-330
+# --- verifies: FR-ARCH-330 — an obligation is closed where it is implemented,
+# --- and a requirement that is itself `partial` is the obligation still open.
+# --- A lab of its own: the shared specification above holds no partly built
+# --- requirement, and one added there would be carried by no element in each
+# --- of the twenty-four fixtures that run --strict.
+PARTLY=$WORK/srs-arch-partly
+rm -rf "$PARTLY"
+mkdir -p "$PARTLY/srs-dd/tools" "$PARTLY/specs" "$PARTLY/arch" "$PARTLY/src"
+command_into "$PARTLY/srs-dd"
+engine_into "$PARTLY/srs-dd/tools"
+cp "$LAB/specs/srs-config.json" "$PARTLY/specs/"
+printf '{"rules": {}}\n' > "$PARTLY/arch/arch-config.json"
+printf 'x\n' > "$PARTLY/src/a.py"
+printf 'x\n' > "$PARTLY/src/b.py"
+
+cat > "$PARTLY/arch/00-elements.md" <<'MD'
+# Elements
+
+### E-010 — The part whose obligation is half met
+
+```yaml
+status: partial
+carries: [src]
+requirements: [FR-CORE-010, FR-CORE-020]
+depends_on: []
+```
+
+Every file of it is written, and one of its obligations is half met.
+MD
+
+# The specification of this lab, written twice: once with the second
+# requirement partly built, once with it closed, so that the quiet reading is
+# a reading and not a lab that cannot speak.
+partly_spec() {
+    cat > "$PARTLY/specs/10-fr-core.md" <<MD
+# Functional requirements — core
+
+### FR-CORE-010 — Built
+
+\`\`\`yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: [src/a.py]
+tests: []
+created: 2026-10-27
+\`\`\`
+
+The system **shall** act.
+
+### FR-CORE-020 — The obligation under the status
+
+\`\`\`yaml
+status: $1
+verification: T
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+code: [src/b.py]
+tests: []
+created: 2026-10-27
+\`\`\`
+
+The system **shall** do all of it.
+MD
+    ( cd "$PARTLY" && ./srs-dd/spec arch --no-write ) > $WORK/srs-arch-partly.out 2>&1 || true
+}
+
+partly_spec partial
+if grep -qF "every requirement it carries is implemented" $WORK/srs-arch-partly.out; then
+    echo "FAIL FR-ARCH-330 a part was called built while one obligation was half met"
+    cat $WORK/srs-arch-partly.out; exit 1
+fi
+passes=$((passes + 1))
+
+partly_spec implemented
+if ! grep -qF "E-010 is partial, and every file it carries exists" $WORK/srs-arch-partly.out; then
+    echo "FAIL FR-ARCH-330 the lab cannot produce the finding at all"
+    cat $WORK/srs-arch-partly.out; exit 1
+fi
+passes=$((passes + 1))
 
 # srs-end: FR-ARCH-330
 
@@ -1830,6 +2050,14 @@ cat > "$LAB/specs/adr/ADR-0001-the-cut-changes.md" <<'MD'
 
 - **Status:** accepted
 MD
+# A decision whose file is named without its identifier, which is how the
+# majority of installed projects name theirs: what resolves it is the
+# identifier in its heading, never the name of the file (IF-SPEC-030).
+cat > "$LAB/specs/adr/0005-named-without-its-identifier.md" <<'MD'
+# ADR-0005 — Named without its identifier
+
+- **Status:** accepted
+MD
 
 # moves <<'MD' — the redraws under test, replaced by every fixture.
 moves() { cat > "$LAB/arch/10-moves.md"; }
@@ -1976,7 +2204,27 @@ adr: ADR-0099
 Hands the file over for reasons recorded nowhere.
 MD
 rule "FR-ARCH-370 a decision the specification does not hold" 1 \
-    "M-010 names ADR-0099, and the specification holds no document named after it"
+    "M-010 names ADR-0099, and the specification holds no decision with that identifier"
+
+# And the same resolution as an element's: the identifier in the heading, whatever the
+# file is called.
+moves <<'MD'
+# Moves
+
+### M-010 — Behind a decision whose file is named without it
+
+```yaml
+status: planned
+from: [E-010]
+to: [E-020]
+moves: [src/a.py]
+adr: ADR-0005
+```
+
+Hands the file over for a reason recorded in a file named without its identifier.
+MD
+silent "FR-ARCH-370 a decision whose file is named without it" 0 \
+    "the specification holds no decision with that identifier"
 
 # srs-end: FR-ARCH-370
 # --- verifies: FR-ARCH-380 — a move in force whose paths are all at the
@@ -2149,8 +2397,8 @@ silent "FR-ARCH-390 a path one end carries is not an orphan" 0 "which no element
 # srs-end: FR-ARCH-390
 # --- verifies: FR-ARCH-400 — the map says what is moving, and says nothing of
 # --- a move that is over.
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 || {
-    echo "FAIL FR-ARCH-400 — the run that writes the map failed"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 || {
+    echo "FAIL FR-ARCH-400 — the run that writes the map failed"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF "## What is moving" "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-400 — the map holds no section for what is moving"; exit 1; }
 grep -qF "| **M-010** A file the leaving part has | \`planned\` | E-010 | E-020 | \`src/a.py\` |" "$LAB/arch/90-map.md" \
@@ -2173,8 +2421,8 @@ adr: ADR-0001
 
 Handed over long ago.
 MD
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 || {
-    echo "FAIL FR-ARCH-400 — the run that writes the map failed"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 || {
+    echo "FAIL FR-ARCH-400 — the run that writes the map failed"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF "## What is moving" "$LAB/arch/90-map.md" \
     && { echo "FAIL FR-ARCH-400 — a closed move is in the map"; exit 1; }
 passes=$((passes + 1))
@@ -2411,9 +2659,9 @@ silent "FR-ARCH-500 naming none is ordinary and silent" 0 "protects"
 # srs-end: FR-ARCH-500
 
 # --- verifies: FR-ARCH-560 — a part standing on ground the register has lost.
-# --- The register is a layer of its own, so the lab grows one: its tool, a
-# --- hypothesis whose state the fixture moves, and a bet naming a requirement.
-cp srs-dd/tools/srs_grounds.py "$LAB/srs-dd/tools/"
+# --- The register is a layer of its own, so the lab grows one: a hypothesis
+# --- whose state the fixture moves, and a bet naming a requirement. Its
+# --- checker is a module of the engine, which the lab already holds.
 mkdir -p "$LAB/grounds"
 printf '{\n  "rules": {}\n}\n' > "$LAB/grounds/grounds-config.json"
 
@@ -2509,11 +2757,11 @@ silent "FR-ARCH-560 no register, no finding" 0 "rests on H-010"
 
 # --- verifies: FR-ARCH-540 — the draft cut: a lab of its own, because this one
 # --- asks what an empty layer over a codebase looks like.
-DRAFT=/tmp/srs-arch-draft
+DRAFT=$WORK/srs-arch-draft
 rm -rf "$DRAFT"
 mkdir -p "$DRAFT/srs-dd/tools" "$DRAFT/specs" "$DRAFT/arch" "$DRAFT/src/engine" "$DRAFT/src/store"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
-   srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$DRAFT/srs-dd/tools/"
+command_into "$DRAFT/srs-dd"
+engine_into "$DRAFT/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$DRAFT/specs/"
 printf 'x\n' > "$DRAFT/src/engine/run.py"
 printf 'x\n' > "$DRAFT/src/engine/parse.py"
@@ -2556,12 +2804,14 @@ created: 2026-10-06
 The system **shall** keep.
 MD
 
-draft() { ( cd "$DRAFT" && python3 srs-dd/tools/srs_arch.py --draft ) > /tmp/srs-arch-draft.out 2>&1; }
+draft() { ( cd "$DRAFT" && ./srs-dd/spec arch --draft ) > $WORK/srs-arch-draft.out 2>&1; }
 before=$(cat "$DRAFT/arch/00-elements.md")
 draft
 python3 - <<'PYDRAFT'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-text = open("/tmp/srs-arch-draft.out", encoding="utf-8").read()
+text = open(WORK + "/srs-arch-draft.out", encoding="utf-8").read()
 if "2 directories holding files no part carries" not in text:
     sys.exit("FAIL FR-ARCH-540 — the draft does not say how many directories it grouped:\n" + text[:300])
 records = re.findall(r"^### (E-\d{3}) — <what (\S+) is responsible for>$", text, re.M)
@@ -2580,29 +2830,29 @@ passes=$((passes + 4))
 passes=$((passes + 1))
 
 # The round trip: filled in and pasted, the draft is a layer its own checker accepts.
-( cd "$DRAFT" && python3 srs-dd/tools/srs_arch.py --draft | sed -n '3,$p' \
+( cd "$DRAFT" && ./srs-dd/spec arch --draft | sed -n '3,$p' \
     | sed 's/<what \(.*\) is responsible for>/The \1 part/; s/<how this part is reached from outside>/one call/; s/<One sentence.*>/It answers for what it carries./' \
-    > /tmp/srs-arch-draft.records )
-{ printf '# Elements\n\n'; cat /tmp/srs-arch-draft.records; } > "$DRAFT/arch/00-elements.md"
+    > $WORK/srs-arch-draft.records )
+{ printf '# Elements\n\n'; cat $WORK/srs-arch-draft.records; } > "$DRAFT/arch/00-elements.md"
 rc=0
-( cd "$DRAFT" && python3 srs-dd/tools/srs_arch.py --no-write --strict ) > /tmp/srs-arch-draft.log 2>&1 || rc=$?
+( cd "$DRAFT" && ./srs-dd/spec arch --no-write --strict ) > $WORK/srs-arch-draft.log 2>&1 || rc=$?
 if [ "$rc" != "0" ]; then
-    echo "FAIL FR-ARCH-540 — the filled-in draft does not pass its own checker"; cat /tmp/srs-arch-draft.log; exit 1
+    echo "FAIL FR-ARCH-540 — the filled-in draft does not pass its own checker"; cat $WORK/srs-arch-draft.log; exit 1
 fi
 passes=$((passes + 1))
 
 # And once every file is carried, there is nothing to draft and it says so.
 draft
-grep -qF "there is nothing to draft" /tmp/srs-arch-draft.out \
-    || { echo "FAIL FR-ARCH-540 — a layer that carries everything still drafts"; cat /tmp/srs-arch-draft.out; exit 1; }
+grep -qF "there is nothing to draft" $WORK/srs-arch-draft.out \
+    || { echo "FAIL FR-ARCH-540 — a layer that carries everything still drafts"; cat $WORK/srs-arch-draft.out; exit 1; }
 passes=$((passes + 1))
 
 # The next number continues the layer's own: E-010 taken, the draft starts at E-020.
 printf '# Elements\n\n### E-010 — The engine\n\n```yaml\nstatus: built\ncarries: [src/engine]\nrequirements: [FR-CORE-010]\ndepends_on: []\ninterface: one call\n```\n\nCarries the engine.\n' \
     > "$DRAFT/arch/00-elements.md"
 draft
-grep -qF "### E-020 — <what src/store is responsible for>" /tmp/srs-arch-draft.out \
-    || { echo "FAIL FR-ARCH-540 — the draft does not continue the layer's own numbering"; cat /tmp/srs-arch-draft.out; exit 1; }
+grep -qF "### E-020 — <what src/store is responsible for>" $WORK/srs-arch-draft.out \
+    || { echo "FAIL FR-ARCH-540 — the draft does not continue the layer's own numbering"; cat $WORK/srs-arch-draft.out; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-ARCH-540
@@ -2611,11 +2861,11 @@ passes=$((passes + 1))
 # --- links suggest. Three requirements and two parts, so every number here is
 # --- one a reader can count by hand: 020 depends on 010 inside the first part,
 # --- 030 depends on 010 across the boundary.
-PRICE=/tmp/srs-arch-price
+PRICE=$WORK/srs-arch-price
 rm -rf "$PRICE"
 mkdir -p "$PRICE/srs-dd/tools" "$PRICE/specs" "$PRICE/arch" "$PRICE/src"
-cp srs-dd/tools/srs_arch.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_check.py \
-   srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$PRICE/srs-dd/tools/"
+command_into "$PRICE/srs-dd"
+engine_into "$PRICE/srs-dd/tools"
 cp "$LAB/specs/srs-config.json" "$PRICE/specs/"
 printf 'x\n' > "$PRICE/src/a.py"
 printf 'x\n' > "$PRICE/src/b.py"
@@ -2700,12 +2950,14 @@ interface: one call, third()
 Carries the third.
 MD
 
-priced() { ( cd "$PRICE" && python3 srs-dd/tools/srs_arch.py --price "$1" ) > /tmp/srs-arch-price.out 2>&1; }
+priced() { ( cd "$PRICE" && ./srs-dd/spec arch --price "$1" ) > $WORK/srs-arch-price.out 2>&1; }
 
 priced parts
 python3 - <<'PYPRICE'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-text = open("/tmp/srs-arch-price.out", encoding="utf-8").read()
+text = open(WORK + "/srs-arch-price.out", encoding="utf-8").read()
 if "3 of 3 requirements covered" not in text:
     sys.exit("FAIL FR-ARCH-570 — the coverage line is wrong:\n" + text)
 rows = dict((m.group(1), tuple(int(v) for v in m.groups()[1:])) for m in
@@ -2721,10 +2973,10 @@ PYPRICE
 passes=$((passes + 3))
 
 priced areas
-grep -qF "The areas the specification declares — 1 group(s), 3 of 3 requirements covered." /tmp/srs-arch-price.out \
-    || { echo "FAIL FR-ARCH-570 — the areas cut is not priced"; cat /tmp/srs-arch-price.out; exit 1; }
-grep -qE "^CORE +3 held · +2 inside · +0 out · +0 in" /tmp/srs-arch-price.out \
-    || { echo "FAIL FR-ARCH-570 — the one area's price is wrong"; cat /tmp/srs-arch-price.out; exit 1; }
+grep -qF "The areas the specification declares — 1 group(s), 3 of 3 requirements covered." $WORK/srs-arch-price.out \
+    || { echo "FAIL FR-ARCH-570 — the areas cut is not priced"; cat $WORK/srs-arch-price.out; exit 1; }
+grep -qE "^CORE +3 held · +2 inside · +0 out · +0 in" $WORK/srs-arch-price.out \
+    || { echo "FAIL FR-ARCH-570 — the one area's price is wrong"; cat $WORK/srs-arch-price.out; exit 1; }
 passes=$((passes + 2))
 
 # A part that carries nothing of the specification is still a group, and what no
@@ -2745,8 +2997,8 @@ interface: one call, first()
 Carries the first.
 MD
 priced parts
-grep -qF "2 requirement(s) in no group: FR-CORE-020, FR-CORE-030" /tmp/srs-arch-price.out \
-    || { echo "FAIL FR-ARCH-570 — what the cut leaves out is not named"; cat /tmp/srs-arch-price.out; exit 1; }
+grep -qF "2 requirement(s) in no group: FR-CORE-020, FR-CORE-030" $WORK/srs-arch-price.out \
+    || { echo "FAIL FR-ARCH-570 — what the cut leaves out is not named"; cat $WORK/srs-arch-price.out; exit 1; }
 passes=$((passes + 1))
 
 # --- The proposal needs a specification larger than the handful of seeds it
@@ -2754,6 +3006,8 @@ passes=$((passes + 1))
 # --- Twenty requirements: the first is the only one anything links to, ten are
 # --- seeds by the ranking's tie-break, and the other ten hang off the first.
 python3 - <<'PYBIG'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 lines = ["# Functional requirements — core", ""]
 for index in range(20):
     number = (index + 1) * 10
@@ -2763,12 +3017,14 @@ for index in range(20):
               "depends_on: %s" % depends, "refines: []", "conflicts_with: []",
               "code: []", "tests: []", "created: 2026-10-06", "```", "",
               "The system **shall** act %d." % number, ""]
-open("/tmp/srs-arch-price/specs/10-fr-core.md", "w", encoding="utf-8").write("\n".join(lines))
+open(WORK + "/srs-arch-price/specs/10-fr-core.md", "w", encoding="utf-8").write("\n".join(lines))
 PYBIG
 priced proposed
 python3 - <<'PYPROP'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-text = open("/tmp/srs-arch-price.out", encoding="utf-8").read()
+text = open(WORK + "/srs-arch-price.out", encoding="utf-8").read()
 if "seeded by the drivers: FR-CORE-010" not in text:
     sys.exit("FAIL FR-ARCH-580 — the proposal does not name its seeds:\n" + text)
 if "10 group(s), 20 of 20 requirements covered" not in text:
@@ -2784,9 +3040,9 @@ if sum(rows.values()) != 20:
     sys.exit("FAIL FR-ARCH-580 — the groups hold %d places for 20 requirements, so they share "
              "some" % sum(rows.values()))
 PYPROP
-cp /tmp/srs-arch-price.out /tmp/srs-arch-price.first
+cp $WORK/srs-arch-price.out $WORK/srs-arch-price.first
 priced proposed
-cmp -s /tmp/srs-arch-price.first /tmp/srs-arch-price.out \
+cmp -s $WORK/srs-arch-price.first $WORK/srs-arch-price.out \
     || { echo "FAIL FR-ARCH-580 — two runs of --price proposed differ"; exit 1; }
 passes=$((passes + 3))
 
@@ -2796,10 +3052,10 @@ priced parts
 [ "$before" = "$(cat "$PRICE/arch/00-elements.md")" ] \
     || { echo "FAIL FR-ARCH-570 — --price wrote into the layer"; exit 1; }
 rc=0
-( cd "$PRICE" && python3 srs-dd/tools/srs_arch.py --price ) >/tmp/srs-arch-price.out 2>&1 || rc=$?
+( cd "$PRICE" && ./srs-dd/spec arch --price ) >$WORK/srs-arch-price.out 2>&1 || rc=$?
 [ "$rc" = "2" ] || { echo "FAIL FR-ARCH-570 — --price with no cut named exited $rc, expected 2"; exit 1; }
 rc=0
-( cd "$PRICE" && python3 srs-dd/tools/srs_arch.py --price nope ) >/dev/null 2>&1 || rc=$?
+( cd "$PRICE" && ./srs-dd/spec arch --price nope ) >/dev/null 2>&1 || rc=$?
 [ "$rc" = "2" ] || { echo "FAIL FR-ARCH-570 — --price nope exited $rc, expected 2"; exit 1; }
 passes=$((passes + 3))
 
@@ -3123,8 +3379,8 @@ depends_on: []
 Owns one file inside it.
 MD
 printf '{"rules": {}, "layers": [["E-010"], ["E-020"]]}\n' > "$LAB/arch/arch-config.json"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 || {
-    echo "FAIL FR-ARCH-650 — the run that writes the map failed"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 || {
+    echo "FAIL FR-ARCH-650 — the run that writes the map failed"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF "| **E-020** The store | \`built\` | inside **E-010**, level 1 |" "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-650 — the map does not say where the inner part sits"
          grep -F "E-020" "$LAB/arch/90-map.md"; exit 1; }
@@ -3134,8 +3390,8 @@ grep -qF "| **E-010** The shell | \`built\` | level 0 |" "$LAB/arch/90-map.md" \
 passes=$((passes + 2))
 
 printf '{"rules": {}}\n' > "$LAB/arch/arch-config.json"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py ) > /tmp/srs-arch.log 2>&1 || {
-    echo "FAIL FR-ARCH-650 — the run that writes the map failed"; cat /tmp/srs-arch.log; exit 1; }
+( cd "$LAB" && ./srs-dd/spec arch ) > $WORK/srs-arch.log 2>&1 || {
+    echo "FAIL FR-ARCH-650 — the run that writes the map failed"; cat $WORK/srs-arch.log; exit 1; }
 grep -qF "| **E-010** The shell | \`built\` | — |" "$LAB/arch/90-map.md" \
     || { echo "FAIL FR-ARCH-650 — a part that sits nowhere in particular is not said to"
          grep -F "E-010" "$LAB/arch/90-map.md"; exit 1; }
@@ -3444,7 +3700,7 @@ requirements: [FR-CORE-010]
 
 Answers for the first.
 MD
-rule "FR-ARCH-780 a status outside the four" 1 "status 'designed' is not one of"
+rule "FR-ARCH-780 a status the standard does not name" 1 "status 'designed' is not one of"
 
 shapes <<'MD'
 # Shapes
@@ -3679,13 +3935,16 @@ rule "FR-ARCH-810 an approved obligation no form is designed for" 0 \
 # --- The drivers of one part, and a part nobody has.
 rule "FR-ARCH-860 the drivers of one part" 0 "What most constrains the form inside E-010" --drivers E-010
 rule "FR-ARCH-860 the drivers of a part nobody has" 2 "no element E-999" --drivers E-999
+# The refusal names the operation a person can run, not the file the reading used to
+# sit in: the readings are the engine's, and the flags beside it are on their way out.
+rule "FR-ARCH-860 the refusal names the operation" 2 "usage: srs-dd/spec arch --drivers" --drivers E-999
 rule "FR-ARCH-210 the drivers of the whole cut" 0 "Architectural drivers, most constrained first" --drivers
 
 # --- The map says what each part is made of inside, and says nothing where no form exists.
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py > /tmp/srs-arch.log 2>&1 ) || true
+( cd "$LAB" && ./srs-dd/spec arch > $WORK/srs-arch.log 2>&1 ) || true
 if ! grep -qF "## What the parts are made of inside" "$LAB/arch/90-map.md"; then
     echo "FAIL FR-ARCH-850 — the map does not state what the parts are made of inside"
-    cat /tmp/srs-arch.log; exit 1
+    cat $WORK/srs-arch.log; exit 1
 fi
 if ! grep -qF "**S-010** The first form" "$LAB/arch/90-map.md"; then
     echo "FAIL FR-ARCH-850 — the map does not name the form"; exit 1
@@ -3693,7 +3952,7 @@ fi
 passes=$((passes + 1))
 
 rm -f "$LAB/arch/20-shapes.md"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py > /tmp/srs-arch.log 2>&1 ) || true
+( cd "$LAB" && ./srs-dd/spec arch > $WORK/srs-arch.log 2>&1 ) || true
 if grep -qF "## What the parts are made of inside" "$LAB/arch/90-map.md"; then
     echo "FAIL FR-ARCH-850 — the map keeps a section for forms nobody wrote"; exit 1
 fi
@@ -3731,7 +3990,7 @@ depends_on: []
 
 Holds the second file.
 MD
-silent "FR-ARCH-870 a decision that exists is not reported" 0 "the specification holds no document named"
+silent "FR-ARCH-870 a decision that exists is not reported" 0 "the specification holds no decision with that identifier"
 
 elements <<'MD'
 # Elements
@@ -3759,12 +4018,70 @@ depends_on: []
 
 Holds the second file.
 MD
-rule "FR-ARCH-870 a decision nobody wrote" 1 "E-010 names ADR-0099, and the specification holds no document named after it"
+rule "FR-ARCH-870 a decision nobody wrote" 1 "E-010 names ADR-0099, and the specification holds no decision with that identifier"
+
+# The identifier in the heading resolves it whatever the file is called, and the number
+# alone resolves nothing: a decision is named here as it is named everywhere else.
+elements <<'MD'
+# Elements
+
+### E-010 — The first part
+
+```yaml
+status: built
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-030]
+depends_on: []
+decisions: [ADR-0005]
+```
+
+Holds the first file.
+
+### E-020 — The second part
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the second file.
+MD
+silent "FR-ARCH-870 a decision whose file is named without it" 0 "the specification holds no decision with that identifier"
+
+elements <<'MD'
+# Elements
+
+### E-010 — The first part
+
+```yaml
+status: built
+carries: [src/a.py]
+requirements: [FR-CORE-010, FR-CORE-030]
+depends_on: []
+decisions: [0005]
+```
+
+Holds the first file.
+
+### E-020 — The second part
+
+```yaml
+status: built
+carries: [src/b.py]
+requirements: [FR-CORE-020]
+depends_on: []
+```
+
+Holds the second file.
+MD
+rule "FR-ARCH-870 the number alone is not an identifier" 1 "E-010 names 0005, and the specification holds no decision with that identifier"
 # srs-end: FR-ARCH-870
 
 
 # --- The facts about symbols: what the checker reads itself and what a project supplies.
-# verifies: FR-ARCH-930, FR-ARCH-940, FR-ARCH-950, FR-ARCH-960, FR-ARCH-970
+# verifies: FR-ARCH-930, FR-ARCH-935, FR-ARCH-940, FR-ARCH-950, FR-ARCH-960, FR-ARCH-970
 # verifies: FR-ARCH-980, FR-ARCH-990, IF-ARCH-120
 # verifies: CON-ARCH-030, CON-ARCH-040, FR-ARCH-995
 elements <<'MD'
@@ -3939,7 +4256,68 @@ requirements: [FR-CORE-020]
 Answers for the second.
 MD
 rule "FR-ARCH-960 a design the code has caught up with" 0 \
-     "S-010 is still proposed and every symbol it names is declared"
+     "S-010 is proposed and every symbol it names is declared"
+
+
+# --- verifies: FR-ARCH-935 — a form partly built: part of what it names is
+# --- written and part is not, so the comparison that holds a built form to
+# --- every name it states is not made for it, and the day the last name
+# --- lands is what `shape-built` says.
+shapes <<'MD'
+# Shapes
+
+### S-010 — A form partly built, naming what is not written yet
+
+```yaml
+status: partial
+inside: E-010
+requirements: [FR-CORE-010, FR-CORE-030]
+names: [First, Missing]
+```
+
+One of the two names is in the code and the other is still coming.
+
+### S-020 — The second form
+
+```yaml
+status: built
+inside: E-020
+requirements: [FR-CORE-020]
+```
+
+Answers for the second.
+MD
+silent "FR-ARCH-935 the status is one the checker takes" 0 "is not one of"
+silent "FR-ARCH-935 a form partly built is not held to every name" 0 \
+     "no file E-010 carries declares it"
+
+# srs-end: FR-ARCH-935
+shapes <<'MD'
+# Shapes
+
+### S-010 — A form partly built the code has caught up with
+
+```yaml
+status: partial
+inside: E-010
+requirements: [FR-CORE-010, FR-CORE-030]
+names: [First]
+```
+
+Every name it states is declared now.
+
+### S-020 — The second form
+
+```yaml
+status: built
+inside: E-020
+requirements: [FR-CORE-020]
+```
+
+Answers for the second.
+MD
+rule "FR-ARCH-960 a form partly built the code has caught up with" 0 \
+     "S-010 is partial and every symbol it names is declared"
 
 shapes <<'MD'
 # Shapes
@@ -4244,7 +4622,7 @@ rm -f "$LAB/arch/symbols.json"
 # --- A part this checker reads in half: shell is code in this project, and one part carries some.
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py", ".sh"]

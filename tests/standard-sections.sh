@@ -15,6 +15,8 @@ unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
 
 # file verifies: FR-ARCH-770
+# file verifies: INV-SPEC-150, INV-SPEC-160
+# file verifies: IF-SPEC-030
 python3 - <<'PY'
 import sys
 
@@ -22,6 +24,14 @@ import sys
 SECTIONS = (
     ("srs-dd/arch.md", "Naming a part",
      ("drawn from what the part is responsible for", "not from the files it holds")),
+    ("srs-dd/standard.md", "Configuration",
+     ("Any language, and one of them",
+      "only inside a quotation of somebody else's words")),
+    ("srs-dd/standard.md", "Workflow",
+     ("as short as judging it later allows",
+      "reached from here by its identifier rather than said again",
+      "The requirements a decision names are the identifiers",
+      "a record with neither names none to a tool, whatever its prose says")),
 )
 
 

@@ -5,7 +5,7 @@
 # The other suites prove that the checker accepts a valid specification and
 # that the tools behave. None of them proved that a broken specification is
 # *rejected*: a duplicate identifier, a dangling link, a cycle, a second
-# modal verb could each have been deleted from srs_check.py and the pipeline
+# modal verb could each have been deleted from the checker and the pipeline
 # would have stayed green. SRS-DD-ART-050 does not allow a `verification: T`
 # requirement to sit with an empty `tests` field, and ten FR-CHK-* did.
 #
@@ -23,15 +23,18 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
+. tools/test_lib.sh
 
-LAB=/tmp/srs-rules
+LAB=$WORK/srs-rules
 rm -rf "$LAB"
 mkdir -p "$LAB/srs-dd/tools" "$LAB/specs" "$LAB/src" "$LAB/t"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB/srs-dd/tools/"
+engine_into "$LAB/srs-dd/tools"
+command_into "$LAB/srs-dd"
 
 cat > "$LAB/specs/srs-config.json" <<'JSON'
 {
-  "areas": ["CORE"],
+  "areas": {"CORE": {"description": "what the system does for its user"}},
   "code_roots": ["src"],
   "test_roots": ["t"],
   "code_extensions": [".py"]
@@ -54,6 +57,7 @@ block() {
 
 META='status: deferred
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -67,14 +71,14 @@ passes=0
 rule() {
     local name=$1 want=$2 msg=$3; shift 3
     local rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write "$@" ) \
-        > /tmp/srs-rules.log 2>&1 || rc=$?
+    ( cd "$LAB" && srs-dd/spec check --no-write "$@" ) \
+        > $WORK/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-rules.log
         exit 1
     fi
-    if ! grep -qF "$msg" /tmp/srs-rules.log; then
-        echo "FAIL $name — no message matching: $msg"; cat /tmp/srs-rules.log
+    if ! grep -qF "$msg" $WORK/srs-rules.log; then
+        echo "FAIL $name — no message matching: $msg"; cat $WORK/srs-rules.log
         exit 1
     fi
     passes=$((passes + 1))
@@ -87,22 +91,22 @@ rule() {
 # whatever this rule does, so "treated as errors" alone proves nothing
 # about it.
 as_warning() {
-    grep -q "^warning: .*$2" /tmp/srs-rules.log \
-        || { echo "FAIL $1 — the finding was not a warning: $2"; cat /tmp/srs-rules.log; exit 1; }
+    grep -q "^warning: .*$2" $WORK/srs-rules.log \
+        || { echo "FAIL $1 — the finding was not a warning: $2"; cat $WORK/srs-rules.log; exit 1; }
     passes=$((passes + 1))
 }
 
 silent() {
     local name=$1 want=$2 msg=$3 rc=0
-    ( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write ) \
-        > /tmp/srs-rules.log 2>&1 || rc=$?
+    ( cd "$LAB" && srs-dd/spec check --no-write ) \
+        > $WORK/srs-rules.log 2>&1 || rc=$?
     if [ "$rc" != "$want" ]; then
-        echo "FAIL $name — exit $rc, expected $want"; cat /tmp/srs-rules.log
+        echo "FAIL $name — exit $rc, expected $want"; cat $WORK/srs-rules.log
         exit 1
     fi
-    if grep -qF "$msg" /tmp/srs-rules.log; then
+    if grep -qF "$msg" $WORK/srs-rules.log; then
         echo "FAIL $name — said something it should not: $msg"
-        cat /tmp/srs-rules.log; exit 1
+        cat $WORK/srs-rules.log; exit 1
     fi
     passes=$((passes + 1))
 }
@@ -437,25 +441,23 @@ spec < <(block FR-CORE-010 "An info string opens and never closes" "$META" \
 ```')
 rule "FR-CHK-110 info-string closer" 0 "Requirements: 1"
 
-# --- The optional `created` date the standard declares. Declaring a key in
-# --- the standard is not enough on its own: the checker keeps its own set,
-# --- and a key missing from it is reported as unknown on every requirement
-# --- that carries one — which is every requirement, once a specification
-# --- has been dated.
-spec < <(block FR-CORE-010 "Dated" "$META
-created: 2026-01-15" 'The system **shall** act.')
+# --- The `created` date the standard declares. Declaring a key in the
+# --- standard is not enough on its own: the checker keeps its own set, and a
+# --- key missing from it is reported as unknown on every requirement that
+# --- carries one — which is every requirement, the key being required.
+# --- A second fixture here asserted the opposite until 2026-10-27: that a
+# --- block carrying no date passes. The key became required that day, and
+# --- what holds the refusal is the INV-SPEC-170 region below.
+spec < <(block FR-CORE-010 "Dated" "$META" 'The system **shall** act.')
 silent "created is a known key" 0 "unknown field"
-
-spec < <(block FR-CORE-010 "Undated" "$META" 'The system **shall** act.')
-silent "created is not demanded" 0 "created"
 
 # srs-end: FR-CHK-110
 # --- verifies: FR-CHK-100 — a broken configuration is refused by name, exit 2.
 spec < <(block FR-CORE-010 "Valid" "$META" 'The system **shall** act.')
 cp "$LAB/specs/srs-config.json" "$LAB/specs/srs-config.json.bak"
 printf '{"areas": "CORE"}\n' > "$LAB/specs/srs-config.json"
-rule "FR-CHK-100 bad type" 2 "areas must be a list of non-empty strings"
-printf '{"areas": ["core"]}\n' > "$LAB/specs/srs-config.json"
+rule "FR-CHK-100 bad type" 2 "areas must be an object of area name to its settings"
+printf '{"areas": {"core": {}}}\n' > "$LAB/specs/srs-config.json"
 rule "FR-CHK-100 bad area" 2 "area 'core' must be uppercase letters and digits"
 # A list of non-empty strings that holds none is still a list of non-empty
 # strings, so the check above passes it. The rule fires on three keys and
@@ -469,9 +471,9 @@ for key in areas modal_verbs rationale_markers; do
     python3 - "$LAB/specs/srs-config.json" "$key" <<'PY2'
 import json
 import sys
-cfg = {"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"],
+cfg = {"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"],
        "code_extensions": [".py"]}
-cfg[sys.argv[2]] = []
+cfg[sys.argv[2]] = {} if sys.argv[2] == "areas" else []
 with open(sys.argv[1], "w", encoding="utf-8") as handle:
     handle.write(json.dumps(cfg) + "\n")
 PY2
@@ -503,6 +505,46 @@ rule "FR-CHK-170 names the other required key" 1 \
      "required key 'status' is missing"
 
 # srs-end: FR-CHK-170
+# --- verifies: FR-CHK-340 — a value outside the set the format declares for a
+# --- key, for each of the two keys the format declares a set for: a loop
+# --- exercised at one entry is a loop that can lose the other quietly.
+spec < <(block FR-CORE-010 "A status of its own invention" \
+               "${META/status: deferred/status: banana}" 'The system **shall** act.')
+rule "FR-CHK-340 names the key and the value" 1 \
+     "status 'banana' is not one of"
+# And names the record rather than the file it is written in: the identifier is
+# what a reading is asked for, and the file is the tools' business. Asserted on
+# the finding's own line, since other findings of the same run do name a file.
+if grep -F "status 'banana'" $WORK/srs-rules.log | grep -q "\.md"; then
+    echo "FAIL FR-CHK-340 — the finding hands out the file the record is written in"
+    cat $WORK/srs-rules.log; exit 1
+fi
+spec < <(block FR-CORE-010 "A method of its own invention" \
+               "${META/verification: I/verification: Q}" 'The system **shall** act.')
+rule "FR-CHK-340 names the other key it declares a set for" 1 \
+     "verification method 'Q' is not one of"
+
+# srs-end: FR-CHK-340
+# --- verifies: FR-CHK-350 — the date is the one key whose form the format
+# --- states rather than a set of values, and a value without that form is an
+# --- error of the value and not of an absent key.
+spec < <(block FR-CORE-010 "A date that is no date" \
+               "${META/created: 2026-01-05/created: not-a-date}" 'The system **shall** act.')
+rule "FR-CHK-350 names the form the format states" 1 \
+     "created 'not-a-date' is not of the form YYYY-MM-DD"
+silent "FR-CHK-350 does not report the key as missing" 1 \
+     "required key 'created' is missing"
+
+# srs-end: FR-CHK-350
+# --- verifies: INV-SPEC-170 — the date is the third key the format requires,
+# --- so a block written without one is refused where it is written rather
+# --- than dated from the history a release later.
+spec < <(block FR-CORE-010 "No date at all" \
+               "${META/created: 2026-01-05/}" 'The system **shall** act.')
+rule "INV-SPEC-170 names the date as a required key" 1 \
+     "required key 'created' is missing"
+
+# srs-end: INV-SPEC-170
 # --- verifies: FR-CHK-180 — a key a later version of the format retired is an error
 # --- naming what replaced it and when. The table is empty until the format
 # --- first moves, so the fixture supplies an entry and runs the real path.
@@ -516,18 +558,19 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
-srs_check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
-sys.exit(srs_check.main())
-" --no-write ) > /tmp/srs-rules.log 2>&1 || rc=$?
+from srs_cli import Command
+from srs_cli.read import check
+check.RETIRED_FIELDS['depends'] = ('depends_on', '9.9.9')
+sys.exit(Command().run(['check', '--no-write']))
+" ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CHK-180 — exit $rc, expected 1"
-                      cat /tmp/srs-rules.log; exit 1; }
+                      cat $WORK/srs-rules.log; exit 1; }
 grep -qF "key 'depends' was renamed to 'depends_on' in 9.9.9" \
-     /tmp/srs-rules.log || { echo "FAIL FR-CHK-180 — wrong message"
-                             cat /tmp/srs-rules.log; exit 1; }
+     $WORK/srs-rules.log || { echo "FAIL FR-CHK-180 — wrong message"
+                             cat $WORK/srs-rules.log; exit 1; }
 # A retired key is an error, so it must not also be reported as merely
 # unknown — the reader would be told two different things about one key.
-grep -qF "unknown field 'depends'" /tmp/srs-rules.log \
+grep -qF "unknown field 'depends'" $WORK/srs-rules.log \
     && { echo "FAIL FR-CHK-180 — also called it unknown"; exit 1; }
 passes=$((passes + 2))
 
@@ -538,17 +581,18 @@ rc=0
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
-srs_check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
-sys.exit(srs_check.main())
-" --no-write ) > /tmp/srs-rules.log 2>&1 || rc=$?
-grep -qF "key 'depends' was withdrawn in 9.9.9" /tmp/srs-rules.log \
+from srs_cli import Command
+from srs_cli.read import check
+check.RETIRED_FIELDS['depends'] = (None, '9.9.9')
+sys.exit(Command().run(['check', '--no-write']))
+" ) > $WORK/srs-rules.log 2>&1 || rc=$?
+grep -qF "key 'depends' was withdrawn in 9.9.9" $WORK/srs-rules.log \
     || { echo "FAIL FR-CHK-180 withdrawn — wrong message"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 # An error, as the statement says: a report the gate lets through is the
 # silent failure a retired key exists to prevent.
 [ "$rc" = 1 ] || { echo "FAIL FR-CHK-180 withdrawn — exit $rc, expected 1 (an error)"
-                   cat /tmp/srs-rules.log; exit 1; }
+                   cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-180
@@ -562,6 +606,7 @@ passes=$((passes + 1))
 printf 'x\n' > "$LAB/src/app.py"
 PARTIAL='status: partial
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -648,10 +693,106 @@ rule "FR-CHK-190 strict fails" 1 "treated as errors" --strict
 silent "FR-CHK-190 ignores conflicts_with" 0 "FR-CORE-030 is deferred"
 
 # srs-end: FR-CHK-190
+# --- verifies: FR-CHK-320 — a live requirement resting on a superseded one, at every
+# --- live status, through each of the three ground fields, with the successor
+# --- named, and not through `conflicts_with`.
+REPLACED='status: superseded
+verification: I
+created: 2026-01-05
+derives_from: []
+depends_on: []
+refines: []
+conflicts_with: []
+superseded_by: FR-CORE-060
+code: []
+tests: []'
+CANCELLED="${META/status: deferred/status: withdrawn}"
+spec < <(block FR-CORE-010 "Superseded ground" "$REPLACED" \
+               'The system **shall** have done it the old way.'
+         block FR-CORE-060 "The way it is done now" "$META" \
+               'The system **shall** do it the new way.'
+         block FR-CORE-020 "Deferred, and standing on it" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               'The system **shall** act.'
+         block FR-CORE-030 "Diverging from it on purpose" \
+               "${META/conflicts_with: \[\]/conflicts_with: [FR-CORE-010]}" \
+               'The system **shall** differ.'
+         block FR-CORE-040 "Derives from it" \
+               "${META/derives_from: \[\]/derives_from: [FR-CORE-010]}" \
+               'The system **shall** derive.'
+         block FR-CORE-050 "Refines it" \
+               "${META/refines: \[\]/refines: [FR-CORE-010]}" \
+               'The system **shall** narrow.'
+         block FR-CORE-070 "Cancelled, and still naming it" \
+               "${CANCELLED/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               'The system **shall** have stood on what went.')
+# The successor is in the message because the fix is mechanical, which is the
+# whole difference from FR-CHK-190, where the resolution is a decision.
+rule "FR-CHK-320 names the dependant, the superseded one and the successor" 0 \
+     "FR-CORE-020 is deferred and rests on superseded FR-CORE-010 (depends_on): re-point it at FR-CORE-060"
+rule "FR-CHK-320 covers derives_from" 0 \
+     "FR-CORE-040 is deferred and rests on superseded FR-CORE-010 (derives_from)"
+rule "FR-CHK-320 covers refines" 0 \
+     "FR-CORE-050 is deferred and rests on superseded FR-CORE-010 (refines)"
+rule "FR-CHK-320 strict fails" 1 "treated as errors" --strict
+silent "FR-CHK-320 ignores conflicts_with" 0 "FR-CORE-030 is deferred"
+# A cancelled requirement is outside the rule: its links are history, and there
+# is nothing left to re-point.
+silent "FR-CHK-320 leaves a cancelled dependant alone" 0 "FR-CORE-070 is withdrawn"
+
+# srs-end: FR-CHK-320
+# --- verifies: FR-CHK-330 — an identifier the statement names that no link field of
+# --- that requirement carries, and the three readings that stay quiet: the
+# --- same identifier carried by any of the fields, and one named in the
+# --- rationale, which is prose and under no such rule.
+LEANS='The system **shall** report each kind FR-CORE-010 names.'
+spec < <(block FR-CORE-010 "The set a statement leans on" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               'The system **shall** hold the three kinds.'
+         block FR-CORE-070 "Something for it to stand on" "$META" \
+               'The system **shall** be there.'
+         block FR-CORE-020 "Leaning with nothing written down" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               "$LEANS"
+         block FR-CORE-040 "Leaning, and the dependency written" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-010]}" \
+               "$LEANS"
+         block FR-CORE-050 "Leaning, and written as what it narrows" \
+               "${META/refines: \[\]/refines: [FR-CORE-010]}" \
+               "$LEANS"
+         block FR-CORE-060 "Naming it in the rationale alone" \
+               "${META/depends_on: \[\]/depends_on: [FR-CORE-070]}" \
+               'The system **shall** stand on its own.
+
+**Rationale.** It replaced what FR-CORE-010 used to ask for.')
+rule "FR-CHK-330 names the requirement and what its statement leans on" 0 \
+     "FR-CORE-020 names FR-CORE-010 in its statement and no link field carries it"
+rule "FR-CHK-330 strict fails" 1 "treated as errors" --strict
+silent "FR-CHK-330 spares a dependency that is written down" 0 \
+       "FR-CORE-040 names FR-CORE-010"
+silent "FR-CHK-330 counts every link field, not depends_on alone" 0 \
+       "FR-CORE-050 names FR-CORE-010"
+silent "FR-CHK-330 leaves the rationale alone" 0 \
+       "FR-CORE-060 names FR-CORE-010"
+# A number the specification does not carry is not another requirement, and the
+# advice this rule gives would turn the warning into an error if it were taken.
+spec < <(block FR-CORE-010 "Naming a number nobody wrote" "$META" \
+               'The system **shall** report what FR-CORE-999 names.')
+silent "FR-CHK-330 leaves a number the specification does not carry alone" 0 \
+       "FR-CORE-010 names FR-CORE-999"
+# Its own number is not another requirement either, and a link field carrying it
+# would be the error against a requirement linking to itself.
+spec < <(block FR-CORE-010 "Naming its own number" "$META" \
+               'FR-CORE-010 **shall** be read as itself.')
+silent "FR-CHK-330 leaves a statement naming its own number alone" 0 \
+       "FR-CORE-010 names FR-CORE-010"
+
+# srs-end: FR-CHK-330
 # --- verifies: FR-CHK-160 — what a rule costs is the project's to set. The rule used
 # --- throughout is `unknown-key`, because it needs nothing but a key.
 UNKNOWN='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-020]
 bogus: [x]'
 
@@ -659,20 +800,57 @@ bogus: [x]'
 # `unlinked` rule would otherwise add a warning of its own and the strict
 # runs below would be judging the wrong thing.
 PARTNER='status: deferred
-verification: I'
+verification: I
+created: 2026-01-05'
 
 config() { printf '%s\n' "$1" > "$LAB/specs/srs-config.json"; }
-BASE='"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]'
+BASE='"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"]'
 
 # --- verifies: FR-CHK-300 — an area named like a directory the checker skips
 # --- is refused at the configuration, before any file is read: grouped into
 # --- its folder it would vanish whole.
 for reserved in ADR ARCHIVE; do
-    config "{\"areas\": [\"$reserved\"], \"code_roots\": [\"src\"], \"test_roots\": [\"t\"]}"
+    config "{\"areas\": {\"$reserved\": {}}, \"code_roots\": [\"src\"], \"test_roots\": [\"t\"]}"
     rule "FR-CHK-300 area $reserved" 2 "is named like a directory the checker skips"
 done
 config "{$BASE}"
 # srs-end: FR-CHK-300
+
+# --- verifies: IF-SPEC-060 — an area is declared under its name as an object
+# --- of that area's own settings, the sentence saying what it holds among
+# --- them. The shape is what makes a second declaration of one area
+# --- unwritable, and what lets an area carry another setting later without a
+# --- second list to keep in step with the names.
+config '{"areas": {"CORE": {"description": "what the system does for its user"}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a declaration carrying a description" 0 "Requirements: 1"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a declaration carrying nothing" 0 "Requirements: 1"
+# The sentence written straight under the name is the shape a hand writes
+# first, and it is refused: the value is the area's settings, of which the
+# sentence is one.
+config '{"areas": {"CORE": "what the system does"}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a sentence in place of the settings" 2 \
+     "area 'CORE' must be declared as an object of its settings"
+config '{"areas": {"CORE": {"description": 7}}, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "IF-SPEC-060 a description that is no sentence" 2 \
+     "areas['CORE'].description must be a non-empty string"
+config "{$BASE}"
+# srs-end: IF-SPEC-060
+
+# --- verifies: FR-SPEC-170 — a list of names is what every project installed
+# --- before this shape wrote, and it is refused rather than read. The refusal
+# --- is the one text an agent in such a project is certain to see, so it says
+# --- that the list is the earlier form and sends the reader to the upgrade
+# --- notes, which is where the conversion is written.
+config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"]}'
+rule "FR-SPEC-170 a list of names is sent to the upgrade notes" 2 \
+     "the framework's upgrade notes say how to convert it"
+# A value of neither form keeps the plain refusal: there is nothing to convert
+# from, and a message about upgrading would be the wrong advice.
+config '{"areas": 7, "code_roots": ["src"], "test_roots": ["t"]}'
+rule "FR-SPEC-170 a value of neither form" 2 "areas must be an object of area name to its settings"
+config "{$BASE}"
+# srs-end: FR-SPEC-170
 
 spec < <(block FR-CORE-010 "Carries a key nobody knows" "$UNKNOWN" \
                'The system **shall** act.'
@@ -686,12 +864,12 @@ config "{$BASE, \"rules\": {\"unknown-key\": \"report\"}}"
 rule "FR-CHK-160 lowered to a report" 0 "note: "
 # "note: " alone proves nothing — a lab outside git always carries the note
 # that the history could not be read — so the finding itself must be the note.
-grep -q "^note: .*unknown field" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-160 — the lowered finding was not printed as a note"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: .*unknown field" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-160 — the lowered finding was not printed as a note"; cat $WORK/srs-rules.log; exit 1; }
 # The point of lowering: the gate survives it.
 rule "FR-CHK-160 a report does not fail --strict" 0 "note: " --strict
-grep -q "^note: .*unknown field" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-160 — under --strict the lowered finding was not a note"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: .*unknown field" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-160 — under --strict the lowered finding was not a note"; cat $WORK/srs-rules.log; exit 1; }
 
 config "{$BASE, \"rules\": {\"unknown-key\": \"off\"}}"
 silent "FR-CHK-160 silenced says nothing" 0 "unknown field"
@@ -737,24 +915,24 @@ config "{$BASE}"
 # --- The refusal carries the reasons. The verdict goes to stderr and the
 # --- checker's findings to stdout, so a caller redirecting one of the two
 # --- used to be told that something was wrong and never what.
-LAB2=/tmp/srs-refusal
+LAB2=$WORK/srs-refusal
 rm -rf "$LAB2"; mkdir -p "$LAB2/srs-dd/tools" "$LAB2/specs"
-cp srs-dd/tools/srs_baseline.py srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py \
-   srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB2/srs-dd/tools/"
+engine_into "$LAB2/srs-dd/tools"
+command_into "$LAB2/srs-dd"
 cp "$LAB/specs/srs-config.json" "$LAB2/specs/"
 printf '# Baselines\n\n| Version | Date | Tag | What changed |\n|---|---|---|---|\n' \
     > "$LAB2/specs/92-baselines.md"
 printf '### FR-CORE-010 — No metadata at all\n' > "$LAB2/specs/10-fr-core.md"
 rc=0
-( cd "$LAB2" && python3 srs-dd/tools/srs_baseline.py 1.0.0 ) \
-    > /dev/null 2> /tmp/srs-refusal.log || rc=$?
+( cd "$LAB2" && srs-dd/spec baseline 1.0.0 ) \
+    > /dev/null 2> $WORK/srs-refusal.log || rc=$?
 test "$rc" -eq 2 || { echo "FAIL refusal — exit $rc, expected 2"
-                      cat /tmp/srs-refusal.log; exit 1; }
-grep -qF "the checker does not pass" /tmp/srs-refusal.log \
-    || { echo "FAIL refusal — no verdict"; cat /tmp/srs-refusal.log; exit 1; }
-grep -qF "no metadata block" /tmp/srs-refusal.log \
+                      cat $WORK/srs-refusal.log; exit 1; }
+grep -qF "the checker does not pass" $WORK/srs-refusal.log \
+    || { echo "FAIL refusal — no verdict"; cat $WORK/srs-refusal.log; exit 1; }
+grep -qF "no metadata block" $WORK/srs-refusal.log \
     || { echo "FAIL refusal — verdict without the reason"
-         cat /tmp/srs-refusal.log; exit 1; }
+         cat $WORK/srs-refusal.log; exit 1; }
 rm -rf "$LAB2"
 passes=$((passes + 3))
 
@@ -764,6 +942,7 @@ passes=$((passes + 3))
 # --- file agrees, which is the half that decays.
 REALIZED='status: implemented
 verification: I
+created: 2026-01-05
 derives_from: []
 depends_on: []
 refines: []
@@ -836,10 +1015,10 @@ rule "FR-CHK-210 a file only a withdrawn requirement names" 0 \
 # --- one place nothing looked. Counted from every requirement, the withdrawn
 # --- one above covered src/dropped.py and the matrix called it referenced
 # --- while the rule above called it unclaimed, in the same run.
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
     || { echo "FAIL FR-CHK-230 — the checker refused the fixture, so no"
          echo "matrix was written and the assertions below have nothing to"
-         echo "read"; cat /tmp/srs-rules.log; exit 1; }
+         echo "read"; cat $WORK/srs-rules.log; exit 1; }
 grep -qF -- "- \`src/dropped.py\`" "$LAB/specs/90-traceability.md" \
     || { echo "FAIL FR-CHK-230 — a file only a cancelled requirement names is"
          echo "missing from the matrix's list of unreferenced files"
@@ -975,20 +1154,20 @@ spec < <(block FR-CORE-010 "Realized in two places" \
 { printf '%sFR-CORE-010\n' "$A"; printf 'def act():\n    return 1\n'; } > "$LAB/src/app.py"
 rule "FR-CHK-280 names the block no marker ends" 0 \
      "src/app.py:1 — no \`srs-end:\` ends the block naming FR-CORE-010"
-grep -q "^note: src/app.py:1 — no \`srs-end:\`" /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-280 — not reported at its default cost"; cat /tmp/srs-rules.log; exit 1; }
+grep -q "^note: src/app.py:1 — no \`srs-end:\`" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-280 — not reported at its default cost"; cat $WORK/srs-rules.log; exit 1; }
 # `unlinked` is silenced in these three runs so that the exit is this rule's alone:
 # the lab's one requirement links nowhere, and --strict would fail on that whatever
 # this rule did.
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
 rule "FR-CHK-280 does not fail --strict by default" 0 "no \`srs-end:\` ends" --strict
 # A project that raises it gets a warning, and --strict fails; one that silences it hears nothing.
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "annotation-unended": "warn"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "annotation-unended": "warn"}}'
 rule "FR-CHK-280 raised to warn" 1 "treated as errors" --strict
 as_warning "FR-CHK-280" "src/app.py:1 — no \`srs-end:\` ends the block"
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"annotation-unended": "off"}}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"annotation-unended": "off"}}'
 silent "FR-CHK-280 silenced" 0 "no \`srs-end:\` ends"
-config '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
 # An annotation after code marks its line, and a `file` annotation the file:
 # neither is a block, and neither wants a marker.
 { printf 'def act():\n    return 1  %sFR-CORE-010\n' "$A"; } > "$LAB/src/app.py"
@@ -1011,21 +1190,22 @@ spec < <(block FR-CORE-010 "Names nothing" "$META" 'The system **shall** act.')
 import sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_check
+from srs_cli.read import check
 
 published = (
     'unknown-key', 'draft-with-code', 'rests-on-draft', 'rests-on-withdrawn',
+    'rests-on-superseded', 'statement-link-unlisted',
     'test-missing', 'unlinked', 'annotation-unknown-area',
     'annotation-superseded', 'annotation-unlisted', 'annotation-unpaired',
     'annotation-absent', 'baseline-without-row', 'file-range',
     'annotation-end-unmatched', 'annotation-unended', 'annotation-empty',
 )
-gone = [name for name in published if name not in srs_check.RULES]
+gone = [name for name in published if name not in check.RULES]
 if gone:
     sys.stderr.write('rule names withdrawn or renamed: %s\n' % ', '.join(gone))
     sys.exit(1)
-" ) > /tmp/srs-rules.log 2>&1 || { echo "FAIL IF-SPEC-020 — a published rule name is gone"
-                                  cat /tmp/srs-rules.log; exit 1; }
+" ) > $WORK/srs-rules.log 2>&1 || { echo "FAIL IF-SPEC-020 — a published rule name is gone"
+                                  cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 
 # srs-end: IF-SPEC-020
@@ -1034,22 +1214,23 @@ passes=$((passes + 1))
 # --- what nothing proved is the two refusals that happen before one ever is.
 # The flag is judged before the configuration and before any file, so
 # whatever the lab holds at this point is beside the point.
-rule "IF-CI-020 unknown flag" 2 "unknown flag(s): --bogus" --bogus
+rule "IF-CI-020 unknown flag" 2 "error: unrecognized arguments: --bogus" --bogus
 
 # And a checker started where there is no specification to read. Its own
 # directory: the lab above has a specs/ by construction, and the helper
 # always runs inside it.
-LAB3=/tmp/srs-nospecs
+LAB3=$WORK/srs-nospecs
 rm -rf "$LAB3"; mkdir -p "$LAB3/srs-dd/tools"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py "$LAB3/srs-dd/tools/"
+engine_into "$LAB3/srs-dd/tools"
+command_into "$LAB3/srs-dd"
 rc=0
-( cd "$LAB3" && python3 srs-dd/tools/srs_check.py --no-write ) \
-    > /tmp/srs-rules.log 2>&1 || rc=$?
+( cd "$LAB3" && srs-dd/spec check --no-write ) \
+    > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 2 || { echo "FAIL IF-CI-020 no specs — exit $rc, expected 2"
-                      cat /tmp/srs-rules.log; exit 1; }
-grep -qF "specs/ directory not found" /tmp/srs-rules.log \
+                      cat $WORK/srs-rules.log; exit 1; }
+grep -qF "specs/ directory not found" $WORK/srs-rules.log \
     || { echo "FAIL IF-CI-020 no specs — wrong message"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 rm -rf "$LAB3"
 passes=$((passes + 2))
 
@@ -1058,15 +1239,14 @@ passes=$((passes + 2))
 # --- one thing in these suites whose whole job is to fail, so it is the one
 # --- thing that has to be watched failing: run in a subshell, because a
 # --- working `absent` exits, and this fixture is here to see it do that.
-. tools/test_lib.sh
 printf 'the needle is here\n' > "$LAB/haystack.txt"
 rc=0
-( absent "needle" "$LAB/haystack.txt" ) > /tmp/srs-rules.log 2>&1 || rc=$?
+( absent "needle" "$LAB/haystack.txt" ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CI-080 — absent did not fail on a match"
-                      cat /tmp/srs-rules.log; exit 1; }
-grep -qF "still contains: needle" /tmp/srs-rules.log \
+                      cat $WORK/srs-rules.log; exit 1; }
+grep -qF "still contains: needle" $WORK/srs-rules.log \
     || { echo "FAIL FR-CI-080 — absent failed without saying what it found"
-         cat /tmp/srs-rules.log; exit 1; }
+         cat $WORK/srs-rules.log; exit 1; }
 # And it is silent when the thing really is absent, or every suite using it
 # would be red for the wrong reason.
 absent "no such string" "$LAB/haystack.txt"
@@ -1077,9 +1257,9 @@ absent "no such string" "$LAB/haystack.txt"
 # hung suite into a wrong answer this can see.
 printf -- '-e is in here too\n' >> "$LAB/haystack.txt"
 rc=0
-( absent "-e" "$LAB/haystack.txt" < /dev/null ) > /tmp/srs-rules.log 2>&1 || rc=$?
+( absent "-e" "$LAB/haystack.txt" < /dev/null ) > $WORK/srs-rules.log 2>&1 || rc=$?
 test "$rc" -eq 1 || { echo "FAIL FR-CI-080 — a dash-leading pattern was read as a flag"
-                      cat /tmp/srs-rules.log; exit 1; }
+                      cat $WORK/srs-rules.log; exit 1; }
 rm -f "$LAB/haystack.txt"
 passes=$((passes + 3))
 
@@ -1091,7 +1271,7 @@ passes=$((passes + 3))
 # --- hook handed down. The suites themselves are compared against that
 # --- index where they already run, in tools/ci_selftest.sh — running them
 # --- again here would triple the gate to assert what it already asserts.
-LAB4=/tmp/srs-gitenv
+LAB4=$WORK/srs-gitenv
 rm -rf "$LAB4"; mkdir -p "$LAB4/target"
 ( cd "$LAB4/target" && git init -q . && printf 'x\n' > only-here.txt )
 git rev-parse --git-dir >/dev/null 2>&1 \
@@ -1183,11 +1363,11 @@ rule "and passes a strict gate" 0 "Requirements: 2" --strict
 # Run against a target of its own rather than this repository: a fixture
 # asserting "the repository passes" proves only that today's repository
 # passes, and would keep passing if the rule were deleted.
-LAB5=/tmp/srs-width
+LAB5=$WORK/srs-width
 rm -rf "$LAB5"; mkdir -p "$LAB5/tools" "$LAB5/tests"
 
 # A compound command, wide because somebody wrote it that way.
-printf 'x() { :; }\n( cd /tmp && echo %s && echo %s && echo %s && echo %s )\n' \
+printf 'x() { :; }\n( cd .. && echo %s && echo %s && echo %s && echo %s )\n' \
     "$(printf 'a%.0s' {1..40})" "$(printf 'b%.0s' {1..40})" \
     "$(printf 'c%.0s' {1..40})" "$(printf 'd%.0s' {1..40})" \
     > "$LAB5/tests/wide.sh"
@@ -1205,6 +1385,49 @@ rm -rf "$LAB5"
 passes=$((passes + 2))
 
 # srs-end: FR-CI-100
+# --- verifies: FR-CI-270 — the gate refuses a file that points outside this
+# --- repository, and leaves alone what this repository has declared as its
+# --- own.
+#
+# Run against a target of its own, for the reason the case above gives: a
+# fixture asserting that this repository passes would keep passing if the
+# declaration were emptied.
+LAB6=$WORK/srs-points
+# The answer is written outside the target: a log left inside it is a file of
+# that target on the next call, and the first refusal's own words then point
+# outside it.
+POINTS=$WORK/srs-points.err
+rm -rf "$LAB6"; mkdir -p "$LAB6/docs"
+# The target's file is composed, not written out: a fixture holding the
+# address it is about would make this file one that points outside, and the
+# check reads it like any other.
+ELSEWHERE=$(printf 'https://%s/%s/%s' github.com somebody their-app)
+printf 'Measured over %s last week.\n' "$ELSEWHERE" > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>"$POINTS" \
+    && { echo "FAIL FR-CI-270 — somebody else's project was accepted"; exit 1; }
+grep -q "has not declared as one of its own" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — refused without saying what the file points at"; exit 1; }
+grep -qF "$ELSEWHERE" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — the refusal does not name the address it found"; exit 1; }
+
+# The other half of the one obligation: a path into somebody's home
+# directory, which is where the machine a file was written on shows through.
+HOMEWARDS=$(printf '/%s/%s/work/their-app/specs' Users somebody)
+printf 'read out of %s\n' "$HOMEWARDS" > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>"$POINTS" \
+    && { echo "FAIL FR-CI-270 — a path into a home directory was accepted"; exit 1; }
+grep -qF "$HOMEWARDS" "$POINTS" \
+    || { echo "FAIL FR-CI-270 — the refusal does not name the path it found"; exit 1; }
+
+# The same shape at an address this repository declares as its own, which is
+# what keeps the check from being a ban on addresses.
+printf 'see https://github.com/CRELLIA-S-L/srs-dd/blob/main/README.md\n' > "$LAB6/docs/notes.md"
+bash tests/points-outside.sh "$LAB6" >/dev/null 2>&1 \
+    || { echo "FAIL FR-CI-270 — an address this repository declares was refused"; exit 1; }
+rm -rf "$LAB6"
+passes=$((passes + 3))
+
+# srs-end: FR-CI-270
 # --- verifies: FR-CHK-220 — the one rule that reads history meets a
 # --- checkout that is not a repository. The lab has no .git, so the only
 # --- thing needed is the log the rule reads first; without it the rule
@@ -1223,11 +1446,11 @@ rule "FR-CHK-220 unreadable history is said to be unread" 0 \
 
 # A note and not a warning: --strict must not fail for want of git, which
 # this framework does not require of a project.
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write --strict ) \
-    > /tmp/srs-rules-nogit.log 2>&1
-grep -q "no readable history" /tmp/srs-rules-nogit.log \
+( cd "$LAB" && srs-dd/spec check --no-write --strict ) \
+    > $WORK/srs-rules-nogit.log 2>&1
+grep -q "no readable history" $WORK/srs-rules-nogit.log \
     || { echo "FAIL FR-CHK-220 — --strict lost the note"; exit 1; }
-absent "strict mode" /tmp/srs-rules-nogit.log
+absent "strict mode" $WORK/srs-rules-nogit.log
 
 # The other half of the same rule, and the half nothing proved: git answers,
 # there are no tags, so there is nothing to say. Told apart from the note
@@ -1270,6 +1493,7 @@ passes=$((passes + 2))
 config "{$BASE}"
 WIDE='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-020]'
 spec < <(block FR-CORE-1000 "The thousandth" "$WIDE" 'The system **shall** go on.'
          block FR-CORE-020 "The partner" "$PARTNER" 'The system **shall** respond.')
@@ -1286,8 +1510,8 @@ python3 - "$LAB" <<'PY' || { echo "FAIL INV-SPEC-080 — the annotation grammar 
 import os, sys
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(sys.argv[1], "srs-dd", "tools"))
-import srs_check
-found = srs_check.read_annotations(os.path.join(sys.argv[1], "src/wide.py"))
+from srs_cli.read import check
+found = check.Annotated(os.path.join(sys.argv[1], "src/wide.py")).annotations()
 assert found == [(1, "implements", "FR-CORE-1000")], found
 PY
 rm -f "$LAB/src/wide.py"
@@ -1302,14 +1526,16 @@ printf 'x = 1\n' > "$LAB/src/a.py"
 spec < <(block FR-CORE-100 "Hundred" "$PARTNER" 'The system **shall** a.'
          block FR-CORE-1000 "Thousand" 'status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** b.'
          block FR-CORE-990 "Nine ninety" 'status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-100]
 code: [src/a.py]' 'The system **shall** c.')
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
-    || { echo "FAIL INV-SPEC-090 — the fixture does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
+    || { echo "FAIL INV-SPEC-090 — the fixture does not pass the checker"; cat $WORK/srs-rules.log; exit 1; }
 python3 - "$LAB/specs/90-traceability.md" <<'PY' || { echo "FAIL INV-SPEC-090 — the matrix orders identifiers as strings"; exit 1; }
 import re, sys
 text = open(sys.argv[1], encoding="utf-8").read()
@@ -1334,27 +1560,25 @@ mkdir -p "$LAB/specs/10-fr-core/deeper"
 { printf '# Core — the second thousand\n\n'
   block FR-CORE-1000 "In the second file" 'status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** b.'; } > "$LAB/specs/10-fr-core/1000-1999.md"
 { printf '# Core — deeper\n\n'
   block FR-CORE-020 "Deeper still" 'status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]' 'The system **shall** c.'; } > "$LAB/specs/10-fr-core/deeper/notes.md"
 { printf '# About this directory\n\n'
   block FR-CORE-030 "Must not be read" "$PARTNER" 'The system **shall** hide.'; } > "$LAB/specs/10-fr-core/README.md"
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py ) > /tmp/srs-rules.log 2>&1 \
-    || { echo "FAIL FR-CHK-250 — a directory area does not pass the checker"; cat /tmp/srs-rules.log; exit 1; }
-grep -q "Requirements: 3\." /tmp/srs-rules.log \
-    || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check ) > $WORK/srs-rules.log 2>&1 \
+    || { echo "FAIL FR-CHK-250 — a directory area does not pass the checker"; cat $WORK/srs-rules.log; exit 1; }
+grep -q "Requirements: 3\." $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-250 — a directory area was not read as three requirements"; cat $WORK/srs-rules.log; exit 1; }
 grep -q "FR-CORE-030" "$LAB/specs/90-traceability.md" \
     && { echo "FAIL FR-CHK-250 — a README.md inside the area was read as requirements"; exit 1; }
-# The file each requirement is written in is the viewer's to print (FR-VIEW-320);
-# the viewer is copied in for this one fixture.
-cp srs-dd/tools/srs_view.py srs-dd/tools/srs_view_model.py "$LAB/srs-dd/tools/"
-( cd "$LAB" && python3 srs-dd/tools/srs_view.py --list ) > /tmp/srs-rules-list.log 2>&1
-grep -q "FR-CORE-1000 .*specs/10-fr-core/1000-1999.md" /tmp/srs-rules-list.log \
-    && grep -q "FR-CORE-020 .*specs/10-fr-core/deeper/notes.md" /tmp/srs-rules-list.log \
-    || { echo "FAIL FR-CHK-250 — the listing does not name the files of a directory area"; cat /tmp/srs-rules-list.log; exit 1; }
-rm -f "$LAB/srs-dd/tools/srs_view.py" "$LAB/srs-dd/tools/srs_view_model.py"
+# Each of the three files holds one requirement and the README.md holds a
+# fourth: the count above and its absence are what say every file under the
+# area was read and that one was not. Which file each was read from is no
+# reading's to answer — a record is reached by its identifier (IF-VIEW-010).
 passes=$((passes + 1))
 
 # srs-end: FR-CHK-250
@@ -1387,11 +1611,12 @@ config "{$BASE}"
 # A folder of any name that groups areas for a reader: the area's single
 # file in it holds the first thousand as it would directly under specs/,
 # and a piece named by subject beside it is bound by nothing still.
-AREAS2='"areas": ["CORE", "MAP_ILAND"], "code_roots": ["src"], "test_roots": ["t"]'
+AREAS2='"areas": {"CORE": {}, "MAP_ILAND": {}}, "code_roots": ["src"], "test_roots": ["t"]'
 config "{$AREAS2}"
 spec < <(block FR-CORE-010 "The partner" "$PARTNER" 'The system **shall** respond.')
 MAPWIDE='status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]'
 mkdir -p "$LAB/specs/MAPS"
 { printf '# Map — iland\n\n'; block FR-MAP_ILAND-1000 "Past the thousand" "$MAPWIDE" 'The map **shall** go on.'; } \
@@ -1414,38 +1639,287 @@ spec < <(block FR-CORE-010 "The partner" "$PARTNER" 'The system **shall** respon
 mkdir -p "$LAB/specs/MAPS"
 { printf '# Map — iland\n\n'; block FR-MAP_ILAND-010 "An area of two words" 'status: implemented
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/map.py]' 'The map **shall** hold an island.'; } > "$LAB/specs/MAPS/10-fr-map_iland.md"
 printf '# implements: FR-MAP_ILAND-010\nISLAND = 1\n# srs-end: FR-MAP_ILAND-010\n' > "$LAB/src/map.py"  # srs-ignore: a fixture
 silent "IF-SPEC-040 a two-word area is a requirement" 0 "identifier does not match"
 silent "IF-SPEC-040 its annotation is read" 0 "does not carry"
 silent "IF-SPEC-040 its end marker is read" 0 "ends nothing"
-( cd "$LAB" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/srs-rules.log 2>&1 || true
-grep -q "Requirements: 2\." /tmp/srs-rules.log \
-    || { echo "FAIL IF-SPEC-040 — the requirement in the area of two words was not counted"; cat /tmp/srs-rules.log; exit 1; }
+( cd "$LAB" && srs-dd/spec check --no-write ) > $WORK/srs-rules.log 2>&1 || true
+grep -q "Requirements: 2\." $WORK/srs-rules.log \
+    || { echo "FAIL IF-SPEC-040 — the requirement in the area of two words was not counted"; cat $WORK/srs-rules.log; exit 1; }
 passes=$((passes + 1))
 { printf '# Map — other\n\n'; block FR-MAP_OTHER-010 "Nobody declared it" "$MAPWIDE" 'The map **shall** be other.'; } \
     > "$LAB/specs/MAPS/10-fr-map_other.md"
 rule "IF-SPEC-040 an undeclared two-word area is refused by name" 1 "specs/MAPS/10-fr-map_other.md:3 — identifier does not match"
 rm -rf "$LAB/specs/MAPS" "$LAB/src/map.py"
 for bad in MAP_ _MAP MAP__ILAND map_iland MAP-ILAND; do
-    config "{\"areas\": [\"CORE\", \"$bad\"]}"
+    config "{\"areas\": {\"CORE\": {}, \"$bad\": {}}}"
     rule "IF-SPEC-040 config refuses $bad" 2 "its words joined by single underscores"
 done
 config "{$BASE}"
 
 # srs-end: IF-SPEC-040
+# --- verifies: FR-CHK-310 — a requirement a decision names exists.
+# The field is read where `IF-SPEC-030` says it stands, in either of the two
+# places, and the prose of a record is not the field: both halves are asserted
+# here, since a net over the whole record passes this suite's first fixture and
+# would report every identifier a record quotes as an example.
+mkdir -p "$LAB/specs/adr"
+spec < <(block FR-CORE-010 "First" "$META" 'The system **shall** act.')
+
+cat > "$LAB/specs/adr/0001-the-bullet.md" <<'ADR'
+# ADR-0001 — A decision whose head is a bullet
+
+- **Status:** accepted
+- **Related requirements:** FR-CORE-010, FR-CORE-990
+
+Weighed against the shape `FR-CORE-980` describes, which is prose and not the field.
+ADR
+rule "FR-CHK-310 bullet" 0 "ADR-0001 names FR-CORE-990, which the specification does not carry"
+as_warning "FR-CHK-310 is a warning" "names FR-CORE-990"
+silent "FR-CHK-310 prose is not the field" 0 "FR-CORE-980"
+
+cat > "$LAB/specs/adr/0002-the-front-matter.md" <<'ADR'
+---
+status: accepted
+related_requirements: FR-CORE-010, FR-CORE-970
+---
+
+# ADR-0002 — A decision whose head is a front matter
+ADR
+rule "FR-CHK-310 front matter" 0 "ADR-0002 names FR-CORE-970, which the specification does not carry"
+
+# A file under adr/ with no such heading is no decision, so the template's own
+# placeholder is read as nothing; and a decision naming none names none.
+rm -f "$LAB/specs/adr/0001-the-bullet.md" "$LAB/specs/adr/0002-the-front-matter.md"
+cat > "$LAB/specs/adr/template.md" <<'ADR'
+# ADR-NNNN — <Title>
+
+- **Related requirements:** FR-CORE-960, …
+ADR
+cat > "$LAB/specs/adr/0003-names-none.md" <<'ADR'
+# ADR-0003 — A decision that names no requirement
+
+- **Status:** accepted
+ADR
+silent "FR-CHK-310 a template is no decision" 0 "FR-CORE-960"
+silent "FR-CHK-310 naming none is silent" 0 "ADR-0003"
+rm -rf "$LAB/specs/adr"
+
+# srs-end: FR-CHK-310
+# verifies: FR-CHK-360, IF-SPEC-070
+# The second kind of record this specification holds, one fixture per way a
+# question can be wrong, and two for the silences that matter: a question with
+# nothing wrong, and an entry that is not a question at all — which is what the
+# document of every project installed before this shape held.
+spec < <(block FR-CORE-010 "A thing" "$META" 'The system **shall** do the thing.')
+question() {
+    { printf '# Open issues\n\n'; cat; } > "$LAB/specs/91-open-issues.md"
+}
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: pondering
+about: [FR-CORE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-key (a status the format does not allow)" 0 \
+     "Q-010 status 'pondering' is not one of open/settled/withdrawn"
+as_warning "question-key" "is not one of open/settled/withdrawn"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: []
+settled_by: []
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-key (a required key absent)" 0 "Q-010 carries no created"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+rule "question-key (settled and naming nothing that settled it)" 0 \
+     "Q-010 is settled and names nothing in settled_by"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: [FR-CORE-990, FR-NOPE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+rule "question-unknown-record (a requirement the specification does not carry)" 0 \
+     "Q-010 names FR-CORE-990 in about, which the specification does not carry"
+rule "question-unknown-record (an area this project never declared)" 0 \
+     "Q-010 names FR-NOPE-010 in about, which the specification does not carry"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-9999]
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+rule "question-unknown-record (a decision this project does not record)" 0 \
+     "Q-010 names ADR-9999 in settled_by, which this project records no decision under"
+
+# A decision whose file is named by its number alone is recorded all the same:
+# the heading is the record's name, the file name is a convention, and a log
+# written across releases holds both shapes side by side (ADR-0136).
+mkdir -p "$LAB/specs/adr"
+cat > "$LAB/specs/adr/ADR-0007.md" <<'ADR'
+# ADR-0007 — The thing was decided
+
+- **Status:** accepted
+ADR
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-0007]
+created: 2026-11-16
+```
+
+**Decision needed.** Decided.
+MD
+silent "question-unknown-record (a decision whose file is named by its number alone)" 0 \
+       "Q-010 names ADR-0007 in settled_by"
+rm -rf "$LAB/specs/adr"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: []
+settled_by: []
+created: 2026-11-16
+pondered_since: 2026-01-01
+```
+
+**Decision needed.** Decide it.
+MD
+rule "unknown-key (a key a question's format does not name)" 0 \
+     "Q-010 carries an unknown key 'pondered_since'"
+question <<'MD'
+## Q-010 — Whether the thing is the right thing
+
+```yaml
+status: open
+about: [FR-CORE-010]
+settled_by: []
+created: 2026-11-16
+```
+
+**Decision needed.** Decide it.
+MD
+silent "a question with nothing wrong" 0 "Q-010"
+question <<'MD'
+## The thing may be the wrong thing
+
+**Found:** by somebody.
+
+**Decision needed:** decide it.
+MD
+silent "an entry that is no question at all" 0 "question"
+# srs-end: FR-CHK-360, IF-SPEC-070
+
+# --- verifies: FR-CHK-370 — a measurement recorded against a requirement a
+# --- suite asserts. Nothing read that document before this rule, so three
+# --- such rows of this repository's own table stood through two releases.
+HELD=$LAB/specs/50-verification.md
+measured() { { printf '# Verification\n\n## Recorded measurements\n\n| Requirement | Measurement | Date |\n|---|---|---|\n'; cat; printf '\nNewest first.\n'; } > "$HELD"; }
+TESTED='status: implemented
+verification: T
+created: 2026-01-05
+code: [src/app.py]
+tests: [t/app_test.py]'
+printf '# file impl''ements: FR-CORE-010\nx = 1\n' > "$LAB/src/app.py"
+printf '# file veri''fies: FR-CORE-010\nx = 1\n' > "$LAB/t/app_test.py"
+spec < <(block FR-CORE-010 "Asserted by a suite" "$TESTED" 'The system **shall** act.')
+measured <<'MD'
+| FR-CORE-010 | 2 min 13 s at 8, so the width plateaus near 8 | 2026-11-27 |
+| FR-CORE-010 | 2 min 11.66 s at the width the machine reads | 2026-11-27 |
+MD
+rule "FR-CHK-370 names the requirement and how many rows" 0 \
+     "FR-CORE-010 is verified by test and the recorded measurements hold 2 rows of it"
+grep -q "^note: .*FR-CORE-010 is verified by test and the recorded measurements" $WORK/srs-rules.log \
+    || { echo "FAIL FR-CHK-370 — not reported at its default cost"; cat $WORK/srs-rules.log; exit 1; }
+# `unlinked` is silenced in the three runs below so that the exit is this
+# rule's alone: the lab's one requirement links nowhere, and --strict would
+# fail on that whatever this rule did.
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off"}}'
+rule "FR-CHK-370 does not fail --strict by default" 0 "the recorded measurements hold 2 rows" --strict
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"unlinked": "off", "measurement-asserted": "warn"}}'
+rule "FR-CHK-370 raised to warn" 1 "treated as errors" --strict
+as_warning "FR-CHK-370" "the recorded measurements hold 2 rows of it"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"], "rules": {"measurement-asserted": "off"}}'
+silent "FR-CHK-370 silenced" 0 "the recorded measurements hold"
+config '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".py"]}'
+# A requirement verified otherwise: its rows are the evidence of that, and
+# the table is where the article says they go.
+spec < <(block FR-CORE-010 "Verified by inspection" "$META" 'The system **shall** act.')
+silent "FR-CHK-370 spares a requirement verified otherwise" 0 "the recorded measurements hold"
+# A row of a requirement the specification does not carry is another rule's,
+# and this one says nothing about it.
+measured <<'MD'
+| FR-CORE-404 | something nobody can resolve | 2026-11-27 |
+MD
+silent "FR-CHK-370 says nothing of a row it cannot resolve" 0 "the recorded measurements hold"
+# A document that keeps no such table: the words of its headings are the
+# project's, and a table nobody wrote is not a finding.
+spec < <(block FR-CORE-010 "Asserted by a suite" "$TESTED" 'The system **shall** act.')
+{ printf '# Verification\n\n| Method | Meaning here |\n|---|---|\n| `T` | a suite |\n'; } > "$HELD"
+silent "FR-CHK-370 is silent where the document holds no such table" 0 "the recorded measurements hold"
+# A project with no such document hears nothing at all. The record goes back
+# to the one naming no file first, because the two files go with the document.
+spec < <(block FR-CORE-010 "Verified by inspection" "$META" 'The system **shall** act.')
+rm -f "$HELD" "$LAB/src/app.py" "$LAB/t/app_test.py"
+silent "FR-CHK-370 is silent where there is no verification document" 0 "the recorded measurements hold"
+# srs-end: FR-CHK-370
+
 # verifies: IF-CI-020
-# The fourth way the checker cannot run: its parser is not beside it, as a
-# copy by hand leaves it. Exit 2 and the file named, not a traceback.
-NOPARSE=/tmp/srs-no-parser
+# The fourth way the checker cannot run: the record shape is not in the
+# package beside it, as a copy by hand leaves it. Exit 2 and the file named,
+# not a traceback.
+NOPARSE=$WORK/srs-no-parser
 rm -rf "$NOPARSE"; mkdir -p "$NOPARSE/srs-dd/tools" "$NOPARSE/specs"
-cp srs-dd/tools/srs_check.py "$NOPARSE/srs-dd/tools/"
-rc=0; ( cd "$NOPARSE" && python3 srs-dd/tools/srs_check.py --no-write ) > /tmp/srs-noparse.log 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat /tmp/srs-noparse.log; exit 1; }
-grep -qF "srs-dd/tools/srs_parse.py: missing" /tmp/srs-noparse.log \
-    || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat /tmp/srs-noparse.log; exit 1; }
-grep -q "Traceback" /tmp/srs-noparse.log \
+engine_into "$NOPARSE/srs-dd/tools"
+command_into "$NOPARSE/srs-dd"
+rm -f "$NOPARSE/srs-dd/tools/srs_cli/read/parse.py"
+rc=0; ( cd "$NOPARSE" && srs-dd/spec check --no-write ) > $WORK/srs-noparse.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "FAIL IF-CI-020 — without its parser the checker exited $rc, expected 2"; cat $WORK/srs-noparse.log; exit 1; }
+grep -qF "srs-dd/tools/srs_cli/read/parse.py: missing" $WORK/srs-noparse.log \
+    || { echo "FAIL IF-CI-020 — the refusal does not name the missing parser"; cat $WORK/srs-noparse.log; exit 1; }
+grep -q "Traceback" $WORK/srs-noparse.log \
     && { echo "FAIL IF-CI-020 — a missing parser crashed the checker"; exit 1; }
 rm -rf "$NOPARSE"
 passes=$((passes + 1))

@@ -43,12 +43,12 @@ This skill adds the one thing the script cannot do: language.
      --rationale-markers "<...>"
    ```
 
-   Add `--period <month|quarter|year>` to that command **only with `--grounds yes`** — passed alongside `--grounds no` it has no register to configure, and the installer says so rather than dropping it, which is a note the user did not need to read.
+   Add `--period <month|quarter|year>` to that command **only with `--grounds yes`** — passed alongside `--grounds no` it has no register to configure, and the installer says so rather than dropping it.
 
    Run that command **twice**: first with `--dry-run` appended, which writes nothing and prints the exact created / refreshed / moved / skipped list — show it to the user with the lexicon — and then, once they approve, the same command without the flag.
 
-6. After a successful install, rewrite the placeholder requirement in the target (`specs/10-fr-<area>.md`) as a grammatical sentence in the specification language, then run the target's checker again.
-7. Suggest recording the force class of each chosen verb in the target's `specs/00-glossary.md`, as `srs-dd/standard.md` recommends.
+6. After a successful install, rewrite the placeholder requirement the install wrote — `srs-dd/spec list --area <AREA>` in the target names it — as a grammatical sentence in the specification language with `srs-dd/spec rewrite <ID> statement`, then run the target's checker again.
+7. Suggest recording the force class of each chosen verb in the target's glossary — `srs-dd/spec define <verb> --means <its force>` — as `srs-dd/standard.md` recommends.
 8. If the target has real code, offer to mine a specification from it with the `srs-harvest` skill.
 
 ## Adopting an existing specification
@@ -65,8 +65,8 @@ When the target already has an SRS-shaped spec (numbered requirements in `specs/
    `--dry-run` lists what would be installed but skips that validation — it needs the checker inside the target — so treat the dry run as a preview of the file list only.
 4. If validation fails, read the checker's output: wrong or incomplete lexicon (a missing verb form is the most common cause) — extend the lists and re-run; genuine spec defects — report them to the user instead of forcing the lexicon around them.
 5. After success: remind the user to commit `specs/90-traceability.md` with the tooling.
-   A README of the project's own under `specs/` stays where it is — the standard lives in `srs-dd/standard.md` — and its rules are sorted the same way: what the standard already says needs nothing; a project rule the standard permits goes to `specs/constitution.md`; a rule the checker refuses is a practice the maintainer has to change — name it and stop.
-   What it said about the system rather than its rules goes to `specs/01-introduction.md` and `specs/00-glossary.md`. The README itself is the project's and is not edited.
+   A README of the project's own under `specs/` stays where it is — the standard lives in `srs-dd/standard.md` — and its rules are sorted the same way: what the standard already says needs nothing; a project rule the standard permits is written as an article by `srs-dd/spec article`; a rule the checker refuses is a practice the maintainer has to change — name it and stop.
+   What it said about the system rather than its rules is written with `srs-dd/spec rewrite introduction <the heading that section carries>` and `srs-dd/spec define <term> --means <what it means>`, each taking the text as the project words it. The README itself is the project's and is not edited.
 
 ## Upgrading
 
@@ -85,7 +85,7 @@ A project installed before 0.22.0 is moved into the directory by the upgrade: th
 
 ## Wiring the gate
 
-The hook and the pipelines are the project's files: the installer writes a starter only where there is none, never again, and its report — *Pre-commit gate*, *Pipeline gate* — says whether git runs a hook, whether that hook calls `srs-dd/tools/srs_gate.py`, whether any pipeline does, and prints what to add where not.
+The hook and the pipelines are the project's files: the installer writes a starter only where there is none, never again, and its report — *Pre-commit gate*, *Pipeline gate* — says whether git runs a hook, whether that hook calls `srs-dd/spec gate`, whether any pipeline does, and prints what to add where not.
 Read it after every run and add what it prints where the project runs its hooks: a line in a hook of the project's own, a `repo: local` hook in `.pre-commit-config.yaml`, the line in `.husky/pre-commit`, a command in `lefthook.yml` — with `pre-commit install` or `lefthook install` where git runs nothing yet — and a step in a workflow under `.github/workflows/` or a job in `.gitlab-ci.yml`.
 Where nothing runs at all, `git config core.hooksPath .githooks` switches the starter on, and only then: the switch turns off whatever ran before.
 On a service the installer does not know, read its pipeline and add the step in that service's form.

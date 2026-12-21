@@ -15,7 +15,10 @@ on:
 
 jobs:
   suites:
-    runs-on: ubuntu-latest
+    # Named rather than `latest`: the floor below is Python 3.9, and the
+    # runner `latest` moved to carries no build of it, so the job failed
+    # before any suite ran. The pin goes when the floor rises.
+    runs-on: ubuntu-24.04
     steps:
       # The whole history, and the tags with it: baselines are commits in
       # it, and the suites clone this repository to exercise the tooling
@@ -23,9 +26,17 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      # Two versions and both of them mean something: the floor
+      # `NFR-SPEC-010` claims, which `tests/floor.sh` exercises, and the
+      # newest release, where anything removed from the standard library
+      # shows first. The last is the default, so the suites run on the new
+      # one. Nothing between the two is tested, because nothing between the
+      # two is promised.
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: |
+            3.9
+            3.14
 
       # The templates end up in other people's repositories, so their
       # syntax is checked where a YAML parser is guaranteed to exist:
@@ -43,6 +54,9 @@ jobs:
       - name: Checker rules
         run: tests/checker-rules.sh
 
+      - name: Finding address
+        run: tests/finding-address.sh
+
       - name: Specification gate
         run: tests/spec-check.sh
 
@@ -51,6 +65,38 @@ jobs:
 
       - name: Adopt smoke
         run: tests/adopt-smoke.sh
+
+      # Pinned in its own step: the rule set is selected as a whole, so a
+      # release of the linter would otherwise fail a commit that changed
+      # nothing, and a suite run inside another command is not a step.
+      - name: Install the linter
+        run: pip install ruff==0.16.8
+
+      - name: Lint rules
+        run: tests/lint.sh
+
+      - name: Engine imports
+        run: tests/engine-imports.sh
+
+      - name: Floor version
+        run: tests/floor.sh
+
+      - name: Measurements run in a copy
+        run: tests/eval-lab.sh
+
+      - name: Install the test runner
+        run: pip install pytest==8.4.1
+
+      - name: Engine cases
+        run: tests/engine.sh
+
+      - name: Command smoke
+        run: tests/cli-smoke.sh
+      - name: Checks operation
+        run: tests/checks-smoke.sh
+
+      - name: Standard input
+        run: tests/input-wait.sh
 
       - name: Viewer smoke
         run: tests/view-smoke.sh
@@ -82,6 +128,72 @@ jobs:
       - name: Dates smoke
         run: tests/dates-smoke.sh
 
+      - name: Set smoke
+        run: tests/set-smoke.sh
+
+      - name: New smoke
+        run: tests/new-smoke.sh
+
+      - name: Areas smoke
+        run: tests/areas-smoke.sh
+
+      - name: Suite smoke
+        run: tests/suite-smoke.sh
+
+      - name: Ask smoke
+        run: tests/ask-smoke.sh
+
+      - name: Archive smoke
+        run: tests/archive-smoke.sh
+
+      - name: Measured smoke
+        run: tests/measured-smoke.sh
+
+      - name: Unmeasured smoke
+        run: tests/unmeasured-smoke.sh
+
+      - name: Define smoke
+        run: tests/define-smoke.sh
+
+      - name: Decide smoke
+        run: tests/decide-smoke.sh
+
+      - name: Setting smoke
+        run: tests/setting-smoke.sh
+
+      - name: Architecture write smoke
+        run: tests/arch-write-smoke.sh
+
+      - name: Architecture field write smoke
+        run: tests/arch-set-smoke.sh
+
+      - name: Architecture prose rewrite smoke
+        run: tests/arch-rewrite-smoke.sh
+
+      - name: Architecture record deletion smoke
+        run: tests/arch-drop-smoke.sh
+
+      - name: Grounds measure smoke
+        run: tests/grounds-measure-smoke.sh
+
+      - name: Rewrite smoke
+        run: tests/rewrite-smoke.sh
+
+      - name: Rewrite prose smoke
+        run: tests/rewrite-prose-smoke.sh
+
+      - name: Article smoke
+        run: tests/article-smoke.sh
+
+      - name: Drop smoke
+        run: tests/drop-smoke.sh
+
+      - name: Renumber smoke
+        run: tests/renumber-smoke.sh
+
+      - name: Unwritable
+        run: tests/unwritable.sh
+
       - name: Documented commands
         run: tests/docs-commands.sh
 
@@ -94,6 +206,15 @@ jobs:
       - name: Line width
         run: tests/line-width.sh
 
+      - name: Nothing points outside this repository
+        run: tests/points-outside.sh
+
+      - name: Checks name no fixed place
+        run: tests/fixed-places.sh
+
+      - name: Example shape
+        run: tests/example-shape.sh
+
       - name: Copyright notice
         run: tests/notice.sh
 
@@ -102,6 +223,9 @@ jobs:
 
       - name: Procedure instructions
         run: tests/skill-instructions.sh
+
+      - name: Instructions name operations
+        run: tests/instruction-operations.sh
 
       - name: Plain instructions
         run: tests/plain-instructions.sh
@@ -132,7 +256,7 @@ jobs:
 
       - name: Render the specification
         run: |
-          python3 srs-dd/tools/srs_view.py --html site/index.html \
+          srs-dd/spec page site/index.html \
             --repo-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
 
       - uses: actions/upload-artifact@v7
@@ -152,7 +276,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # Its own tests are its own CI's business; what this job asks is
       # whether our tooling still accepts a specification that was valid.
@@ -173,14 +297,21 @@ jobs:
           for f in $travels; do
             mkdir -p /tmp/srs-consumer/srs-dd/tools && cp "srs-dd/tools/$f" /tmp/srs-consumer/srs-dd/tools/
           done
+          # The command and its engine travel too, and they are asked for
+          # by the paths they keep rather than by name: -p carries the mode
+          # across, which is what leaves the command runnable.
+          engine=$(python3 -Bc "import sys; sys.path.insert(0, 'tools'); import srs_init; print(*(list(srs_init.engine_files()) + [srs_init.COMMAND]))")
+          for rel in $engine; do
+            mkdir -p "/tmp/srs-consumer/$(dirname "$rel")" && cp -p "$rel" "/tmp/srs-consumer/$rel"
+          done
           cd /tmp/srs-consumer
-          python3 srs-dd/tools/srs_check.py --strict --no-write
-          python3 srs-dd/tools/srs_grounds.py --no-write --strict
+          srs-dd/spec check --strict --no-write
+          srs-dd/spec grounds --no-write --strict
           # Without --strict: the project's own layer carries warnings of
           # its own, and this job asks whether the tooling accepts the
           # layer, not whether the project has cleared it.
-          python3 srs-dd/tools/srs_arch.py --no-write
-          python3 srs-dd/tools/srs_view.py --html /tmp/consumer-site/index.html
+          srs-dd/spec arch --no-write
+          srs-dd/spec page /tmp/consumer-site/index.html
 
   # The published specification (FR-CI-040). Runs only on the default
   # branch and only after the suites pass — a page is worth publishing
@@ -211,7 +342,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.14"
 
       # implements: FR-CI-190
       # The pages of the layers this project keeps, beside the specification and
@@ -224,21 +355,21 @@ jobs:
           beside=""
           if [ -d arch ]; then beside="arch.html"; fi
           if [ -d grounds ]; then beside="${beside:+$beside,}grounds.html"; fi
-          python3 srs-dd/tools/srs_view.py --html site/index.html \
+          srs-dd/spec page site/index.html \
             ${beside:+--link "$beside"} \
             --repo-url "${{ github.server_url }}/${{ github.repository }}/blob/${{ github.sha }}"
           # The landing page shows the graph of its own requirements by this
           # URL; the name is fixed because README.md addresses it (FR-CI-110).
-          python3 srs-dd/tools/srs_view.py --area DOC --around --svg site/readme-graph.svg
+          srs-dd/spec graph site/readme-graph.svg --area DOC --around
           if [ -d arch ]; then
             others="index.html"
             if [ -d grounds ]; then others="index.html,grounds.html"; fi
-            python3 srs-dd/tools/srs_arch_doc.py --html --link "$others" > site/arch.html
+            srs-dd/spec arch-doc --html --link "$others" > site/arch.html
           fi
           if [ -d grounds ]; then
             others="index.html"
             if [ -d arch ]; then others="index.html,arch.html"; fi
-            python3 srs-dd/tools/srs_grounds.py --html --link "$others" > site/grounds.html
+            srs-dd/spec grounds --html --link "$others" > site/grounds.html
           fi
       # srs-end: FR-CI-190
 

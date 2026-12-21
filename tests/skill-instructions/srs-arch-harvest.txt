@@ -4,10 +4,12 @@
 # remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_arch.py --draft
-srs-dd/tools/srs_arch.py --no-write
-srs-dd/tools/srs_arch.py --cite
-srs-dd/tools/srs_view.py --cite
+srs-dd/spec decide
+srs-dd/spec arch --add
+srs-dd/spec arch --draft
+srs-dd/spec arch --no-write
+srs-dd/spec arch --cite
+srs-dd/spec cite
 
 # the discipline that makes a recovery a proposal
 only after the maintainer has seen them
@@ -21,8 +23,24 @@ protects nothing in particular
 srs-dd/arch.md
 arch/00-elements.md
 arch/90-map.md
-specs/adr/
+# The decisions directory dropped on 2026-11-17: a decision is written by
+# `srs-dd/spec decide`, listed above, and an instruction naming the
+# directory sends an agent to edit the file (INV-SPEC-210).
 
 # the forms inside a part, recovered one part at a time (FR-SKILL-680)
 one part at a time
-arch/20-shapes.md
+# The file of that kind dropped on 2026-11-17: the record is written by
+# `srs-dd/spec arch --add`, listed above, which puts it in the file the
+# layer keeps that kind in, and an instruction naming the file sends an
+# agent to edit it (INV-SPEC-210).
+
+# the moments another procedure hands this one its work, which arrive mid-task
+# and not as a request (FR-SKILL-800): counted on 2026-10-17 over the shipped
+# texts, the call sites in the guide's region and in the other procedures'
+# bodies.
+recovered from code that has none
+
+# a part that protects nothing in particular is an answer and not a failed
+# reading (FR-SKILL-510): the sentence sending such a part to be merged
+# stood here against the architecture procedure until 2026-12-21.
+!one to merge into its neighbour

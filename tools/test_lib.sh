@@ -22,3 +22,23 @@ absent() {
         exit 1
     fi
 }
+
+# engine_into <a target's srs-dd/tools directory> — the engine's package, which
+# every tool reads a record's shape through, so a lab holding a tool holds what
+# that tool imports. Copied whole: the package's own module imports the command,
+# so half of it does not import at all. Bytecode left behind by a run in this
+# repository is not part of it and does not travel.
+engine_into() {
+    mkdir -p "$1"
+    cp -R srs-dd/tools/srs_cli "$1/"
+    rm -rf "$1/srs_cli/__pycache__"
+}
+
+# command_into <a target's srs-dd directory> — the executable a lab calls an
+# operation through, where the tool it used to call by path is a module of the
+# package now. The package goes in separately: a lab that holds a tool and
+# never calls an operation needs what that tool imports and nothing more.
+command_into() {
+    mkdir -p "$1"
+    cp srs-dd/spec "$1/"
+}

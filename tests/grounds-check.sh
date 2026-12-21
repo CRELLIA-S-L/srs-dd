@@ -21,26 +21,27 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
 [ -d grounds ] || { echo "grounds-check: no register in this repository"; exit 1; }
 
-python3 srs-dd/tools/srs_grounds.py --no-write --strict
+./srs-dd/spec grounds --no-write --strict
 
 # The committed dashboard against a fresh one. The copy is a tree of its
 # own so that a difference cannot be created by the act of looking.
-LAB=/tmp/srs-grounds-check
+LAB=$WORK/srs-grounds-check
 rm -rf "$LAB"; mkdir -p "$LAB"
 tar --exclude ./.git --exclude ./.srs-site --exclude ./public \
     --exclude ./__pycache__ -cf - . | tar -xf - -C "$LAB"
-( cd "$LAB" && python3 srs-dd/tools/srs_grounds.py > /tmp/grounds-check.log 2>&1 ) || {
+( cd "$LAB" && ./srs-dd/spec grounds > $WORK/grounds-check.log 2>&1 ) || {
     echo "grounds-check: the copy does not pass its own checker:"
-    cat /tmp/grounds-check.log; exit 1; }
+    cat $WORK/grounds-check.log; exit 1; }
 
 if [ -f grounds/90-dashboard.md ]; then
     cmp -s grounds/90-dashboard.md "$LAB/grounds/90-dashboard.md" || {
         echo "grounds-check: grounds/90-dashboard.md is stale — run"
-        echo "python3 srs-dd/tools/srs_grounds.py and commit the result"
+        echo "srs-dd/spec grounds and commit the result"
         diff grounds/90-dashboard.md "$LAB/grounds/90-dashboard.md" | head -20
         exit 1; }
 else

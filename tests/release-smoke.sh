@@ -16,15 +16,16 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 
 FRAMEWORK=$(pwd)
 
 # The shared assertions (FR-CI-080). Sourced from tools/ because a
 # file under tests/ would be run as a suite by the self-test.
 . tools/test_lib.sh
-rm -rf /tmp/srs-rel
-git clone --quiet . /tmp/srs-rel
-cd /tmp/srs-rel
+rm -rf $WORK/srs-rel
+git clone --quiet . $WORK/srs-rel
+cd $WORK/srs-rel
 git config user.email ci@example.com
 git config user.name CI
 
@@ -52,8 +53,8 @@ done
 # refuses on a matrix that is not fresh. The output is kept — a suite that
 # discards it reports a dead hook and no reason, which is exactly what the
 # commands were taught not to do.
-python3 srs-dd/tools/srs_check.py > /tmp/rel-precheck.log 2>&1 || {
-    echo "the clone does not pass its own checker:"; cat /tmp/rel-precheck.log
+srs-dd/spec check > $WORK/rel-precheck.log 2>&1 || {
+    echo "the clone does not pass its own checker:"; cat $WORK/rel-precheck.log
     exit 1
 }
 git add -A
@@ -65,9 +66,9 @@ git diff --cached --quiet || git commit -qm "the working tree's tooling"
 before=$(git rev-parse HEAD)
 
 # No section in the changelog: refused, and nothing touched.
-rc=0; python3 tools/srs_release.py 9.9.9 > /tmp/rel-nosec.log 2>&1 || rc=$?
+rc=0; python3 tools/srs_release.py 9.9.9 > $WORK/rel-nosec.log 2>&1 || rc=$?
 test "$rc" -eq 2
-grep -q "no \`## \[9.9.9\]\` section" /tmp/rel-nosec.log
+grep -q "no \`## \[9.9.9\]\` section" $WORK/rel-nosec.log
 test "$(git rev-parse HEAD)" = "$before"
 test -z "$(git status --porcelain)"
 
@@ -103,10 +104,10 @@ clean=$(git rev-parse HEAD)
 # srs-end: FR-CI-090
 # verifies: FR-CI-140
 printf 'stale\n' >> specs/90-traceability.md
-cp specs/90-traceability.md /tmp/rel-matrix.before
-python3 tools/srs_release.py 9.9.9 --dry-run --date 2026-01-02 > /tmp/rel-dry.log
-grep -q "Dry run: nothing was written" /tmp/rel-dry.log
-cmp -s specs/90-traceability.md /tmp/rel-matrix.before \
+cp specs/90-traceability.md $WORK/rel-matrix.before
+python3 tools/srs_release.py 9.9.9 --dry-run --date 2026-01-02 > $WORK/rel-dry.log
+grep -q "Dry run: nothing was written" $WORK/rel-dry.log
+cmp -s specs/90-traceability.md $WORK/rel-matrix.before \
     || { echo "FAIL FR-CI-140 — a release dry run rewrote the matrix"; exit 1; }
 git checkout -- specs/90-traceability.md
 test "$(git rev-parse HEAD)" = "$clean"
@@ -114,20 +115,20 @@ test -z "$(git status --porcelain)"
 
 # The real run edits files and leaves the history alone: no commit, no tag,
 # and it says what to commit (CON-SPEC-030).
-python3 tools/srs_release.py 9.9.9 --date 2026-01-02 > /tmp/rel-run.log
+python3 tools/srs_release.py 9.9.9 --date 2026-01-02 > $WORK/rel-run.log
 test "$(git rev-parse HEAD)" = "$clean"
 test -z "$(git tag -l 'v9.9.9')"
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/read/parse.py
 grep -q '## \[9.9.9\] — 2026-01-02' CHANGELOG.md
-grep -q "Commit CHANGELOG.md, srs-dd/tools/srs_parse.py" /tmp/rel-run.log
+grep -q "Commit CHANGELOG.md, srs-dd/tools/srs_cli/read/parse.py" $WORK/rel-run.log
 
 # One home and two re-exports: a bump that reaches the file but not
 # the tools reading it announces the old version to everybody who
 # runs them, which is the bug this arrangement replaced (ADR-0021).
-python3 srs-dd/tools/srs_check.py --no-write > /tmp/rel-ver-spec.log 2>&1
-grep -q "(srs_check 9.9.9)" /tmp/rel-ver-spec.log
-python3 srs-dd/tools/srs_grounds.py --no-write > /tmp/rel-ver-gnd.log 2>&1
-grep -q "(srs_grounds 9.9.9)" /tmp/rel-ver-gnd.log
+srs-dd/spec check --no-write > $WORK/rel-ver-spec.log 2>&1
+grep -q "(srs_check 9.9.9)" $WORK/rel-ver-spec.log
+./srs-dd/spec grounds --no-write > $WORK/rel-ver-gnd.log 2>&1
+grep -q "(srs_grounds 9.9.9)" $WORK/rel-ver-gnd.log
 
 # A release is not a baseline: it freezes nothing and leaves the log and
 # the `spec/v*` namespace alone (INV-SPEC-030).
@@ -137,13 +138,13 @@ git diff --quiet -- specs/92-baselines.md
 # Committed with an ordinary client, it is a release like any other.
 git add -A
 git commit -qm "SRS-DD 9.9.9"
-python3 srs-dd/tools/srs_check.py --strict --no-write >/dev/null
+srs-dd/spec check --strict --no-write >/dev/null
 
 # Preparing the same release twice is refused, and the dated section is
 # what says so — no git client had to be asked.
-rc=0; python3 tools/srs_release.py 9.9.9 > /tmp/rel-twice.log 2>&1 || rc=$?
+rc=0; python3 tools/srs_release.py 9.9.9 > $WORK/rel-twice.log 2>&1 || rc=$?
 test "$rc" -eq 2
-grep -q "already dated" /tmp/rel-twice.log
+grep -q "already dated" $WORK/rel-twice.log
 test -z "$(git status --porcelain)"
 
 # A failing checker stops it before anything is written.
@@ -156,11 +157,11 @@ open('CHANGELOG.md', 'w', encoding='utf-8').write(
     text[:anchor] + '## [9.9.10]\n\n### Added\n\n- Another one.\n\n'
     + text[anchor:])
 PY2
-rc=0; python3 tools/srs_release.py 9.9.10 > /tmp/rel-bad.log 2>&1 || rc=$?
+rc=0; python3 tools/srs_release.py 9.9.10 > $WORK/rel-bad.log 2>&1 || rc=$?
 test "$rc" -eq 2
-grep -q "checker does not pass" /tmp/rel-bad.log
+grep -q "checker does not pass" $WORK/rel-bad.log
 absent '## \[9.9.10\] —' CHANGELOG.md
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/read/parse.py
 
 # And a warning stops it too, which is where this parts company with the
 # baseline command: that one refuses on an error and freezes a specification
@@ -179,27 +180,29 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: []
+created: 2026-01-05
 ```
 
 The checker **shall** be pointed at by a requirement nobody has approved.
 REQ
-python3 srs-dd/tools/srs_check.py --no-write > /tmp/rel-warn-check.log 2>&1
-grep -q "is draft but the code field is not empty" /tmp/rel-warn-check.log
-grep -q "No errors" /tmp/rel-warn-check.log
-rc=0; python3 tools/srs_release.py 9.9.10 > /tmp/rel-warn.log 2>&1 || rc=$?
+srs-dd/spec check --no-write > $WORK/rel-warn-check.log 2>&1
+grep -q "is draft but the code field is not empty" $WORK/rel-warn-check.log
+grep -q "No errors" $WORK/rel-warn-check.log
+rc=0; python3 tools/srs_release.py 9.9.10 > $WORK/rel-warn.log 2>&1 || rc=$?
 test "$rc" -eq 2
-grep -q "checker does not pass" /tmp/rel-warn.log
+grep -q "checker does not pass" $WORK/rel-warn.log
 absent '## \[9.9.10\] —' CHANGELOG.md
-grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_parse.py
+grep -q '__version__ = "9.9.9"' srs-dd/tools/srs_cli/read/parse.py
 git checkout -- specs/10-fr-chk.md specs/90-traceability.md
 
 # srs-end: FR-CI-140
 # verifies: CON-SPEC-030
 # The statement binds every command this repository ships, not only the two
 # that prepare a release and a baseline, and until now only those two were
-# proved: a `git commit` added to srs_view.py passed the whole gate.
+# proved: a `git commit` added to srs_view.py passed the whole gate. The
+# engine's package is read too, for the reason stated where it is globbed.
 #
 # Scanned against $FRAMEWORK rather than this clone, so the answer is about
 # the working tree under test whatever the suite has done to the clone by
@@ -212,7 +215,7 @@ git checkout -- specs/10-fr-chk.md specs/90-traceability.md
 # would be asserting something CON-SPEC-030 does not say.
 #
 # What it cannot see: a subcommand assembled a piece at a time
-# (`cmd.append("commit")`). srs_upgrade.py builds its argv that way but
+# (`cmd.append("commit")`). The upgrade builds its argv that way but
 # names `clone` in the literal, so it stays visible; chasing the general
 # case is dataflow analysis, and it does not pay for itself against the
 # threat the statement describes — somebody adding a commit to a command
@@ -252,8 +255,16 @@ def argv(node):
 
 
 found = []
+ENGINE = os.path.join(sys.argv[1], "srs-dd", "tools", "srs_cli")
+# The engine's package and its operations as well as the tools: a command's
+# code moves into a plugin as the migration reaches it, and `NFR-SPEC-010`
+# and this constraint name the tools rather than the modules of the engine,
+# so a scan reading only the fields would stop covering a command the day it
+# moved. Wider than the field is the safe direction.
 for path in sorted(glob.glob(os.path.join(sys.argv[1], "tools", "*.py"))
-                   + glob.glob(os.path.join(sys.argv[1], "srs-dd", "tools", "*.py"))):
+                   + glob.glob(os.path.join(sys.argv[1], "srs-dd", "tools", "*.py"))
+                   + glob.glob(os.path.join(ENGINE, "*.py"))
+                   + glob.glob(os.path.join(ENGINE, "ops", "*.py"))):
     with open(path, encoding="utf-8") as handle:
         tree = ast.parse(handle.read(), path)
     for node in ast.walk(tree):
@@ -274,4 +285,5 @@ for path in sorted(glob.glob(os.path.join(sys.argv[1], "tools", "*.py"))
 assert not found, ("a command writes git history, which CON-SPEC-030 "
                    "forbids: %s" % found)
 PY2
+echo "release-smoke: the release command runs in a throwaway clone, and no command of this repository writes git history"
 # srs-end: CON-SPEC-030

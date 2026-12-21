@@ -13,13 +13,31 @@ cd "$(dirname "$0")/.."
 # file verifies: FR-SKILL-300
 # file verifies: FR-SKILL-480, FR-SKILL-490
 # file verifies: FR-SKILL-510, FR-SKILL-340, FR-SKILL-350, FR-SKILL-360, FR-SKILL-370, FR-SKILL-400
+# file verifies: FR-SKILL-365, FR-SKILL-368, FR-SKILL-755
 # file verifies: FR-SKILL-410, FR-SKILL-420, FR-SKILL-460
 # file verifies: FR-SKILL-670, FR-SKILL-680, FR-SKILL-690
+# file verifies: FR-SKILL-730, FR-SKILL-740, FR-SKILL-780, FR-SKILL-800
+# file verifies: FR-SKILL-820, FR-SKILL-830, FR-SKILL-840, FR-SKILL-850, FR-SKILL-860
+# file verifies: FR-SKILL-870, FR-SKILL-880
+# file verifies: FR-SKILL-890, FR-SKILL-900, FR-SKILL-910
+# file verifies: FR-SKILL-920, FR-SKILL-940, FR-SKILL-950
+# file verifies: FR-SKILL-980
+# file verifies: FR-SKILL-965
+# file verifies: FR-SKILL-1000
+# file verifies: FR-SKILL-1010
+# file verifies: FR-SKILL-1020
+# file verifies: FR-SKILL-1023, FR-SKILL-1025, FR-SKILL-1028
+# file verifies: FR-SKILL-1060, FR-SKILL-1070
+# file verifies: FR-SKILL-885, FR-SKILL-635
+# file verifies: INV-SPEC-210
 # The lists live in tests/skill-instructions/<procedure>.txt, one literal
-# token per line, `#` for a comment. A command token is `tools/x.py` or
-# `tools/x.py --flag`; the second holds when some invocation of the tool
-# in the text carries that flag, whatever else it carries. Every other
-# token is a substring the text must contain as written.
+# token per line, `#` for a comment. A command token is `srs-dd/spec <op>`,
+# `tools/x.py`, or either of those with a flag; with a flag it holds when
+# some invocation of that command in the text carries it, whatever else it
+# carries. Every other token is a substring the text must contain as
+# written. A token written `!<text>` is the other way round: a phrase the
+# procedure must not carry, for an instruction taken out on purpose that
+# would come back under its own wording.
 python3 - <<'PY'
 import glob, os, re, sys
 
@@ -39,16 +57,35 @@ def invocations(text, tool):
     return runs
 
 
+def split(token):
+    """(the command named, its flags) — the flags are what follows the first
+    of them, so `srs-dd/spec list --code` names an operation and not a tool
+    called `srs-dd/spec`."""
+    words = token.split()
+    for index, word in enumerate(words):
+        if word.startswith("-"):
+            return " ".join(words[:index]), words[index:]
+    return token, []
+
+
 def missing(text, wanted):
     lost = []
     for token in wanted:
-        if token.startswith(("tools/", "srs-dd/tools/")) and " " in token:
-            tool, flag = token.split(" ", 1)
-            if not any(flag in flags for flags in invocations(text, tool)):
+        command, flags = split(token)
+        if flags and command.startswith(("tools/", "srs-dd/tools/", "srs-dd/spec")):
+            runs = invocations(text, command)
+            if not all(any(flag in carried for carried in runs) for flag in flags):
                 lost.append(token)
         elif token not in text:
             lost.append(token)
     return lost
+
+
+def sides(lines):
+    """(what the text must name, what it must not) — a line opening with `!`
+    is the second."""
+    return ([line for line in lines if not line.startswith("!")],
+            [line[1:].strip() for line in lines if line.startswith("!")])
 
 
 def check(root):
@@ -64,11 +101,14 @@ def check(root):
     for name in sorted(shipped & listed):
         with open(os.path.join(root, ".claude/skills", name, "SKILL.md"), encoding="utf-8") as handle:
             text = handle.read()
-        wanted = tokens(os.path.join(root, "tests/skill-instructions", name + ".txt"))
+        wanted, forbidden = sides(tokens(os.path.join(root, "tests/skill-instructions", name + ".txt")))
         if not wanted:
             problems.append((name, "has an empty list, which holds the procedure to nothing"))
         for token in missing(text, wanted):
             problems.append((name, "no longer names `%s`" % token))
+        for token in forbidden:
+            if token in text:
+                problems.append((name, "names `%s` again, which its list took out" % token))
     return problems
 
 
@@ -76,28 +116,32 @@ def check(root):
 # --- or a green over the repository proves nothing.
 import shutil, tempfile
 lab = tempfile.mkdtemp()
-for name in ("kept", "cut", "empty", "unlisted"):
+for name in ("kept", "cut", "empty", "unlisted", "returned"):
     os.makedirs(os.path.join(lab, ".claude/skills", name))
 os.makedirs(os.path.join(lab, "tests/skill-instructions"))
-original = ("# Kept\n\nRun `python3 srs-dd/tools/srs_view.py --code <path>` first; then `python3 srs-dd/tools/srs_view.py --list --area X`.\n"
+original = ("# Kept\n\nRun `srs-dd/spec list --code <path>` first; then `srs-dd/spec list --area X`.\n"
             "Never without confirmation (SRS-DD-ART-030). Then `srs-new`.\n")
 open(os.path.join(lab, ".claude/skills/kept/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/cut/SKILL.md"), "w").write(original.replace("--code <path>", "<path>"))
 open(os.path.join(lab, ".claude/skills/empty/SKILL.md"), "w").write(original)
 open(os.path.join(lab, ".claude/skills/unlisted/SKILL.md"), "w").write(original)
-wanted = "# list\nsrs-dd/tools/srs_view.py\nsrs-dd/tools/srs_view.py --code\nsrs-dd/tools/srs_view.py --area\nSRS-DD-ART-030\nsrs-new\n"
+open(os.path.join(lab, ".claude/skills/returned/SKILL.md"), "w").write(original + "\n**Number.** The next free one.\n")
+wanted = "# list\nsrs-dd/spec list\nsrs-dd/spec list --code\nsrs-dd/spec list --area\nSRS-DD-ART-030\nsrs-new\n"
 for name in ("kept", "cut", "stale"):
     open(os.path.join(lab, "tests/skill-instructions", name + ".txt"), "w").write(wanted)
 open(os.path.join(lab, "tests/skill-instructions/empty.txt"), "w").write("# nothing\n")
+open(os.path.join(lab, "tests/skill-instructions/returned.txt"), "w").write(wanted + "!**Number.**\n")
 found = check(lab)
-assert ("cut", "no longer names `srs-dd/tools/srs_view.py --code`") in found, found
-assert not any(name == "kept" for name, _ in found), found       # --area is found inside `--list --area X`
+assert ("cut", "no longer names `srs-dd/spec list --code`") in found, found
+assert not any(name == "kept" for name, _ in found), found       # --area is found in the second invocation
 assert any(name == "stale" and "no procedure" in why for name, why in found), found
 assert any(name == "unlisted" and "no list" in why for name, why in found), found
 assert any(name == "empty" and "empty list" in why for name, why in found), found
-assert len(found) == 4, found
+assert ("returned", "names `**Number.**` again, which its list took out") in found, found
+assert len(found) == 5, found
 shutil.rmtree(lab)
-print("skill-instructions: a lost command, a stale list, an unlisted procedure and an empty list are each red")
+print("skill-instructions: a lost command, a phrase taken out and come back, a stale list, "
+      "an unlisted procedure and an empty list are each red")
 
 # --- Then the repository.
 found = check(".")

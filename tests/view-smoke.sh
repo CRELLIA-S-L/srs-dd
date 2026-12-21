@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 # Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License
-# srs-dd/tools/srs_view.py against a freshly installed target: every query mode,
+# srs-dd/spec against a freshly installed target: every reading of it,
 # and the self-contained page (no CDN, deterministic, no bytecode).
 set -eo pipefail
+# A bare assertion below says nothing when it fails, and this suite is long:
+# the trap names the line, so a failure is read rather than hunted for.
+trap 'echo "view-smoke: FAILED at line $LINENO" >&2' ERR
 
 # implements: FR-CI-090
 # A hook runs with GIT_INDEX_FILE and GIT_DIR pointing at the commit being
@@ -12,6 +15,7 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 
 # Its own directory: the whole suite runs in one session. The root is kept
 # because the suite spends most of its length inside the target, where the
@@ -21,21 +25,22 @@ FRAMEWORK=$(pwd)
 # The shared assertions (FR-CI-080). Sourced from tools/ because a
 # file under tests/ would be run as a suite by the self-test.
 . tools/test_lib.sh
-rm -rf /tmp/srs-view
-python3 tools/srs_init.py /tmp/srs-view --defaults --ci none >/dev/null
+rm -rf $WORK/srs-view
+python3 tools/srs_init.py $WORK/srs-view --defaults --ci none >/dev/null
 
 # srs-end: FR-CI-090
 # verifies: FR-VIEW-160, INV-SPEC-130
 # Two linked requirements, one of them the target of a refinement, and one
 # dependency across them: enough to exercise the tree, the incoming links,
 # and a graph that draws every kind of link (FR-VIEW-160).
-cat >> /tmp/srs-view/specs/10-fr-core.md <<'MD'
+cat >> $WORK/srs-view/specs/10-fr-core.md <<'MD'
 
 ### FR-CORE-020 — Second requirement & an ampersand
 
 ```yaml
 status: implemented
 verification: T
+created: 2026-01-05
 derives_from: [FR-CORE-010]
 depends_on: [FR-CORE-030]
 code: [src/app.py]
@@ -51,6 +56,7 @@ The system **shall** carry a link.
 ```yaml
 status: draft
 verification: T
+created: 2026-01-05
 refines: [FR-CORE-020]
 depends_on: [FR-CORE-010]
 ```
@@ -62,18 +68,19 @@ The system **shall** refine the second one.
 ```yaml
 status: deferred
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 ```
 
 The system **shall** stand here until the next baseline drops it.
 MD
 
-mkdir -p /tmp/srs-view/src
+mkdir -p $WORK/srs-view/src
 # srs-ignore: the annotation below is a fixture written into the target,
 # not a claim about this repository.
-printf '# implements: FR-CORE-020\n' > /tmp/srs-view/src/app.py  # srs-ignore
+printf '# implements: FR-CORE-020\n' > $WORK/srs-view/src/app.py  # srs-ignore
 
-cd /tmp/srs-view
+cd $WORK/srs-view
 # A baseline is a row in the log; the tag beside it is the optional
 # bookmark, and it is here so the tag-resolution path gets exercised too
 # (INV-SPEC-040). The tagless path is baseline-smoke's business.
@@ -120,6 +127,7 @@ text = text[:text.index('### FR-CORE-070')] + '''### FR-CORE-080 — Arrived aft
 ```yaml
 status: deferred
 verification: T
+created: 2026-01-05
 derives_from: [FR-CORE-010]
 tests: [tests/probe.sh]
 ```
@@ -137,8 +145,8 @@ mkdir -p tests && printf 'true\n' > tests/probe.sh
 # srs-ignore: written into the target, not a claim about this repository.
 printf '# implements: FR-CORE-030\n' > src/extra.py  # srs-ignore
 
-python3 srs-dd/tools/srs_view.py --list > /tmp/v-list.log
-grep -q "FR-CORE-030" /tmp/v-list.log
+./srs-dd/spec list > $WORK/v-list.log
+grep -q "FR-CORE-030" $WORK/v-list.log
 
 # srs-end: FR-VIEW-020
 # --- verifies: FR-VIEW-250 — the areas, with what each holds.
@@ -147,15 +155,15 @@ grep -q "FR-CORE-030" /tmp/v-list.log
 # and not the ones in use, which is the half a project reads to see where
 # it drew a partition and has not filled it; and `absent` is what catches
 # an --areas that delegated to --list and printed requirements instead.
-python3 srs-dd/tools/srs_view.py --areas > /tmp/v-areas.log
-grep -qE "CORE +[0-9]+" /tmp/v-areas.log
-grep -qE "SEC +0" /tmp/v-areas.log
-absent "FR-CORE-030" /tmp/v-areas.log
+./srs-dd/spec areas > $WORK/v-areas.log
+grep -qE "CORE +[0-9]+" $WORK/v-areas.log
+grep -qE "SEC +0" $WORK/v-areas.log
+absent "FR-CORE-030" $WORK/v-areas.log
 
 # The flag is one spelling; what the requirement binds is the line beside
 # the count, which prints before an answer nobody asked to filter.
-python3 srs-dd/tools/srs_view.py --coverage > /tmp/v-areas-sum.log
-grep -qE "CORE +[0-9]+" /tmp/v-areas-sum.log
+./srs-dd/spec coverage > $WORK/v-areas-sum.log
+grep -qE "CORE +[0-9]+" $WORK/v-areas-sum.log
 echo "view-smoke: the areas are named with what each holds"
 
 # srs-end: FR-VIEW-250
@@ -164,8 +172,8 @@ echo "view-smoke: the areas are named with what each holds"
 # template with no terms in it: a fixture asserting a word only the
 # glossary carries has to put one there first.
 printf '| Zarquon | A word no requirement uses |\n' >> specs/00-glossary.md
-python3 srs-dd/tools/srs_view.py --grep Zarquon > /tmp/v-prose.log
-grep -q "specs/00-glossary.md:" /tmp/v-prose.log
+./srs-dd/spec list --grep Zarquon > $WORK/v-prose.log
+grep -q "specs/00-glossary.md:" $WORK/v-prose.log
 
 # The three registers the requirement excludes, and nothing else here
 # would notice if they stopped being excluded: the matrix answers an
@@ -175,14 +183,14 @@ grep -q "specs/00-glossary.md:" /tmp/v-prose.log
 # planting asserted, so the absence below is an absence and not an empty
 # file.
 for reg in 90-traceability 91-open-issues 92-baselines; do
-    cp "specs/$reg.md" "/tmp/v-$reg.md"
+    cp "specs/$reg.md" "$WORK/v-$reg.md"
     printf '\nQuuxword appears only here.\n' >> "specs/$reg.md"
 done
 grep -q Quuxword specs/91-open-issues.md
-python3 srs-dd/tools/srs_view.py --grep Quuxword > /tmp/v-registers.log
-absent Quuxword /tmp/v-registers.log
+./srs-dd/spec list --grep Quuxword > $WORK/v-registers.log
+absent Quuxword $WORK/v-registers.log
 for reg in 90-traceability 91-open-issues 92-baselines; do
-    mv "/tmp/v-$reg.md" "specs/$reg.md"
+    mv "$WORK/v-$reg.md" "specs/$reg.md"
 done
 
 # srs-end: FR-VIEW-270
@@ -191,19 +199,24 @@ done
 # fails silently: a suppression nobody is told about reads as "the prose
 # holds nothing", a missing document reads the same, and a truncated list
 # reads as complete.
-python3 srs-dd/tools/srs_view.py --grep Zarquon --area CORE > /tmp/v-prose-f.log
-absent "specs/00-glossary.md:" /tmp/v-prose-f.log
-grep -q "prose not searched" /tmp/v-prose-f.log
+./srs-dd/spec list --grep Zarquon --area CORE > $WORK/v-prose-f.log
+absent "specs/00-glossary.md:" $WORK/v-prose-f.log
+grep -q "prose not searched" $WORK/v-prose-f.log
 # Asking about a file is the same statement, and it is the one of the five
 # a later reader would most plausibly not count as a filter.
-python3 srs-dd/tools/srs_view.py --grep Zarquon --code src/app.py > /tmp/v-prose-p.log
-absent "specs/00-glossary.md:" /tmp/v-prose-p.log
-grep -q "prose not searched" /tmp/v-prose-p.log
+./srs-dd/spec list --grep Zarquon --code src/app.py > $WORK/v-prose-p.log
+absent "specs/00-glossary.md:" $WORK/v-prose-p.log
+grep -q "prose not searched" $WORK/v-prose-p.log
 
-mv specs/02-overview.md /tmp/v-overview.md
-python3 srs-dd/tools/srs_view.py --grep Zarquon > /tmp/v-prose-m.log
-grep -q "the project has no 02-overview.md" /tmp/v-prose-m.log
-mv /tmp/v-overview.md specs/02-overview.md
+mv specs/02-overview.md $WORK/v-overview.md
+./srs-dd/spec list --grep Zarquon > $WORK/v-prose-m.log
+grep -q "the project has no 02-overview.md" $WORK/v-prose-m.log
+# A project owes a constitution only where it has principles of its own, and
+# the framework ships none, so the one it does not have is not something it
+# lacks. The run above names every document missing in one list, which is
+# where a file wrongly expected would show.
+absent "constitution.md" $WORK/v-prose-m.log
+mv $WORK/v-overview.md specs/02-overview.md
 
 python3 - <<'PY2'
 with open('specs/03-notes.md', 'w', encoding='utf-8') as handle:
@@ -211,8 +224,8 @@ with open('specs/03-notes.md', 'w', encoding='utf-8') as handle:
     for n in range(60):
         handle.write('Zarquon line %d.\n' % n)
 PY2
-python3 srs-dd/tools/srs_view.py --grep Zarquon > /tmp/v-prose-c.log
-grep -q "more line(s) in the prose are not shown" /tmp/v-prose-c.log
+./srs-dd/spec list --grep Zarquon > $WORK/v-prose-c.log
+grep -q "more line(s) in the prose are not shown" $WORK/v-prose-c.log
 rm -f specs/03-notes.md
 
 # srs-end: FR-VIEW-280
@@ -221,39 +234,39 @@ rm -f specs/03-notes.md
 # addition rather than instead, because a needle can be a path and a word
 # at once and a hint that replaced the answer would drop the one asked for.
 printf '# implements: FR-CORE-020\n' > src/pathprobe.py  # srs-ignore
-python3 srs-dd/tools/srs_view.py --grep src/pathprobe.py > /tmp/v-path.log
-grep -q -- "--code src/pathprobe.py" /tmp/v-path.log
-python3 srs-dd/tools/srs_view.py --grep Zarquon > /tmp/v-path2.log
-grep -q "specs/00-glossary.md:" /tmp/v-path2.log
+./srs-dd/spec list --grep src/pathprobe.py > $WORK/v-path.log
+grep -q -- "--code src/pathprobe.py" $WORK/v-path.log
+./srs-dd/spec list --grep Zarquon > $WORK/v-path2.log
+grep -q "specs/00-glossary.md:" $WORK/v-path2.log
 # An index of decisions is commonly named README.md, and it is not the
 # standard: the exclusions are whole paths, so only the one at the top of
 # specs/ is skipped.
 # The same word goes into both, so the two halves tell them apart.
 printf 'Decisions about Zarquon.\n' > specs/adr/README.md
 printf '\nThe standard does not discuss Zarquon.\n' >> srs-dd/standard.md
-python3 srs-dd/tools/srs_view.py --grep Zarquon > /tmp/v-adr.log
-grep -q "specs/adr/README.md:" /tmp/v-adr.log
-absent "srs-dd/standard.md:[0-9]" /tmp/v-adr.log
+./srs-dd/spec list --grep Zarquon > $WORK/v-adr.log
+grep -q "specs/adr/README.md:" $WORK/v-adr.log
+absent "srs-dd/standard.md:[0-9]" $WORK/v-adr.log
 rm -f specs/adr/README.md
 # And not for a name the project does not carry. Run from somewhere else
 # in the tree, the hint used to fire on whatever file happened to sit in
 # the reader's working directory, sending them to a mode with nothing to
 # answer. The viewer finds its own root, so it works from anywhere.
-rm -rf /tmp/srs-view-elsewhere
-mkdir -p /tmp/srs-view-elsewhere
-: > /tmp/srs-view-elsewhere/decoy.md
-(cd /tmp/srs-view-elsewhere \
- && python3 /tmp/srs-view/srs-dd/tools/srs_view.py --grep decoy.md) > /tmp/v-path3.log
-absent "--code decoy.md" /tmp/v-path3.log
+rm -rf $WORK/srs-view-elsewhere
+mkdir -p $WORK/srs-view-elsewhere
+: > $WORK/srs-view-elsewhere/decoy.md
+(cd $WORK/srs-view-elsewhere \
+ && $WORK/srs-view/srs-dd/spec list --grep decoy.md) > $WORK/v-path3.log
+absent "--code decoy.md" $WORK/v-path3.log
 # Nor spelled in full from here: joining an absolute path onto the root
 # drops the root, so that route reached outside the project as well.
-python3 srs-dd/tools/srs_view.py --grep /tmp/srs-view-elsewhere/decoy.md \
-    > /tmp/v-path4.log
-absent "is a path" /tmp/v-path4.log
-rm -rf /tmp/srs-view-elsewhere
+./srs-dd/spec list --grep $WORK/srs-view-elsewhere/decoy.md \
+    > $WORK/v-path4.log
+absent "is a path" $WORK/v-path4.log
+rm -rf $WORK/srs-view-elsewhere
 echo "view-smoke: a search reaches the prose and says what it left out"
-python3 srs-dd/tools/srs_view.py FR-CORE-020 > /tmp/v-card.log
-grep -q "refined by" /tmp/v-card.log
+./srs-dd/spec show FR-CORE-020 > $WORK/v-card.log
+grep -q "^  refined_by: \[FR-CORE-030" $WORK/v-card.log
 # srs-end: FR-VIEW-290
 # verifies: FR-VIEW-010
 # The whole card, not the incoming half alone (FR-VIEW-010): the metadata,
@@ -261,34 +274,263 @@ grep -q "refined by" /tmp/v-card.log
 # "refined by" asserted, print_card could have stopped printing the
 # statement and every check here stayed green. A fragment rather than the
 # sentence, because the statement is wrapped on its way out.
-grep -qE "status implemented +verification T" /tmp/v-card.log
-grep -q "carry a link" /tmp/v-card.log
-grep -qE "derives_from +-> +FR-CORE-010" /tmp/v-card.log
-grep -qE "depends_on +-> +FR-CORE-030" /tmp/v-card.log
-python3 srs-dd/tools/srs_view.py --tree FR-CORE-010 > /tmp/v-tree.log
-grep -q "FR-CORE-030" /tmp/v-tree.log
+grep -q "^  status: implemented$" $WORK/v-card.log
+grep -q "^  verification: T$" $WORK/v-card.log
+grep -q "carry a link" $WORK/v-card.log
+grep -q "^  derives_from: \[FR-CORE-010" $WORK/v-card.log
+grep -q "^  depends_on: \[FR-CORE-030" $WORK/v-card.log
+# Several identifiers in one call, which is the whole of why the statement
+# says "one or more": every card whole, in the order the call named them.
+# One call per identifier charges the context again per identifier, and the
+# funnel this reading sits in asks for the requirements behind a file.
+./srs-dd/spec show FR-CORE-020 FR-CORE-010 FR-CORE-030 > $WORK/v-cards.log
+[ "$(grep -c '^  status: ' $WORK/v-cards.log)" = 3 ] \
+    || { echo "three identifiers did not come back as three cards"; cat $WORK/v-cards.log; exit 1; }
+[ "$(grep -o '^FR-CORE-0[0-9]*' $WORK/v-cards.log | paste -sd' ' -)" = "FR-CORE-020 FR-CORE-010 FR-CORE-030" ] \
+    || { echo "the cards did not come back in the order the call named them"; cat $WORK/v-cards.log; exit 1; }
+# One statement apiece, so a loop printing the first card three times fails here.
+grep -q "carry a link" $WORK/v-cards.log
+# An unknown identifier among known ones: that one said, the rest still
+# printed, exit 1 — the code one identifier of its own already ends on.
+rc=0; ./srs-dd/spec show FR-CORE-020 FR-CORE-990 > $WORK/v-cards-bad.log 2>&1 || rc=$?
+[ "$rc" = 1 ] || { echo "an unknown identifier among known ones left exit $rc, expected 1"; cat $WORK/v-cards-bad.log; exit 1; }
+grep -q "^FR-CORE-020:$" $WORK/v-cards-bad.log
+grep -q "no requirement FR-CORE-990" $WORK/v-cards-bad.log
+echo "view-smoke: several identifiers are one call, in order, and an unknown one among them is said"
+./srs-dd/spec show --tree FR-CORE-010 > $WORK/v-tree.log
+grep -q "FR-CORE-030" $WORK/v-tree.log
 # srs-end: FR-VIEW-010
+# verifies: FR-VIEW-430
+# The same card with the expensive half left out (FR-VIEW-430): the
+# metadata, the statement and both directions of the links, and no
+# rationale. The absence is asserted over the rationale's own sentence
+# and not over the word, which stands in the fixture's prose as well.
+./srs-dd/spec show --bare FR-CORE-020 > $WORK/v-bare.log
+grep -q "^  status: implemented$" $WORK/v-bare.log
+grep -q "carry a link" $WORK/v-bare.log
+grep -q "^  derives_from: \[FR-CORE-010" $WORK/v-bare.log
+grep -q "^  refined_by: \[FR-CORE-030" $WORK/v-bare.log
+grep -q "^    - src/app.py$" $WORK/v-bare.log
+absent "Exercises the graph" $WORK/v-bare.log
+# Several identifiers, as the reading it narrows already takes them.
+./srs-dd/spec show --bare FR-CORE-020 FR-CORE-010 > $WORK/v-bare-two.log
+[ "$(grep -c '^  status: ' $WORK/v-bare-two.log)" = 2 ] \
+    || { echo "--bare over two identifiers came back as $(grep -c '^  status: ' $WORK/v-bare-two.log) records"; cat $WORK/v-bare-two.log; exit 1; }
+absent "Exercises the graph" $WORK/v-bare-two.log
+echo "view-smoke: the bare reading drops the rationale and keeps the links"
+# srs-end: FR-VIEW-430
+# verifies: FR-VIEW-440
+# The requirements its links name, printed under it and bare as well
+# (FR-VIEW-440). The fixture is built for the two ways this goes wrong: its
+# record names FR-CORE-010 over two fields and FR-CORE-030 over two more, so
+# a printer with no guard against a repeat prints five records rather than
+# three; and FR-CORE-010 names FR-CORE-080, which this record does not, so a
+# printer that walks a second level prints that one too.
+./srs-dd/spec show --linked FR-CORE-020 > $WORK/v-linked.log
+[ "$(grep -c '^  status: ' $WORK/v-linked.log)" = 3 ] \
+    || { echo "--linked came back as $(grep -c '^  status: ' $WORK/v-linked.log) records, expected 3"; cat $WORK/v-linked.log; exit 1; }
+grep -q "^FR-CORE-010:$" $WORK/v-linked.log
+grep -q "^FR-CORE-030:$" $WORK/v-linked.log
+absent "^FR-CORE-080:" $WORK/v-linked.log
+absent "Exercises the graph" $WORK/v-linked.log
+# A record named by the call and already printed as another's link keeps its
+# own links: FR-CORE-010 is what FR-CORE-020 derives from, and FR-CORE-080
+# hangs off FR-CORE-010 alone, so a loop that skips the second identifier
+# whole answers a two-identifier call with less than the same call split.
+./srs-dd/spec show --linked FR-CORE-020 FR-CORE-010 > $WORK/v-linked-both.log
+grep -q "^FR-CORE-080:$" $WORK/v-linked-both.log \
+    || { echo "a named record printed as another's link lost its own links"; cat $WORK/v-linked-both.log; exit 1; }
+[ "$(grep -c '^FR-CORE-010:$' $WORK/v-linked-both.log)" = 1 ] \
+    || { echo "the record named twice over was printed twice"; cat $WORK/v-linked-both.log; exit 1; }
+echo "view-smoke: the linked requirements come with it, one level, none twice"
+# srs-end: FR-VIEW-440
+# verifies: FR-VIEW-450, FR-VIEW-470
+# The form itself, read off an answer rather than described: the identifier
+# keys the block, every field of the record stands under it at one indent in
+# one order, a field the record carries nothing for stands there with the
+# sign for absence, nothing is padded to a width, and a value that spans
+# lines is a block under its own name.
+./srs-dd/spec show FR-CORE-020 > $WORK/v-form.log
+python3 - <<'FORM'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+order = ["title", "status", "verification", "statement", "rationale",
+         "derives_from", "refines", "depends_on", "conflicts_with", "superseded_by",
+         "derived_by", "refined_by", "required_by", "conflicted_by", "supersedes",
+         "code", "tests", "exempt", "decisions", "created"]
+lines = open(WORK + "/v-form.log", encoding="utf-8").read().split("\n")
+assert lines[0] == "FR-CORE-020:", lines[:1]
+fields = [l[2:].split(":", 1)[0] for l in lines[1:]
+          if l.startswith("  ") and not l.startswith("    ") and ":" in l]
+# In the one order, each field once, every one of them there whether the
+# record carries it or not — this one's `tests` is an empty list in the file
+# and nothing supersedes it, and both stand in the answer as absent.
+assert fields == order, fields
+assert "  tests: N/A" in lines and "  superseded_by: N/A" in lines, lines
+# One space after the colon, nothing aligned: the column is what this drops.
+for line in lines[1:]:
+    if line.startswith("  ") and not line.startswith("    ") and ": " in line:
+        assert not line.split(": ", 1)[1].startswith(" "), line
+# A value that spans lines opens as a block under its name, indented inside it.
+first = lines.index("  statement: |")
+assert lines[first + 1].startswith("    ") and lines[first + 1].strip(), lines[first : first + 2]
+# FR-VIEW-470: what a field holds several of is a dash under the field's name.
+assert "  code:" in lines and "    - src/app.py" in lines, lines
+FORM
+# A field the record carries nothing for: asked for on its own it comes
+# back absent rather than leaving the identifier with nothing under it,
+# which is the one answer indistinguishable from output that stopped early.
+./srs-dd/spec show FR-CORE-020 --fields exempt > $WORK/v-form-absent.log
+printf 'FR-CORE-020:\n  exempt: N/A\n' > $WORK/v-form-absent.want
+diff -u $WORK/v-form-absent.want $WORK/v-form-absent.log \
+    || { echo "a field asked for and carried by nothing came back as a bare identifier"; exit 1; }
+# Asked for with the others, it is the one line in its place in the order,
+# and the sign is the same one wherever the absence is.
+./srs-dd/spec show FR-CORE-020 --fields exempt,tests,created > $WORK/v-form-absent-three.log
+printf 'FR-CORE-020:\n  tests: N/A\n  exempt: N/A\n  created: 2026-01-05\n' > $WORK/v-form-absent-three.want
+diff -u $WORK/v-form-absent-three.want $WORK/v-form-absent-three.log \
+    || { echo "a reading asked for three fields did not answer about all three"; exit 1; }
+# And the fields two readings share are the same line in both of them.
+./srs-dd/spec list --code src/app.py > $WORK/v-form-list.log
+grep -q "^  title: Second requirement & an ampersand$" $WORK/v-form-list.log \
+    || { echo "the listing does not print the title the card prints"; cat $WORK/v-form-list.log; exit 1; }
+grep -q "^  title: Second requirement & an ampersand$" $WORK/v-form.log \
+    || { echo "the card does not print the title the listing prints"; cat $WORK/v-form.log; exit 1; }
+echo "view-smoke: every reading prints a record in the one form"
+# srs-end: FR-VIEW-450, FR-VIEW-470
+# verifies: FR-VIEW-460
+# The fields are the call's to choose: named on their own they replace what
+# the reading prints by default, and named with a sign they widen or narrow
+# it. Over the listing, whose default is two fields, and over the card, which
+# is where a field the record does not hold — the places it is realized at —
+# is worth asking for.
+./srs-dd/spec list --code src/app.py --fields status > $WORK/v-fields-one.log
+grep -q "^  status: implemented$" $WORK/v-fields-one.log \
+    || { echo "--fields status did not print the status"; cat $WORK/v-fields-one.log; exit 1; }
+absent "^  title: " $WORK/v-fields-one.log
+./srs-dd/spec list --code src/app.py --fields +statement > $WORK/v-fields-more.log
+grep -q "^  title: " $WORK/v-fields-more.log && grep -q "^  statement: |$" $WORK/v-fields-more.log \
+    || { echo "--fields +statement did not widen the listing's own fields"; cat $WORK/v-fields-more.log; exit 1; }
+# Spelled with an `=`: a value opening with a hyphen is a flag to the parser,
+# and this is the one of the two signs that collides with one.
+./srs-dd/spec list --code src/app.py --fields=-status > $WORK/v-fields-less.log
+grep -q "^  title: " $WORK/v-fields-less.log || { echo "--fields -status dropped more than the status"; exit 1; }
+absent "^  status: " $WORK/v-fields-less.log
+# The region is printed beneath the annotation it marks (FR-VIEW-380), so
+# the field that holds it brings the places with it, as `--source` brought
+# `--where` when both of them were flags.
+./srs-dd/spec show FR-CORE-020 --fields source > $WORK/v-fields-source.log
+grep -q "^  where:$" $WORK/v-fields-source.log && grep -q "^      source:$" $WORK/v-fields-source.log \
+    || { echo "--fields source did not bring the places the regions stand under"; cat $WORK/v-fields-source.log; exit 1; }
+# Named in any order, printed in the one order a block keeps.
+./srs-dd/spec list --code src/app.py --fields statement,title > $WORK/v-fields-order.log
+[ "$(grep -n '^  title: ' $WORK/v-fields-order.log | head -1 | cut -d: -f1)" -lt \
+  "$(grep -n '^  statement: |' $WORK/v-fields-order.log | head -1 | cut -d: -f1)" ] \
+    || { echo "--fields printed the fields in the order the call named them"; cat $WORK/v-fields-order.log; exit 1; }
+# A field no record of its own holds: where it is realized, asked for by name.
+./srs-dd/spec show FR-CORE-020 --fields title,where > $WORK/v-fields-where.log
+grep -q "^  where:$" $WORK/v-fields-where.log && grep -q "^    - file: src/app.py$" $WORK/v-fields-where.log \
+    || { echo "--fields where did not bring the places into the card"; cat $WORK/v-fields-where.log; exit 1; }
+# A name nothing prints is refused, and the refusal names what there is —
+# the guard, not the way the fields are learned.
+rc=0; ./srs-dd/spec list --fields nonsense > $WORK/v-fields-bad.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "an unknown field left the reading with exit $rc, expected 2"; cat $WORK/v-fields-bad.log; exit 1; }
+grep -q "no field nonsense" $WORK/v-fields-bad.log && grep -q "statement" $WORK/v-fields-bad.log \
+    || { echo "the refusal does not name the field or the ones a reading prints"; cat $WORK/v-fields-bad.log; exit 1; }
+# The two spellings are not mixed: a call cannot both replace and adjust.
+rc=0; ./srs-dd/spec list --fields=title,+code > $WORK/v-fields-mixed.log 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "a mixed --fields left the reading with exit $rc, expected 2"; cat $WORK/v-fields-mixed.log; exit 1; }
+grep -q "not both" $WORK/v-fields-mixed.log \
+    || { echo "a mixed --fields was not refused for being mixed"; cat $WORK/v-fields-mixed.log; exit 1; }
+echo "view-smoke: a reading prints the fields the call names, over the ones it prints by default"
+# srs-end: FR-VIEW-460
+# verifies: FR-VIEW-540
+# One field of one record, answered as a value rather than as a card: a
+# caller that means to write the value back parses nothing, and what this
+# reading answers is what the write takes.
+./srs-dd/spec show FR-CORE-020 --value status > $WORK/v-value.log
+[ "$(cat $WORK/v-value.log)" = "implemented" ] \
+    || { echo "--value status did not answer the status alone"; cat $WORK/v-value.log; exit 1; }
+# A list in the form the write takes: comma-separated, without the brackets
+# a card prints around one.
+./srs-dd/spec show FR-CORE-020 --value derives_from > $WORK/v-value-list.log
+[ "$(cat $WORK/v-value-list.log)" = "FR-CORE-010" ] \
+    || { echo "--value derives_from did not answer the link alone"; cat $WORK/v-value-list.log; exit 1; }
+absent "\[" $WORK/v-value-list.log
+# A field the record carries nothing for is nothing, rather than the sign a
+# card prints: this answer is handed to a write, which would store the word.
+./srs-dd/spec show FR-CORE-020 --value exempt > $WORK/v-value-absent.log
+[ ! -s $WORK/v-value-absent.log ] \
+    || { echo "--value answered a field the record carries nothing for"; cat $WORK/v-value-absent.log; exit 1; }
+# One field to a call: two values in plain text cannot be told apart.
+rc=0; ./srs-dd/spec show FR-CORE-020 --value status,title > $WORK/v-value-two.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value naming two fields left the reading with exit $rc, expected 2"; cat $WORK/v-value-two.log; exit 1; }
+grep -q "one field" $WORK/v-value-two.log \
+    || { echo "the refusal does not say one field to a call"; cat $WORK/v-value-two.log; exit 1; }
+# One record to a call, for the same reason.
+rc=0; ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --value status > $WORK/v-value-pair.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value over two records left the reading with exit $rc, expected 2"; cat $WORK/v-value-pair.log; exit 1; }
+# A name that is no field of that record, refused with what it carries.
+rc=0; ./srs-dd/spec show FR-CORE-020 --value nonsense > $WORK/v-value-bad.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value nonsense left the reading with exit $rc, expected 2"; cat $WORK/v-value-bad.log; exit 1; }
+grep -q "no field nonsense" $WORK/v-value-bad.log && grep -q "statement" $WORK/v-value-bad.log \
+    || { echo "the refusal does not name the field or what the record carries"; cat $WORK/v-value-bad.log; exit 1; }
+# An identifier nothing holds, refused in the word of the kind it names.
+rc=0; ./srs-dd/spec show FR-CORE-990 --value status > $WORK/v-value-none.log 2>&1 || rc=$?
+[ "$rc" = 2 ] \
+    || { echo "--value over an unknown record left the reading with exit $rc, expected 2"; cat $WORK/v-value-none.log; exit 1; }
+grep -q "no requirement FR-CORE-990" $WORK/v-value-none.log \
+    || { echo "the refusal does not name the kind the identifier names"; cat $WORK/v-value-none.log; exit 1; }
+# Read a field and write it back: the round trip the comma form exists for,
+# over a list of two and over a record of another kind, in a target of its
+# own so that nothing else in this suite reads what the write changed.
+VALUE=$WORK/srs-value
+rm -rf $VALUE
+python3 $FRAMEWORK/tools/srs_init.py $VALUE --defaults --ci none >/dev/null
+(cd $VALUE \
+  && ./srs-dd/spec set FR-CORE-010 tests=tests/one.sh,tests/two.sh >/dev/null \
+  && ./srs-dd/spec show FR-CORE-010 --value tests > $WORK/v-value-pair-read.log)
+[ "$(cat $WORK/v-value-pair-read.log)" = "tests/one.sh,tests/two.sh" ] \
+    || { echo "--value did not answer a list of two in the form the write takes"; cat $WORK/v-value-pair-read.log; exit 1; }
+(cd $VALUE && ./srs-dd/spec set FR-CORE-010 tests="$(cat $WORK/v-value-pair-read.log)" >/dev/null \
+  && ./srs-dd/spec show FR-CORE-010 --value tests > $WORK/v-value-round.log)
+[ "$(cat $WORK/v-value-round.log)" = "tests/one.sh,tests/two.sh" ] \
+    || { echo "writing back what the reading answered changed the field"; cat $WORK/v-value-round.log; exit 1; }
+# Every kind of record, because the record is resolved the way a card
+# resolves one: a question, written into that target and read by its number.
+(cd $VALUE && printf 'Whether this is read back\n\nWhat is being asked: nothing.\n' \
+  | ./srs-dd/spec ask > $WORK/v-value-ask.log)
+ASKED=$(grep -oE 'Q-[0-9]+' $WORK/v-value-ask.log | head -1)
+[ -n "$ASKED" ] || { echo "no question was written for this reading"; cat $WORK/v-value-ask.log; exit 1; }
+(cd $VALUE && ./srs-dd/spec show $ASKED --value title > $WORK/v-value-question.log)
+[ "$(cat $WORK/v-value-question.log)" = "Whether this is read back" ] \
+    || { echo "--value did not answer a field of a question"; cat $WORK/v-value-question.log; exit 1; }
+echo "view-smoke: one field of one record is answered as its value"
+# srs-end: FR-VIEW-540
 # verifies: FR-VIEW-030
 # And the opposite direction under the upward flag (FR-VIEW-030). Only the
 # downward walk was asserted, so `--up` could have printed the same tree, or
 # nothing, without this suite noticing.
-python3 srs-dd/tools/srs_view.py --tree FR-CORE-020 --up > /tmp/v-up.log
-grep -q "FR-CORE-010" /tmp/v-up.log
-absent "FR-CORE-030" /tmp/v-up.log
-python3 srs-dd/tools/srs_view.py --code src/app.py --list > /tmp/v-code.log
-grep -q "FR-CORE-020" /tmp/v-code.log
+./srs-dd/spec show --tree FR-CORE-020 --up > $WORK/v-up.log
+grep -q "FR-CORE-010" $WORK/v-up.log
+absent "FR-CORE-030" $WORK/v-up.log
+./srs-dd/spec list --code src/app.py > $WORK/v-code.log
+grep -q "FR-CORE-020" $WORK/v-code.log
 # A directory as well as a file (FR-VIEW-020): the statement offers both and
 # only the file was ever passed.
-python3 srs-dd/tools/srs_view.py --code src --list > /tmp/v-dir.log
-grep -q "FR-CORE-020" /tmp/v-dir.log
+./srs-dd/spec list --code src > $WORK/v-dir.log
+grep -q "FR-CORE-020" $WORK/v-dir.log
 # The other two ways the statement offers to find a requirement from a path,
 # each with its own file so that neither can be answered by the other. Both
 # could have been deleted from requirements_for_path while src/app.py — which
 # is listed in `code` *and* annotated — kept answering for all three.
-python3 srs-dd/tools/srs_view.py --code src/extra.py --list > /tmp/v-annot.log
-grep -q "FR-CORE-030" /tmp/v-annot.log
-python3 srs-dd/tools/srs_view.py --code tests/probe.sh --list > /tmp/v-tests.log
-grep -q "FR-CORE-080" /tmp/v-tests.log
+./srs-dd/spec list --code src/extra.py > $WORK/v-annot.log
+grep -q "FR-CORE-030" $WORK/v-annot.log
+./srs-dd/spec list --code tests/probe.sh > $WORK/v-tests.log
+grep -q "FR-CORE-080" $WORK/v-tests.log
 # srs-end: FR-VIEW-030
 # verifies: FR-VIEW-300
 # A line asks a narrower question than a file. Two annotations in one file,
@@ -297,38 +539,40 @@ grep -q "FR-CORE-080" /tmp/v-tests.log
 # in no `code` field: src/app.py is listed by FR-CORE-020, and a path mode
 # narrowed to one annotation would still answer that one from the field.
 printf '# implements: FR-CORE-020\n\n\n\n# implements: FR-CORE-030\n\n\n' > src/lines.py  # srs-ignore
-python3 srs-dd/tools/srs_view.py --code src/lines.py:2 --list > /tmp/v-line1.log
-grep -q "FR-CORE-020" /tmp/v-line1.log
-absent "FR-CORE-030" /tmp/v-line1.log
-python3 srs-dd/tools/srs_view.py --code src/lines.py:6 --list > /tmp/v-line2.log
-grep -q "FR-CORE-030" /tmp/v-line2.log
-absent "FR-CORE-020" /tmp/v-line2.log
+./srs-dd/spec list --code src/lines.py:2 > $WORK/v-line1.log
+grep -q "FR-CORE-020" $WORK/v-line1.log
+absent "FR-CORE-030" $WORK/v-line1.log
+./srs-dd/spec list --code src/lines.py:6 > $WORK/v-line2.log
+grep -q "FR-CORE-030" $WORK/v-line2.log
+absent "FR-CORE-020" $WORK/v-line2.log
 # The count beside the answer is the file's, not the line's: whoever is
 # handed one requirement is told it is one of two.
-grep -q "answers for 2 requirement" /tmp/v-line2.log
+grep -q "answers for 2 requirement" $WORK/v-line2.log
 # The wide answer did not narrow. This is the probe that reddens the day
 # somebody "simplifies" the line mode into a filter on the path mode.
-python3 srs-dd/tools/srs_view.py --code src/lines.py --list > /tmp/v-whole.log
-grep -q "FR-CORE-020" /tmp/v-whole.log
-grep -q "FR-CORE-030" /tmp/v-whole.log
+./srs-dd/spec list --code src/lines.py > $WORK/v-whole.log
+grep -q "FR-CORE-020" $WORK/v-whole.log
+grep -q "FR-CORE-030" $WORK/v-whole.log
 # A directory before the colon is not a file with lines.
-python3 srs-dd/tools/srs_view.py --code src:1 --list > /tmp/v-dirline.log
-grep -q "a line belongs to a file" /tmp/v-dirline.log
-python3 srs-dd/tools/srs_view.py --coverage > /tmp/v-cov.log
-grep -q "Realized without listed tests" /tmp/v-cov.log
+./srs-dd/spec list --code src:1 > $WORK/v-dirline.log
+grep -q "a line belongs to a file" $WORK/v-dirline.log
+./srs-dd/spec coverage > $WORK/v-cov.log
+grep -q "Realized without listed tests" $WORK/v-cov.log
 # srs-end: FR-VIEW-300
 # verifies: FR-VIEW-040
 # The fourth gap is a proportion, not a count (FR-VIEW-040): one
 # unreferenced file means nothing without how many there are.
-grep -qE "Code files no requirement references: [0-9]+ of [0-9]+" /tmp/v-cov.log
+grep -qE "Code files no requirement references: [0-9]+ of [0-9]+" $WORK/v-cov.log
 # And a cancelled requirement does not count as referencing its files: the
 # checker calls such a file unclaimed (FR-CHK-210), and the two tools
 # describing one file differently in one tree is worse than either answer.
 python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re
-before = open('/tmp/v-cov.log', encoding='utf-8').read()
+before = open(WORK + '/v-cov.log', encoding='utf-8').read()
 n = int(re.search(r'Code files no requirement references: (\d+) of', before).group(1))
-open('/tmp/v-cov-before', 'w').write(str(n))
+open(WORK + '/v-cov-before', 'w').write(str(n))
 PY2
 cat >> specs/10-fr-core.md <<'MD'
 
@@ -337,6 +581,7 @@ cat >> specs/10-fr-core.md <<'MD'
 ```yaml
 status: withdrawn
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/dropped.py]
 ```
@@ -344,11 +589,13 @@ code: [src/dropped.py]
 The system **shall** have done something dropped.
 MD
 printf 'print("left behind")\n' > src/dropped.py
-python3 srs-dd/tools/srs_view.py --coverage > /tmp/v-cov2.log
+./srs-dd/spec coverage > $WORK/v-cov2.log
 python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re
-n_before = int(open('/tmp/v-cov-before').read())
-after = open('/tmp/v-cov2.log', encoding='utf-8').read()
+n_before = int(open(WORK + '/v-cov-before').read())
+after = open(WORK + '/v-cov2.log', encoding='utf-8').read()
 found = re.search(r'Code files no requirement references: (\d+) of (\d+)', after)
 n_after, total = int(found.group(1)), int(found.group(2))
 assert n_after == n_before + 1, (
@@ -361,9 +608,9 @@ PY2
 # `withdrawn` — the checker accepts it with no `superseded_by`, and the page
 # still carries it, under that status. The half of the invariant a suite can
 # hold; that nobody deletes one instead is the other half, read in review.
-python3 srs-dd/tools/srs_check.py --no-write > /tmp/v-withdrawn.log 2>&1 \
-    || { echo "FAIL INV-SPEC-050 — the checker refused a withdrawn requirement"; cat /tmp/v-withdrawn.log; exit 1; }
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+srs-dd/spec check --no-write > $WORK/v-withdrawn.log 2>&1 \
+    || { echo "FAIL INV-SPEC-050 — the checker refused a withdrawn requirement"; cat $WORK/v-withdrawn.log; exit 1; }
+./srs-dd/spec page >/dev/null
 grep -q '<article id="FR-CORE-090" data-id="FR-CORE-090" data-status="withdrawn"' .srs-site/index.html \
     || { echo "FAIL INV-SPEC-050 — the page does not keep the withdrawn requirement as withdrawn"; exit 1; }
 # Put the fixture back: everything below reads a specification of four.
@@ -391,6 +638,7 @@ cat >> specs/10-fr-core.md <<'MD'
 ```yaml
 status: draft
 verification: T
+created: 2026-01-05
 code: [src/app.py]
 ```
 
@@ -401,15 +649,18 @@ The system **shall** have been written before anyone said it should.
 ```yaml
 status: implemented
 verification: T
+created: 2026-01-05
 depends_on: [FR-CORE-091]
 code: [src/app.py]
 ```
 
 The system **shall** stand on a requirement nobody approved.
 MD
-python3 srs-dd/tools/srs_view.py --coverage > /tmp/v-cov3.log
+./srs-dd/spec coverage > $WORK/v-cov3.log
 python3 - <<'PY2'
-log = open('/tmp/v-cov3.log', encoding='utf-8').read()
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+log = open(WORK + '/v-cov3.log', encoding='utf-8').read()
 for heading, entry in (
         ('Draft with code — implementation ahead of approval', 'FR-CORE-091'),
         ('Realized but resting on a draft', 'FR-CORE-092')):
@@ -427,15 +678,44 @@ text = open(path, encoding='utf-8').read()
 open(path, 'w', encoding='utf-8').write(
     text[:text.index('### FR-CORE-091')].rstrip('\n') + '\n')
 PY2
-python3 srs-dd/tools/srs_view.py --diff spec/v0.0.1 > /tmp/v-diff.log
+./srs-dd/spec diff spec/v0.0.1 > $WORK/v-diff.log
 # The same baseline named by version rather than by tag (FR-VIEW-050): a
 # baseline need not have been tagged to be compared against.
-python3 srs-dd/tools/srs_view.py --diff 0.0.1 > /tmp/v-diff-version.log
-cmp <(tail -n +2 /tmp/v-diff.log) <(tail -n +2 /tmp/v-diff-version.log)
-grep -q "status .*draft -> deferred" /tmp/v-diff.log
+./srs-dd/spec diff 0.0.1 > $WORK/v-diff-version.log
+cmp <(tail -n +2 $WORK/v-diff.log) <(tail -n +2 $WORK/v-diff-version.log)
+grep -q "^  status: draft -> deferred$" $WORK/v-diff.log
 # All three lists the statement names, not the changed one alone.
-grep -q "^  + FR-CORE-080" /tmp/v-diff.log
-grep -q "^  - FR-CORE-070" /tmp/v-diff.log
+sed -n '/^added /,/^removed /p' $WORK/v-diff.log | grep -q "^FR-CORE-080:$"
+sed -n '/^removed /,/^changed /p' $WORK/v-diff.log | grep -q "^FR-CORE-070:$"
+# --- verifies: FR-VIEW-450 — the comparison answers in the one form too. A
+# --- field a call asks for and the comparison found moved stood on two lines,
+# --- once as the value the record holds now and once as the movement, and a
+# --- side the record carried nothing on read as the empty of its kind. Found
+# --- in a target project on 2026-11-09, where every reading but this one had
+# --- already been brought into the form.
+./srs-dd/spec diff 0.0.1 --fields status,conflicts_with > $WORK/v-diff-fields.log
+grep -q "^  conflicts_with: N/A -> \[FR-CORE-010\]$" $WORK/v-diff-fields.log
+absent "^  conflicts_with: \[\] -> " $WORK/v-diff-fields.log
+absent " -> —$" $WORK/v-diff-fields.log
+python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import re
+log = open(WORK + '/v-diff-fields.log', encoding='utf-8').read()
+changed = log[log.index('changed ('):]
+block, names = None, []
+for line in changed.splitlines():
+    if re.match(r'^\S+:$', line):
+        block, names = line, []
+        continue
+    found = re.match(r'^  ([a-z_]+):', line)
+    if found and block:
+        assert found.group(1) not in names, (
+            'the comparison printed %s twice under %s' % (found.group(1), block))
+        names.append(found.group(1))
+assert block, 'the comparison printed no changed record, so nothing was judged'
+PY2
+# srs-end: FR-VIEW-450
 
 # srs-end: FR-VIEW-040
 # --- verifies: FR-VIEW-050 — a statement counts as different by its words,
@@ -458,8 +738,9 @@ open(path, 'w', encoding='utf-8').write(
     head + sep + before + fence + line[:cut] + '\n' + line[cut + 1:] + nl
     + remainder + sep2 + tail)
 PY2
-python3 srs-dd/tools/srs_view.py --diff 0.0.1 > /tmp/v-diff-reflow.log
-absent "~ FR-CORE-010" /tmp/v-diff-reflow.log
+./srs-dd/spec diff 0.0.1 > $WORK/v-diff-reflow.log
+sed -n '/^changed /,$p' $WORK/v-diff-reflow.log > $WORK/v-diff-reflow-changed.log
+absent "^FR-CORE-010:" $WORK/v-diff-reflow-changed.log
 
 # And a word that actually changed is still reported.
 python3 - <<'PY2'
@@ -469,8 +750,8 @@ head, sep, rest = text.partition('### FR-CORE-010')
 open(path, 'w', encoding='utf-8').write(
     head + sep + rest.replace('**shall**', '**shall** promptly', 1))
 PY2
-python3 srs-dd/tools/srs_view.py --diff 0.0.1 > /tmp/v-diff-word.log
-grep -q "~ FR-CORE-010" /tmp/v-diff-word.log \
+./srs-dd/spec diff 0.0.1 > $WORK/v-diff-word.log
+sed -n '/^changed /,$p' $WORK/v-diff-word.log | grep -q "^FR-CORE-010:$" \
     || { echo "view-smoke: a changed word is no longer reported as a change"
          exit 1; }
 echo "view-smoke: a reflowed statement is not a change, a changed word is"
@@ -479,12 +760,14 @@ echo "view-smoke: a reflowed statement is not a change, a changed word is"
 # verifies: IF-VIEW-010
 # The model is what two suites parse — this one, and the payload-isolation
 # check that guards CON-SPEC-020 — so what it promises is asserted rather
-# than assumed: the block's own fields, where the requirement was read
-# from, and the incoming links, which exist in no source file.
-python3 srs-dd/tools/srs_view.py --json /tmp/model.json >/dev/null
+# than assumed: the block's own fields and the incoming links, which exist
+# in no source file. What it no longer promises is asserted as well.
+./srs-dd/spec model $WORK/model.json >/dev/null
 python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-model = json.load(open('/tmp/model.json'))
+model = json.load(open(WORK + '/model.json'))
 assert len(model['requirements']) == 4, model
 entry = next(e for e in model['requirements'] if e['id'] == 'FR-CORE-020')
 for field in ('status', 'verification', 'derives_from', 'depends_on',
@@ -492,8 +775,10 @@ for field in ('status', 'verification', 'derives_from', 'depends_on',
               'title'):
     assert field in entry, 'the model dropped %s' % field
 assert entry['status'] == 'implemented' and entry['code'] == ['src/app.py'], entry
-# Where it was read from, so a caller can point at it.
-assert entry['path'].endswith('10-fr-core.md') and entry['line'] > 0, entry
+# And not where it was read from: a record of this specification is reached
+# by its identifier, so the published model carries neither the file nor the
+# line. The decision below keeps its file, which is the file it is.
+assert 'path' not in entry and 'line' not in entry, entry
 # And the half no source file holds: FR-CORE-030 refines FR-CORE-020, so
 # the reverse of that link is the model's own work.
 assert ['refines', 'FR-CORE-030'] in model['incoming']['FR-CORE-020'], \
@@ -501,46 +786,76 @@ assert ['refines', 'FR-CORE-030'] in model['incoming']['FR-CORE-020'], \
 PY2
 
 # srs-end: IF-VIEW-010
+# verifies: IF-VIEW-020
+# The decisions in the published model, which is where the page and the
+# architecture layer read them from. Keyed by the identifier its heading
+# carries and not by the name of its file, which resolves nothing: a record
+# named without its identifier is the commoner shape in the field. The
+# field alone, never the prose, and a file under adr/ carrying no decision
+# heading — the template every target is installed with — is no decision.
+{ printf '# ADR-0007 — Named without its identifier\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-010\n\n'
+  printf 'FR-CORE-020 stands in the prose and is not the field.\n'
+} > specs/adr/0007-named-without-its-identifier.md
+./srs-dd/spec model $WORK/model-adr.json >/dev/null
+python3 - <<'PY3'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import json
+found = json.load(open(WORK + '/model-adr.json'))['decisions']
+entry = found['ADR-0007']
+assert entry['title'] == 'Named without its identifier', entry
+assert entry['path'] == 'specs/adr/0007-named-without-its-identifier.md', entry
+assert entry['status'] == 'accepted', entry
+assert entry['requirements'] == ['FR-CORE-010'], entry
+assert not [path for path in (e['path'] for e in found.values())
+            if path.endswith('template.md')], found
+PY3
+rm -f specs/adr/0007-named-without-its-identifier.md
+echo "view-smoke: the published model carries every decision by the identifier in its heading"
+
+# srs-end: IF-VIEW-020
 # verifies: FR-VIEW-220
 # Narrowing, which is the answer to almost every question asked of a
 # specification of any size. Every filter, not any: two of them together
 # ask for the intersection, and a union would return more than either
 # alone. Over the metadata and over the text, because both questions
 # arrive in the same breath.
-python3 srs-dd/tools/srs_view.py --list --status implemented > /tmp/v-f1.log
-grep -q "FR-CORE-020" /tmp/v-f1.log
-absent "FR-CORE-030" /tmp/v-f1.log
-python3 srs-dd/tools/srs_view.py --list --verification D > /tmp/v-f2.log
-grep -q "FR-CORE-010" /tmp/v-f2.log
-absent "FR-CORE-020" /tmp/v-f2.log
+./srs-dd/spec list --status implemented > $WORK/v-f1.log
+grep -q "FR-CORE-020" $WORK/v-f1.log
+absent "FR-CORE-030" $WORK/v-f1.log
+./srs-dd/spec list --verification D > $WORK/v-f2.log
+grep -q "FR-CORE-010" $WORK/v-f2.log
+absent "FR-CORE-020" $WORK/v-f2.log
 # Every field a requirement carries, not the two that were easiest to
 # write: the statement says metadata, and a fixture for half of it leaves
 # the other half deletable. Area and type match everything in this fixture,
 # so what proves them is that a wrong value matches nothing.
-python3 srs-dd/tools/srs_view.py --list --area CORE > /tmp/v-f2a.log
-grep -q "FR-CORE-020" /tmp/v-f2a.log
-python3 srs-dd/tools/srs_view.py --list --area NOPE > /tmp/v-f2b.log
-absent "FR-CORE-" /tmp/v-f2b.log
-python3 srs-dd/tools/srs_view.py --list --type FR > /tmp/v-f2c.log
-grep -q "FR-CORE-020" /tmp/v-f2c.log
-python3 srs-dd/tools/srs_view.py --list --type INV > /tmp/v-f2d.log
-absent "FR-CORE-" /tmp/v-f2d.log
+./srs-dd/spec list --area CORE > $WORK/v-f2a.log
+grep -q "FR-CORE-020" $WORK/v-f2a.log
+./srs-dd/spec list --area NOPE > $WORK/v-f2b.log
+absent "FR-CORE-" $WORK/v-f2b.log
+./srs-dd/spec list --type FR > $WORK/v-f2c.log
+grep -q "FR-CORE-020" $WORK/v-f2c.log
+./srs-dd/spec list --type INV > $WORK/v-f2d.log
+absent "FR-CORE-" $WORK/v-f2d.log
 # A word out of the statement, not out of the title.
-python3 srs-dd/tools/srs_view.py --list --grep "carry a link" > /tmp/v-f3.log
-grep -q "FR-CORE-020" /tmp/v-f3.log
-absent "FR-CORE-010" /tmp/v-f3.log
+./srs-dd/spec list --grep "carry a link" > $WORK/v-f3.log
+grep -q "FR-CORE-020" $WORK/v-f3.log
+absent "FR-CORE-010" $WORK/v-f3.log
 # Two at once, and the intersection is smaller than either. Each filter on
 # its own matches something; together they match nothing, which a union
 # could not produce.
-python3 srs-dd/tools/srs_view.py --list --status implemented --verification D > /tmp/v-f4.log
-absent "FR-CORE-" /tmp/v-f4.log
+./srs-dd/spec list --status implemented --verification D > $WORK/v-f4.log
+absent "FR-CORE-" $WORK/v-f4.log
 
 # srs-end: FR-VIEW-220
 # verifies: FR-VIEW-060
 # One self-contained file: content, a graph, escaping, and nothing fetched
 # over the network. The other four things the statement names are asserted
 # further down, each where its own machinery lives.
-python3 srs-dd/tools/srs_view.py --html
+./srs-dd/spec page 
 grep -q "FR-CORE-030" .srs-site/index.html
 grep -q "<svg" .srs-site/index.html
 grep -q "&amp;" .srs-site/index.html          # SVG/HTML escaping
@@ -567,16 +882,27 @@ loads = [(name, rx) for name, rx in (
 ) if re.search(rx, page)]
 assert not loads, 'FR-VIEW-060 — the page requests something over the network: %s' % [n for n, _ in loads]
 PY_NET
-test -f .srs-site/.gitignore
 
 # srs-end: FR-VIEW-060
+# verifies: INV-SPEC-140
+# --- The directory the tool chose for the page ignores itself, so nothing
+# --- has to be added to the project's own ignore list; a path the caller
+# --- named is left exactly as they named it.
+test -f .srs-site/.gitignore
+test "$(cat .srs-site/.gitignore)" = '*'
+./srs-dd/spec page named-page/index.html >/dev/null
+test -f named-page/index.html
+test ! -e named-page/.gitignore
+rm -rf named-page
+
+# srs-end: INV-SPEC-140
 # verifies: FR-VIEW-310
 # With no URL the page links relatively; told where the repository is, it
 # links there — files by path, requirements by path and line — and the
 # command line wins over the configuration, since the pipeline knows the
 # commit and the configuration names a branch.
 absent 'href="https://example.invalid' .srs-site/index.html
-python3 srs-dd/tools/srs_view.py --html --repo-url https://example.invalid/blob/abc123
+./srs-dd/spec page --repo-url https://example.invalid/blob/abc123
 grep -q 'href="https://example.invalid/blob/abc123/src/app.py"' .srs-site/index.html
 grep -qE 'href="https://example.invalid/blob/abc123/specs/10-fr-core.md#L[0-9]+"' .srs-site/index.html
 python3 - <<'PY_URL'
@@ -586,9 +912,9 @@ cfg = json.load(open(path))
 cfg['repo_url'] = 'https://example.invalid/blob/main/'
 json.dump(cfg, open(path, 'w'), indent=2)
 PY_URL
-python3 srs-dd/tools/srs_view.py --html
+./srs-dd/spec page 
 grep -q 'href="https://example.invalid/blob/main/src/app.py"' .srs-site/index.html
-python3 srs-dd/tools/srs_view.py --html --repo-url https://example.invalid/blob/abc123
+./srs-dd/spec page --repo-url https://example.invalid/blob/abc123
 grep -q 'href="https://example.invalid/blob/abc123/src/app.py"' .srs-site/index.html
 absent 'blob/main/' .srs-site/index.html
 python3 - <<'PY_URL'
@@ -598,7 +924,7 @@ cfg = json.load(open(path))
 cfg.pop('repo_url', None)
 json.dump(cfg, open(path, 'w'), indent=2)
 PY_URL
-python3 srs-dd/tools/srs_view.py --html
+./srs-dd/spec page 
 
 # srs-end: FR-VIEW-310
 # --- verifies: FR-VIEW-260 — every file that carries no requirements is offered.
@@ -612,7 +938,7 @@ python3 srs-dd/tools/srs_view.py --html
 # the target writes one here: what the page owes is every prose file it finds.
 printf '# Constitution\n\n- **Version:** 1.0.0\n\n## ART-010 — Ours\n\nSomething this project decided.\n' \
     > specs/constitution.md
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+./srs-dd/spec page >/dev/null
 python3 - <<'PY2'
 page = open('.srs-site/index.html', encoding='utf-8').read()
 listing = page[page.index('<h2>Documents</h2>'):]
@@ -630,7 +956,7 @@ PY2
 printf '# Context\n\nWhat this project sits inside.\n' > specs/03-context.md
 mkdir -p specs/archive
 printf '# Old\n\nAbsorbed.\n' > specs/archive/absorbed.md
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+./srs-dd/spec page >/dev/null
 python3 - <<'PY2'
 page = open('.srs-site/index.html', encoding='utf-8').read()
 listing = page[page.index('<h2>Documents</h2>'):]
@@ -639,7 +965,7 @@ assert '03-context.md' in listing, 'a file added to specs/ is not offered'
 assert 'absorbed.md' not in listing, 'the archive reached the list'
 PY2
 rm -f specs/03-context.md specs/archive/absorbed.md
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+./srs-dd/spec page >/dev/null
 echo "view-smoke: the page offers every file that carries no requirements"
 
 # Search and filters are two of the five things FR-VIEW-060 names, and
@@ -667,9 +993,9 @@ PY2
 # --- directories are two buttons, each card carries the key of its own, and a
 # --- file directly under specs/ keeps its plain name.
 mkdir -p specs/one specs/two
-printf '### FR-CORE-910 — In one\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe system **shall** be in one.\n' > specs/one/storage.md
-printf '### FR-CORE-920 — In two\n\n```yaml\nstatus: deferred\nverification: T\ndepends_on: [FR-CORE-910]\n```\n\nThe system **shall** be in two.\n' > specs/two/storage.md
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+printf '### FR-CORE-910 — In one\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe system **shall** be in one.\n' > specs/one/storage.md
+printf '### FR-CORE-920 — In two\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\ndepends_on: [FR-CORE-910]\n```\n\nThe system **shall** be in two.\n' > specs/two/storage.md
+./srs-dd/spec page >/dev/null
 python3 - <<'PY2'
 import re
 page = open('.srs-site/index.html', encoding='utf-8').read()
@@ -683,15 +1009,15 @@ for rid, key in (('FR-CORE-910', 'one/storage.md'), ('FR-CORE-920', 'two/storage
         '%s does not carry the key of its file' % rid
 PY2
 rm -rf specs/one specs/two
-python3 srs-dd/tools/srs_view.py --html >/dev/null
+./srs-dd/spec page >/dev/null
 echo "view-smoke: the filter by file names every file by its path under specs/"
 
 # srs-end: FR-VIEW-410
 # verifies: FR-VIEW-070
 # Deterministic output: no timestamps, so two runs must be identical.
-cp .srs-site/index.html /tmp/first.html
-python3 srs-dd/tools/srs_view.py --html >/dev/null
-cmp /tmp/first.html .srs-site/index.html
+cp .srs-site/index.html $WORK/first.html
+./srs-dd/spec page >/dev/null
+cmp $WORK/first.html .srs-site/index.html
 
 # srs-end: FR-VIEW-070
 # verifies: FR-VIEW-190
@@ -704,6 +1030,8 @@ cmp /tmp/first.html .srs-site/index.html
 # census of whatever happens to be present passes the other half without
 # meaning to.
 python3 - <<'PY2'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re
 page = open('.srs-site/index.html', encoding='utf-8').read()
 section = page[page.index('<section id="view-dash"'):]
@@ -714,7 +1042,7 @@ section = section[:section.index('</section>')]
 # was srs_init.py. The two sides are still independent — the page's census
 # is rendered by render_dashboard, this reads what load_model parsed.
 import json
-model = json.load(open('/tmp/model.json'))
+model = json.load(open(WORK + '/model.json'))
 expected = {}
 for entry in model['requirements']:
     expected[entry['status']] = expected.get(entry['status'], 0) + 1
@@ -777,7 +1105,7 @@ PY3
 git add -A
 git -c user.email=ci@example.com -c user.name=CI commit -qm second
 git tag spec/v0.0.2
-python3 srs-dd/tools/srs_view.py --html
+./srs-dd/spec page 
 
 # srs-end: FR-VIEW-200
 # verifies: FR-VIEW-090
@@ -785,7 +1113,7 @@ python3 srs-dd/tools/srs_view.py --html
 grep -q "baseline 0.0.2" .srs-site/index.html
 # The version that generated it, not any version: a fixed "srs_check " is
 # in the footer whatever number follows.
-version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); import srs_parse; print(srs_parse.__version__)")
+version=$(python3 -c "import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools'); from srs_cli.read import parse; print(parse.__version__)")
 grep -qF "srs_check $version" .srs-site/index.html \
     || { echo "FAIL FR-VIEW-090 — the page does not name the version that generated it ($version)"; exit 1; }
 
@@ -798,15 +1126,13 @@ grep -qF "srs_check $version" .srs-site/index.html \
 grep -q 'id="base-from"' .srs-site/index.html
 grep -q 'id="base-to"' .srs-site/index.html
 python3 - <<'PY2'
-import json, re, sys, importlib.util
+import json, re, sys
 # Before the import, not after: the loader writes __pycache__ as it
 # resolves the module, and the assertion below forbids leaving any in
 # the target — the same rule CONTRIBUTING states for the tools.
 sys.dont_write_bytecode = True
 sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-spec = importlib.util.spec_from_file_location('v', 'srs-dd/tools/srs_view.py')
-v = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(v)
+from srs_cli.read import view_model as v
 
 page = open('.srs-site/index.html', encoding='utf-8').read()
 data = json.loads(re.search(
@@ -851,8 +1177,8 @@ from_page = (sorted(i for i in b if i not in a),
              sorted(i for i in a if i not in b),
              sorted(i for i in set(a) & set(b)
                     if [f for f in FLAT + LIST if a[i][f] != b[i][f]]))
-ref = v.compute_diff(v.load_revision('spec/v0.0.1'),
-                     v.load_revision('spec/v0.0.2'))
+ref = v.Difference(v.Revision('spec/v0.0.1').model(),
+                   v.Revision('spec/v0.0.2').model()).data()
 from_git = (sorted(e['id'] for e in ref['added']),
             sorted(e['id'] for e in ref['removed']),
             sorted(c['entry']['id'] for c in ref['changed']))
@@ -1074,6 +1400,35 @@ assert bowed, 'no intra-lane edge bows past what is between its ends'
 assert 'Math.min(BOW_MAX' in page, 'the script lost its copy of the bow'
 PY3
 # srs-end: FR-VIEW-130
+# verifies: FR-VIEW-425
+# The link the terminal card prints, printed on the page as a link that can
+# be followed: the record is reachable from the requirement it names, and
+# that requirement is the only end the link is not written at.
+{ printf '# ADR-0003 — The page names it\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-010\n'
+} > specs/adr/0003-the-page-names-it.md
+./srs-dd/spec page >/dev/null
+python3 - <<'PY4'
+page = open('.srs-site/index.html', encoding='utf-8').read()
+
+
+def card(rid):
+    part = page[page.index('<article id="%s"' % rid):]
+    return part[:part.index('</article>')]
+
+
+named = card('FR-CORE-010')
+assert 'ADR-0003 — The page names it' in named, named
+assert '(accepted)' in named, named
+assert 'specs/adr/0003-the-page-names-it.md"' in named, named
+assert 'ADR-0003' not in card('FR-CORE-020'), card('FR-CORE-020')
+PY4
+rm -f specs/adr/0003-the-page-names-it.md
+./srs-dd/spec page >/dev/null
+echo "view-smoke: the page's card names the decisions that name the requirement, linked"
+
+# srs-end: FR-VIEW-425
 # verifies: FR-VIEW-150
 # And the reader can narrow the drawing to one requirement's surroundings
 # (FR-VIEW-150): the controls and the walk that hides the rest are there.
@@ -1096,36 +1451,36 @@ grep -q 'while (step < limit) {' .srs-site/index.html
 # that a page was written — which is FR-VIEW-060 and says nothing about
 # opening it. The recorder's name must not be a browser the standard library
 # knows, or it would substitute its own handler for the script.
-cat > /tmp/srs-open-recorder <<'SH'
+cat > $WORK/srs-open-recorder <<'SH'
 #!/bin/sh
-printf '%s' "$1" > /tmp/v-opened
+printf '%s' "$1" > "${SRS_DD_WORK:-/tmp}/v-opened"
 SH
-chmod +x /tmp/srs-open-recorder
-rm -f /tmp/v-open.html /tmp/v-opened
-BROWSER=/tmp/srs-open-recorder python3 srs-dd/tools/srs_view.py \
-    --html /tmp/v-open.html --open > /tmp/v-open.log
-grep -q 'Page written' /tmp/v-open.log
-test -s /tmp/v-open.html
-test "$(cat /tmp/v-opened)" = "file:///tmp/v-open.html"
+chmod +x $WORK/srs-open-recorder
+rm -f $WORK/v-open.html $WORK/v-opened
+BROWSER=$WORK/srs-open-recorder ./srs-dd/spec page \
+    $WORK/v-open.html --open > $WORK/v-open.log
+grep -q 'Page written' $WORK/v-open.log
+test -s $WORK/v-open.html
+test "$(cat $WORK/v-opened)" = "file://$WORK/v-open.html"
 # Without a path it renders the default one, and opens that one, so the
 # whole act is one word. The path is matched rather than compared: the
 # working directory here is reached through a symlink on macOS, and the
 # tool resolves it while the shell does not.
-rm -rf .srs-site; rm -f /tmp/v-opened
-BROWSER=/tmp/srs-open-recorder python3 srs-dd/tools/srs_view.py --open > /tmp/v-open2.log
+rm -rf .srs-site; rm -f $WORK/v-opened
+BROWSER=$WORK/srs-open-recorder ./srs-dd/spec page --open > $WORK/v-open2.log
 test -s .srs-site/index.html
-grep -qE '^file:///.*/\.srs-site/index\.html$' /tmp/v-opened
-rm -f /tmp/srs-open-recorder
+grep -qE '^file:///.*/\.srs-site/index\.html$' $WORK/v-opened
+rm -f $WORK/srs-open-recorder
 
 # A checkout without history — what CI gives by default — must not invent
 # baselines out of the one commit it has. The log still names them, so the
 # page says they could not be read rather than showing six identical
 # snapshots that agree nothing ever changed.
-rm -rf /tmp/srs-view-shallow
-git clone --quiet --depth 1 --no-tags "file:///tmp/srs-view" /tmp/srs-view-shallow
+rm -rf $WORK/srs-view-shallow
+git clone --quiet --depth 1 --no-tags "file://$WORK/srs-view" $WORK/srs-view-shallow
 (
-  cd /tmp/srs-view-shallow
-  python3 srs-dd/tools/srs_view.py --html shallow/index.html >/dev/null
+  cd $WORK/srs-view-shallow
+  ./srs-dd/spec page shallow/index.html >/dev/null
   grep -q 'baselines are recorded' shallow/index.html
   grep -q 'fetch-depth: 0' shallow/index.html
   # No picker, and no snapshot data to compare with.
@@ -1136,10 +1491,10 @@ git clone --quiet --depth 1 --no-tags "file:///tmp/srs-view" /tmp/srs-view-shall
   grep -q 'baseline 0.0.2' shallow/index.html
   python3 - <<'PY0'
 import sys; sys.dont_write_bytecode = True; sys.path.insert(0, 'tools'); sys.path.insert(0, 'srs-dd/tools')
-import srs_view_model
-assert srs_view_model.logged_baselines() == ['0.0.1', '0.0.2'], 'the log still reads'
-assert all(srs_view_model.baseline_revision(v) is None
-           for v in srs_view_model.logged_baselines()), \
+from srs_cli.read.view_model import Baselines
+assert Baselines().logged() == ['0.0.1', '0.0.2'], 'the log still reads'
+assert all(Baselines().revision(v) is None
+           for v in Baselines().logged()), \
     'a shallow checkout cannot locate a baseline, and must not claim to'
 PY0
 )
@@ -1148,16 +1503,17 @@ PY0
 # (FR-VIEW-040 names requirements). Its own target: the fixture above has
 # turned every draft into a deferred by the time --coverage runs, so there
 # is nothing left there to rest on.
-rm -rf /tmp/srs-view-resting
-python3 "$FRAMEWORK/tools/srs_init.py" /tmp/srs-view-resting \
+rm -rf $WORK/srs-view-resting
+python3 "$FRAMEWORK/tools/srs_init.py" $WORK/srs-view-resting \
     --defaults --ci none >/dev/null
-cat >> /tmp/srs-view-resting/specs/10-fr-core.md <<'MD'
+cat >> $WORK/srs-view-resting/specs/10-fr-core.md <<'MD'
 
 ### FR-CORE-040 — Rests on two drafts at once
 
 ```yaml
 status: implemented
 verification: I
+created: 2026-01-05
 derives_from: [FR-CORE-050]
 depends_on: [FR-CORE-060]
 code: [src/app.py]
@@ -1170,6 +1526,7 @@ The system **shall** rest on two drafts at once.
 ```yaml
 status: draft
 verification: I
+created: 2026-01-05
 ```
 
 The system **shall** stand in for an unapproved parent.
@@ -1179,24 +1536,28 @@ The system **shall** stand in for an unapproved parent.
 ```yaml
 status: draft
 verification: I
+created: 2026-01-05
 code: [src/ahead.py]
 ```
 
 The system **shall** stand in for an unapproved dependency.
 MD
 (
-  cd /tmp/srs-view-resting
+  cd $WORK/srs-view-resting
   mkdir -p src && printf 'x\n' > src/app.py && printf 'y\n' > src/ahead.py
-  python3 srs-dd/tools/srs_view.py --coverage > /tmp/v-resting.log
+  ./srs-dd/spec coverage > $WORK/v-resting.log
   # One requirement, both of its links. Counting the lines said two.
-  grep -q "^Realized but resting on a draft: 1$" /tmp/v-resting.log
-  grep -q "FR-CORE-040 *derives_from FR-CORE-050" /tmp/v-resting.log
-  grep -q "FR-CORE-040 *depends_on FR-CORE-060" /tmp/v-resting.log
+  grep -q "^Realized but resting on a draft: 1$" $WORK/v-resting.log
+  sed -n '/^Realized but resting on a draft:/,/^Code files/p' $WORK/v-resting.log > $WORK/v-resting-gap.log
+  grep -q "^  derives_from: \[FR-CORE-050\]  # FR-CORE-050 draft$" $WORK/v-resting-gap.log
+  grep -q "^  depends_on: \[FR-CORE-060\]  # FR-CORE-060 draft$" $WORK/v-resting-gap.log
+  # One block for the requirement, not one per link it rests on.
+  [ "$(grep -c "^FR-CORE-040:$" $WORK/v-resting-gap.log)" = 1 ]
   # This target is also the only one where the second and third gaps have
   # anything in them: the main fixture turns every draft into a deferred
   # before the page is rendered, so there the two are checked by their
   # headings alone and could be emitted empty without failing (FR-VIEW-200).
-  python3 srs-dd/tools/srs_view.py --html >/dev/null
+  ./srs-dd/spec page >/dev/null
   python3 - <<'PY3'
 page = open('.srs-site/index.html', encoding='utf-8').read()
 sec = page[page.index('<section id="view-dash"'):]
@@ -1220,16 +1581,17 @@ PY3
 # own specification has no cancelled requirement either, so the section
 # would render empty wherever else it were asked for. Three kinds in one
 # go, because a section built from one of them reads as done.
-rm -rf /tmp/srs-view-outlived
-python3 "$FRAMEWORK/tools/srs_init.py" /tmp/srs-view-outlived \
+rm -rf $WORK/srs-view-outlived
+python3 "$FRAMEWORK/tools/srs_init.py" $WORK/srs-view-outlived \
     --defaults --ci none >/dev/null
-cat >> /tmp/srs-view-outlived/specs/10-fr-core.md <<'MD'
+cat >> $WORK/srs-view-outlived/specs/10-fr-core.md <<'MD'
 
 ### FR-CORE-070 — Withdrawn, and its file stayed
 
 ```yaml
 status: withdrawn
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-010]
 code: [src/dropped.py]
 ```
@@ -1241,6 +1603,7 @@ The system **shall** have done something dropped.
 ```yaml
 status: implemented
 verification: I
+created: 2026-01-05
 depends_on: [FR-CORE-070]
 code: [src/live.py]
 ```
@@ -1248,11 +1611,11 @@ code: [src/live.py]
 The system **shall** stand on what was withdrawn.
 MD
 (
-  cd /tmp/srs-view-outlived
+  cd $WORK/srs-view-outlived
   mkdir -p src && printf 'x\n' > src/dropped.py
   # srs-ignore: fixtures written into the target, not claims about this repo
   printf '# implements: FR-CORE-080\n# implements: FR-CORE-070\n' > src/live.py  # srs-ignore
-  python3 srs-dd/tools/srs_view.py --html >/dev/null
+  ./srs-dd/spec page >/dev/null
   python3 - <<'PY3'
 page = open('.srs-site/index.html', encoding='utf-8').read()
 sec = page[page.index('<section id="view-dash"'):]
@@ -1276,12 +1639,12 @@ PY3
 
 # The baseline row is printed ready to paste, and names the previous
 # baseline it was computed against.
-python3 srs-dd/tools/srs_view.py --baseline 0.0.3 --date 2026-01-02 > /tmp/v-row.log
-grep -q '^| 0.0.3 | 2026-01-02 | `spec/v0.0.3` |' /tmp/v-row.log
+./srs-dd/spec baseline 0.0.3 --row --date 2026-01-02 > $WORK/v-row.log
+grep -q '^| 0.0.3 | 2026-01-02 | `spec/v0.0.3` |' $WORK/v-row.log
 # It names the baseline it was computed against — whether anything
 # changed since it or not.
-grep -q '0.0.2' /tmp/v-row.log
-grep -q 'requirements' /tmp/v-row.log
+grep -q '0.0.2' $WORK/v-row.log
+grep -q 'requirements' $WORK/v-row.log
 
 # No two functions in the page's script share a name. One declared inside
 # a block is also assigned to the enclosing function's binding of the same
@@ -1354,22 +1717,22 @@ test -z "$(find . -name __pycache__)" \
 # could have started regenerating the matrix, as the checker does, and every
 # suite here would have stayed green. Every mode, because only some of them
 # have any reason to touch a file at all.
-find specs -type f | sort | xargs cksum > /tmp/v-specs-before
-for mode in "--list" "FR-CORE-010" "--tree FR-CORE-010" "--up FR-CORE-020" \
-            "--code src/app.py" "--coverage" "--diff spec/v0.0.1" \
-            "--baseline 9.9.9 --date 2026-01-01" "--json /tmp/v-nowrite.json" \
-            "--html /tmp/v-nowrite.html" "--grep shall" "--areas" \
-            "--cite FR-CORE-010" "--vocabulary" "--list --statements" \
-            "FR-CORE-010 --where" "FR-CORE-010 --where --source" \
-            "--svg /tmp/v-nowrite.svg"; do
+find specs -type f | sort | xargs cksum > $WORK/v-specs-before
+for mode in "list" "show FR-CORE-010" "show --tree FR-CORE-010" "show FR-CORE-020 --tree --up" \
+            "list --code src/app.py" "coverage" "diff spec/v0.0.1" \
+            "baseline 9.9.9 --row --date 2026-01-01" "model $WORK/v-nowrite.json" \
+            "page $WORK/v-nowrite.html" "list --grep shall" "areas" \
+            "cite FR-CORE-010" "vocabulary" "list --statements" \
+            "show FR-CORE-010 --where" "show FR-CORE-010 --source" \
+            "graph $WORK/v-nowrite.svg"; do
     # Word splitting is the point — each entry is a whole invocation. Errors
     # are not swallowed: a mode that fails writes nothing, so tolerating it
     # would leave this comparison passing for exactly the mode that broke.
     # shellcheck disable=SC2086
-    python3 srs-dd/tools/srs_view.py $mode >/dev/null 2>&1
+    ./srs-dd/spec $mode >/dev/null 2>&1
 done
-find specs -type f | sort | xargs cksum > /tmp/v-specs-after
-diff /tmp/v-specs-before /tmp/v-specs-after \
+find specs -type f | sort | xargs cksum > $WORK/v-specs-after
+diff $WORK/v-specs-before $WORK/v-specs-after \
     || { echo "the viewer modified specs/"; exit 1; }
 # And the bytecode half over the same runs: the check above this block ran
 # before most of them.
@@ -1383,11 +1746,11 @@ test -z "$(find . -name __pycache__)" \
 # --- nothing here knows; dropping them published a model that was not the
 # --- block's fields, and the register beside specs/ reads requirements
 # --- through this and nothing else.
-UNK=/tmp/srs-view-unknown
+UNK=$WORK/srs-view-unknown
 rm -rf "$UNK"; mkdir -p "$UNK/srs-dd/tools" "$UNK/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$UNK/srs-dd/tools/"
-printf '{"areas": ["CORE"], "rules": {"unknown-key": "off"}}\n' \
+engine_into "$UNK/srs-dd/tools"
+command_into "$UNK/srs-dd"
+printf '{"areas": {"CORE": {}}, "rules": {"unknown-key": "off"}}\n' \
     > "$UNK/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — X\n\n'
   printf '```yaml\nstatus: deferred\nverification: T\nderives_from: []\n'
@@ -1395,13 +1758,15 @@ printf '{"areas": ["CORE"], "rules": {"unknown-key": "off"}}\n' \
   printf 'tests: []\ncreated: 2026-08-21\n```\n\n'
   printf 'The system **shall** act.\n'
 } > "$UNK/specs/10-fr-core.md"
-( cd "$UNK" && python3 srs-dd/tools/srs_view.py --json ) > /tmp/unknown-key.json 2>/dev/null
+( cd "$UNK" && ./srs-dd/spec model ) > $WORK/unknown-key.json 2>/dev/null
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import json
-r = json.load(open('/tmp/unknown-key.json'))['requirements'][0]
+r = json.load(open(WORK + '/unknown-key.json'))['requirements'][0]
 assert r.get('created') == '2026-08-21', \
     'a key the viewer does not know was dropped from the published model'
-assert r['path'] == 'specs/10-fr-core.md' and r['title'] == 'X', \
+assert r['title'] == 'X', \
     'a block key overwrote a field computed from the heading'
 PY
 echo "view-smoke: an unknown block key reaches the published model"
@@ -1412,11 +1777,11 @@ echo "view-smoke: an unknown block key reaches the published model"
 # --- for character, and a lab whose statuses are known is the only place
 # --- that can be done. A cancelled requirement is here because the status
 # --- is in the citation for the plan that names one.
-CITE=/tmp/srs-view-cite
+CITE=$WORK/srs-view-cite
 rm -rf "$CITE"; mkdir -p "$CITE/srs-dd/tools" "$CITE/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$CITE/srs-dd/tools/"
-printf '{"areas": ["CORE"]}\n' > "$CITE/specs/srs-config.json"
+engine_into "$CITE/srs-dd/tools"
+command_into "$CITE/srs-dd"
+printf '{"areas": {"CORE": {}}}\n' > "$CITE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — A live one\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/a.py]\n'
@@ -1430,13 +1795,13 @@ printf '{"areas": ["CORE"]}\n' > "$CITE/specs/srs-config.json"
   printf 'The system **shall** have acted.\n'
 } > "$CITE/specs/10-fr-core.md"
 
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --cite FR-CORE-010 FR-CORE-020 ) \
-    > /tmp/srs-cite.out
-cat > /tmp/srs-cite.want <<'WANT'
-FR-CORE-010 — A live one (specs/10-fr-core.md, implemented)
-FR-CORE-020 — A cancelled one (specs/10-fr-core.md, superseded)
+( cd "$CITE" && ./srs-dd/spec cite FR-CORE-010 FR-CORE-020 ) \
+    > $WORK/srs-cite.out
+cat > $WORK/srs-cite.want <<'WANT'
+FR-CORE-010 — A live one (implemented)
+FR-CORE-020 — A cancelled one (superseded)
 WANT
-diff -u /tmp/srs-cite.want /tmp/srs-cite.out \
+diff -u $WORK/srs-cite.want $WORK/srs-cite.out \
     || { echo "--cite printed something other than the form AGENTS.md asks"
          echo "for, or did not keep the order of its arguments"; exit 1; }
 echo "view-smoke: --cite prints both requirements ready to paste"
@@ -1445,35 +1810,37 @@ echo "view-smoke: --cite prints both requirements ready to paste"
 # requirement view refuses it: a line on stderr and a non-zero exit, so that
 # a plan built from a citation cannot be built from a silent blank.
 rc=0
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --cite FR-CORE-010 FR-CORE-990 ) \
-    > /tmp/srs-cite-bad.out 2>/tmp/srs-cite-bad.err || rc=$?
+( cd "$CITE" && ./srs-dd/spec cite FR-CORE-010 FR-CORE-990 ) \
+    > $WORK/srs-cite-bad.out 2>$WORK/srs-cite-bad.err || rc=$?
 [ "$rc" = 1 ] \
     || { echo "an unknown identifier left --cite with exit $rc"; exit 1; }
-grep -q "no requirement FR-CORE-990" /tmp/srs-cite-bad.err \
+grep -q "no requirement FR-CORE-990" $WORK/srs-cite-bad.err \
     || { echo "--cite said nothing about what it could not resolve"; exit 1; }
-grep -q "FR-CORE-010 — A live one" /tmp/srs-cite-bad.out \
+grep -q "FR-CORE-010 — A live one" $WORK/srs-cite-bad.out \
     || { echo "--cite dropped the requirements it could resolve"; exit 1; }
 echo "view-smoke: --cite refuses an identifier the specification does not carry"
 
 # srs-end: FR-VIEW-240
-# --- verifies: FR-VIEW-320 — a listed requirement is named where it is
-# --- written: identifier, status, title, file on one line, in that order,
-# --- the path alone and never the line.
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --list ) > /tmp/srs-list-file.out
-grep -qE "^FR-CORE-010 +implemented +A live one +specs/10-fr-core.md$" \
-    /tmp/srs-list-file.out \
-    || { echo "--list did not print the file after the title"; cat /tmp/srs-list-file.out; exit 1; }
-grep -q "10-fr-core.md:" /tmp/srs-list-file.out \
-    && { echo "--list printed a line number, which a citation leaves out"; exit 1; }
-echo "view-smoke: --list names the file a requirement is written in"
+# --- verifies: FR-VIEW-320 — a listed requirement is named by what a reader
+# --- chooses it by: the identifier keying its block, its status and its
+# --- title, and not the file it is written in.
+( cd "$CITE" && ./srs-dd/spec list ) > $WORK/srs-list-file.out
+grep -q "^FR-CORE-010:$" $WORK/srs-list-file.out \
+    || { echo "--list did not key the block by the identifier"; cat $WORK/srs-list-file.out; exit 1; }
+grep -q "^  status: implemented$" $WORK/srs-list-file.out \
+    || { echo "--list printed no status for the requirement"; cat $WORK/srs-list-file.out; exit 1; }
+grep -q "^  title: A live one$" $WORK/srs-list-file.out \
+    || { echo "--list printed no title for the requirement"; cat $WORK/srs-list-file.out; exit 1; }
+absent "10-fr-core" $WORK/srs-list-file.out
+echo "view-smoke: --list names a requirement by its identifier, status and title, and not by its file"
 
 # srs-end: FR-VIEW-320
 # --- verifies: FR-VIEW-350 — a listing carries the statement of each
 # --- requirement when asked, beneath its line, and never the rationale.
 # --- Its own lab: one requirement with a rationale, so that its absence
-# --- can be asserted, and one with no statement at all, so that the flag
-# --- prints nothing beneath a line it has nothing to print.
-STMT=/tmp/srs-view-stmt
+# --- can be asserted, and one with no statement at all, so that the field
+# --- asked for comes back absent rather than not at all.
+STMT=$WORK/srs-view-stmt
 rm -rf "$STMT"; cp -R "$CITE" "$STMT"; rm -rf "$STMT/specs/adr"
 { printf '\n### FR-CORE-030 — One with a rationale\n\n'
   printf '```yaml\nstatus: deferred\nverification: I\nderives_from: []\n'
@@ -1482,51 +1849,63 @@ rm -rf "$STMT"; cp -R "$CITE" "$STMT"; rm -rf "$STMT/specs/adr"
   printf 'When asked, the system **shall** answer with one sentence that is long enough to be wrapped by the viewer onto a second line.\n\n'
   printf '**Rationale.** Never printed in a list.\n\n'
   printf '### FR-CORE-040 — One with no statement\n\n'
-  printf '```yaml\nstatus: draft\nverification: I\n```\n'
+  printf '```yaml\nstatus: draft\nverification: I\ncreated: 2026-01-05\n```\n'
 } >> "$STMT/specs/10-fr-core.md"
 mkdir -p "$STMT/src"
 # srs-ignore: a fixture written into the lab, not a claim about this repository.
 printf '# implements: FR-CORE-010\n' > "$STMT/src/a.py"  # srs-ignore
 
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --list --statements ) > /tmp/srs-stmt.out
-cat > /tmp/srs-stmt.want <<'WANT'
-FR-CORE-010     implemented  A live one  specs/10-fr-core.md
+( cd "$STMT" && ./srs-dd/spec list --statements ) > $WORK/srs-stmt.out
+cat > $WORK/srs-stmt.want <<'WANT'
+FR-CORE-010:
+  title: A live one
+  status: implemented
+  statement: |
     The system **shall** act.
-FR-CORE-020     superseded   A cancelled one  specs/10-fr-core.md
+FR-CORE-020:
+  title: A cancelled one
+  status: superseded
+  statement: |
     The system **shall** have acted.
-FR-CORE-030     deferred     One with a rationale  specs/10-fr-core.md
+FR-CORE-030:
+  title: One with a rationale
+  status: deferred
+  statement: |
     When asked, the system **shall** answer with one sentence that is long
     enough to be wrapped by the viewer onto a second line.
-FR-CORE-040     draft        One with no statement  specs/10-fr-core.md
+FR-CORE-040:
+  title: One with no statement
+  status: draft
+  statement: N/A
 WANT
-diff -u /tmp/srs-stmt.want /tmp/srs-stmt.out \
-    || { echo "--list --statements did not print each statement beneath its line, wrapped and indented, and nothing beneath a line without one"; exit 1; }
-absent "Never printed in a list" /tmp/srs-stmt.out
+diff -u $WORK/srs-stmt.want $WORK/srs-stmt.out \
+    || { echo "--list --statements did not print each statement beneath its line, wrapped and indented, and absent for a record that has none"; exit 1; }
+absent "Never printed in a list" $WORK/srs-stmt.out
 echo "view-smoke: --list --statements prints the statement beneath each line and not the rationale"
 
 # Without the flag the listing is the line of FR-VIEW-320 and nothing
 # beneath it — the flag is the request, and a list that grew statements
 # unasked would be the wrong answer to most questions the list is asked.
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --list ) > /tmp/srs-stmt-plain.out
-absent "^    " /tmp/srs-stmt-plain.out
-absent "shall" /tmp/srs-stmt-plain.out
-echo "view-smoke: without --statements a listing prints lines only"
+( cd "$STMT" && ./srs-dd/spec list ) > $WORK/srs-stmt-plain.out
+absent "^    " $WORK/srs-stmt-plain.out
+absent "shall" $WORK/srs-stmt-plain.out
+echo "view-smoke: without --statements a listing prints what a reader chooses by and no more"
 
 # Every listing, not only --list: the mode for a path, from the fields and
 # from the annotations, and the mode for a line of a file.
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --code src/a.py --statements ) > /tmp/srs-stmt-code.out
-grep -qF "    The system **shall** act." /tmp/srs-stmt-code.out \
-    || { echo "--code --statements did not print the statement beneath the line"; cat /tmp/srs-stmt-code.out; exit 1; }
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --code src/a.py:1 --statements ) > /tmp/srs-stmt-line.out
-grep -qF "    The system **shall** act." /tmp/srs-stmt-line.out \
-    || { echo "--code PATH:LINE --statements did not print the statement beneath the line"; cat /tmp/srs-stmt-line.out; exit 1; }
+( cd "$STMT" && ./srs-dd/spec list --code src/a.py --statements ) > $WORK/srs-stmt-code.out
+grep -qF "    The system **shall** act." $WORK/srs-stmt-code.out \
+    || { echo "--code --statements did not print the statement beneath the line"; cat $WORK/srs-stmt-code.out; exit 1; }
+( cd "$STMT" && ./srs-dd/spec list --code src/a.py:1 --statements ) > $WORK/srs-stmt-line.out
+grep -qF "    The system **shall** act." $WORK/srs-stmt-line.out \
+    || { echo "--code PATH:LINE --statements did not print the statement beneath the line"; cat $WORK/srs-stmt-line.out; exit 1; }
 # A filter that matches nothing says so exactly as it did, flag or no flag.
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --list --status withdrawn --statements ) > /tmp/srs-stmt-none.out
-grep -q "^nothing matches$" /tmp/srs-stmt-none.out \
-    || { echo "--statements over an empty selection printed something other than 'nothing matches'"; cat /tmp/srs-stmt-none.out; exit 1; }
+( cd "$STMT" && ./srs-dd/spec list --status withdrawn --statements ) > $WORK/srs-stmt-none.out
+grep -q "^nothing matches$" $WORK/srs-stmt-none.out \
+    || { echo "--statements over an empty selection printed something other than 'nothing matches'"; cat $WORK/srs-stmt-none.out; exit 1; }
 # Twice, the same bytes (FR-VIEW-070).
-( cd "$STMT" && python3 srs-dd/tools/srs_view.py --list --statements ) > /tmp/srs-stmt-again.out
-cmp -s /tmp/srs-stmt.out /tmp/srs-stmt-again.out \
+( cd "$STMT" && ./srs-dd/spec list --statements ) > $WORK/srs-stmt-again.out
+cmp -s $WORK/srs-stmt.out $WORK/srs-stmt-again.out \
     || { echo "--list --statements is not deterministic"; exit 1; }
 echo "view-smoke: --statements holds in the path mode, the line mode and over an empty selection"
 
@@ -1535,41 +1914,181 @@ echo "view-smoke: --statements holds in the path mode, the line mode and over an
 # --- tool that enforces it: the checker's types, statuses, methods, fields
 # --- and required fields, with the areas and modal verbs the project
 # --- declares. Asserted character for character in the lab, whose
-# --- configuration declares one area and no verbs — so the verbs are the
-# --- checker's defaults, and the areas are the project's.
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --vocabulary ) > /tmp/srs-vocab.out
-cat > /tmp/srs-vocab.want <<'WANT'
+# --- configuration declares one area and nothing else — so every row below
+# --- the areas is the format's own fallback, which is what a statement in
+# --- that project would be read against.
+( cd "$CITE" && ./srs-dd/spec vocabulary ) > $WORK/srs-vocab.out
+cat > $WORK/srs-vocab.want <<'WANT'
 types         FR NFR IF INV CON
 statuses      draft deferred partial implemented superseded withdrawn
 verification  T D I A
-fields        status verification superseded_by created derives_from refines depends_on conflicts_with code tests exempt
-required      status verification
+WANT
+# The one row too wide for the line-width rule, which reads a heredoc body as
+# source: written as the two literals that rule measures a line without, so the
+# expected output stays the output and no line of this file is long.
+printf '%s%s\n' "fields        title status verification superseded_by created " \
+    "derives_from refines depends_on conflicts_with code tests exempt" >> $WORK/srs-vocab.want
+cat >> $WORK/srs-vocab.want <<'WANT'
+required      status verification created
 areas         CORE
 modal verbs   shall must should may
+negations     not
+rationale     Rationale
+decision      Decision needed
+code roots    src
+test roots    tests
+extensions    .py .ts .tsx .js .swift .kt .go .rs .java .c .cpp .h .m
 WANT
-diff -u /tmp/srs-vocab.want /tmp/srs-vocab.out \
+diff -u $WORK/srs-vocab.want $WORK/srs-vocab.out \
     || { echo "--vocabulary did not print the checker's words, one kind per line"; exit 1; }
 echo "view-smoke: --vocabulary prints the checker's vocabulary with the project's areas and verbs"
 
 # The project's lexicon, not the framework's: verbs declared in the
 # configuration are what is printed, in the order declared.
-VOCAB=/tmp/srs-view-vocab
+VOCAB=$WORK/srs-view-vocab
 rm -rf "$VOCAB"; cp -R "$CITE" "$VOCAB"
-printf '{"areas": ["ZWEI", "EINS"], "modal_verbs": ["muss", "soll"]}\n' > "$VOCAB/specs/srs-config.json"
-( cd "$VOCAB" && python3 srs-dd/tools/srs_view.py --vocabulary ) > /tmp/srs-vocab-de.out
-grep -q "^areas         ZWEI EINS$" /tmp/srs-vocab-de.out \
-    || { echo "--vocabulary did not print the project's areas in the order declared"; cat /tmp/srs-vocab-de.out; exit 1; }
-grep -q "^modal verbs   muss soll$" /tmp/srs-vocab-de.out \
-    || { echo "--vocabulary did not print the project's modal verbs"; cat /tmp/srs-vocab-de.out; exit 1; }
-absent "shall" /tmp/srs-vocab-de.out
+printf '{"areas": {"ZWEI": {}, "EINS": {}}, "modal_verbs": ["muss", "soll"]}\n' > "$VOCAB/specs/srs-config.json"
+( cd "$VOCAB" && ./srs-dd/spec vocabulary ) > $WORK/srs-vocab-de.out
+grep -q "^areas         ZWEI EINS$" $WORK/srs-vocab-de.out \
+    || { echo "--vocabulary did not print the project's areas in the order declared"; cat $WORK/srs-vocab-de.out; exit 1; }
+grep -q "^modal verbs   muss soll$" $WORK/srs-vocab-de.out \
+    || { echo "--vocabulary did not print the project's modal verbs"; cat $WORK/srs-vocab-de.out; exit 1; }
+absent "shall" $WORK/srs-vocab-de.out
 echo "view-smoke: --vocabulary prints the lexicon the project declared, not the default"
+
+# --- verifies: FR-VIEW-480, FR-VIEW-490 — every setting the project declares,
+# --- printed by the one reading that already prints the words a block may use.
+# Seven of these keys had no reading at all, so a procedure needing one of
+# them had the file and nothing else; and nothing the format does not define
+# is printed, so a key a project wrote for itself reaches no reader here.
+SETTINGS=$WORK/srs-view-settings
+rm -rf "$SETTINGS"; cp -R "$CITE" "$SETTINGS"
+cat > "$SETTINGS/specs/srs-config.json" <<'JSON'
+{
+  "areas": {"CORE": {"description": "Was der Kern tut"}, "UI": {}},
+  "code_roots": ["src", "lib"],
+  "test_roots": ["t"],
+  "code_extensions": [".py", ".sh"],
+  "rules": {"annotation-unended": "off"},
+  "repo_url": "https://example.invalid/blob/main",
+  "framework_url": "https://example.invalid/srs-dd",
+  "project_name": "Beispiel",
+  "line_width": 100,
+  "modal_verbs": ["muss"],
+  "negation_words": ["nicht"],
+  "rationale_markers": ["Begruendung"],
+  "private_note": "/home/somebody/a path of their own"
+}
+JSON
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings.out
+while IFS= read -r want; do
+    grep -qF "$want" $WORK/srs-settings.out         || { echo "FAIL FR-VIEW-480 — the reading does not print: $want"; cat $WORK/srs-settings.out; exit 1; }
+done <<'WANT'
+areas         CORE UI
+  CORE        Was der Kern tut
+modal verbs   muss
+negations     nicht
+rationale     Begruendung
+code roots    src lib
+test roots    t
+extensions    .py .sh
+rules         annotation-unended=off
+framework url https://example.invalid/srs-dd
+repo url      https://example.invalid/blob/main
+project name  Beispiel
+line width    100
+WANT
+# An area that declares nothing gets no line of its own: the name in the row
+# above it is the whole of what the project said about it.
+if grep -qE "^  UI " $WORK/srs-settings.out; then
+    echo "FAIL FR-VIEW-480 — an area that declares nothing was given a line"; cat $WORK/srs-settings.out; exit 1
+fi
+# What the format does not define, and the value under it, reach nobody.
+absent "private_note" $WORK/srs-settings.out
+absent "a path of their own" $WORK/srs-settings.out
+echo "view-smoke: --vocabulary prints every setting the project declares, and nothing else the file holds"
+
+# A setting declared empty is declared: the row stands with nothing under it,
+# because a row that vanished would read exactly like a key the project never
+# wrote, and the two are answered differently — one is the project's decision,
+# the other is the format's fallback.
+cat > "$SETTINGS/specs/srs-config.json" <<'JSON'
+{
+  "areas": {"CORE": {}},
+  "rules": {},
+  "repo_url": "",
+  "code_roots": []
+}
+JSON
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-empty.out
+for label in "rules" "repo url" "code roots"; do
+    grep -qE "^$label +$" $WORK/srs-settings-empty.out \
+        || { echo "FAIL FR-VIEW-480 — a setting declared empty was given no row: $label"
+             cat $WORK/srs-settings-empty.out; exit 1; }
+done
+echo "view-smoke: a setting the project declared empty keeps its row"
+
+# --- verifies: FR-VIEW-480 — the configuration of a layer the project keeps,
+# --- printed by the same reading. `period` is declared in the register's own
+# --- configuration and no reading printed it at all, so the one procedure that
+# --- needed it named the file; a layer's keys arrive from that layer's own
+# --- reading, so the fallback a key takes stays where the format declares it.
+# The fixture is a project installed without either layer, so the readings of
+# them are not in it: put them there as the installer does for a project that
+# keeps them, since what a key falls back to is each layer's own to answer.
+cp "$FRAMEWORK/srs-dd/tools/srs_cli/read/grounds.py" \
+   "$FRAMEWORK/srs-dd/tools/srs_cli/read/arch.py" "$SETTINGS/srs-dd/tools/srs_cli/read/"
+mkdir -p "$SETTINGS/grounds" "$SETTINGS/arch"
+printf '{"period": "month"}\n' > "$SETTINGS/grounds/grounds-config.json"
+printf '{"requirements": "derived", "layers": [["E-010", "E-020"], ["E-030"]]}\n' \
+    > "$SETTINGS/arch/arch-config.json"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-layers.out
+while IFS= read -r want; do
+    grep -qF "$want" $WORK/srs-settings-layers.out \
+        || { echo "FAIL FR-VIEW-480 — the reading does not print: $want"
+             cat $WORK/srs-settings-layers.out; exit 1; }
+done <<'WANT'
+grounds period month
+grounds confidence 0.95
+arch requirements derived
+arch layers   E-010 E-020 / E-030
+WANT
+echo "view-smoke: --vocabulary prints what a layer the project keeps is configured with"
+
+# A layer kept with no configuration of its own is kept all the same — the
+# directory beside specs/ is what every reading of a layer and both of its
+# operations decide its presence by — so the fallbacks its format declares
+# print, which is the half of the statement a missing file would otherwise eat.
+rm -f "$SETTINGS/grounds/grounds-config.json" "$SETTINGS/arch/arch-config.json"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-unset.out
+while IFS= read -r want; do
+    grep -qF "$want" $WORK/srs-settings-unset.out \
+        || { echo "FAIL FR-VIEW-480 — a layer kept with no configuration printed no fallback: $want"
+             cat $WORK/srs-settings-unset.out; exit 1; }
+done <<'WANT'
+grounds period quarter
+arch requirements written
+WANT
+echo "view-smoke: a layer kept with no configuration of its own prints the format's fallbacks"
+
+# A layer the project does not keep declares nothing, whatever the engine
+# ships: the configuration beside the records is what the pipeline reads the
+# layer's presence by, and the defaults of a layer nobody keeps are nobody's
+# settings.
+rm -rf "$SETTINGS/grounds" "$SETTINGS/arch"
+( cd "$SETTINGS" && ./srs-dd/spec vocabulary ) > $WORK/srs-settings-nolayer.out
+absent "grounds period" $WORK/srs-settings-nolayer.out
+absent "arch requirements" $WORK/srs-settings-nolayer.out
+echo "view-smoke: a layer the project does not keep prints no settings of its own"
+
+# srs-end: FR-VIEW-480, FR-VIEW-490
 
 # The two places the words are spelled cannot drift apart unnoticed: what
 # the viewer prints for the statuses is the Lifecycle section of the
 # standard, in its order, and the fields and the required ones are the
 # rows of its Fields table. Read off the framework's own copy — the one
 # every target receives.
-python3 - "$FRAMEWORK/srs-dd/standard.md" /tmp/srs-vocab.out <<'PY'
+python3 - "$FRAMEWORK/srs-dd/standard.md" $WORK/srs-vocab.out <<'PY'
 import re, sys
 readme = open(sys.argv[1], encoding="utf-8").read()
 printed = dict(re.match(r"(\S+(?: \S+)?)\s+(.*)", line).groups()
@@ -1600,18 +2119,18 @@ echo "view-smoke: --vocabulary agrees with the Lifecycle section and the Fields 
 # --- another, a shell file annotated once, a file named and not
 # --- annotated, a directory named whose files carry nothing, and an
 # --- annotation for the requirement in a source file no field names.
-WHERE=/tmp/srs-view-where
+WHERE=$WORK/srs-view-where
 rm -rf "$WHERE"; mkdir -p "$WHERE/srs-dd/tools" "$WHERE/specs" "$WHERE/src/pkg" "$WHERE/tests" "$WHERE/data"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$WHERE/srs-dd/tools/"
-printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["tests"], "code_extensions": [".py", ".sh"]}\n' > "$WHERE/specs/srs-config.json"
+engine_into "$WHERE/srs-dd/tools"
+command_into "$WHERE/srs-dd"
+printf '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["tests"], "code_extensions": [".py", ".sh"]}\n' > "$WHERE/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — Realized in places\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/app.py, src/plain.py, data]\n'
   printf 'tests: [tests/app.sh]\ncreated: 2026-09-01\n```\n\n'
   printf 'The system **shall** act.\n\n'
   printf '### FR-CORE-020 — Realized nowhere\n\n'
-  printf '```yaml\nstatus: deferred\nverification: T\n```\n\n'
+  printf '```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\n'
   printf 'The system **shall** wait.\n'
 } > "$WHERE/specs/10-fr-core.md"
 # The fixtures are assembled in Python from parts, so that no line of this
@@ -1638,58 +2157,117 @@ open(os.path.join(lab, "tests/app.sh"), "w").write("\n".join([
 open(os.path.join(lab, "tests/long.sh"), "w").write("\n".join(
     ["#!/usr/bin/env bash", ann("verifies", "FR-CORE-010")] + ["echo %d" % i for i in range(1, 100)]) + "\n")
 PY
-( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 --where ) > /tmp/srs-where.out
-cat > /tmp/srs-where.want <<'WANT'
-src/plain.py  named in the fields, no annotation for FR-CORE-010
-data  named in the fields, no annotation for FR-CORE-010
-src/app.py:4  implements
-src/app.py:11  implements
-tests/app.sh:2  verifies
-src/pkg/extra.py:1  implements
-tests/long.sh:2  verifies
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 --where ) > $WORK/srs-where.out
+cat > $WORK/srs-where.want <<'WANT'
+FR-CORE-010:
+  where:
+    - file: src/plain.py
+      line: N/A
+      kind: N/A
+      note: named in the fields, no annotation names it
+    - file: data
+      line: N/A
+      kind: N/A
+      note: named in the fields, no annotation names it
+    - file: src/app.py
+      line: 4
+      kind: implements
+    - file: src/app.py
+      line: 11
+      kind: implements
+    - file: tests/app.sh
+      line: 2
+      kind: verifies
+    - file: src/pkg/extra.py
+      line: 1
+      kind: implements
+    - file: tests/long.sh
+      line: 2
+      kind: verifies
 WANT
-diff -u /tmp/srs-where.want /tmp/srs-where.out \
+diff -u $WORK/srs-where.want $WORK/srs-where.out \
     || { echo "--where did not print every annotation with its line and keyword, the unannotated file and directory first, and the annotated source no field names"; exit 1; }
-absent "src/app.py:18" /tmp/srs-where.out      # the other requirement's annotation is not this one's
+absent "src/app.py:18" $WORK/srs-where.out      # the other requirement's annotation is not this one's
 echo "view-smoke: --where prints where a requirement is realized, by line, and which named files say nothing"
 
 # A requirement realized nowhere says so in one line; an unknown one is
 # refused as the card refuses it.
-( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-020 --where ) > /tmp/srs-where-none.out
-grep -q "^src/app.py:18  implements$" /tmp/srs-where-none.out && grep -q "^tests/app.sh:5  verifies$" /tmp/srs-where-none.out \
-    || { echo "--where missed an annotation for a requirement whose fields name nothing"; cat /tmp/srs-where-none.out; exit 1; }
-printf '### FR-CORE-030 — Nothing at all\n\n```yaml\nstatus: deferred\nverification: T\n```\n\nThe system **shall** idle.\n' >> "$WHERE/specs/10-fr-core.md"
-( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-030 --where ) > /tmp/srs-where-nil.out
-grep -q "^FR-CORE-030 names no file and no annotation names it$" /tmp/srs-where-nil.out \
-    || { echo "--where over a requirement realized nowhere did not say so"; cat /tmp/srs-where-nil.out; exit 1; }
-rc=0; ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-990 --where ) > /dev/null 2>/tmp/srs-where-bad.err || rc=$?
-[ "$rc" = 1 ] && grep -q "no requirement FR-CORE-990" /tmp/srs-where-bad.err \
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-020 --where ) > $WORK/srs-where-none.out
+grep -q "^      line: 18$" $WORK/srs-where-none.out && grep -q "^    - file: tests/app.sh$" $WORK/srs-where-none.out \
+    || { echo "--where missed an annotation for a requirement whose fields name nothing"; cat $WORK/srs-where-none.out; exit 1; }
+printf '### FR-CORE-030 — Nothing at all\n\n```yaml\nstatus: deferred\nverification: T\ncreated: 2026-01-05\n```\n\nThe system **shall** idle.\n' >> "$WHERE/specs/10-fr-core.md"
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-030 --where ) > $WORK/srs-where-nil.out
+printf 'FR-CORE-030:\n  where: N/A\n' > $WORK/srs-where-nil.want
+diff -u $WORK/srs-where-nil.want $WORK/srs-where-nil.out \
+    || { echo "--where over a requirement realized nowhere did not answer with the field absent"; exit 1; }
+# The same question in its other two spellings, answered the same way: the
+# field on its own, and the field added to the card.
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-030 --fields where ) > $WORK/srs-where-nil-field.out
+cmp -s $WORK/srs-where-nil.out $WORK/srs-where-nil-field.out \
+    || { echo "--fields where and --where answered differently about a requirement nothing realizes"; exit 1; }
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-030 --fields=+where ) > $WORK/srs-where-nil-card.out
+grep -q "^  where: N/A$" $WORK/srs-where-nil-card.out \
+    || { echo "--fields=+where left the field out of the card of a requirement nothing realizes"; cat $WORK/srs-where-nil-card.out; exit 1; }
+absent "names no file" $WORK/srs-where-nil-card.out
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-990 --where ) > /dev/null 2>$WORK/srs-where-bad.err || rc=$?
+[ "$rc" = 1 ] && grep -q "no requirement FR-CORE-990" $WORK/srs-where-bad.err \
     || { echo "--where over an unknown identifier did not refuse it with exit 1"; exit 1; }
 echo "view-smoke: --where says when nothing realizes a requirement, and refuses an unknown one"
 
-# --- Two identifiers on the line are the commonest way of asking for more
-# --- than the card shows: answered with one sentence that names both and
-# --- says what to do, exit 2 — not the usage block. Any other stray
-# --- argument is refused as before.
-rc=0; ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 FR-CORE-020 --where ) > /tmp/srs-two.out 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "two identifiers left the viewer with exit $rc, expected 2"; cat /tmp/srs-two.out; exit 1; }
-grep -q "^srs_view.py shows one requirement at a time — FR-CORE-010 FR-CORE-020 is 2; call it once per identifier, or --cite FR-CORE-010 FR-CORE-020 for the citations$" /tmp/srs-two.out \
-    || { echo "two identifiers were not answered with the one-sentence refusal"; cat /tmp/srs-two.out; exit 1; }
-absent "usage:" /tmp/srs-two.out
-rc=0; ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 --bogus ) > /tmp/srs-bogus.out 2>&1 || rc=$?
-[ "$rc" = 2 ] && grep -q "unrecognized arguments: --bogus" /tmp/srs-bogus.out \
-    || { echo "a stray flag is no longer refused as unrecognized"; cat /tmp/srs-bogus.out; exit 1; }
-echo "view-smoke: two identifiers get one sentence and exit 2; a stray flag is refused as before"
+# --- The card takes several identifiers; the readings behind the selectors
+# --- are each written for one requirement, so several under one of them is
+# --- answered with a sentence naming the selector, exit 2 — not the usage
+# --- block. Any other stray argument is refused as before.
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --where ) > $WORK/srs-two.out 2>&1 || rc=$?
+[ "$rc" = 2 ] || { echo "two identifiers under --where left the reading with exit $rc, expected 2"; cat $WORK/srs-two.out; exit 1; }
+grep -q "^spec show: --where takes one requirement — FR-CORE-010 FR-CORE-020 is 2; call it once per identifier$" $WORK/srs-two.out \
+    || { echo "two identifiers under --where were not answered with the sentence naming it"; cat $WORK/srs-two.out; exit 1; }
+absent "usage:" $WORK/srs-two.out
+# The same for the other two selectors, so the sentence names the reading
+# that refused rather than one of them standing for all three.
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --tree ) > $WORK/srs-two-tree.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "^spec show: --tree takes one requirement — " $WORK/srs-two-tree.out \
+    || { echo "two identifiers under --tree were not refused by name"; cat $WORK/srs-two-tree.out; exit 1; }
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 --source ) > $WORK/srs-two-src.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "^spec show: --source takes one requirement — " $WORK/srs-two-src.out \
+    || { echo "two identifiers under --source were not refused by name"; cat $WORK/srs-two-src.out; exit 1; }
+# And with no selector the same two come back as two cards, in this target too.
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-CORE-020 ) > $WORK/srs-two-ok.out 2>&1
+[ "$(grep -c '^  status: ' $WORK/srs-two-ok.out)" = 2 ] \
+    || { echo "two identifiers with no selector did not come back as two cards"; cat $WORK/srs-two-ok.out; exit 1; }
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 --bogus ) > $WORK/srs-bogus.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "unrecognized arguments: --bogus" $WORK/srs-bogus.out \
+    || { echo "a stray flag is no longer refused as unrecognized"; cat $WORK/srs-bogus.out; exit 1; }
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 nonsense ) > $WORK/srs-stray.out 2>&1 || rc=$?
+[ "$rc" = 2 ] && grep -q "^spec show: unrecognized arguments: nonsense$" $WORK/srs-stray.out \
+    || { echo "a stray word beside an identifier was not refused as unrecognized"; cat $WORK/srs-stray.out; exit 1; }
+absent "one requirement at a time" $WORK/srs-stray.out
+echo "view-smoke: two identifiers get one sentence and exit 2; a stray flag, and a stray word beside an identifier, are refused as before"
 
 # srs-end: FR-VIEW-370
 # --- verifies: IF-SPEC-040 — an identifier whose area joins two words with an
-# --- underscore is read as one identifier, so the second on the line gets the
-# --- same sentence rather than the usage block.
-rc=0; ( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 FR-MAP_ILAND-020 ) > /tmp/srs-two-und.out 2>&1 || rc=$?
-[ "$rc" = 2 ] && grep -q "^srs_view.py shows one requirement at a time — FR-CORE-010 FR-MAP_ILAND-020 is 2;" /tmp/srs-two-und.out \
-    || { echo "IF-SPEC-040 — an identifier with an underscore in its area was not read as one"; cat /tmp/srs-two-und.out; exit 1; }
+# --- underscore is read as one identifier, so the second on the line is taken
+# --- as a record this target does not hold rather than as a stray argument.
+rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 FR-MAP_ILAND-020 ) > $WORK/srs-two-und.out 2>&1 || rc=$?
+[ "$rc" = 1 ] && grep -q "no requirement FR-MAP_ILAND-020" $WORK/srs-two-und.out \
+    || { echo "IF-SPEC-040 — an identifier with an underscore in its area was not read as one"; cat $WORK/srs-two-und.out; exit 1; }
+absent "unrecognized arguments" $WORK/srs-two-und.out
 echo "view-smoke: an area of two words is read as one segment"
 # srs-end: IF-SPEC-040
+# --- verifies: FR-VIEW-530 — an identifier of another kind stands beside a
+# --- requirement in one call: each is read as a record of its own kind this
+# --- target does not hold, rather than refused as a stray argument.
+# A number no project ships, so that a skeleton which later carries a
+# constitution or a layer cannot turn this red.
+for pair in "Q-999 question" "ADR-9999 decision" "ART-999 article" "E-999 element" "H-999 record"; do
+    set -- $pair
+    rc=0; ( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 "$1" ) > $WORK/srs-two-kind.out 2>&1 || rc=$?
+    [ "$rc" = 1 ] && grep -q "no $2 $1" $WORK/srs-two-kind.out \
+        || { echo "FAIL FR-VIEW-530 — $1 beside a requirement was not read as a $2"; cat $WORK/srs-two-kind.out; exit 1; }
+    absent "unrecognized arguments" $WORK/srs-two-kind.out
+done
+echo "view-smoke: an identifier of any kind the project holds stands beside a requirement in one call"
+# srs-end: FR-VIEW-530
 # --- verifies: FR-VIEW-380, FR-VIEW-300, FR-VIEW-400 — the region an annotation
 # --- marks, read the same in every language: a block down to its end marker,
 # --- a block inside it included; without one, to the next block, the bound
@@ -1698,18 +2276,18 @@ echo "view-smoke: an area of two words is read as one segment"
 # --- the file. A line is answered from the narrowest region holding it.
 # --- The lab is Swift, YAML and shell, assembled from parts so that this
 # --- suite carries no annotation or end marker of its own.
-( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 --where --source ) > /tmp/srs-source.out
-REG=/tmp/srs-view-regions
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 --source ) > $WORK/srs-source.out
+REG=$WORK/srs-view-regions
 rm -rf "$REG"; mkdir -p "$REG/srs-dd/tools" "$REG/specs" "$REG/src" "$REG/t"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py "$REG/srs-dd/tools/"
-printf '{"areas": ["CORE"], "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".swift", ".yaml", ".sh"]}\n' > "$REG/specs/srs-config.json"
+engine_into "$REG/srs-dd/tools"
+command_into "$REG/srs-dd"
+printf '{"areas": {"CORE": {}}, "code_roots": ["src"], "test_roots": ["t"], "code_extensions": [".swift", ".yaml", ".sh"]}\n' > "$REG/specs/srs-config.json"
 python3 - "$REG" <<'PY'
 import os, sys
 lab = sys.argv[1]
 spec = ["# c", ""]
 for n in range(10, 110, 10):
-    spec += ["### FR-CORE-%03d — Region %d" % (n, n), "", "```yaml", "status: deferred", "verification: T", "```", "",
+    spec += ["### FR-CORE-%03d — Region %d" % (n, n), "", "```yaml", "status: deferred", "verification: T", "created: 2026-01-05", "```", "",
              "The system **shall** do %d." % n, ""]
 open(os.path.join(lab, "specs/10-fr-core.md"), "w").write("\n".join(spec))
 def ann(keyword, n, lead="// "):
@@ -1744,62 +2322,87 @@ long = ["#!/usr/bin/env bash", ann("verifies", 100, lead="# ")] + ["echo %d" % i
 open(os.path.join(lab, "t/long.sh"), "w").write("\n".join(long) + "\n")
 PY
 for n in 010 030 040 050 060 070 080 090 100; do
-    ( cd "$REG" && python3 srs-dd/tools/srs_view.py FR-CORE-$n --where --source ) > /tmp/srs-reg-$n.out
+    ( cd "$REG" && ./srs-dd/spec show FR-CORE-$n --source ) > $WORK/srs-reg-$n.out
 done
 python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re
-def out(n):
-    return open("/tmp/srs-reg-%s.out" % n, encoding="utf-8").read().split("\n")
-def region(n, header):
-    """The line numbers under a header, each checked against the file: the
-    text printed beside a number is that line of the file, as it has it."""
-    lines = out(n)
-    path = header.split(":", 1)[0]
-    source = open("/tmp/srs-view-regions/" + path, encoding="utf-8").read().split("\n")
-    for i, line in enumerate(lines):
-        if line == header:
-            body = []
-            for l in lines[i + 1:]:
-                if not l.strip():
-                    break
-                m = re.match(r"^  +(\d+)  (.*)$", l)
-                assert m and m.group(2) == source[int(m.group(1)) - 1], (header, l)
-                body.append(int(m.group(1)))
-            return body
-    raise AssertionError("no header %r in %s" % (header, lines[:3]))
+def places(n):
+    """Every place in that answer, as the block form writes one: the file, the
+    line, the kind, and the region under it — its range, its note and the
+    text itself, which is the file's own lines and nothing added to them."""
+    held, current, reading = [], None, False
+    for line in open(WORK + "/srs-reg-%s.out" % n, encoding="utf-8").read().split("\n"):
+        if line.startswith("    - file: "):
+            current = {"file": line.split(": ", 1)[1], "text": []}
+            held.append(current)
+            reading = False
+        elif reading:
+            current["text"].append(line[10:] if line.startswith(" " * 10) else line)
+        elif line.startswith("        text: |"):
+            reading = True
+        elif current is not None and ": " in line:
+            key, value = line.strip().split(": ", 1)
+            current[key] = value
+    while held and held[-1]["text"] and not held[-1]["text"][-1]:
+        held[-1]["text"].pop()
+    return held
+def at(n, path, line):
+    """The one place of that answer standing on that line of that file."""
+    for place in places(n):
+        if place["file"] == path and place.get("line") == str(line):
+            return place
+    raise AssertionError("no place %s:%s in %s" % (path, line, places(n)))
+def region(n, path, line, lines, note=None):
+    """A region's own numbers, with its text read back against the file it came from."""
+    place = at(n, path, line)
+    assert place.get("lines") == lines, (path, line, place)
+    assert place.get("note") == note, (path, line, place)
+    source = open(WORK + "/srs-view-regions/" + path, encoding="utf-8").read().split("\n")
+    first, last = (int(part) for part in lines.split("-"))
+    held = [l if l.strip() else "" for l in source[first - 1 : last]]
+    # A blank line at the very end of the answer is not there to read: the
+    # answer is handed back without its trailing newlines, so both sides are
+    # compared without them.
+    while held and not held[-1]:
+        held.pop()
+    assert place["text"] == held, (path, line, place["text"], held)
+    return list(range(first, last + 1))
 # FR-VIEW-380: the end marker ends a block; the block inside belongs to it.
-assert region("010", "src/Cart.swift:3  implements  lines 3–17") == list(range(3, 18))
-assert region("030", "src/Cart.swift:6  verifies  lines 5–14") == list(range(5, 15))
-assert region("040", "src/Cart.swift:9  implements  lines 9–11") == [9, 10, 11]
+assert region("010", "src/Cart.swift", 3, "3-17") == list(range(3, 18))
+assert region("030", "src/Cart.swift", 6, "5-14") == list(range(5, 15))
+assert region("040", "src/Cart.swift", 9, "9-11") == [9, 10, 11]
 # An annotation after code marks its line alone.
-assert region("050", "src/Cart.swift:15  implements  lines 15–15") == [15]
+assert region("050", "src/Cart.swift", 15, "15-15") == [15]
 # A marker ends the nearest block still open: the inner block first.
-assert region("070", "src/Cart.swift:24  implements  lines 24–31") == list(range(24, 32))
-assert region("070", "src/Cart.swift:26  implements  lines 26–28") == [26, 27, 28]
-assert region("030", "src/Pair.swift:2  implements  lines 1–9") == list(range(1, 10))
-assert region("030", "src/Pair.swift:4  implements  lines 4–6") == [4, 5, 6]
+assert region("070", "src/Cart.swift", 24, "24-31") == list(range(24, 32))
+assert region("070", "src/Cart.swift", 26, "26-28") == [26, 27, 28]
+assert region("030", "src/Pair.swift", 2, "1-9") == list(range(1, 10))
+assert region("030", "src/Pair.swift", 4, "4-6") == [4, 5, 6]
 # A `file` annotation marks the file, printed to the bound.
-assert region("090", "src/config.yaml:1  implements  the whole file, 71 lines; the first 60 shown") == list(range(1, 61))
-# FR-VIEW-400: where no marker ends a block, the header says where it stopped.
-assert region("060", "src/Cart.swift:19  implements  lines 19–23 — no srs-end: stops at the next annotation, line 24; may be incomplete") == list(range(19, 24))
-assert region("080", "src/Cart.swift:33  implements  lines 33–35 — no srs-end: runs to the end of the file") == [33, 34, 35]
-assert region("080", "src/Feed.swift:2  implements  lines 2–4") == [2, 3, 4]
-assert region("100", "t/long.sh:2  verifies  lines 2–61 — no srs-end: cut at 60 lines; may be incomplete") == list(range(2, 62))
-# The notice is the viewer's line, never one of the file's: every line that
-# is not a header carries its number, and no numbered line carries a notice.
+assert region("090", "src/config.yaml", 1, "1-60",
+              "the whole file, 71 lines; the first 60 shown") == list(range(1, 61))
+# FR-VIEW-400: where no marker ends a block, the region says where it stopped.
+assert region("060", "src/Cart.swift", 19, "19-23",
+              "no srs-end: stops at the next annotation, line 24; may be incomplete") == list(range(19, 24))
+assert region("080", "src/Cart.swift", 33, "33-35",
+              "no srs-end: runs to the end of the file") == [33, 34, 35]
+assert region("080", "src/Feed.swift", 2, "2-4") == [2, 3, 4]
+assert region("100", "t/long.sh", 2, "2-61",
+              "no srs-end: cut at 60 lines; may be incomplete") == list(range(2, 62))
+# The notice is the region's own field, never one of the file's lines.
 for n in ("010", "030", "040", "050", "060", "070", "080", "090", "100"):
-    for line in out(n):
-        if not line.strip() or not line.startswith(" "):
-            continue
-        assert re.match(r"^  +\d+  ", line), line
-        assert "no srs-end:" not in line and "may be incomplete" not in line, line
-# An ended region says nothing of itself beyond its lines.
-assert all("—" not in l for l in out("010") if l.startswith("src/"))
+    for place in places(n):
+        for line in place["text"]:
+            assert "no srs-end:" not in line and "may be incomplete" not in line, line
+# An ended region says nothing of itself beyond its range.
+assert all(place.get("note") is None for place in places("010"))
 PY
-echo "view-smoke: --where --source prints the region an annotation marks, the same in every language, and says in its header where no marker ended it"
-line() { ( cd "$REG" && python3 srs-dd/tools/srs_view.py --code "$1" --list ) > /tmp/srs-reg-line.out; }
-has()  { grep -q "$1" /tmp/srs-reg-line.out || { echo "FR-VIEW-300 — $2 lacks $1"; cat /tmp/srs-reg-line.out; exit 1; }; }
-hasnt(){ ! grep -q "$1" /tmp/srs-reg-line.out || { echo "FR-VIEW-300 — $2 carries $1"; cat /tmp/srs-reg-line.out; exit 1; }; }
+echo "view-smoke: --source prints the region an annotation marks, the same in every language, and says in its header where no marker ended it"
+line() { ( cd "$REG" && ./srs-dd/spec list --code "$1" ) > $WORK/srs-reg-line.out; }
+has()  { grep -q "$1" $WORK/srs-reg-line.out || { echo "FR-VIEW-300 — $2 lacks $1"; cat $WORK/srs-reg-line.out; exit 1; }; }
+hasnt(){ ! grep -q "$1" $WORK/srs-reg-line.out || { echo "FR-VIEW-300 — $2 carries $1"; cat $WORK/srs-reg-line.out; exit 1; }; }
 line src/Cart.swift:10; has FR-CORE-040 "a line of the inner block"; hasnt FR-CORE-020 "a line of the inner block"; hasnt FR-CORE-010 "a line of the inner block"
 line src/Cart.swift:7;  has FR-CORE-020 "a line under a block of two"; has FR-CORE-030 "a line under a block of two"; hasnt FR-CORE-040 "a line above the inner block"
 line src/Cart.swift:12; has FR-CORE-020 "a line after the inner block"; hasnt FR-CORE-040 "a line after the inner block"
@@ -1807,17 +2410,17 @@ line src/Cart.swift:15; has FR-CORE-050 "a line with an annotation after code"; 
 line src/Cart.swift:16; has FR-CORE-010 "a line of the outer block only"; hasnt FR-CORE-050 "a line of the outer block only"
 line src/Cart.swift:2;  has "no annotation covers" "a line in no region"
 # Asked from inside the project, with the path from there.
-( cd "$REG/src" && python3 ../srs-dd/tools/srs_view.py --code Cart.swift:10 --list ) > /tmp/srs-reg-line.out 2>&1
+( cd "$REG/src" && ../srs-dd/spec list --code Cart.swift:10 ) > $WORK/srs-reg-line.out 2>&1
 has FR-CORE-040 "a line asked for from a subdirectory"; has "is in the region of the annotation at line 9" "a line asked for from a subdirectory"
 line src/Cart.swift:21; has FR-CORE-060 "a line of a region no marker ends"; has "no srs-end: stops at the next annotation, line 24" "a line of a region no marker ends"
 line src/config.yaml:65; has FR-CORE-090 "a line past the bound of a file annotation"; has "is in no region; the file carries these as a whole" "a line past the bound of a file annotation"
 echo "view-smoke: a line is answered from the narrowest region holding it, or else from the file, and a region no marker ends is said so"
 # Without --source only the locations print; twice, the same bytes.
-grep -q "def first" /tmp/srs-source.out \
+grep -q "def first" $WORK/srs-source.out \
     || { echo "FR-VIEW-380 — --source did not print the code under the annotation"; exit 1; }
-absent "def first" /tmp/srs-where.out
-( cd "$WHERE" && python3 srs-dd/tools/srs_view.py FR-CORE-010 --where --source ) > /tmp/srs-source-again.out
-cmp -s /tmp/srs-source.out /tmp/srs-source-again.out || { echo "--where --source is not deterministic"; exit 1; }
+absent "def first" $WORK/srs-where.out
+( cd "$WHERE" && ./srs-dd/spec show FR-CORE-010 --source ) > $WORK/srs-source-again.out
+cmp -s $WORK/srs-source.out $WORK/srs-source-again.out || { echo "--source is not deterministic"; exit 1; }
 echo "view-smoke: --where prints no source unasked, and --source is deterministic"
 
 # srs-end: FR-VIEW-380, FR-VIEW-300, FR-VIEW-400
@@ -1848,38 +2451,73 @@ printf -- '---\nstatus: принято\ndate: 2026-09-17\n---\n\n# ADR-0019 — 
 printf -- '---\nstatus: draft\n---\n# ADR-0021 — Both places\n\n- **Status:** accepted\n' \
     > "$CITE/specs/adr/0021-both.md"
 
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --cite ADR-0007 FR-CORE-010 ADR-0009 ADR-0019 ADR-0021 ) \
-    > /tmp/srs-cite-adr.out 2>/tmp/srs-cite-adr.err \
-    || { echo "--cite refused a decision the log carries"; cat /tmp/srs-cite-adr.err; exit 1; }
-cat > /tmp/srs-cite-adr.want <<'WANT'
-ADR-0007 — Keep the number, rename the file (specs/adr/ADR-0007-renamed-since.md, accepted)
-FR-CORE-010 — A live one (specs/10-fr-core.md, implemented)
-ADR-0009 — Opens with a blank line (specs/adr/ADR-0009-blank-first.md, ?)
-ADR-0019 — Разрез слоя (specs/adr/0019-cut.md, принято)
-ADR-0021 — Both places (specs/adr/0021-both.md, accepted)
+( cd "$CITE" && ./srs-dd/spec cite ADR-0007 FR-CORE-010 ADR-0009 ADR-0019 ADR-0021 ) \
+    > $WORK/srs-cite-adr.out 2>$WORK/srs-cite-adr.err \
+    || { echo "--cite refused a decision the log carries"; cat $WORK/srs-cite-adr.err; exit 1; }
+cat > $WORK/srs-cite-adr.want <<'WANT'
+ADR-0007 — Keep the number, rename the file (accepted)
+FR-CORE-010 — A live one (implemented)
+ADR-0009 — Opens with a blank line (?)
+ADR-0019 — Разрез слоя (принято)
+ADR-0021 — Both places (accepted)
 WANT
-diff -u /tmp/srs-cite-adr.want /tmp/srs-cite-adr.out \
+diff -u $WORK/srs-cite-adr.want $WORK/srs-cite-adr.out \
     || { echo "--cite did not print a decision in the form, or lost the order"; exit 1; }
 rc=0
-( cd "$CITE" && python3 srs-dd/tools/srs_view.py --cite ADR-0008 ) \
-    > /tmp/srs-cite-adr-bad.out 2>/tmp/srs-cite-adr-bad.err || rc=$?
+( cd "$CITE" && ./srs-dd/spec cite ADR-0008 ) \
+    > $WORK/srs-cite-adr-bad.out 2>$WORK/srs-cite-adr-bad.err || rc=$?
 [ "$rc" = 1 ] || { echo "an unknown decision left --cite with exit $rc"; exit 1; }
-grep -q "no decision ADR-0008" /tmp/srs-cite-adr-bad.err \
+grep -q "no decision ADR-0008" $WORK/srs-cite-adr-bad.err \
     || { echo "--cite did not say which decision it could not resolve"; exit 1; }
 echo "view-smoke: --cite prints a decision by the number in its heading"
 
 # srs-end: IF-SPEC-030
+# --- verifies: FR-VIEW-420 — the card of a requirement names every decision
+# --- whose field names it, from either place the field may stand, in the form
+# --- a decision is cited in and ordered by identifier. A requirement no
+# --- decision names gets no such line, and a decision that names nothing is
+# --- not printed under every requirement.
+{ printf '# ADR-0031 — The bullet names it\n\n'
+  printf -- '- **Status:** accepted\n'
+  printf -- '- **Related requirements:** FR-CORE-030, FR-CORE-010\n'
+} > "$CITE/specs/adr/0031-bullet-names-it.md"
+printf -- '---\nstatus: принято\nrelated_requirements: FR-CORE-010\n---\n\n# ADR-0032 — Поле во фронт-материи\n' \
+    > "$CITE/specs/adr/0032-front-matter-names-it.md"
+
+( cd "$CITE" && ./srs-dd/spec show FR-CORE-010 ) > $WORK/srs-card-adr.log
+grep -qF "    - ADR-0031 — The bullet names it (accepted)" \
+    $WORK/srs-card-adr.log \
+    || { echo "the card does not name the decision whose bullet names the requirement"; cat $WORK/srs-card-adr.log; exit 1; }
+grep -qF "    - ADR-0032 — Поле во фронт-материи (принято)" \
+    $WORK/srs-card-adr.log \
+    || { echo "the card does not name the decision whose front matter names the requirement"; cat $WORK/srs-card-adr.log; exit 1; }
+[ "$(grep -cE '^    - ADR-' $WORK/srs-card-adr.log)" = 2 ] \
+    || { echo "the card named something other than the two decisions that name FR-CORE-010"; cat $WORK/srs-card-adr.log; exit 1; }
+# Ordered by identifier, not by the order the field lists them in.
+[ "$(grep -E '^    - ADR-' $WORK/srs-card-adr.log | head -1 | grep -c ADR-0031)" = 1 ] \
+    || { echo "the decisions are not ordered by identifier"; cat $WORK/srs-card-adr.log; exit 1; }
+( cd "$CITE" && ./srs-dd/spec show FR-CORE-020 ) > $WORK/srs-card-none.log
+# The field stands there and says there is nothing, which is the answer; a
+# card without the line would read as a card whose decisions were not asked
+# for.
+grep -q "^  decisions: N/A$" $WORK/srs-card-none.log \
+    || { echo "the card of a requirement no decision names did not say so in the field"; cat $WORK/srs-card-none.log; exit 1; }
+absent "^  decisions:$" $WORK/srs-card-none.log
+rm -f "$CITE/specs/adr/0031-bullet-names-it.md" "$CITE/specs/adr/0032-front-matter-names-it.md"
+echo "view-smoke: the card names the decisions that name the requirement, and no others"
+
+# srs-end: FR-VIEW-420
 # --- verifies: FR-VIEW-340 — the graph of a selection is written as an image
 # --- of its own: one SVG file, well-formed, carrying its styles with no
 # --- variable left unresolved, drawing the selected requirements and their
 # --- links; the same bytes twice; nothing written where nothing links.
 # Its own lab: the citation fixture carries no link field the graph draws,
 # and the graph is about links.
-GRAPH=/tmp/srs-view-graph
+GRAPH=$WORK/srs-view-graph
 rm -rf "$GRAPH"; mkdir -p "$GRAPH/srs-dd/tools" "$GRAPH/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py srs-dd/tools/srs_view_page.py "$GRAPH/srs-dd/tools/"
-printf '{"areas": ["CORE"]}\n' > "$GRAPH/specs/srs-config.json"
+engine_into "$GRAPH/srs-dd/tools"
+command_into "$GRAPH/srs-dd"
+printf '{"areas": {"CORE": {}}}\n' > "$GRAPH/specs/srs-config.json"
 { printf '# c\n\n### FR-CORE-010 — The root\n\n'
   printf '```yaml\nstatus: implemented\nverification: T\nderives_from: []\n'
   printf 'depends_on: []\nrefines: []\nconflicts_with: []\ncode: [src/a.py]\n'
@@ -1892,13 +2530,15 @@ printf '{"areas": ["CORE"]}\n' > "$GRAPH/specs/srs-config.json"
   printf 'tests: []\ncreated: 2026-09-01\n```\n\n'
   printf 'The system **shall** have acted.\n'
 } > "$GRAPH/specs/10-fr-core.md"
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --svg /tmp/srs-graph-1.svg ) > /tmp/srs-svg.out \
-    || { echo "--svg refused a specification with a link in it"; cat /tmp/srs-svg.out; exit 1; }
-grep -q "Graph written: /tmp/srs-graph-1.svg (2 requirements)" /tmp/srs-svg.out \
-    || { echo "--svg did not report the file and the count"; cat /tmp/srs-svg.out; exit 1; }
+( cd "$GRAPH" && ./srs-dd/spec graph $WORK/srs-graph-1.svg ) > $WORK/srs-svg.out \
+    || { echo "--svg refused a specification with a link in it"; cat $WORK/srs-svg.out; exit 1; }
+grep -q "Graph written: $WORK/srs-graph-1.svg (2 requirements)" $WORK/srs-svg.out \
+    || { echo "--svg did not report the file and the count"; cat $WORK/srs-svg.out; exit 1; }
 python3 - <<'PY' || exit 1
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys, xml.dom.minidom
-text = open("/tmp/srs-graph-1.svg", encoding="utf-8").read()
+text = open(WORK + "/srs-graph-1.svg", encoding="utf-8").read()
 xml.dom.minidom.parseString(text)
 for needle in ('<svg ', '<style>', 'FR-CORE-010', 'FR-CORE-020', 'class="edge', '.st-superseded', '.graph .node rect'):
     if needle not in text:
@@ -1908,53 +2548,55 @@ if "var(--" in text:
 if not text.startswith('<?xml version="1.0"'):
     sys.exit("the image does not open as an XML document")
 PY
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --svg /tmp/srs-graph-2.svg ) > /dev/null
-cmp -s /tmp/srs-graph-1.svg /tmp/srs-graph-2.svg \
+( cd "$GRAPH" && ./srs-dd/spec graph $WORK/srs-graph-2.svg ) > /dev/null
+cmp -s $WORK/srs-graph-1.svg $WORK/srs-graph-2.svg \
     || { echo "two runs of --svg on an unchanged specification differ"; exit 1; }
 echo "view-smoke: --svg writes the graph as one self-contained, deterministic image"
 
 # --- Widened by one step: the implemented one alone has no link to draw,
 # --- and with --around it brings the one that derives from it — and no
 # --- more, since one step is the promise.
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --status implemented --around --svg /tmp/srs-graph-4.svg ) \
-    > /tmp/srs-svg-around.out \
-    || { echo "--around did not widen a linkless selection to its neighbour"; cat /tmp/srs-svg-around.out; exit 1; }
-grep -q "(2 requirements)" /tmp/srs-svg-around.out \
-    || { echo "--around widened to something other than the one neighbour"; cat /tmp/srs-svg-around.out; exit 1; }
-grep -q "FR-CORE-020" /tmp/srs-graph-4.svg \
+( cd "$GRAPH" && ./srs-dd/spec graph --status implemented --around $WORK/srs-graph-4.svg ) \
+    > $WORK/srs-svg-around.out \
+    || { echo "--around did not widen a linkless selection to its neighbour"; cat $WORK/srs-svg-around.out; exit 1; }
+grep -q "(2 requirements)" $WORK/srs-svg-around.out \
+    || { echo "--around widened to something other than the one neighbour"; cat $WORK/srs-svg-around.out; exit 1; }
+grep -q "FR-CORE-020" $WORK/srs-graph-4.svg \
     || { echo "the widened image lacks the neighbour"; exit 1; }
 # The other direction: select the one that derives, and --around brings
 # what it derives from.
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --status superseded --around --svg /tmp/srs-graph-5.svg ) \
-    > /tmp/srs-svg-around2.out \
-    || { echo "--around did not widen to what the selection links to"; cat /tmp/srs-svg-around2.out; exit 1; }
-grep -q "(2 requirements)" /tmp/srs-svg-around2.out \
-    || { echo "--around from the deriving side widened to the wrong count"; cat /tmp/srs-svg-around2.out; exit 1; }
+( cd "$GRAPH" && ./srs-dd/spec graph --status superseded --around $WORK/srs-graph-5.svg ) \
+    > $WORK/srs-svg-around2.out \
+    || { echo "--around did not widen to what the selection links to"; cat $WORK/srs-svg-around2.out; exit 1; }
+grep -q "(2 requirements)" $WORK/srs-svg-around2.out \
+    || { echo "--around from the deriving side widened to the wrong count"; cat $WORK/srs-svg-around2.out; exit 1; }
 echo "view-smoke: --around widens the selection by one link in either direction"
 
 # --- A selection with no link among its requirements has no graph: the
 # --- viewer says so, exits 1, and writes no file.
-rm -f /tmp/srs-graph-3.svg
+rm -f $WORK/srs-graph-3.svg
 rc=0
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --status implemented --svg /tmp/srs-graph-3.svg ) \
-    > /tmp/srs-svg-none.out 2>&1 || rc=$?
+( cd "$GRAPH" && ./srs-dd/spec graph --status implemented $WORK/srs-graph-3.svg ) \
+    > $WORK/srs-svg-none.out 2>&1 || rc=$?
 [ "$rc" = 1 ] || { echo "--svg over a linkless selection exited $rc, expected 1"; exit 1; }
-grep -q "nothing to draw: 1 requirement(s) selected" /tmp/srs-svg-none.out \
-    || { echo "--svg did not say why it drew nothing"; cat /tmp/srs-svg-none.out; exit 1; }
-[ -f /tmp/srs-graph-3.svg ] && { echo "--svg wrote a file for a selection with nothing to draw"; exit 1; }
+grep -q "nothing to draw: 1 requirement(s) selected" $WORK/srs-svg-none.out \
+    || { echo "--svg did not say why it drew nothing"; cat $WORK/srs-svg-none.out; exit 1; }
+[ -f $WORK/srs-graph-3.svg ] && { echo "--svg wrote a file for a selection with nothing to draw"; exit 1; }
 echo "view-smoke: --svg writes nothing and says so where the selection has no link"
 # srs-end: FR-VIEW-340
 
 # --- verifies: INV-SPEC-130 — the page links exactly the published pages its
 # --- caller named: nothing unasked, nothing outside the set, never itself.
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --html plain.html ) >/dev/null
+( cd "$GRAPH" && ./srs-dd/spec page plain.html ) >/dev/null
 grep -q 'nav class="pages"' "$GRAPH/plain.html" \
     && { echo "INV-SPEC-130 — nothing was named and the page links something"; exit 1; }
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --html linked.html \
+( cd "$GRAPH" && ./srs-dd/spec page linked.html \
       --link grounds.html,arch.html ) >/dev/null
 python3 - <<'PYNAV'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 import re, sys
-page = open("/tmp/srs-view-graph/linked.html", encoding="utf-8").read()
+page = open(WORK + "/srs-view-graph/linked.html", encoding="utf-8").read()
 strip = re.search(r'<nav class="pages">(.*?)</nav>', page, re.S)
 if not strip:
     sys.exit("INV-SPEC-130 — the page carries no strip of links")
@@ -1966,27 +2608,29 @@ if "the architecture document" not in strip.group(1):
 PYNAV
 for bad in nope.html index.html; do
     rc=0
-    ( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --html refused.html --link "$bad" ) \
-        >/dev/null 2>/tmp/srs-view-link.err || rc=$?
+    ( cd "$GRAPH" && ./srs-dd/spec page refused.html --link "$bad" ) \
+        >/dev/null 2>$WORK/srs-view-link.err || rc=$?
     [ "$rc" = 2 ] || { echo "INV-SPEC-130 — --link $bad exited $rc, expected 2"; exit 1; }
-    grep -qF -- "$bad" /tmp/srs-view-link.err \
-        || { echo "INV-SPEC-130 — the refusal does not name $bad"; cat /tmp/srs-view-link.err; exit 1; }
+    grep -qF -- "$bad" $WORK/srs-view-link.err \
+        || { echo "INV-SPEC-130 — the refusal does not name $bad"; cat $WORK/srs-view-link.err; exit 1; }
     [ -f "$GRAPH/refused.html" ] \
         && { echo "INV-SPEC-130 — a refused --link still wrote a page"; exit 1; }
 done
-rc=0
-( cd "$GRAPH" && python3 srs-dd/tools/srs_view.py --link arch.html ) >/dev/null 2>&1 || rc=$?
-[ "$rc" = 2 ] || { echo "INV-SPEC-130 — --link without --html exited $rc, expected 2"; exit 1; }
+# The pages beside this one are an argument of the reading that writes a page,
+# so there is no call that names them with no page to link from: the refusal the
+# viewer's two flags needed went with the flags.
 # A specification past the graph's node limit, where the page's own note about
 # what it dropped is built: the strip of links is read from the same call, and a
 # name reused between the two would leave the page linking nothing. The bug this
 # fixture exists for was invisible in a lab of two requirements.
-NAV=/tmp/srs-view-nav
+NAV=$WORK/srs-view-nav
 rm -rf "$NAV"; mkdir -p "$NAV/srs-dd/tools" "$NAV/specs"
-cp srs-dd/tools/srs_check.py srs-dd/tools/srs_parse.py srs-dd/tools/srs_view.py \
-   srs-dd/tools/srs_view_model.py srs-dd/tools/srs_view_page.py "$NAV/srs-dd/tools/"
+engine_into "$NAV/srs-dd/tools"
+command_into "$NAV/srs-dd"
 cp "$GRAPH/specs/srs-config.json" "$NAV/specs/"
 python3 - <<'PYBIG'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
 lines = ["# Functional requirements — core", ""]
 total = 160
 for index in range(total):
@@ -1999,9 +2643,9 @@ for index in range(total):
               "refines: []", "conflicts_with: []", "code: []", "tests: []",
               "created: 2026-10-06", "```", "",
               "The system **shall** act %d." % number, ""]
-open("/tmp/srs-view-nav/specs/10-fr-core.md", "w", encoding="utf-8").write("\n".join(lines))
+open(WORK + "/srs-view-nav/specs/10-fr-core.md", "w", encoding="utf-8").write("\n".join(lines))
 PYBIG
-( cd "$NAV" && python3 srs-dd/tools/srs_view.py --html big.html --link arch.html ) >/dev/null
+( cd "$NAV" && ./srs-dd/spec page big.html --link arch.html ) >/dev/null
 grep -q "are not drawn" "$NAV/big.html" \
     || { echo "INV-SPEC-130 — the lab did not reach the graph's limit, so the case is untested"; exit 1; }
 grep -q '<a href="arch.html">the architecture document</a>' "$NAV/big.html" \
@@ -2014,12 +2658,303 @@ echo "view-smoke: the links survive a page whose graph had to drop nodes"
 printf '# Baselines\n\n| Version | Date | Tag | What changed |\n|---|---|---|---|\n| 9.9.9 | 2026-10-06 | — | written, never committed |\n' \
     > "$NAV/specs/92-baselines.md"
 rc=0
-( cd "$NAV" && python3 srs-dd/tools/srs_view.py --diff 9.9.9 ) >/tmp/srs-view-nocommit.out 2>&1 || rc=$?
+( cd "$NAV" && ./srs-dd/spec diff 9.9.9 ) >$WORK/srs-view-nocommit.out 2>&1 || rc=$?
 [ "$rc" = 2 ] || { echo "FR-VIEW-050 — a baseline with no revision exited $rc, expected 2"; exit 1; }
-grep -qF "9.9.9 is in the log and nothing in git history holds it" /tmp/srs-view-nocommit.out \
-    || { echo "FR-VIEW-050 — it does not say the log holds the baseline and git does not"; cat /tmp/srs-view-nocommit.out; exit 1; }
+grep -qF "9.9.9 is in the log and nothing in git history holds it" $WORK/srs-view-nocommit.out \
+    || { echo "FR-VIEW-050 — it does not say the log holds the baseline and git does not"; cat $WORK/srs-view-nocommit.out; exit 1; }
 echo "view-smoke: a baseline the log holds and git does not is said, not handed to git"
 # srs-end: FR-VIEW-050
 
 echo "view-smoke: the page links exactly the published pages its caller named"
 # srs-end: INV-SPEC-130
+
+# --- verifies: FR-VIEW-500 — an open question read by its identifier, through
+# --- the reading that prints a record: its own fields and not a requirement's,
+# --- the records its links name brought with it, and the kind named where
+# --- nothing holds the identifier.
+cat >> "$NAV/specs/91-open-issues.md" <<'MD'
+
+## Q-040 — Whether the thing is read the way a record is read
+
+```yaml
+status: open
+about: [FR-CORE-020]
+settled_by: []
+created: 2026-11-16
+```
+
+**Found:** while reading the specification.
+
+**Decision needed:** whether this is printed by the reading that prints a requirement.
+MD
+( cd "$NAV" && ./srs-dd/spec show Q-040 ) > $WORK/srs-view-question.out 2>&1 \
+    || { echo "FR-VIEW-500 — a question was not read by its identifier"; cat $WORK/srs-view-question.out; exit 1; }
+python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import sys
+
+printed = open(WORK + "/srs-view-question.out", encoding="utf-8").read()
+for owed in ("Q-040:", "title: Whether the thing is read the way a record is read",
+             "status: open", "about: [FR-CORE-020]", "created: 2026-11-16"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-500 - the question was printed without %r:\n%s" % (owed, printed))
+# What is being asked, and the paragraph saying what must be decided, are two
+# fields: one answer carrying the body whole would print the second nowhere.
+if "whether this is printed by the reading that prints a requirement." not in printed.split("decision:")[-1]:
+    sys.exit("FAIL FR-VIEW-500 - what has to be decided is not a field of its own:\n%s" % printed)
+if "while reading the specification." not in printed.split("statement:")[-1].split("decision:")[0]:
+    sys.exit("FAIL FR-VIEW-500 - what is being asked did not come back:\n%s" % printed)
+# The marker opening each paragraph is taken off, as a rationale's is.
+if "**Decision needed:**" in printed:
+    sys.exit("FAIL FR-VIEW-500 - the marker is printed as well as the field name:\n%s" % printed)
+# And none of the thirteen fields a requirement has and a question has not.
+for absent in ("verification:", "code:", "tests:", "depends_on:", "rationale:", "decisions:"):
+    if absent in printed:
+        sys.exit("FAIL FR-VIEW-500 - a field of the other kind was printed: %r\n%s" % (absent, printed))
+PY
+# A field of the other kind asked for by name is answered with the one sign,
+# because a field asked for and carried by nothing is what it is for.
+( cd "$NAV" && ./srs-dd/spec show Q-040 --fields title,verification,code ) > $WORK/srs-view-question.out 2>&1
+grep -qE "^  verification: N/A$" $WORK/srs-view-question.out \
+    || { echo "FR-VIEW-500 — a field the kind does not have was not answered with the one sign"; cat $WORK/srs-view-question.out; exit 1; }
+# The records its links name come with it, which is the question a link is read for.
+( cd "$NAV" && ./srs-dd/spec show Q-040 --linked ) > $WORK/srs-view-question.out 2>&1
+grep -qE "^FR-CORE-020:" $WORK/srs-view-question.out \
+    || { echo "FR-VIEW-500 — the record its link names did not come with it"; cat $WORK/srs-view-question.out; exit 1; }
+# A requirement is read as it was before any of this.
+( cd "$NAV" && ./srs-dd/spec show FR-CORE-020 ) > $WORK/srs-view-question.out 2>&1
+grep -qE "^  verification: " $WORK/srs-view-question.out \
+    || { echo "FR-VIEW-500 — a requirement lost a field of its own"; cat $WORK/srs-view-question.out; exit 1; }
+# An identifier nothing holds is said in the words of the kind it names.
+rc=0
+( cd "$NAV" && ./srs-dd/spec show Q-990 ) > $WORK/srs-view-question.out 2>&1 || rc=$?
+[ "$rc" = 1 ] || { echo "FR-VIEW-500 — a question nobody holds exited $rc, expected 1"; exit 1; }
+grep -qF "no question Q-990" $WORK/srs-view-question.out \
+    || { echo "FR-VIEW-500 — it does not say which kind of record nobody holds"; cat $WORK/srs-view-question.out; exit 1; }
+echo "view-smoke: an open question is read by its identifier, with its own fields and what its links name"
+# srs-end: FR-VIEW-500
+
+# --- verifies: FR-VIEW-510 — the questions a project holds, listed: the count
+# --- with the tally of the statuses the format fixes, a line each in the form
+# --- a citation takes, the archived ones among them, and the narrowing to one
+# --- status.
+mkdir -p "$NAV/specs/archive"
+cat > "$NAV/specs/archive/91-open-issues.md" <<'MD'
+# What this project has settled
+
+## Q-020 — Whether a settled question is still listed
+
+```yaml
+status: settled
+about: []
+settled_by: [ADR-0001]
+created: 2026-11-16
+```
+
+**Found:** while moving the settled ones out of the way.
+
+**Decision needed:** nothing; this one is answered.
+MD
+( cd "$NAV" && ./srs-dd/spec questions ) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-510 — the questions were not listed"; cat $WORK/srs-view-list.out; exit 1; }
+python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import sys
+
+printed = open(WORK + "/srs-view-list.out", encoding="utf-8").read()
+# The count, and the tally of the three statuses the format fixes for a question.
+if "2 questions   open 1 · settled 1 · withdrawn 0" not in printed:
+    sys.exit("FAIL FR-VIEW-510 - the count and the tally are not what the project holds:\n%s" % printed)
+# A line each, in the form a citation takes, so that a line of this answer is
+# what a report about that question has to carry anyway.
+for owed in ("Q-020 — Whether a settled question is still listed (settled)",
+             "Q-040 — Whether the thing is read the way a record is read (open)"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-510 - the listing does not carry %r:\n%s" % (owed, printed))
+# Ordered by number, which for a question moved to the archive is still its own.
+if printed.index("Q-020 ") > printed.index("Q-040 "):
+    sys.exit("FAIL FR-VIEW-510 - the questions are not ordered by number:\n%s" % printed)
+PY
+( cd "$NAV" && ./srs-dd/spec questions --status settled ) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-510 — the narrowing by status was refused"; cat $WORK/srs-view-list.out; exit 1; }
+grep -qF "1 question settled" $WORK/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-510 — the narrowed count does not name the status"; cat $WORK/srs-view-list.out; exit 1; }
+absent "Q-040 " $WORK/srs-view-list.out
+( cd "$NAV" && ./srs-dd/spec questions --status withdrawn ) > $WORK/srs-view-list.out 2>&1
+grep -qF "no question of that status among the 2 this project holds" $WORK/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-510 — an empty narrowing does not say what the project holds"; cat $WORK/srs-view-list.out; exit 1; }
+echo "view-smoke: the questions are listed with their statuses tallied, the archived ones among them"
+# srs-end: FR-VIEW-510
+
+# --- verifies: FR-VIEW-520 — the decisions a project recorded, listed: a line
+# --- each in the citation's form, ordered by number, the status as the project
+# --- wrote it, and the narrowing to one status.
+( cd "$NAV" && ./srs-dd/spec decide --status принято --about FR-CORE-020 <<'MD'
+Первое решение этого проекта
+
+Тело решения.
+MD
+) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the fixture's first decision was not written"; cat $WORK/srs-view-list.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec decide --status отклонено <<'MD'
+Второе решение этого проекта
+
+Тело решения.
+MD
+) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the fixture's second decision was not written"; cat $WORK/srs-view-list.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec decisions ) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the journal was not listed"; cat $WORK/srs-view-list.out; exit 1; }
+python3 - <<'PY'
+import os as _os
+WORK = _os.environ.get("SRS_DD_WORK", "/tmp")
+import sys
+
+printed = open(WORK + "/srs-view-list.out", encoding="utf-8").read()
+if "2 decisions" not in printed:
+    sys.exit("FAIL FR-VIEW-520 - the count is not what the journal holds:\n%s" % printed)
+# The status as the project wrote it, never translated, and no tally: the
+# format fixes no set of words for a decision's status.
+for owed in ("ADR-0001 — Первое решение этого проекта (принято)",
+             "ADR-0002 — Второе решение этого проекта (отклонено)"):
+    if owed not in printed:
+        sys.exit("FAIL FR-VIEW-520 - the journal does not carry %r:\n%s" % (owed, printed))
+if "·" in printed:
+    sys.exit("FAIL FR-VIEW-520 - a tally was printed over statuses the format does not fix:\n%s" % printed)
+if printed.index("ADR-0001 ") > printed.index("ADR-0002 "):
+    sys.exit("FAIL FR-VIEW-520 - the journal is not ordered by number:\n%s" % printed)
+PY
+( cd "$NAV" && ./srs-dd/spec decisions --status отклонено ) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the narrowing by status was refused"; cat $WORK/srs-view-list.out; exit 1; }
+grep -qF "1 decision отклонено" $WORK/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-520 — the narrowed count does not name the status as written"; cat $WORK/srs-view-list.out; exit 1; }
+absent "ADR-0001 " $WORK/srs-view-list.out
+# A file under the log whose first heading is no decision — an index, a
+# template, a draft nobody finished — is in no count and in no line.
+printf '# Notes nobody finished\n' > "$NAV/specs/adr/notes.md"
+( cd "$NAV" && ./srs-dd/spec decisions ) > $WORK/srs-view-list.out 2>&1 \
+    || { echo "FAIL FR-VIEW-520 — the journal was not listed beside a file that is no decision"; cat $WORK/srs-view-list.out; exit 1; }
+grep -qF "2 decisions" $WORK/srs-view-list.out \
+    || { echo "FAIL FR-VIEW-520 — a file that is no decision was counted"; cat $WORK/srs-view-list.out; exit 1; }
+absent "Notes nobody finished" $WORK/srs-view-list.out
+echo "view-smoke: the decisions are listed in the citation's form, with the status the project wrote"
+# srs-end: FR-VIEW-520
+
+# --- verifies: FR-VIEW-530 — a decision read by its identifier, through the
+# --- reading that prints a record: the fields its format declares, in the one
+# --- form, and the status in the words the project wrote rather than any of
+# --- the engine's. Two of them, because what the one carries and the other
+# --- does not has to stand there as absent rather than be left out.
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a decision was not read by its identifier"; cat $WORK/srs-view-adr.out; exit 1; }
+# A field of identifiers stands on its own line as every other such field
+# does, and not as the dashes a field of paths takes.
+{ printf 'ADR-0001:\n  title: Первое решение этого проекта\n  status: принято\n'
+  printf '  related_requirements: [FR-CORE-020]\n'; } > $WORK/srs-view-adr.want
+diff -u $WORK/srs-view-adr.want $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — the decision was not printed in the one form"; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show ADR-0002 ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — a decision naming no requirement was not read"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -qF "  related_requirements: N/A" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — a field the decision carries nothing for was left out"; cat $WORK/srs-view-adr.out; exit 1; }
+# The words of the refusal are the kind's, read off the identifier: until
+# this, every identifier that was not a question was refused as a requirement.
+rc=0
+( cd "$NAV" && ./srs-dd/spec show ADR-0404 ) > $WORK/srs-view-adr.out 2>&1 || rc=$?
+[ "$rc" != 0 ] || { echo "FAIL FR-VIEW-530 — a decision nobody recorded was answered"; exit 1; }
+grep -qF "no decision ADR-0404" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-530 — the refusal does not name the kind the identifier is of"; cat $WORK/srs-view-adr.out; exit 1; }
+echo "view-smoke: a decision is read by its identifier, in the form every record is printed in"
+# srs-end: FR-VIEW-530
+
+# --- verifies: FR-VIEW-450 — a field this reading computes from a requirement's
+# --- own fields comes back absent for a record that carries no such fields,
+# --- rather than as a refusal or a traceback: the answer costs one call
+# --- whatever the kind of the identifier in it.
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 --fields where ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a decision was not answered for the places it is realized"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -q "^  where: N/A$" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-450 — the places of a decision did not come back absent"; cat $WORK/srs-view-adr.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show ADR-0001 --where ) > $WORK/srs-view-adr.out 2>&1 \
+    || { echo "FAIL FR-VIEW-450 — a decision was not answered under the flag"; cat $WORK/srs-view-adr.out; exit 1; }
+grep -q "^  where: N/A$" $WORK/srs-view-adr.out \
+    || { echo "FAIL FR-VIEW-450 — the flag did not answer with the field absent"; cat $WORK/srs-view-adr.out; exit 1; }
+echo "view-smoke: the places a decision is realized come back absent, not as a traceback"
+# srs-end: FR-VIEW-450
+
+# --- verifies: FR-VIEW-530 — what the reading says beside a field of
+# --- identifiers is said of the records it keeps statuses for and of nothing
+# --- else. A field of another kind names a decision, a part of a layer or the
+# --- symbols a part declares, and each of those is a store this reading does
+# --- not open: a question settled by a decision the project holds read
+# --- `settled_by: [ADR-0001]  # ADR-0001 unknown`, which is the same words a
+# --- requirement number nobody ever wrote gets, and a reader acts on them.
+( cd "$NAV" && ./srs-dd/spec ask --about FR-CORE-020 <<'ASKED'
+Вопрос, улаженный решением
+
+Чем он улажен и почему именно так.
+ASKED
+) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not write a question"; cat $WORK/srs-view-noted.out; exit 1; }
+NOTED=$(grep -o 'Q-[0-9][0-9]*' $WORK/srs-view-noted.out | head -1)
+[ -n "$NOTED" ] \
+    || { echo "FAIL FR-VIEW-530 — the fixture's question answered with no identifier"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec set "$NOTED" settled_by=ADR-0001 ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not name what settled the question"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show "$NOTED" --fields settled_by ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the settled question was not read"; cat $WORK/srs-view-noted.out; exit 1; }
+grep -qxF "  settled_by: [ADR-0001]" $WORK/srs-view-noted.out \
+    || { echo "FAIL FR-VIEW-530 — the reading says something beside a decision it does not index"
+         cat $WORK/srs-view-noted.out; exit 1; }
+# And the note a reader does act on stands: a requirement named in a link
+# field that the specification holds no record for is said to be unknown,
+# which is this reading's own index answering about its own kind.
+# The number is one this lab holds no record at: its requirements run in
+# steps of ten, so a number between two of them is nobody's.
+( cd "$NAV" && ./srs-dd/spec set FR-CORE-020 depends_on=FR-CORE-995 ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the fixture could not write a link to a number nobody wrote"
+         cat $WORK/srs-view-noted.out; exit 1; }
+( cd "$NAV" && ./srs-dd/spec show FR-CORE-020 --fields depends_on ) > $WORK/srs-view-noted.out 2>&1 \
+    || { echo "FAIL FR-VIEW-530 — the requirement was not read"; cat $WORK/srs-view-noted.out; exit 1; }
+grep -qxF "  depends_on: [FR-CORE-995]  # FR-CORE-995 unknown" $WORK/srs-view-noted.out \
+    || { echo "FAIL FR-VIEW-530 — a link nobody can follow is no longer said to be unknown"
+         cat $WORK/srs-view-noted.out; exit 1; }
+echo "view-smoke: a status is said beside a link only for the kind this reading keeps an index of"
+# srs-end: FR-VIEW-530
+
+# --- verifies: FR-VIEW-280 — a search says which documents it never reads,
+# --- on a hit and on a miss alike: a reader never told that four files of the
+# --- specification are out of reach concludes the search covers all of it,
+# --- and reaches for a search of their own over the files.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "zzz-nothing-holds-this" ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a search that matched nothing was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+grep -qF "nothing matches" $WORK/srs-view-grep.out \
+    || { echo "FAIL FR-VIEW-280 — a search that matched nothing did not say so"; cat $WORK/srs-view-grep.out; exit 1; }
+for named in 90-traceability.md 91-open-issues.md; do
+    grep -qF "$named" $WORK/srs-view-grep.out \
+        || { echo "FAIL FR-VIEW-280 — a search that matched nothing did not name $named as never read"
+             cat $WORK/srs-view-grep.out; exit 1; }
+done
+# The archive of a project that has settled nothing is not among them: the
+# directory ships with the framework and holds no document, so nothing of it
+# was left out.
+absent "specs/archive" $WORK/srs-view-grep.out
+# And on a hit: the same sentence, so the answer does not change shape with
+# whether anything was found.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "statement" ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a search that matched was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+grep -qF "90-traceability.md" $WORK/srs-view-grep.out \
+    || { echo "FAIL FR-VIEW-280 — a search that matched did not name what it never reads"
+         cat $WORK/srs-view-grep.out; exit 1; }
+# A filter says the question is about requirements, and then the prose was
+# not searched at all: naming what is never read would be a second reason
+# for the same silence.
+( cd $WORK/srs-view && ./srs-dd/spec list --grep "statement" --area CORE ) > $WORK/srs-view-grep.out 2>&1 \
+    || { echo "FAIL FR-VIEW-280 — a narrowed search was refused"; cat $WORK/srs-view-grep.out; exit 1; }
+absent "90-traceability.md" $WORK/srs-view-grep.out
+echo "view-smoke: a search names the documents it never reads, on a hit and on a miss"
+# srs-end: FR-VIEW-280

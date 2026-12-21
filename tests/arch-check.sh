@@ -15,24 +15,25 @@ set -eo pipefail
 unset GIT_INDEX_FILE GIT_DIR GIT_WORK_TREE GIT_OBJECT_DIRECTORY
 unset GIT_ALTERNATE_OBJECT_DIRECTORIES GIT_PREFIX GIT_COMMON_DIR
 cd "$(dirname "$0")/.."
+WORK=${SRS_DD_WORK:-/tmp}
 . tools/test_lib.sh
 
 [ -d arch ] || { echo "arch-check: no architecture layer in this repository"; exit 1; }
 
-python3 srs-dd/tools/srs_arch.py --no-write --strict
+./srs-dd/spec arch --no-write --strict
 
-LAB=/tmp/srs-arch-check
+LAB=$WORK/srs-arch-check
 rm -rf "$LAB"; mkdir -p "$LAB"
 tar --exclude ./.git --exclude ./.srs-site --exclude ./public \
     --exclude ./__pycache__ -cf - . | tar -xf - -C "$LAB"
-( cd "$LAB" && python3 srs-dd/tools/srs_arch.py > /tmp/arch-check.log 2>&1 ) || {
+( cd "$LAB" && ./srs-dd/spec arch > $WORK/arch-check.log 2>&1 ) || {
     echo "arch-check: the copy does not pass its own checker:"
-    cat /tmp/arch-check.log; exit 1; }
+    cat $WORK/arch-check.log; exit 1; }
 
 if [ -f arch/90-map.md ]; then
     cmp -s arch/90-map.md "$LAB/arch/90-map.md" || {
         echo "arch-check: arch/90-map.md is stale — run"
-        echo "python3 srs-dd/tools/srs_arch.py and commit the result"
+        echo "srs-dd/spec arch and commit the result"
         diff arch/90-map.md "$LAB/arch/90-map.md" | head -20
         exit 1; }
 else

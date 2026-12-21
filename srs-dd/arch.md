@@ -61,6 +61,11 @@ Holds every document, indexes it and answers a query about it.
 
 A level-three heading with the identifier and a title; a fenced `yaml` block of flat keys whose values are scalars or bracketed lists; a statement of what the part is responsible for; and, optionally, a rationale.
 
+None of it is written by opening the file.
+`srs-dd/spec arch --add <KIND>` writes a record under the next free number of its kind, `srs-dd/spec set <ID> <field>=<value>` writes one key of its block — or the title its heading carries — and `srs-dd/spec rewrite <ID> <PART>` replaces one part of its prose, where the part is `statement` or `rationale`, named as the specification names its own.
+`srs-dd/spec drop <ID>` takes one out whole, and only one no commit of the project carries — a record the history holds is cancelled as *Identifier* says and never deleted, so what a deletion is for is the record written by mistake before anybody read the file.
+What a record says stays its author's: these put the words somebody chose where this format keeps them, and decide none of them.
+
 The shape deliberately resembles a requirement and a grounds record, so that whoever has read one standard can read this one.
 It is not the same format.
 None of the three is obliged to follow another's edge cases, and a later reader who merges them would be inventing a coupling all three were designed to avoid.
@@ -70,19 +75,20 @@ A key that is neither required nor optional here is not an error — that tolera
 
 | Key | | |
 |---|---|---|
-| `status` | required | `proposed`, `built`, `superseded`, `withdrawn` |
+| `status` | required | `proposed`, `partial`, `built`, `superseded`, `withdrawn` |
 | `carries` | required | the files and directories that are this part |
 | `requirements` | required, unless derived | the requirements this part realizes — see *Derived requirements* |
 | `depends_on` | optional | other elements this part leans on — the declared model |
 | `interface` | optional | how the part is reached from outside — a name stated here is what another part may enter by, and one it enters by and this does not state is reported |
 | `protects` | optional | the requirements the part was cut to keep, a subset of what it carries |
 | `units` | optional | the units this part ships in, by the names the project uses for them |
-| `decisions` | optional | the decisions this part rests on, by the numbers `specs/adr/` spells — one the specification holds no document named after is an error |
+| `decisions` | optional | the decisions this part rests on, by the identifier each record's own head carries — one the specification holds no decision for is an error |
 | `superseded_by` | by status | the successor, where the status is `superseded`; read by a person, not checked |
 
 **Why the cut runs where it does belongs to a decision, and `decisions` is where the part points at it.**
 The layer records the cut; `specs/adr/` records why this cut and not the neighbouring one, and a part that names none sends every later reader to read the directory from one end.
-A number the specification holds no document named after is an error rather than a warning: a reader who follows it concludes the reason was recorded.
+A decision the specification does not hold is an error rather than a warning: a reader who follows the identifier concludes the reason was recorded.
+The identifier is the one in the record's own head, never the name of its file: a project spells that name as it likes, and most spell it without the identifier.
 
 `carries` is not limited to source files.
 A requirement's `code` field names whatever realizes it — a standard, a procedure, a CI template, a template shipped to somebody else — and the part that owns those files is a part like any other.
@@ -244,14 +250,18 @@ It is a note rather than a warning unless the project says otherwise: a backlog 
 A `draft` requirement is not in the list — it is recorded and not approved, and designing structure against it is structure ahead of approval.
 
 The other direction closes the loop.
-A designed part whose files are all in the repository and whose every obligation is realized is a built part with the wrong status on it, and is reported under `element-built`.
+A designed part whose files are all in the repository and whose every obligation is closed is a built part with the wrong status on it, and is reported under `element-built`.
 Both halves are required: a part whose files exist while its obligations are unbuilt is being built rather than built.
-The status is changed by a person — nothing here edits a record.
+The status is changed by a person, and nothing here changes one: whose call it is and what writes it are two questions, and the write is `srs-dd/spec set <ID> status=<word>`, which puts the word the person chose where this format keeps it.
+
+`partial` is that state written down: every file the part carries exists, and at least one obligation it carries is not closed yet.
+The layer reads such a part as it reads a built one — it owns the paths it carries, each of them has to exist, and it answers for what it names — so a project that never writes the word sees no rule read differently.
+Two things follow it: `element-built` fires on the day its last obligation closes, exactly as it does for a design, and one grain down a `partial` form is the single place where the status is not read as `built`, which *What a part is made of inside* states.
 
 What moving to a designed cut requires is computed on request:
 
 ```
-python3 srs-dd/tools/srs_arch.py --plan
+srs-dd/spec arch --plan
 ```
 
 It prints every path the designed parts claim — with the part losing it, or with the fact that the repository does not have it yet — the obligations that change part, the dependencies the designed parts add, and the built parts the design empties, whose declared dependencies go with them.
@@ -277,7 +287,7 @@ adr: ADR-NNNN
 Hands the shared reader to a part of its own, so that neither checker owns the other's parser.
 ````
 
-`adr` holds the number of the decision itself — written out, as `specs/adr/` spells it.
+`adr` holds the identifier of the decision itself — the one its own head carries, written out as `ADR-NNNN`.
 The shape is the element's, down to the promise that keys are added and never renamed.
 The kind is told by the identifier's prefix — `M-<NNN>`, numbered and immutable exactly as `E-<NNN>` is — so the records live wherever the project puts them; `arch/10-moves.md` is the obvious place and no rule requires it.
 
@@ -292,7 +302,7 @@ The kind is told by the identifier's prefix — `M-<NNN>`, numbered and immutabl
 A move is **in force** while its status is `planned` or `moving`; `done` and `abandoned` have left the model the way a cancelled element has, and nothing is reported about them again.
 
 An identifier used twice, a required key absent and a status outside the four are errors, as they are for an element.
-So is a name that leads nowhere: an element no record defines in `from` or `to`, or an `adr` the specification holds no document named after — a move between parts one of which does not exist can be neither planned against nor completed.
+So is a name that leads nowhere: an element no record defines in `from` or `to`, or an `adr` the specification holds no decision for — a move between parts one of which does not exist can be neither planned against nor completed.
 Whether the decision says what the move does is a reading a person makes, and nothing here tries.
 
 Two findings are about where a move has got to, read off what the elements at its ends claim rather than off who owns what, because a redraw is carried out by editing the records:
@@ -336,7 +346,7 @@ One query over the index: how it is read, how it is planned and how far it has g
 
 | Key | | |
 |---|---|---|
-| `status` | required | `proposed`, `built`, `superseded`, `withdrawn` — the same four an element takes |
+| `status` | required | `proposed`, `partial`, `built`, `superseded`, `withdrawn` — the same five an element takes |
 | `inside` | required | the one element this form belongs to |
 | `requirements` | required | the obligations this form answers for, from what its part carries |
 | `names` | optional | the symbols this form is, by the names the code uses |
@@ -351,8 +361,9 @@ Recovering forms from code that has none is adoption, and it belongs to the harv
 **What closes the design.** Where a part holds at least one form, every obligation that part carries is answered by one of them: a built obligation no form answers for is reported, and an approved one no form is designed for is a note, which is the backlog of the design.
 A part that holds no form at all is silent, because the grain is adopted a part at a time.
 `proposed` is what the grain exists for: a form can be designed, closed against the obligations and read by everybody before a line of its code is written, and only a person turns that status into `built`.
+`partial` is the form half-written: the symbols it names are declared in part, so the comparison that holds a `built` form to every name it states is not made for it, and `shape-built` says when the last one has landed.
 
-**What is checked without reading anything.** An identifier that is malformed or repeated, a missing required key and a status outside the four, reported as an element's are; an `inside` that does not name exactly one element the layer defines, or a `holds` naming a form it does not define, which are errors because every rule below reads those two keys; a form answering for no obligation; one piece of state owned by two forms; and forms holding each other in a circle.
+**What is checked without reading anything.** An identifier that is malformed or repeated, a missing required key and a status the standard does not name, reported as an element's are; an `inside` that does not name exactly one element the layer defines, or a `holds` naming a form it does not define, which are errors because every rule below reads those two keys; a form answering for no obligation; one piece of state owned by two forms; and forms holding each other in a circle.
 `names`, `shape` and `owns` are compared with the code separately, in *The facts about symbols* below, which is also where the reading that makes those comparisons possible is described.
 
 **Write a form where there is a boundary somebody could cross without noticing, not where there is a class.**
@@ -387,9 +398,9 @@ A file the checker reads itself is never also taken from this file: a symbol hel
 **Where a form is looked for, and when an absence is one.** A symbol is a name in a file and a file belongs to one part, so a form is compared with what was read from the files its own part carries and with nothing else: matched over a whole project, a name is satisfied by a neighbour's copy of it.
 An absence is concluded only where there is nothing left to look in — every code file of that part read by the checker itself, or facts supplied, which is a project's claim that they are complete, as `arch/units.json` is.
 Until then that part's forms are compared with nothing, and the run names the part and how many of its files it could not read: a part gone quiet is the one thing this layer will not let a `Warnings: 0` mean.
-What counts as a code file is what the project declared in `code_extensions`; a form still `proposed` whose symbols all exist is asked anyway, since it concludes from what is there and waiting would lose the finding on the day the code is written.
+What counts as a code file is what the project declared in `code_extensions`; a form that is `proposed` or `partial` whose symbols all exist is asked anyway, since it concludes from what is there and waiting would lose the finding on the day the code is written.
 
-**What the four rules say.** A `built` form naming a symbol its own part does not declare, which is a rename or a stale fact; a type declared in a part that holds forms and named by none of them, a note and the backlog of adopting the grain; a form reached from another part by a name its `shape` does not state, which is what gives that key teeth; and a form still `proposed` whose every symbol already exists, which says the code is written and only the status still says otherwise.
+**What the four rules say.** A `built` form naming a symbol its own part does not declare, which is a rename or a stale fact; a type declared in a part that holds forms and named by none of them, a note and the backlog of adopting the grain; a form reached from another part by a name its `shape` does not state, which is what gives that key teeth; and a `proposed` or `partial` form whose every symbol already exists, which says the code is written and only the status still says otherwise.
 A run with no readable file of the parts holding forms says so, for the reason a run that compared the model with nothing says so: with nothing read, all four are silent, and silence reads as conformance.
 A file read that declares nothing was read: the rules speak about it, and `names` claiming a symbol it does not hold is an absence like any other.
 
@@ -421,18 +432,18 @@ A committed map that no longer matches what the records produce is a change some
 ## Checking
 
 ```
-python3 srs-dd/tools/srs_arch.py              read the layer, report, and regenerate the map where there is no error
-python3 srs-dd/tools/srs_arch.py --no-write   report only
-python3 srs-dd/tools/srs_arch.py --strict     treat warnings as errors
-python3 srs-dd/tools/srs_arch.py --cite ID…   name elements to a person: identifier, title, file, status
-python3 srs-dd/tools/srs_arch.py --drivers    the ten requirements that drive the cut, most constrained first
-python3 srs-dd/tools/srs_arch.py --plan       what moving to the designed parts requires
+srs-dd/spec arch              read the layer, report, and regenerate the map where there is no error
+srs-dd/spec arch --no-write   report only
+srs-dd/spec arch --strict     treat warnings as errors
+srs-dd/spec arch --cite ID…   name elements to a person: identifier, title, file, status
+srs-dd/spec arch --drivers    the ten requirements that drive the cut, most constrained first
+srs-dd/spec arch --plan       what moving to the designed parts requires
 ```
 
-Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status outside the four, a requirement that does not exist, and a dependency on an element no record defines.
+Errors are the readings that make the rest meaningless: a file that cannot be read, an identifier that is malformed or repeated, a missing required key, a status the standard does not name, a requirement that does not exist, and a dependency on an element no record defines.
 Everything else is a warning, because the honest resolution differs case by case and the checker cannot choose it.
 A path an element carries that is not in the repository is one of those warnings, under `carrier-missing`: the record still reads, and it went stale the commonest way — a file renamed or deleted with the element left behind.
-Where git can tell, the warning says where the file went — renamed to what, in which commit, or deleted in which — so the record is fixed with one edit; the layer never edits it, because the record is the project's and a file that moved may have moved between parts.
+Where git can tell, the warning says where the file went — renamed to what, in which commit, or deleted in which — so the record is fixed with one call of `srs-dd/spec set <ID> carries=<paths>`; the layer never makes it, because the record is the project's and a file that moved may have moved between parts.
 
 What a rule costs is the project's to set, in `arch/arch-config.json`, beside the `requirements` key described above:
 
@@ -454,7 +465,7 @@ A project that wants its cut closed before any code is written prices it up.
 | `element-cycle` | Elements that depend on each other in a circle |
 | `carrier-missing` | A path an element carries that does not exist |
 | `requirement-unassigned` | A `deferred` requirement no element answers for — a note unless the project prices it up |
-| `element-built` | A `proposed` element whose files all exist and whose requirements are all realized |
+| `element-built` | A `proposed` or `partial` element whose files all exist and whose requirements are all `implemented` |
 | `move-complete` | A move in force whose every path is at the receiving end and none at the leaving one |
 | `move-orphan` | A path a move names that no element at either end carries |
 | `dependency-forbidden` | A dependency the project forbade, declared by an element or had by the code |
@@ -476,7 +487,7 @@ A project that wants its cut closed before any code is written prices it up.
 | `symbol-missing` | A symbol a `built` form names in `names` or `owns` that no declaration holds |
 | `symbol-unclaimed` | A type the declarations hold that no form inside the part carrying it names — a note, the backlog of the grain |
 | `shape-bypassed` | A form reached from another part by a name its own `shape` does not state |
-| `shape-built` | A `proposed` form whose every named symbol is already declared |
+| `shape-built` | A `proposed` or `partial` form whose every named symbol is already declared |
 A rule name the checker has published keeps its meaning: names are never renamed and never given to a different rule, because this file is written against them.
 
 ## What not to do

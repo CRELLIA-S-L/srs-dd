@@ -1,14 +1,13 @@
 ---
 name: srs-bet
-description: Working with the grounds register — writing a hypothesis, staking a requirement on it with a bet, recording a measurement, and settling what happens when one is refuted. Invoke when the user wants to record why the product does something, when a measurement comes in, or when a hypothesis expires. For requirements themselves use srs and srs-new.
+description: Working with the grounds register — writing a hypothesis, staking a requirement on it with a bet, recording a measurement, and settling what happens when one is refuted. Invoke when the user wants to record why the product does something, when a measurement comes in, when a hypothesis expires or is refuted, and at the moment a requirement has just been authored in a project that keeps a register, where the authoring dialog asks what it stands on. For requirements themselves use srs and srs-new.
 ---
 <!-- Copyright (c) 2026 CRELLIA S.L. — part of SRS-DD, distributed under the MIT License -->
 
 # Working with the grounds register
 
-The format lives in `srs-dd/grounds.md` and is not restated here.
-Read first: `srs-dd/grounds.md`, whole, in one call — it is the one file this procedure needs, and one read costs less than three.
-Every record named to a person — a hypothesis, a bet, a requirement — is cited at its first mention from `python3 srs-dd/tools/srs_grounds.py --cite <ID>…` or `python3 srs-dd/tools/srs_view.py --cite <ID>…`, pasted as printed, never typed from the file.
+Read first: `srs-dd/grounds.md`, whole, in one call — the format lives there and is not restated here; it is the one file this procedure needs, and one read costs less than three.
+Every record named to a person — a hypothesis, a bet, a requirement — is cited at its first mention from `srs-dd/spec grounds --cite <ID>…` or `srs-dd/spec cite <ID>…`, pasted as printed, never typed from the file.
 The register answers what the specification does not — not what the system must do, but on what ground anyone decided it should: an ideology says who the product is for, a frame what it will not do for anyone, a hypothesis something about the world that could turn out to be false.
 Only the last is measured.
 
@@ -38,11 +37,11 @@ Before the bet is recorded, read the hypothesis back against its own three numbe
 
 A requirement that exists so the measurement can be taken — the event, the cohort tag, the attribution — is marked `instrument: yes` on its bet; it survives the refutation.
 
-Nothing obliges a requirement to be named by a bet. **Stake only on hypotheses already in the register.** Where none carries the claim, offer a `U` declaration — this requirement rests on nothing, and why; it retires itself when a real bet appears — or offer nothing. Never write an `H`: for a person it costs a population, a threshold, a date and an owner asked about it next quarter; written by an agent it costs nothing, and `owner` commits a person who was never asked. If the claim looks worth making, say so and let them make it. How often the unclaimed are looked at is the dashboard's — `period` in `grounds/grounds-config.json`, `quarter` where nothing says otherwise.
+Nothing obliges a requirement to be named by a bet. **Stake only on hypotheses already in the register.** Where none carries the claim, offer a `U` declaration — this requirement rests on nothing, and why; it retires itself when a real bet appears — or offer nothing. Never write an `H`: for a person it costs a population, a threshold, a date and an owner asked about it next quarter; written by an agent it costs nothing, and `owner` commits a person who was never asked. If the claim looks worth making, say so and let them make it. How often the unclaimed are looked at is the dashboard's — `period`, which `srs-dd/spec vocabulary` prints beside the rest of what this project is configured with, `quarter` where nothing says otherwise.
 
 ## When a measurement lands
 
-Section *Evidence*. Append a row; never edit one — a measurement that turned out wrong gets a later row saying so. The verdict is against `refuted_if`, not the magnitude, and is `supported` or `refuted` and nothing else; the other statuses are things that happen to a hypothesis. Do not write `refuted` because the value crossed the threshold — a sample of that size can miss by that much (`proportion < 0.25 at n >= 200` against `0.24` on 200 is two people); write what you believe and let the checker work out the interval — except for class III, where no interval is computed and the verdict is yours by name, bound only by the threshold's own words. A `mean` has no interval the row can carry, cannot be class I, and its verdict is argued in the rationale.
+Section *Evidence*. Append the row with `srs-dd/spec grounds --measured <H-NNN> --value <v> --sample <n> --verdict <supported|refuted> --by <who>`, which is the one write this register permits; never edit one — a measurement that turned out wrong gets a later row saying so. The verdict is against `refuted_if`, not the magnitude, and is `supported` or `refuted` and nothing else; the other statuses are things that happen to a hypothesis. Do not write `refuted` because the value crossed the threshold — a sample of that size can miss by that much (`proportion < 0.25 at n >= 200` against `0.24` on 200 is two people); write what you believe and let the checker work out the interval — except for class III, where no interval is computed and the verdict is yours by name, bound only by the threshold's own words. A `mean` has no interval the row can carry, cannot be class I, and its verdict is argued in the rationale.
 
 Confirmed is not ours: admission to the core is the maintainer's separate decision — absorb, spin off, refuse — put to them as its own question. A refusal is recorded with its reason and date.
 
@@ -50,7 +49,7 @@ Confirmed is not ours: admission to the core is the maintainer's separate decisi
 
 The requirements standing on it keep their code and lose their ground.
 
-1. Read what stood on it — the bets name the requirements; one whose other grounds hold is not affected. Name each as `AGENTS.md` asks at first mention: requirements from `python3 srs-dd/tools/srs_view.py --cite <ID>…`, the hypothesis and its bets from `python3 srs-dd/tools/srs_grounds.py --cite <ID>…`.
+1. Read what stood on it — the bets name the requirements; one whose other grounds hold is not affected. Name each as `AGENTS.md` asks at first mention: requirements from `srs-dd/spec cite <ID>…`, the hypothesis and its bets from `srs-dd/spec grounds --cite <ID>…`.
 2. Settle each with the maintainer, taking removal as the default.
 3. "Somebody still uses it" is a new fact — something else holds it up; naming that hypothesis is the price of keeping the code.
 4. Leave the instruments alone: a requirement its bet marks `instrument` is not put up for removal.
@@ -58,4 +57,4 @@ The requirements standing on it keep their code and lose their ground.
 
 ## What not to do
 
-Section *What not to do* in `srs-dd/grounds.md`: no bet invented to make a number look better; no record edited to agree with a result — the dashboard is the one file a machine writes; no threshold moved once measurement began; no hypothesis that cannot be false, or that carries its solution; no hypothesis written on somebody's behalf. Check with `python3 srs-dd/tools/srs_grounds.py`.
+Section *What not to do* in `srs-dd/grounds.md`: no bet invented to make a number look better; no record edited to agree with a result — the dashboard is the one file a machine writes; no threshold moved once measurement began; no hypothesis that cannot be false, or that carries its solution; no hypothesis written on somebody's behalf. Check with `srs-dd/spec grounds`.

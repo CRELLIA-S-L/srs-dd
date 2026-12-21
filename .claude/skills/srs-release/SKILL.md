@@ -14,16 +14,16 @@ What this procedure is for is the two things the command will not decide: which 
 
    ```
    git log --oneline $(git describe --tags --abbrev=0 --match 'v*')..HEAD
-   python3 srs-dd/tools/srs_view.py --diff <newest version in specs/92-baselines.md>
+   srs-dd/spec diff <newest version in specs/92-baselines.md>
    ```
 
-   The first says what was done since the last release, the second what it did to the specification — requirements added, removed, or reworded, each named as `AGENTS.md` asks at its first mention, which `python3 srs-dd/tools/srs_view.py --cite <ID>…` prints.
+   The first says what was done since the last release, the second what it did to the specification — requirements added, removed, or reworded, each named as `AGENTS.md` asks at its first mention, which `srs-dd/spec cite <ID>…` prints.
    The maintainer settles a version number off this list in the next step, and a bare number is a lookup per line before they can judge anything (FR-SKILL-200).
    Read the baseline out of the log rather than out of `git describe`: the log is what records a baseline, and a tag for it may never have been made (INV-SPEC-040).
    Where release tags exist, filter for them — `v*` — because an unfiltered `git describe` answers with whichever namespace came last.
 
 2. **Propose the version, and let the maintainer settle it.**
-   The scheme is in the Version schemes section of `CONTRIBUTING.md`; read what you found in step 1 against it and say which reading you used, out loud — "MINOR, because `srs_view.py` gained a flag a project can call".
+   The scheme is in the Version schemes section of `CONTRIBUTING.md`; read what you found in step 1 against it and say which reading you used, out loud — "MINOR, because the command gained an operation a project can call".
 
    Do not settle it yourself.
    The number is a claim about compatibility, and the person who owns the project owns that claim.
@@ -35,11 +35,24 @@ What this procedure is for is the two things the command will not decide: which 
    Read both before writing — an entry that ignores them still passes the checker and reaches the reader in pieces, because an upgrade prints the first sentence of each *Added* and *Changed* entry, cut at 76 characters, and the notes section whole.
 
    Name the requirement identifiers the release implements — bare, and not as the citation `AGENTS.md` asks for everywhere else.
-   Two reasons, and both are about this file rather than about the rule: an upgrade prints each entry on one line, so a citation inside the first sentence breaks what the reader of an upgrade sees; and a citation carries a status, which is a value that moves, while a changelog entry is a record of what a release did and nobody will ever go back and re-date it.
+   Two reasons, both about this file rather than the rule: an upgrade prints each entry on one line, so a citation inside the first sentence breaks what the reader of an upgrade sees; and a citation carries a status, which is a value that moves, while a changelog entry is a record of what a release did and nobody will ever go back and re-date it.
    Put them in a trailing parenthesis, as the entries already there do.
    Show the draft to the maintainer before committing it.
 
-4. **Prepare it.**
+4. **Offer the pass that tightens the budgets, and run no part of it until the maintainer agrees.**
+
+   The numbers in `tests/skill-budget.sh` rise whenever an instruction needs the room (`INV-SKILL-020`), and this is the other side of that: the shipped procedures and both agent guides are read for slack, each shortened where there is any, and every budget lowered to where its file then stands.
+
+   ```
+   bash tests/skill-budget.sh
+   ```
+
+   The run is part of what is offered and not a step taken ahead of the answer (SRS-DD-ART-030): it prints what every procedure and both guides stand at, and the distance to each ceiling is what the maintainer would be spending a rewrite on.
+   Offered, never done on the way past: shortening a procedure is rewriting it, and a rewrite nobody asked for lands in the same release as the version bump, where it is reviewed least.
+   Declining is a complete answer, and a release cut on a declined pass is not a defect.
+   Here rather than after the bump, because the number a procedure is held to is the number that travels — after the release the words are in somebody else's repository.
+
+5. **Prepare it.**
 
    ```
    python3 tools/srs_release.py X.Y.Z --dry-run
@@ -48,16 +61,16 @@ What this procedure is for is the two things the command will not decide: which 
 
    The dry run prints the date and the version bump — the last chance to notice that the version is not the one you meant.
 
-5. **Hand the commit back.**
-   The command edits `CHANGELOG.md`, `srs-dd/tools/srs_parse.py` — where the version lives, the three checkers re-exporting it — and the matrix, and stops: it commits nothing and tags nothing (CON-SPEC-030).
+6. **Hand the commit back.**
+   The command edits `CHANGELOG.md`, `srs-dd/tools/srs_cli/read/parse.py` — where the version lives, the three checkers re-exporting it — and the matrix, and stops: it commits nothing and tags nothing (CON-SPEC-030).
    Say which files are changed for the maintainer to commit, and that the `vX.Y.Z` tag is theirs to make or skip.
 
-6. **Ask whether the specification should be frozen too**, if step 1 showed it moved, and follow the `srs-baseline` procedure if so.
+7. **Ask whether the specification should be frozen too**, if step 1 showed it moved, and follow the `srs-baseline` procedure if so.
 
    A separate act because the two are independent: a release ships what the system does, a baseline freezes what it must do, and neither number constrains the other (INV-SPEC-030).
    Do not assume they share a number just because both are being cut today.
 
-7. **Report what is in the working tree, and stop.**
+8. **Report what is in the working tree, and stop.**
    Nothing has been committed, tagged or pushed — say so plainly, and let the maintainer take it from there with the client they use.
 
 ## When it refuses
@@ -75,4 +88,5 @@ Tag.
 Push.
 Choose the version.
 Write the notes without showing them.
-The first three belong to the maintainer's git client, which may not be a console at all; the last two are their judgement.
+Shorten a procedure, or lower a budget, without being asked.
+The first three belong to the maintainer's git client, which may not be a console at all; the last three are their judgement.

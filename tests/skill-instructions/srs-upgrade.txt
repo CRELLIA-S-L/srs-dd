@@ -4,21 +4,21 @@
 # instruction; remove one only with the sentence that says why.
 
 # commands
-srs-dd/tools/srs_upgrade.py
-srs-dd/tools/srs_upgrade.py --yes
+srs-dd/spec upgrade
+srs-dd/spec upgrade --yes
 
 # files
 AGENTS.md
 CLAUDE.md
 specs/90-traceability.md
 srs-dd/standard.md
-srs-dd/tools/srs_upgrade.py
+srs-dd/spec upgrade
 
 # instructions
-never through `--cite`
+never through `cite`
 
 # wiring the gate (FR-SKILL-410, FR-SKILL-420)
-srs-dd/tools/srs_gate.py
+srs-dd/spec gate
 .pre-commit-config.yaml
 .husky/pre-commit
 lefthook.yml
@@ -29,3 +29,18 @@ core.hooksPath
 # where the region landed (FR-SKILL-460)
 holding nothing but
 inside an example
+
+# what a note asks of the project's own files (FR-SKILL-1020)
+before any check of the specification runs
+
+# the rules the run replaced are read again (FR-SKILL-1023)
+rules this run replaced
+by what the files now say
+
+# a call to a retired file is moved to the operation (FR-SKILL-1025)
+no longer ships
+move each call to the
+
+# a retired file is deleted once nothing calls it (FR-SKILL-1028)
+once nothing calls them
+name every file deleted

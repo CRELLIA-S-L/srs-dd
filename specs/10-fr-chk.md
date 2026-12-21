@@ -1,6 +1,6 @@
 # Functional requirements — chk
 
-The checker, `srs-dd/tools/srs_check.py`: what it validates, what it generates, and how it reports.
+The checker, `srs-dd/tools/srs_cli/read/check.py`: what it validates, what it generates, and how it reports.
 Everything here is observable from a single run.
 
 ### FR-CHK-010 — Well-formed and unique identifiers
@@ -12,7 +12,7 @@ derives_from: []
 depends_on: [IF-SPEC-010, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -30,7 +30,7 @@ derives_from: [INV-SPEC-060]
 depends_on: [FR-CHK-090]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -48,7 +48,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -66,7 +66,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -88,7 +88,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -114,7 +114,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -136,7 +136,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -156,7 +156,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -178,7 +178,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-12
 ```
@@ -201,13 +201,12 @@ derives_from: []
 depends_on: [FR-CHK-050, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
 
-The checker **shall** cross-check the `implements:` and `verifies:`
-annotations found under the configured code and test roots against the specification, treating an annotation that names an unknown requirement in a declared area as an error and every other mismatch as a warning.
+The checker **shall** cross-check the `implements:` and `verifies:` annotations found under the configured code and test roots against the specification, treating an annotation that names an unknown requirement in a declared area as an error and every other mismatch as a warning.
 
 **Rationale.** An annotation is a claim made at the code, and a claim that resolves to nothing is worse than no claim: it reads as traceability that was never there.
 
@@ -229,7 +228,7 @@ derives_from: []
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/adopt-smoke.sh]
 created: 2026-08-07
 ```
@@ -247,7 +246,7 @@ derives_from: []
 depends_on: [FR-CHK-090, IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -270,7 +269,7 @@ derives_from: []
 depends_on: [IF-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_parse.py]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/parse.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -288,7 +287,7 @@ derives_from: []
 depends_on: [FR-CHK-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/spec-check.sh, tests/checker-rules.sh]
 created: 2026-08-07
 ```
@@ -306,7 +305,7 @@ derives_from: []
 depends_on: [FR-CHK-070]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/installer-smoke.sh, tests/checker-rules.sh]
 created: 2026-08-08
 ```
@@ -331,7 +330,7 @@ derives_from: []
 depends_on: [FR-CHK-060]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -355,7 +354,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -379,7 +378,7 @@ derives_from: []
 depends_on: [FR-CHK-120]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/tools/srs_view_page.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/tools/srs_cli/read/view_page.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -402,7 +401,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -421,7 +420,7 @@ derives_from: [IF-SPEC-010]
 depends_on: [FR-CHK-170]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-10
 ```
@@ -443,7 +442,7 @@ derives_from: []
 depends_on: [INV-SPEC-050]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-12
 ```
@@ -473,7 +472,7 @@ derives_from: []
 depends_on: [FR-CHK-080, FR-CHK-055]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh]
 created: 2026-08-17
 ```
@@ -509,7 +508,7 @@ derives_from: []
 depends_on: [FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py, tools/srs_init.py, srs-dd/standard.md]
+code: [srs-dd/tools/srs_cli/read/check.py, tools/srs_init.py, srs-dd/standard.md]
 tests: [tests/checker-rules.sh, tests/adopt-smoke.sh, tests/installer-smoke.sh]
 created: 2026-08-17
 ```
@@ -543,7 +542,7 @@ derives_from: []
 depends_on: [FR-CHK-130]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-25
 ```
@@ -570,7 +569,7 @@ derives_from: []
 depends_on: [CON-SPEC-010]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-08-27
 ```
@@ -596,7 +595,7 @@ derives_from: []
 depends_on: [FR-CHK-030]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-10
 ```
@@ -626,7 +625,7 @@ derives_from: [IF-SPEC-010]
 depends_on: []
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh, tests/adopt-smoke.sh]
 created: 2026-09-20
 ```
@@ -647,7 +646,7 @@ derives_from: [FR-CHK-250]
 depends_on: [FR-CHK-160]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-20
 ```
@@ -669,7 +668,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-080]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -690,7 +689,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-080, FR-VIEW-400]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -711,7 +710,7 @@ derives_from: [FR-SPEC-040]
 depends_on: [FR-CHK-270]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-09-25
 ```
@@ -732,7 +731,7 @@ derives_from: []
 depends_on: [IF-SPEC-040]
 refines: []
 conflicts_with: []
-code: [srs-dd/tools/srs_check.py]
+code: [srs-dd/tools/srs_cli/read/check.py]
 tests: [tests/checker-rules.sh]
 created: 2026-10-01
 ```
@@ -740,3 +739,186 @@ created: 2026-10-01
 The checker **shall** report as an error an area whose name, in lowercase, is a directory it skips under `specs/` — `adr`, `archive`.
 
 **Rationale.** The checker skips `adr/` and `archive/` by name, and an area may be grouped into a folder of its lowercase name (`IF-SPEC-040` and the folder rule). An area named `ADR` grouped that way is skipped whole, and nothing says so: on 2026-09-30 such a lab reported `Requirements: 0. No errors.` The error names the area and the folder it would vanish into.
+
+### FR-CHK-310 — A requirement a decision names exists
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-030]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py, srs-dd/standard.md]
+tests: [tests/checker-rules.sh]
+created: 2026-10-23
+```
+
+The checker **shall** report an identifier the specification does not carry in the related-requirements field of a decision — that field alone, not the record's prose — naming the decision and the identifier.
+
+**Rationale.** `IF-SPEC-030` made the field readable, and a declared field nobody checks is a convention with a promise on it: 260 of this repository's 475 requirements are named by a decision, and nothing told anyone whether those numbers still resolve.
+The direction is the one the link is stored in (`INV-SPEC-020`), so this is the only end at which it can be checked at all.
+
+The cost is `warn`, and the measurement is why it can be. A rule that arrives at `warn` fails `--strict` in every project on the upgrade that brings it, which is the test the rule names themselves state; measured on 2026-10-23 over this repository and the six projects installed from it — 381 records, 352 carrying the field — not one identifier on any of them fails to resolve, so the rule reddens nobody's gate on arrival and whoever it does redden later has a typo to fix in one record.
+
+The field alone, because the prose of a record quotes identifiers as examples: `ADR-0016` and `ADR-0019` each carry one, and a net thrown over the whole record would report both.
+A status is not read either. A decision names what it named when it was decided, so a `superseded` or a `withdrawn` requirement still resolves and is not reported — the same reason the first entry of `specs/91-open-issues.md` has stayed open rather than adding a section to the records written before `FR-SPEC-030`.
+
+The head's shape is read through `srs_parse`, where every record shape lives, and not through the viewer's model, which also reads it: the model's part depends on the checker's and a dependency the other way would run against the declared order of parts (`FR-ARCH-590`). That move is `ADR-0064`.
+
+### FR-CHK-320 — A requirement resting on a superseded one is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [INV-SPEC-050]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-05
+```
+
+When a requirement that has not been cancelled derives from, depends on or refines a `superseded` one, the checker **shall** report it as a warning naming both and the successor.
+
+**Rationale.** A rule of its own rather than a widening of FR-CHK-190, because a supersession resolves where a withdrawal does not: the successor exists, ADR-0013 expects the dependants to be re-pointed at it, and a live link still naming the old one is that re-pointing left undone.
+The report carries the successor, so the fix is mechanical where the withdrawn case needs a decision.
+
+Measured on 2026-11-05, no link of this shape exists in this project or in the one its suites run against — 520 and 240 requirements, 4 and 14 of them cancelled.
+That half is clean because the procedure for cancelling walks the links by hand every time, and nothing but the procedure holds it.
+This rule is the latch on a door somebody closes carefully.
+
+A warning and not an error for the reason FR-CHK-190 gives, and `conflicts_with` is not counted for the reason it is not counted there.
+
+### FR-CHK-330 — An identifier a statement names is carried by a link field
+
+```yaml
+status: implemented
+verification: T
+derives_from: [INV-SPEC-065]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-05
+```
+
+When a requirement's statement names another requirement that none of that requirement's link fields carries, the checker **shall** report it as a warning naming both.
+
+**Rationale.** The mechanical half of INV-SPEC-065, as FR-CHK-020 is the mechanical half of INV-SPEC-060.
+Whether a reader can understand the statement without the other record is a judgement nothing automates; whether the dependency it leans on is written down where every reading of the specification can see it is not.
+
+A warning under a name rather than an error, for the reason the rule table gives: a rule that can fire on a specification already written arrives with an upgrade, and an error would break every project holding one of these until somebody edited it.
+A `--strict` run still fails on it where a project wants that.
+
+The statement and not the rationale.
+A rationale names other requirements by design — 361 of this project's 516 live records do — and most of those name what happened rather than what the system does now.
+A rule over them would fire where the text is right, and a rule that does that is turned off.
+
+A number the specification does not carry is left alone for a different reason: it is not another requirement, and the one thing the message asks for — put it in a link field — would turn this warning into a dangling-link error.
+A mistyped identifier inside a statement is read by no rule, here or anywhere else, and this is not the rule to make it one.
+
+### FR-CHK-340 — A value outside the set the format declares for a key is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-09
+```
+
+Where a requirement carries a value outside the set the format declares for its key, the checker **shall** report it as an error naming the requirement, the key and the value.
+
+**Rationale.** The rule has run since the first checker and no requirement obliged it: the two findings — a status that is none of the six, a verification method that is none of the four — stand outside every annotation in the file, whose own file-level annotations are about the Python floor, the checker's speed and git. So the behaviour was undescribed, and the register already had its twin in `FR-GND-390` while the specification had none.
+It fires only where the key is there: an absent key belongs to `FR-CHK-170`, which exists so that the reader is not sent looking for a typo in a value nobody wrote.
+`FR-SPEC-130` is this rule at the write, and both read the same declaration rather than two lists of the same words.
+
+### FR-CHK-350 — A value without the form the format states for a key is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: [IF-SPEC-010]
+depends_on: []
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-09
+```
+
+Where the format states the form of a key's value rather than a set of values, the checker **shall** report as an error a value of that key that does not have that form.
+
+**Rationale.** The date is the only such key today: the standard's table of the block states `YYYY-MM-DD` for `created`, and no rule of the checker ever read it, so `created: not-a-date` passed every check this repository runs.
+A refusal only at the write would leave the read disagreeing with it — `FR-SPEC-130` refuses the value the moment somebody writes it with the command, and a record edited by hand would still pass, which is the asymmetry this closes.
+It is a rule of its own rather than part of `FR-CHK-340` because a set and a form are two things the format declares differently, and the keys they cover do not overlap.
+
+### FR-CHK-360 — An open question that breaks its own form is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [IF-SPEC-070]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-11-16
+```
+
+The checker **shall** read the document a project keeps its open questions in and report a question that lacks a key the format requires, carries a value the format does not define, or names in its links a record the project does not hold.
+
+**Rationale.** The document is one of the three the checker reads no record out of, which was the right answer while it held prose and is the wrong one the moment it holds records: a question could then name a requirement that does not exist, carry a status nothing defines, or lose the date it was found, and nothing would say so. The same three holes are closed for a requirement by the rules the standard already names, and a record kind the checker does not read is a record kind that drifts until somebody reads the whole file.
+
+A question is reported and the run goes on, because a malformed question stops nothing: unlike a requirement, nothing is built against it, and the severity a project prices this rule at is its own, as every rule's is.
+
+### FR-CHK-370 — A requirement a suite asserts with a recorded measurement is reported
+
+```yaml
+status: implemented
+verification: T
+derives_from: []
+depends_on: [FR-SPEC-310]
+refines: []
+conflicts_with: []
+code: [srs-dd/tools/srs_cli/read/check.py]
+tests: [tests/checker-rules.sh]
+created: 2026-12-03
+```
+
+The checker **shall** report a requirement the specification verifies by
+test that the verification document's table of recorded measurements holds
+a row for, naming the requirement and how many rows the table holds for
+it.
+
+**Rationale.** This is the table's second reader. `FR-SPEC-310` resolves
+the requirement at the write precisely because nothing read the table
+afterwards, and that is how three rows of this repository's own document
+stood through every gate of two releases: the operation that wrote them
+had no rule to break, and no checker opened the file. The rule catches
+what the refusal beside it will not — a row an older version of the
+operation wrote, and a row somebody wrote by hand, which is every row in
+every project installed before the refusal shipped.
+
+The reading is the same field read as the refusal's, in the other place:
+the identifier comes off the row, the method off the record the
+specification holds. The table is found by the shape of its rows, as the
+operation that writes them finds it, so a document in the project's own
+language is read as readily as this one.
+
+It arrives at `report`. A rule that arrives at `warn` fails `--strict` in
+every project on the upgrade that brings it, this one reddens this
+repository's own gate on arrival, and the cure for what it reports is an
+operation nobody has built yet. `FR-CHK-160` leaves the price to the
+project, which may raise it once its own table is clean.
+
+The count rather than a finding per row, because the rows of one
+requirement are illegitimate for one reason and are taken out together.

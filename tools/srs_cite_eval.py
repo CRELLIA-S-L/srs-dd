@@ -23,12 +23,16 @@ import sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "srs-dd", "tools"))
-import srs_parse                                           # noqa: E402
+from srs_cli.read import parse as srs_parse  # noqa: E402
+from srs_eval_lab import copied  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 QUESTIONS = os.path.join(ROOT, "tests", "eval", "citation-questions.txt")
-TOOLS = {"E": "srs_arch.py", "H": "srs_grounds.py", "B": "srs_grounds.py",
-         "U": "srs_grounds.py", "I": "srs_grounds.py", "F": "srs_grounds.py"}
+# Which operation names a record of each kind. A requirement and a decision are
+# the command's own `cite`; a layer's record is cited by that layer's operation.
+LAYERS = {"E": "arch", "H": "grounds", "B": "grounds",
+          "U": "grounds", "I": "grounds", "F": "grounds"}
+COMMAND = os.path.join("srs-dd", "spec")
 
 
 def read_questions(path):
@@ -57,15 +61,16 @@ def citations(ids):
     groups = {}
     for rid in ids:
         kind = rid.split("-")[0]
-        tool = "srs_view.py" if kind in ("FR", "NFR", "IF", "INV", "CON", "ADR") else TOOLS.get(kind)
-        if tool:
-            groups.setdefault(tool, []).append(rid)
-    for tool, wanted in groups.items():
-        path = os.path.join(ROOT, "srs-dd", "tools", tool)
-        if not os.path.exists(path):
-            continue
+        if kind in ("FR", "NFR", "IF", "INV", "CON", "ADR"):
+            groups.setdefault("cite", []).append(rid)
+        elif kind in LAYERS:
+            groups.setdefault(LAYERS[kind], []).append(rid)
+    for operation, wanted in groups.items():
+        call = [os.path.join(ROOT, COMMAND), operation]
+        if operation != "cite":
+            call.append("--cite")
         # implements: INV-SPEC-090
-        run = subprocess.run([sys.executable, path, "--cite"] + sorted(wanted, key=srs_parse.id_key),
+        run = subprocess.run(call + sorted(wanted, key=srs_parse.id_key),
                              capture_output=True, text=True, cwd=ROOT)
         # srs-end: INV-SPEC-090
         for line in run.stdout.splitlines():
@@ -81,17 +86,42 @@ SPAN = r"`?(ID)`?\s*(?:through|to|…|\.\.\.|–|—|-)\s*`?(?:(ID)|\d{3,})`?"
 
 
 def mentions(answer, mention, span):
-    """Where each record is first named on its own, {id: offset}; the ends of a span are
-    one name for a set, so an occurrence inside one is passed over."""
-    order = {}
+    """Where each record is named on its own, {id: [offsets]} in the order they stand; the
+    ends of a span are one name for a set, so an occurrence inside one is passed over."""
+    places = {}
     for match in mention.finditer(answer):
         rid = match.group(1)
-        if rid in order:
-            continue
         around = answer[max(0, match.start() - 40):match.end() + 40]
         if any(rid in (g for g in m.groups() if g) for m in span.finditer(around)):
             continue
-        order[rid] = match.start()
+        places.setdefault(rid, []).append(match.start())
+    return places
+
+
+def printed(answer, known):
+    """Where a citation stands in the answer exactly as a tool printed it, as (start, end).
+    A citation carries the record's own title and status, and a status may carry another
+    record's number — a superseded decision names its successor — so an identifier inside
+    one of these was printed by the tool and is not a record the answer names."""
+    where = []
+    for line in known.values():
+        at = answer.find(line)
+        while at >= 0:
+            where.append((at, at + len(line)))
+            at = answer.find(line, at + 1)
+    return where
+
+
+def authored(places, where):
+    """Where each record is first named by whoever wrote the answer, {id: offset}: the
+    first occurrence that falls inside no citation but its own. A record occurring
+    nowhere else was never named — the tool printed its number, and it is not counted."""
+    order = {}
+    for rid, offsets in places.items():
+        for at in offsets:
+            if not any(start < at < end for start, end in where):
+                order[rid] = at
+                break
     return order
 
 
@@ -100,28 +130,30 @@ def score(answer, pattern):
     first mention with the citation the project prints; the ones named with
     the right title, file and status but not as printed; the ones named bare
     or with a citation the project does not print; and the identifiers that
-    are nobody's record here. The ends of a span are not mentions."""
+    are nobody's record here. The ends of a span are not mentions, and neither
+    is a number a tool printed inside a citation."""
     mention, span = pattern
-    order = mentions(answer, mention, span)
-    known = citations(list(order))
+    places = mentions(answer, mention, span)
+    known = citations(list(places))
+    order = authored(places, printed(answer, known))
     cited, retyped, bare, unknown = [], [], [], []
     for rid, first in order.items():
         if rid not in known:
             unknown.append(rid)
             continue
         # The citation is what the tool printed, from the identifier on. A
-        # mention that carries the right title, file and status within the
-        # next few hundred characters but not as printed — bold around it,
-        # the file in backticks, something added inside the brackets — was
-        # retyped, and is counted apart: right in substance, and the one form
-        # an invented citation can hide in.
+        # mention that carries the right title and status within the next few
+        # hundred characters but not as printed — bold around it, something
+        # added inside the brackets — was retyped, and is counted apart:
+        # right in substance, and the one form an invented citation can hide
+        # in.
         if answer[first:first + len(known[rid])] == known[rid]:
             cited.append(rid)
         else:
             title, rest = known[rid].split(" — ", 1)[1].rsplit(" (", 1)
-            path, status = rest.rstrip(")").rsplit(", ", 1)
+            status = rest.rstrip(")")
             window = answer[first:first + len(known[rid]) + 200]
-            if title in window and path in window and status in window:
+            if title in window and status in window:
                 retyped.append(rid)
             else:
                 bare.append(rid)
@@ -133,16 +165,24 @@ def ask(question, max_turns):
     command = [
         "claude", "-p", question, "--output-format", "json",
         "--max-turns", str(max_turns), "--no-session-persistence",
-        # Both spellings the client documents for a command prefix, because a
+        # Both spellings the client documents for the command, because a
         # declined --cite is an instance citing by hand, which is the failure
         # this measures and must not be the harness's doing.
-        "--allowedTools", "Read,Grep,Glob,Bash(python3 tools/*),"
-                          "Bash(python3 srs-dd/tools/srs_view.py:*),Bash(python3 srs-dd/tools/srs_arch.py:*),"
-                          "Bash(python3 srs-dd/tools/srs_grounds.py:*)",
+        "--allowedTools", "Read,Grep,Glob,Bash(python3 tools/*),Bash(srs-dd/spec:*),"
+                          "Bash(python3 srs-dd/spec:*)",
     ]
-    run = subprocess.run(command, capture_output=True, text=True, cwd=ROOT)
+    # implements: FR-SKILL-1050, CON-SKILL-010
+    # A copy for the run, as the other two measurements take one. The
+    # readings this tool makes of the project itself stay where the project
+    # is: they are the harness asking, not the instance under measurement.
+    lab = copied(ROOT)
+    try:
+        run = subprocess.run(command, capture_output=True, text=True, cwd=lab)
+    finally:
+        shutil.rmtree(lab.parent, ignore_errors=True)
     if run.returncode != 0:
         return None, "claude exited %d: %s" % (run.returncode, run.stderr.strip()[:200])
+    # srs-end: FR-SKILL-1050, CON-SKILL-010
     try:
         payload = json.loads(run.stdout)
     except ValueError:
@@ -165,7 +205,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
 
     model = json.loads(subprocess.run(
-        [sys.executable, os.path.join(ROOT, "srs-dd", "tools", "srs_view.py"), "--json"],
+        [os.path.join(ROOT, COMMAND), "model"],
         capture_output=True, text=True, cwd=ROOT, check=True).stdout)
     pattern = identifier_pattern(model["areas"])
 

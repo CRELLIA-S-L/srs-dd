@@ -9,12 +9,12 @@ description: Render the specification as one self-contained HTML page and open i
 One command renders it and opens it:
 
 ```
-python3 srs-dd/tools/srs_view.py --open
+srs-dd/spec page --open
 ```
 
 It writes `.srs-site/index.html` — the directory ignores itself, so nothing lands in the project's history — and opens it in the reader's browser.
 Give a path to put it elsewhere:
-`--html docs/spec.html --open`.
+`srs-dd/spec page docs/spec.html --open`.
 
 ## What the command does not say
 
@@ -24,18 +24,18 @@ That is what makes it the answer for a reviewer, a new joiner, or anyone outside
 **Links to code work only if the page knows where the code lives.** Pass the forge address once:
 
 ```
-python3 srs-dd/tools/srs_view.py --html public/index.html \
+srs-dd/spec page public/index.html \
     --repo-url https://github.com/<owner>/<repo>/blob/<sha>
 ```
 
 Without it the paths are still shown, they just do not lead anywhere.
 
-**The layers have pages of their own.** Where the project keeps them, `python3 srs-dd/tools/srs_arch_doc.py --html` prints the architecture — the parts, what each answers for, the dependency diagram drawn as an image — and `python3 srs-dd/tools/srs_grounds.py --html` prints the grounds dashboard. Both print to stdout, so the caller decides where they land, and the published set is `index.html`, `arch.html`, `grounds.html` side by side. Tell each page which others are beside it, or it links none of them:
+**The layers have pages of their own.** Where the project keeps them, `srs-dd/spec arch-doc --html` prints the architecture — the parts, what each answers for, the dependency diagram drawn as an image — and `srs-dd/spec grounds --html` prints the grounds dashboard. Both print to stdout, so the caller decides where they land, and the published set is `index.html`, `arch.html`, `grounds.html` side by side. Tell each page which others are beside it, or it links none of them:
 
 ```
-python3 srs-dd/tools/srs_view.py --html site/index.html --link arch.html,grounds.html
-python3 srs-dd/tools/srs_arch_doc.py --html --link index.html,grounds.html > site/arch.html
-python3 srs-dd/tools/srs_grounds.py --html --link index.html,arch.html > site/grounds.html
+srs-dd/spec page site/index.html --link arch.html,grounds.html
+srs-dd/spec arch-doc --html --link index.html,grounds.html > site/arch.html
+srs-dd/spec grounds --html --link index.html,arch.html > site/grounds.html
 ```
 
 A name that is not one of the three, or the page's own, is refused rather than carried: a link exists because somebody said that file will be there.
@@ -47,5 +47,5 @@ A name that is not one of the three, or the page's own, is refused rather than c
 ## When it is the wrong tool
 
 For a question about one requirement — what it links to, what breaks if it changes — the terminal answers faster:
-`python3 srs-dd/tools/srs_view.py <ID>`, or `--code <path>` from the other end.
+`srs-dd/spec show <ID>…`, or `srs-dd/spec list --code <path>` from the other end.
 The page is for reading a specification, not for interrogating it.

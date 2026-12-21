@@ -59,7 +59,7 @@ The installer looks at what the repository actually does on commit — `core.hoo
 No hook is written then — not beside yours either — and your hook calls the gate itself:
 
 ```
-python3 srs-dd/tools/srs_gate.py --staged
+srs-dd/spec gate --staged
 ```
 
 The same holds for a hook manager: the line goes into the pre-commit framework's, husky's or lefthook's configuration, and the installer's report says whether it is there.
@@ -86,26 +86,33 @@ Standing engineering principles of this project. Every plan and every diff is ch
 <what it obliges, in a sentence or two.>
 ```
 
+## The record a write takes on the standard input
+
+The operations that write a record — `new`, `ask`, `decide`, `article`, `rewrite` and `arch --add` — take it on the standard input, as a heredoc or through a pipe.
+A call that carries nothing is refused once ten seconds have passed with nothing written to that stream, so a heredoc somebody left off is answered rather than waited on; `SRS_DD_INPUT_WAIT` names another number of seconds for a check that has reason to.
+That limit holds on a POSIX system only. On Windows the stream cannot be watched, so such a call waits on it as it did before — until whatever holds it open closes it.
+
 ## Manual fallback
 
 Copy into your repository, by hand:
 
 - `skeleton/specs/` → `specs/` (the starter files), plus `specs/adr/template.md` from this repository — the decision template, kept in one copy;
 - `srs-dd/` whole — `README.md`, `LICENSE`, `standard.md`, `method.md`, `guide.md` and the tools below;
-- `srs-dd/tools/srs_check.py`, `srs-dd/tools/srs_parse.py`, `srs-dd/tools/srs_view.py`, `srs-dd/tools/srs_view_model.py`, `srs-dd/tools/srs_view_page.py`, `srs-dd/tools/srs_upgrade.py`, `srs-dd/tools/srs_baseline.py`, `srs-dd/tools/srs_dates.py` and `srs-dd/tools/srs_gate.py` — the checker imports the parser from beside itself, so the two travel together, and the gate is what the hook and the pipeline call (not the framework-only tools — the installer, the release command, the two measurements and the local gate — which stay in the framework repository);
-- from `.claude/skills/`: `srs`, `srs-new`, `srs-audit`, `srs-harvest`, `srs-upgrade`, `srs-baseline`, `srs-check`, `srs-page`, `srs-commit`, `srs-build`, `srs-review` (not `srs-init` or `srs-release`, which are framework-only);
-- to keep an architecture layer as well — what the parts are, what each carries and what a part is made of inside — also `skeleton/arch/` → `arch/`, plus `srs-dd/arch.md` from this repository, `srs-dd/tools/srs_arch.py`, `srs-dd/tools/srs_arch_doc.py` and the `srs-arch` skill.
+- `srs-dd/spec` and `srs-dd/tools/srs_cli/` whole — the command and the engine behind it, which holds the record shape every checker reads a block through — less the operation of an optional layer you do not keep, which is named with that layer below: copied anyway, it makes the command offer an operation your project cannot perform;
+- from `.claude/skills/`: `srs`, `srs-new`, `srs-audit`, `srs-harvest`, `srs-upgrade`, `srs-baseline`, `srs-check`, `srs-page`, `srs-commit`, `srs-build`, `srs-review`, `srs-drive` (not `srs-init` or `srs-release`, which are framework-only);
+- to keep an architecture layer as well — what the parts are, what each carries and what a part is made of inside — also `skeleton/arch/` → `arch/`, plus `srs-dd/arch.md` from this repository, the layer's checker `srs-dd/tools/srs_cli/read/arch.py` and its document `srs-dd/tools/srs_cli/read/arch_doc.py` with their operations `srs-dd/tools/srs_cli/ops/arch.py` and `srs-dd/tools/srs_cli/ops/arch_doc.py`, and the `srs-arch` skill.
   The skeleton carries no `arch/arch-config.json` either: write it as `{"rules": {}}`.
-- to keep a grounds register as well — the hypotheses the requirements rest on — also `skeleton/grounds/` → `grounds/`, plus `srs-dd/grounds.md` from this repository, `srs-dd/tools/srs_grounds.py` and the `srs-bet` skill.
+- to keep a grounds register as well — the hypotheses the requirements rest on — also `skeleton/grounds/` → `grounds/`, plus `srs-dd/grounds.md` from this repository, the register's checker `srs-dd/tools/srs_cli/read/grounds.py` with its operation `srs-dd/tools/srs_cli/ops/grounds.py`, and the `srs-bet` skill.
   All of it or none of it: the checker, the standard and the procedure only make sense together.
   Declining costs nothing and leaves no trace.
   The skeleton carries no `grounds/grounds-config.json` and there is none to copy: write it yourself as `{"rules": {}, "period": "quarter"}`, where `period` is the calendar unit the dashboard counts arrivals in — `month`, `quarter` or `year`, a choice about your project's rhythm rather than a default worth inheriting;
-- `skeleton/AGENTS.md`, `skeleton/CLAUDE.md` → repository root;
+- `skeleton/AGENTS.md`, `skeleton/CLAUDE.md` → repository root.
+  Inside the region of `AGENTS.md`, a line ending in `<!-- srs-dd:grounds -->` or `<!-- srs-dd:arch -->` belongs to that layer: delete the ones whose layer you are not keeping, and take the markers off the rest — the installer does both, and they are ours rather than anything your project reads;
 - `.gitattributes`, and a CI template from `ci/`.
 
 Copied by hand, the tooling arrives as it is written here: with this framework's `implements:`/`verifies:` annotations and `srs-end:` markers still in it, and with `SRS-DD-VERSION` in each header where the installer would have put the version.
 Neither breaks anything while your `code_roots` leave `tools/` out, which the default does.
 Where you do put `tools/` on your code roots, either run the installer instead — it removes them — or take those lines out yourself.
 
-Then write `specs/srs-config.json` by hand — the keys are documented in the Configuration section of `srs-dd/standard.md`.
-Add `framework_url` pointing at the repository you copied from, so `srs-dd/tools/srs_upgrade.py` knows where to go back to.
+Then declare the settings through the command, which opens the file on its first write: `srs-dd/spec areas --add <AREA> --description <text>` for each requirement area, and `srs-dd/spec setting <KEY>=<VALUE>` for every other key — the keys are documented in the Configuration section of `srs-dd/standard.md`.
+Among them `framework_url`, which points at the repository you copied from so that `srs-dd/spec upgrade` knows where to go back to: `srs-dd/spec setting framework_url=<url>`.
