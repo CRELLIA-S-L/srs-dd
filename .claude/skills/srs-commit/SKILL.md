@@ -7,6 +7,7 @@ description: Invoke whenever a commit, a commit message, a title or a body is wa
 # Preparing a commit
 
 The commit is the maintainer's act.
+Every commit goes through this procedure — a one-line change as much as a large one, and a commit the maintainer told you to make as much as one handed back.
 This procedure is everything that has to be true before it: that the work was reviewed and checked, that the message covers what is actually being committed, and that what the gate compares is in the index.
 
 ## Procedure

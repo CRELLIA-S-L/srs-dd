@@ -54,3 +54,8 @@ left out entirely where the title says all of it
 what a reader of the history has to know
 is not said
 !one per thing that changed
+
+# every commit goes through the procedure, whatever its size and whoever
+# makes it (FR-SKILL-635)
+Every commit goes through this procedure
+a commit the maintainer told you to make
