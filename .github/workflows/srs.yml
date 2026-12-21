@@ -15,7 +15,10 @@ on:
 
 jobs:
   suites:
-    runs-on: ubuntu-latest
+    # Named rather than `latest`: the floor below is Python 3.9, and the
+    # runner `latest` moved to carries no build of it, so the job failed
+    # before any suite ran. The pin goes when the floor rises.
+    runs-on: ubuntu-24.04
     steps:
       # The whole history, and the tags with it: baselines are commits in
       # it, and the suites clone this repository to exercise the tooling
