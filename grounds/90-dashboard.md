@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 277 | ARCH 89, CHK 8, CI 13, DB 15, DOC 2, GND 2, INIT 17, SKILL 73, SPEC 44, VIEW 14 |
+| 2026-Q4 | 278 | ARCH 89, CHK 8, CI 13, DB 15, DOC 2, GND 2, INIT 17, SKILL 74, SPEC 44, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-568 of 605 requirements. Weight is what stands on them: how many
+569 of 606 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -153,6 +153,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-CI-240 | 3 | 4 | 7 |
 | FR-GND-140 | 6 | 1 | 7 |
 | FR-GND-370 | 3 | 4 | 7 |
+| FR-SKILL-540 | 6 | 1 | 7 |
 | FR-SKILL-630 | 5 | 2 | 7 |
 | FR-SKILL-640 | 5 | 2 | 7 |
 | FR-SKILL-700 | 6 | 1 | 7 |
@@ -183,7 +184,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-175 | 0 | 6 | 6 |
 | FR-SKILL-320 | 2 | 4 | 6 |
 | FR-SKILL-350 | 2 | 4 | 6 |
-| FR-SKILL-540 | 5 | 1 | 6 |
 | FR-SKILL-850 | 5 | 1 | 6 |
 | FR-SPEC-080 | 3 | 3 | 6 |
 | FR-SPEC-310 | 3 | 3 | 6 |
@@ -332,6 +332,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-060 | 1 | 2 | 3 |
 | FR-SKILL-070 | 1 | 2 | 3 |
 | FR-SKILL-1023 | 2 | 1 | 3 |
+| FR-SKILL-1080 | 0 | 3 | 3 |
 | FR-SKILL-110 | 1 | 2 | 3 |
 | FR-SKILL-130 | 2 | 1 | 3 |
 | FR-SKILL-180 | 2 | 1 | 3 |
@@ -463,6 +464,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-420 | 0 | 2 | 2 |
 | FR-SKILL-460 | 0 | 2 | 2 |
 | FR-SKILL-570 | 1 | 1 | 2 |
+| FR-SKILL-590 | 1 | 1 | 2 |
 | FR-SKILL-660 | 0 | 2 | 2 |
 | FR-SKILL-750 | 1 | 1 | 2 |
 | FR-SKILL-780 | 0 | 2 | 2 |
@@ -612,7 +614,6 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-500 | 0 | 1 | 1 |
 | FR-SKILL-510 | 0 | 1 | 1 |
 | FR-SKILL-560 | 0 | 1 | 1 |
-| FR-SKILL-590 | 0 | 1 | 1 |
 | FR-SKILL-610 | 0 | 1 | 1 |
 | FR-SKILL-670 | 0 | 1 | 1 |
 | FR-SKILL-680 | 0 | 1 | 1 |

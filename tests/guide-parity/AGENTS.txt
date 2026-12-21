@@ -105,3 +105,6 @@ N/A
 # presented the review as an act of its own, and the region is read before
 # any procedure is opened
 ends by handing the work to the check and review procedures
+
+# every reply is as short and as plain as saying all of it allows (FR-SKILL-1080)
+as short and as plain as saying all of it allows
