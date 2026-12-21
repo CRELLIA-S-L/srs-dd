@@ -48,3 +48,9 @@ ahead of any general commit-prep loop
 says what changed and nothing about how the work went
 a reason only where the change does not show it
 left out entirely where the title says all of it
+
+# the body holds only what a reader of the history has to know, and is
+# short (FR-SKILL-885)
+what a reader of the history has to know
+is not said
+!one per thing that changed

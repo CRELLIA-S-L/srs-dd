@@ -84,11 +84,11 @@ Counted by quarter, which is what `period` says in the register's configuration.
 | quarter | arrived unclaimed | areas |
 |---|---|---|
 | 2026-Q3 | 291 | ARCH 35, CHK 32, CI 20, DOC 1, GND 67, INIT 27, SKILL 43, SPEC 28, VIEW 38 |
-| 2026-Q4 | 278 | ARCH 89, CHK 8, CI 13, DB 15, DOC 2, GND 2, INIT 17, SKILL 74, SPEC 44, VIEW 14 |
+| 2026-Q4 | 279 | ARCH 89, CHK 8, CI 13, DB 15, DOC 2, GND 2, INIT 17, SKILL 75, SPEC 44, VIEW 14 |
 
 ## Requirements resting on no hypothesis
 
-569 of 606 requirements. Weight is what stands on them: how many
+570 of 607 requirements. Weight is what stands on them: how many
 requirements link to them, plus how many files their `code` field names.
 
 | Requirement | Incoming | Code files | Weight |
@@ -471,6 +471,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-790 | 1 | 1 | 2 |
 | FR-SKILL-840 | 1 | 1 | 2 |
 | FR-SKILL-860 | 1 | 1 | 2 |
+| FR-SKILL-880 | 1 | 1 | 2 |
 | FR-SKILL-900 | 1 | 1 | 2 |
 | FR-SKILL-970 | 0 | 2 | 2 |
 | FR-SPEC-050 | 1 | 1 | 2 |
@@ -623,7 +624,7 @@ requirements link to them, plus how many files their `code` field names.
 | FR-SKILL-770 | 0 | 1 | 1 |
 | FR-SKILL-810 | 0 | 1 | 1 |
 | FR-SKILL-870 | 0 | 1 | 1 |
-| FR-SKILL-880 | 0 | 1 | 1 |
+| FR-SKILL-885 | 0 | 1 | 1 |
 | FR-SKILL-920 | 0 | 1 | 1 |
 | FR-SKILL-940 | 0 | 1 | 1 |
 | FR-SKILL-950 | 0 | 1 | 1 |

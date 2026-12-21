@@ -47,7 +47,8 @@ This procedure is everything that has to be true before it: that the work was re
 
 5. **Write the message.**
    An imperative title; a body that says what changed and nothing about how the work went; and the requirement identifiers the change implements, bare, in a trailing parenthesis.
-   The body is statements, one per thing that changed, and a reason only where the change does not show it — it is left out entirely where the title says all of it.
+   The body is statements, and a reason only where the change does not show it — it is left out entirely where the title says all of it.
+   Only what a reader of the history has to know — what step 4 took out of the diff: the behaviour that changed, and what somebody has to do because of it. What the diff shows on its face — a sentence reworded, a field filled in, a file renamed — is not said. A few lines; a body that runs past that is describing the work.
    What does not go in: the passes the work took, the checks that came back green, the options weighed and dropped, the requirement's rationale said over again, or any sentence arguing for the change. The argument has a home — `specs/adr/` and the requirement itself — and the message reaches it by the identifiers.
    A caveat is not narrative and stays: what is not built, what is left open, what was hardcoded.
    SRS-DD-ART-060 asks the commit or the pull request for them, and this is the one place a record is named by its number alone: everywhere else `AGENTS.md` asks for the title and the status, and here a citation would break the line, because a tool that prints a changelog or a log prints such a line whole.
